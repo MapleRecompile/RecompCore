@@ -51,3 +51,30 @@ export function coreThreadExit(handles,id){
         }
     }
 }
+
+// A null high pointer selects the signed 32-bit distance form.
+export function coreSeek(file,low,high,origin){
+    if(!file?.f)return {error:6}
+    if(![0,1,2].includes(origin))return {error:87}
+    const base=origin===2?file.f.size:origin===1?file.pos:0
+    const distance=high==null?(low|0):(high|0)*4294967296+(low>>>0)
+    if(!Number.isSafeInteger(distance))return {error:87}
+    const pos=base+distance
+    if(pos<0)return {error:131}
+    if(!Number.isSafeInteger(pos) || (high==null && pos>0xffffffff))return {error:87}
+    return {pos}
+}
+
+export function coreRegString(bytes,type,data,size,{get,put,guest}){
+    if(data&&!size)return 87
+    const required=bytes.length+1,capacity=size&&get(size)
+    if(type)put(type,1)
+    if(size)put(size,required)
+    if(data){
+        if(capacity<required)return 234
+        if(data+required>guest.length)return 998
+        guest.set(bytes,data)
+        guest[data+bytes.length]=0
+    }
+    return 0
+}
