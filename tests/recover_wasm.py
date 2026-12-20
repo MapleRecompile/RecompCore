@@ -1,5 +1,7 @@
 """Use an actual locked PE and its exported symbol as a local fault-injection fixture."""
+import base64
 import json
+from chrome import browser
 from pathlib import Path
 import re
 import subprocess
@@ -49,37 +51,57 @@ def run(project):
         (base/'current').symlink_to('original')
         def link(dest,body):
             src=dest/'unit.cpp'
-            src.write_text('#include "x86.h"\n#include "intrinsics.h"\n'+body+'\n'+driver)
+            dispatch = f'if(pc=={pc}u){{{symbol}(&cpu);return cpu.r[R_EAX];}}' if body else ''
+            main=driver.replace(f'{symbol}(&cpu);',dispatch+' missing=pc;').replace(
+                'uint32_t evaluate(uint32_t n)', 'uint32_t evaluate(uint32_t pc, uint32_t n=0)')
+            src.write_text('#include "x86.h"\n#include "intrinsics.h"\n'+body+
+                           '\nstatic uint32_t missing;\nextern "C" uint32_t fault(){return missing;}\n'+main)
             compile_units([src],['-O2','-std=c++20','-I',kit/'runtime'],
                           [kit/'runtime/x86.h',kit/'runtime/intrinsics.h'],version,cache,
-                          ['--no-entry','-sSTANDALONE_WASM','-sEXPORTED_FUNCTIONS=_evaluate'],dest/'app.wasm')
+                          ['--no-entry','-sSTANDALONE_WASM','-sEXPORTED_FUNCTIONS=_evaluate,_fault'],dest/'app.wasm')
         def read(dest):
-            return int(subprocess.check_output(['node','-e',
-                'const x=new WebAssembly.Instance(new WebAssembly.Module(require("fs").readFileSync(process.argv[1])));console.log(x.exports.evaluate(0)>>>0)',dest/'app.wasm']))
-        link(original,'void '+symbol+'(X86 *c){c->r[0]=0xffffffffu;}')
-        assert read(original)==0xffffffff
+            return json.loads(subprocess.check_output(['node','-e',
+                'const x=new WebAssembly.Instance(new WebAssembly.Module(require("fs").readFileSync(process.argv[1]))).exports;'
+                'console.log(JSON.stringify([x.evaluate(+process.argv[2])>>>0,x.fault()>>>0]))',
+                dest/'app.wasm',str(pc)],timeout=10))
+        link(original,'')
+        assert read(original)==[0,pc]
         (original/'manifest.json').write_text(json.dumps(dict(module=mod.name,image=value,entries=[],fixture=True)))
-        record=(dict(reason='guest fault 6',regs=[0]*8+[pc]) if config['kind']=='bf'
-                else f'S3_STOP untranslated_pc {pc:08x}')
         def rebuild(old,dest,event):
             engine=translate.Translator(image,set(),SimpleNamespace(eager_flags=True,x87_direct=True))
             code=translate_block(translate,engine,[(rva,5),(rva+5,1)])
             link(dest,'\n'.join(code))
-            return [rva],[rva] if read(dest)==expected else []
+            return [rva],[rva] if read(dest)==[expected,0] else []
         def verify(dest,event):
-            assert read(dest)==read(dest)==expected
+            assert read(dest)==read(dest)==[expected,0]
+            if use_browser:
+                script=(root/'web/scenarios.mjs').read_text().replace('export async','async')
+                script+='\n'+(root/'tests/replay_browser.js').read_text()
+                modes=browser(script,data=base64.b64encode((dest/'app.wasm').read_bytes()).decode(),
+                              expected=expected,sha=digest(dest/'app.wasm'),pc=pc)
+                if modes!=['cold','warm']:
+                    raise ValueError('incomplete browser replay')
+                return 'browser'
             return 'fixture'
         def observe(active):
-            if read(active)==expected:
+            result,target=read(active)
+            if not target:
+                if result!=expected:
+                    raise ValueError('wrong result')
                 return None
+            record=(dict(reason='guest fault 6',regs=[0]*8+[target]) if config['kind']=='bf'
+                    else f'S3_STOP untranslated_pc {target:08x}')
             return decode(record,[mod],digest(active/'app.wasm'),'return',0)
         def repair():
-            return recover_scenario(base,mod,observe,lambda addr:addr==pc,rebuild,verify,fixture=True)
+            return recover_scenario(base,mod,observe,lambda addr:addr==pc,rebuild,verify,fixture=not use_browser)
         first=repair()
         objects=list(cache.glob('*.o'))
         assert first==repair() and len(objects)==2 and set(cache.glob('*.o'))==set(objects)
         print(project.name,'PE translation, relink, replay, idempotence OK')
 
 
+use_browser='--browser' in sys.argv
 for arg in sys.argv[1:]:
+    if arg=='--browser':
+        continue
     run(Path(arg).resolve())
