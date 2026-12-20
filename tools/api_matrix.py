@@ -84,6 +84,23 @@ def merge_signatures(row, signatures):
         row.update(convention=conventions.pop(),words=next(iter(widths),None))
 
 
+def maple_winmm(row,bindings):
+    # The default media startup registers only the first entry of this table.
+    # Keep disabled handlers separate from default coverage and retain the
+    # original kit width as provenance for the live mixerOpen override.
+    if (row['dll']!='winmm.dll' or len(bindings)!=1 or
+            bindings[0].get('source')!='backends/audio/miles.cpp'):
+        return
+    entry=bindings[0]
+    if row['api']=='mixerOpen':
+        if (entry['arguments']=='5' and entry['handler']=='mixer_no_driver'
+                and row.get('implementation')=='misc.cpp::m_mixerNoDriver'
+                and row.get('words')==6 and row.get('convention')=='stdcall'):
+            row.update(words=5,replaced_words=6)
+    elif row.get('status')=='stub':
+        row['opt_in']='V083_CORE_WINMM'
+
+
 def enrich(rows, bf, maple):
     import sys
     from dataclasses import asdict
@@ -91,7 +108,7 @@ def enrich(rows, bf, maple):
     sys.path.insert(0, str(root))
     from recompcore.registry import bind_dx_shims, kit_registry, bf_contracts, startup_contracts, annotate, annotate_declaration
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
-    for file in ('runtime/imports.cpp','dx/dx.cpp','dx/dinput.cpp','dx/waveout.cpp',
+    for file in ('runtime/imports.cpp','runtime/misc.cpp','dx/dx.cpp','dx/dinput.cpp','dx/waveout.cpp',
                  'dx/d3d8.cpp','dx/dsound.cpp','dx/com.cpp','runtime/crt_math.cpp','runtime/crt_startup.cpp'):
         if ((root/'vendor/recomp-kit'/file).read_bytes()!=
                 (maple/'tools/vendor/recomp-kit'/file).read_bytes()):
@@ -106,6 +123,8 @@ def enrich(rows, bf, maple):
         raise ValueError('unexpected x87 conversion shim')
     kit.register('msvcr80.dll','_ftol',Contract('x87',0,'crt_math.cpp::ftol',returns='EDX:EAX'))
     bind_dx_shims(kit,root/'vendor/recomp-kit')
+    from tools.maple_contracts import winmm_registration
+    winmm_registration(maple, maple/'tools/vendor/recomp-kit')
     overrides = maple_bindings(maple)
     shared = startup_contracts()
     game = bf_contracts()
@@ -119,6 +138,7 @@ def enrich(rows, bf, maple):
             row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
         if row['project'] == 'ReMaple' and key in overrides:
             row['project_bindings'] = overrides[key]
+            maple_winmm(row,overrides[key])
             signatures=set()
             if row.get('words') is not None:
                 signatures.add((row['convention'],row['words']))
@@ -141,6 +161,8 @@ def enrich(rows, bf, maple):
             merge_signatures(row,signatures)
         annotate(row, contracts)
         annotate_declaration(row,declarations)
+        if 'replaced_words' in row:
+            row['declaration']+=' (overrides kit stdcall/'+str(row['replaced_words'])+')'
         if row['project'] == 'ReBF2' and row['api'] in cases:
             row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
         if row['project']=='ReBF2':

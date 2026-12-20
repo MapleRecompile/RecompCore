@@ -103,6 +103,31 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(row['status'],'conflict')
         self.assertIsNone(rows.resolve('msvcrt.dll','sprintf').words)
 
+    def test_winmm_default_and_opt_in(self):
+        from tools.api_matrix import maple_winmm
+        from tools.api_ledger import classify
+        from recompcore.registry import startup_contracts,annotate
+        entry=dict(source='backends/audio/miles.cpp',arguments='5',handler='mixer_no_driver')
+        base=dict(project='ReMaple',dll='winmm.dll',api='mixerOpen',convention='stdcall',
+                  words=6,implementation='misc.cpp::m_mixerNoDriver',status='unverified')
+        for bindings in ([entry,entry],[dict(entry,arguments='6')],[dict(entry,handler='other')]):
+            row=base.copy()
+            maple_winmm(row,bindings)
+            annotate(row,startup_contracts())
+            self.assertEqual(row['status'],'conflict')
+        maple_winmm(base,[entry])
+        annotate(base,startup_contracts())
+        self.assertEqual((base['words'],base['replaced_words']),(5,6))
+        self.assertNotEqual(base['status'],'conflict')
+        capture=dict(entry,arguments='6',handler='wave_input_open')
+        row=dict(project='ReMaple',dll='winmm.dll',api='waveInOpen',status='stub',
+                 calls={},absent={},resolved={},project_bindings=[capture],isolated='sound::wave_input_open')
+        maple_winmm(row,[capture])
+        status,detail=classify(row,{})
+        self.assertEqual(status,'missing')
+        self.assertIn('V083_CORE_WINMM',detail)
+        self.assertIn('sound::wave_input_open',detail)
+
     def test_stack_provenance(self):
         from tools.api_ledger import attach_stacks
         row=dict(project='ReBF2',dll='dsound.dll',api='#2',calls={'node-startup':3})

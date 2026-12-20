@@ -408,9 +408,16 @@
       "ole32.dll!StringFromGUID2": 5,
       "psapi.dll!EnumProcesses": 3,
       "psapi.dll!GetPerformanceInfo": 2,
-      "psapi.dll!GetProcessMemoryInfo": 5
+      "psapi.dll!GetProcessMemoryInfo": 5,
+      "winmm.dll!mixerClose": 1,
+      "winmm.dll!mixerGetControlDetailsA": 4,
+      "winmm.dll!mixerGetDevCapsA": 2,
+      "winmm.dll!mixerGetLineControlsA": 4,
+      "winmm.dll!mixerGetLineInfoA": 4,
+      "winmm.dll!mixerOpen": 5,
+      "winmm.dll!mixerSetControlDetails": 4
     },
-    "trace": "60773043b526ef2cdd35f4d16707d2baa9bf488aca5fada9d14d49efa3dd4684",
+    "trace": "fc40fd525d32f1e982c387e52fedc899eefeb162a7e16a5d3de1c0513e91c55c",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "dbghelp.dll!EnumerateLoadedModules": 3,
@@ -423,7 +430,14 @@
       "ole32.dll!StringFromGUID2": 3,
       "psapi.dll!EnumProcesses": 3,
       "psapi.dll!GetPerformanceInfo": 2,
-      "psapi.dll!GetProcessMemoryInfo": 3
+      "psapi.dll!GetProcessMemoryInfo": 3,
+      "winmm.dll!mixerClose": 1,
+      "winmm.dll!mixerGetControlDetailsA": 3,
+      "winmm.dll!mixerGetDevCapsA": 3,
+      "winmm.dll!mixerGetLineControlsA": 3,
+      "winmm.dll!mixerGetLineInfoA": 3,
+      "winmm.dll!mixerOpen": 5,
+      "winmm.dll!mixerSetControlDetails": 3
     }
   },
   "trace": "b4a235ccb9d2e596fd1c8adbbd76c8a5ac5b9e1a7b3857c25844d571117abd08",

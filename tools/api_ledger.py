@@ -77,7 +77,14 @@ def attach_contracts(rows,project,baseline):
                     suite='graphics'
                     scope='Generated D8/D9 dirty-rectangle forwarding, full texture and invalid rectangles.'
                 if suite in exercised:
-                    row['isolated']=suite+'::'+handler
+                    if 'opt_in' in row or 'replaced_words' in row:
+                        if 'waveout' not in exercised:
+                            raise ValueError('missing WinMM registration evidence')
+                        scope=('Opt-in only. ' if 'opt_in' in row else 'Kit registration replaced. ')+scope
+                    if 'replaced_words' in row:
+                        row['abi_only']=suite+'::'+handler
+                    else:
+                        row['isolated']=suite+'::'+handler
                     row['scope']=scope
 
 
@@ -235,6 +242,13 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    'winmm.dll!mixerOpen':'No driver or callback. Invalid device, callback flags and truncated handle output.',
+    'winmm.dll!mixerClose':'No open mixer handle. Fixed invalid handle result.',
+    'winmm.dll!mixerGetDevCapsA':'No device. Invalid output and unchanged buffer.',
+    'winmm.dll!mixerGetLineInfoA':'No lines. Invalid device, handle, destination and query flags.',
+    'winmm.dll!mixerGetLineControlsA':'No controls. Invalid device, handle, destination and query flags.',
+    'winmm.dll!mixerGetControlDetailsA':'No control data. Invalid device, handle, destination and query flags.',
+    'winmm.dll!mixerSetControlDetails':'No control changes. Invalid device, handle, source and query flags.',
     'kernel32.dll!OpenProcess':'Single guest PID and rejection of unknown PID. No access mask checks.',
     'psapi.dll!EnumProcesses':'One guest PID, short buffer and invalid byte count output.',
     'psapi.dll!GetProcessMemoryInfo':'Guest accounting, short and invalid buffers, closed and pseudo handles.',
@@ -334,7 +348,9 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
         if not valid:
             raise ValueError(f'invalid {suite} case '+key)
-        if suite=='optional' and key in OPTIONAL_ABI_ONLY:
+        if suite=='system' and key=='winmm.dll!mixerClose':
+            row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
+        elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
         elif (dll,api) not in audited:
             row.update(isolated=f'{suite}_dispatch.mjs ({n})',
@@ -392,6 +408,8 @@ def classify(row, audited):
         return 'partial',f'compare_boot.py@bf65766 ({checks})'
     if row['absent'] and not row['resolved'] and not row['calls']:
         return 'missing','lookup-only'
+    if row.get('opt_in') and row['status']=='stub':
+        return 'missing','default null-shim, '+row['opt_in']+' '+row.get('isolated','untested')
     if row['status']=='stub' and not bindings:
         return 'missing','null-shim'
     if 'abi_only' in row:
