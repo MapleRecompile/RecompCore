@@ -39,7 +39,16 @@ class Registry(dict):
 
 
 def kit_registry(runtime: Path):
-    return shim_registry(sorted(runtime.glob('*.cpp')))
+    result = shim_registry(sorted(runtime.glob('*.cpp')))
+    source = runtime/'oleaut32.cpp'
+    if source.exists():
+        macro = '#define O(name, n) {"OLEAUT32.dll", #name, n, o_##name}'
+        _,found,body = source.read_text().partition(macro)
+        if not found or '#undef O' not in body:
+            raise ValueError('unknown OLE automation shim table')
+        for name,n in re.findall(r'\bO\((\w+),\s*(\d+)\)',body.split('#undef O')[0]):
+            result.register('oleaut32.dll',name,Contract('stdcall',int(n),'oleaut32.cpp::o_'+name))
+    return result
 
 
 def shim_registry(sources):

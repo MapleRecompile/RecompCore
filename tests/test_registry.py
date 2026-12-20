@@ -42,3 +42,35 @@ class RegistryTests(unittest.TestCase):
         row['words']=4
         annotate(row,table)
         self.assertEqual(row['status'],'conflict')
+
+    def test_oleaut_macro(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from recompcore.registry import kit_registry
+        with TemporaryDirectory() as tmp:
+            source=Path(tmp)/'oleaut32.cpp'
+            source.write_text('#define O(name, n) {"OLEAUT32.dll", #name, n, o_##name}\n'
+                              'O(VariantInit, 1), O(VariantCopy, 2),\n#undef O\n')
+            table=kit_registry(Path(tmp))
+            self.assertEqual(table.resolve('oleaut32.dll','VariantCopy').words,2)
+            source.write_text('O(VariantInit, 1)')
+            with self.assertRaises(ValueError):
+                kit_registry(Path(tmp))
+
+    def test_scene_evidence(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from tools.scene_calls import events
+        with TemporaryDirectory() as tmp:
+            bf,maple=Path(tmp)/'bf.json',Path(tmp)/'maple.json'
+            bf.write_text('{"calls":{}}')
+            groups={'S8_API x!ord1 17':1,'S8_BOUNDARY imports=17':1,'S11_RESOLVE x!#1 1':3}
+            maple.write_text(json.dumps(groups))
+            row, = inventory({'ReMaple':[]},events(bf,maple))
+            self.assertEqual(row['resolved'],{'chrome-offline':3})
+            self.assertEqual(row['calls'],{'chrome-offline':17})
+            groups['S8_API x!ord1 17']=2
+            maple.write_text(json.dumps(groups))
+            with self.assertRaises(ValueError):
+                list(events(bf,maple))

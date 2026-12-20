@@ -52,6 +52,22 @@ def inventory(projects, events):
             for (p,d,a),row in sorted(rows.items())]
 
 
+def maple_bindings(root):
+    """Use the consumer inventory so project aliases never count as calls."""
+    import subprocess
+    import sys
+    data = json.loads(subprocess.check_output([sys.executable,'-B','-c',
+        'import boundaries,json;print(json.dumps(boundaries.inventory({})))'],
+        cwd=root/'tools/s8'))
+    result = collections.defaultdict(list)
+    for entry in data['registrations']+data['aliases']:
+        dll,api = entry['interface'].split('!',1)
+        if re.fullmatch('ord[0-9]+',api):
+            api = '#'+api[3:]
+        result[dll.lower(),api].append(entry)
+    return result
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bf', type=Path)
@@ -64,9 +80,9 @@ if __name__ == '__main__':
     from dataclasses import asdict
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from recompcore.registry import kit_registry, shim_registry, kernel_contracts, annotate
+    from recompcore.registry import kit_registry, kernel_contracts, annotate
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
-    overrides = shim_registry([args.maple/'runtime/startup.cpp'])
+    overrides = maple_bindings(args.maple)
     contracts = kernel_contracts()
     cases = set(re.findall(r"case '([^']+)'", (args.bf/'web/boot.mjs').read_text()))
     for row in rows:
@@ -74,9 +90,15 @@ if __name__ == '__main__':
         if row['project'] == 'ReMaple' and key in kit:
             row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
         if row['project'] == 'ReMaple' and key in overrides:
-            row['project_binding'] = asdict(overrides[key])
-            if key in kit and (kit[key].convention,kit[key].words)!=(overrides[key].convention,overrides[key].words):
-                row['status'] = 'conflict'
+            row['project_bindings'] = overrides[key]
+            for entry in overrides[key]:
+                if 'alias_of' in entry:
+                    target = tuple(entry['alias_of'].split('!',1))
+                    if target in kit:
+                        entry['contract'] = asdict(kit[target])
+                elif key in kit and entry['arguments'].isdigit() and kit[key].convention=='stdcall':
+                    if kit[key].words!=int(entry['arguments']):
+                        row['status'] = 'conflict'
         annotate(row, contracts)
         if row['project'] == 'ReBF2' and row['api'] in cases:
             row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
