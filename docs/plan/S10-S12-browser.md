@@ -1234,3 +1234,24 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   运行 `python3 -B tests/entry_relink.py --browser --heap-kernel`。重链 ee808b83，
   音频及四转冷、热共 22 个检查点通过。wait 两版原生和 Wasm、Core 128 项单测及 win32.mjs 通过。
   V083_CORE_HEAP 默认关闭。回退可恢复 Core `e813afa`、ReBF2 `5a23eae` 和本地 ReMaple `4ab732b`。
+
+### S11.2、S11.3、S11.5–6 新建 Wasm 私有堆默认配置和 OLE 所有权
+
+- 本地 ReMaple `7ac8b35` 的全新 Core Wasm 配置默认启用 HEAP、WAIT 和 WINMM，
+  TLS 仍沿用旧路径。旧缓存、独立导出及新建时显式关闭 WAIT 的构建不自动开启 HEAP。
+  `tests/test_scheduler_config.py` 和 `tools/s6/test_candidate_build.py` 共 7 项通过。
+  回退用 `-DV083_CORE_HEAP=OFF`，已有 HEAP=ON 的缓存若要关闭 WAIT，须同时关闭 HEAP。
+- Core `tests/maple_kernel.py ../MapleStory_v083_Recompile --heap` 改用全新默认配置，
+  核对正式及测试目标的 memory.cpp、显式关闭的对照和非法组合。两个路径的原生和 Wasm 夹具通过。
+  maple-contracts 新增 heap 组，验证固定依赖、两套生成函数体和测试源码，覆盖表关联 7 个接口。
+- `tests/maple_game_stack.py` 以同一配置重编内核及内存单元。对照 ee808b83 与上一轮显式启用
+  HEAP 的产物一致。检测版 18d7a351 和对照在离线启动中无调用和解析差异，136 个槽与原记录一致。
+  音频、四转冷暖共 22 个检查点通过。338 个接口进入 535,356,452 次，其中 535,356,404 次
+  正常返回通过栈、寄存器和线程校验。其余 48 次符合既有等待、退出、线程入口和异常清单。
+  maple-return-checks 记录本轮实测次数，api-ledger 的场景频次继续采用原有未插桩记录。
+- 本地 ReMaple `82bb414` 的 hot 原生及 Wasm 检查 BSTR 嵌入零、别名重分配、
+  二维 SAFEARRAY 负下界、深拷贝和锁定释放。GetErrorInfo 仅验证空槽，仍未验证错误对象存储。
+  ReBF2 `a1fb31c` 增加 11 次 VariantInit 和 VariantClear 调用，检查 DirectInput 最后释放时
+  描述符已清空、BYREF 不转移所有权及非法输入不改写。启动 99 项对照及 Core 129 项单测通过。
+  ReMaple 部分验证 387 项、未验证 379 项、缺失 8 项。整组回退可恢复 Core `6d4c2c8`、
+  ReBF2 `513754e` 和本地 ReMaple `488048e` 对应文件。

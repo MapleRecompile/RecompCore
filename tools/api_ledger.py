@@ -80,6 +80,37 @@ def attach_wait_contracts(rows):
         raise ValueError(('missing wait registrations',sorted(WAIT_SCOPE.keys()-seen)))
 
 
+HEAP_SCOPE={
+    'GetProcessHeap':(0,'Process heap identity and rejection of private blocks.'),
+    'HeapCreate':(3,'Page rounding, fixed reservation, shared growable arena and invalid sizes.'),
+    'HeapDestroy':(1,'Private block reclamation, process heap rejection and repeated destroy.'),
+    'HeapAlloc':(3,'Zero fill, zero size, region boundaries and fixed heap allocation ceiling.'),
+    'HeapReAlloc':(4,'In-place growth, shrink, move, zero fill, ownership and failure preservation.'),
+    'HeapFree':(3,'Cross-heap and repeated free rejection, coalescing within reservations.'),
+    'HeapSize':(3,'Requested size after resize, zero size and wrong heap rejection.'),
+}
+
+
+def attach_heap_contracts(rows):
+    seen=set()
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or api not in HEAP_SCOPE:
+            continue
+        words,scope=HEAP_SCOPE[api]
+        handler='k_'+api
+        if (api in seen or row.get('implementation')!='kernel32.cpp::'+handler
+                or row.get('project_bindings') or row.get('duplicate') or row.get('status') in ('stub','conflict')
+                or row.get('convention')!='stdcall' or row.get('words')!=words):
+            raise ValueError('unexpected heap registration '+api)
+        seen.add(api)
+        row.update(isolated='heap::'+handler,scope='Fresh Core Wasm only. '+scope)
+        if api!='GetProcessHeap':
+            row['heap_location']='generated/s4_kernel32.cpp + memory.cpp via runtime/heap-kernel.cmake + heap-owner.cmake'
+    if seen!=HEAP_SCOPE.keys():
+        raise ValueError(('missing heap registrations',sorted(HEAP_SCOPE.keys()-seen)))
+
+
 def attach_contracts(rows,project,baseline):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -139,7 +170,10 @@ def attach_contracts(rows,project,baseline):
                             scope='Fresh Wasm default only. Cached OFF builds retain the null shim. '+scope
                         else:
                             scope=('Opt-in only. ' if 'opt_in' in row else 'Kit registration replaced. ')+scope
-                    if 'replaced_words' in row:
+                    if suite=='hot' and handler in ('o_SysFreeString','o_SafeArrayCreate','o_GetErrorInfo'):
+                        failure={'o_SysFreeString':'none','o_SafeArrayCreate':'NULL','o_GetErrorInfo':'S_FALSE only'}
+                        row.update(error=failure[handler],blocking=False,thread='guest',browser='none')
+                    if 'replaced_words' in row or handler=='o_GetErrorInfo':
                         row['abi_only']=suite+'::'+handler
                     else:
                         row['isolated']=suite+'::'+handler
@@ -147,6 +181,10 @@ def attach_contracts(rows,project,baseline):
 
     if 'wait' in exercised:
         attach_wait_contracts(rows)
+    if 'heap' in exercised:
+        if 'wait' not in exercised:
+            raise ValueError('missing heap handle evidence')
+        attach_heap_contracts(rows)
 
 
 def attach_stacks(rows,probe,stacks):
@@ -358,6 +396,8 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    'oleaut32.dll!VariantInit':'Clear exactly 16 bytes with adjacent sentinels.',
+    'oleaut32.dll!VariantClear':'DirectInput release after clearing, retained BYREF, embedded NUL BSTR ownership, malformed inputs and repeated clear.',
     'winmm.dll!mixerOpen':'No driver or callback. Invalid device, callback flags and truncated handle output.',
     'winmm.dll!mixerClose':'No open mixer handle. Fixed invalid handle result.',
     'winmm.dll!mixerGetDevCapsA':'No device. Invalid output and unchanged buffer.',
@@ -677,7 +717,7 @@ def generate(rows, audited, out):
         check_called_shape(row)
         status,evidence=classify(row,audited)
         counts[key[0],status]+=1
-        locations=[row['wait_location']] if 'wait_location' in row else []
+        locations=[row[k] for k in ('heap_location','wait_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

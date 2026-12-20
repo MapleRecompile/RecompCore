@@ -17,10 +17,11 @@ if heap and (set(sys.argv[2:])-{'--heap','--browser'}):
 default_wait='--default-wait' in sys.argv
 if default_wait and ('--wait' not in sys.argv or '--compare-wait' not in sys.argv):
     raise ValueError('--default-wait requires --wait --compare-wait')
-options=[] if default_wait else ['-DV083_CORE_TLS=ON',
+# Keep wait-only and TLS comparisons independent of the new heap default.
+options=['-DV083_CORE_HEAP=OFF'] if default_wait else ['-DV083_CORE_HEAP=OFF','-DV083_CORE_TLS=ON',
     '-DV083_CORE_WAIT=ON' if '--wait' in sys.argv else '-DV083_CORE_WAIT=OFF']
 if heap:
-    options=['-DV083_CORE_HEAP=ON','-DV083_CORE_WAIT=ON','-DV083_CORE_TLS=OFF']
+    options=[]
 env=dict(os.environ,RECOMP_CORE_ROOT=str(root),PYTHONDONTWRITEBYTECODE='1')
 with tempfile.TemporaryDirectory() as folder:
     build=Path(folder).resolve()
@@ -29,6 +30,10 @@ with tempfile.TemporaryDirectory() as folder:
     configure(project,build,env,options)
     if heap:
         commands=json.loads((build/'compile_commands.json').read_text())
+        cache=(build/'CMakeCache.txt').read_text().splitlines()
+        for setting in ('HEAP:BOOL=ON','WAIT:BOOL=ON','TLS:BOOL=OFF','WINMM:BOOL=ON'):
+            if 'V083_CORE_'+setting not in cache:
+                raise ValueError('unexpected fresh Wasm configuration '+setting)
         for target in ('recomp_runtime','recomp_runtime_testing'):
             sources=[Path(row['file']) for row in commands
                      if target+'.dir/' in row['command'] and Path(row['file']).name=='memory.cpp']
@@ -110,7 +115,7 @@ with tempfile.TemporaryDirectory() as folder:
                 raise ValueError('unexpected default '+option)
         if 'core_tls_mutex' in code:
             raise ValueError('unexpected TLS migration')
-        print('fresh Wasm configuration: WAIT and WINMM on, legacy TLS',flush=True)
+        print('wait comparison with HEAP off, WAIT and WINMM on, legacy TLS',flush=True)
     else:
         def extract(signature):
             matches=re.findall('^'+re.escape(signature)+r' \{.*?^\}',code,re.M|re.S)

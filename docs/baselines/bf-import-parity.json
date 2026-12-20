@@ -782,6 +782,8 @@
       "dsound.dll!#9": 4,
       "kernel32.dll!OpenProcess": 2,
       "ole32.dll!StringFromGUID2": 5,
+      "oleaut32.dll!VariantClear": 10,
+      "oleaut32.dll!VariantInit": 1,
       "psapi.dll!EnumProcesses": 3,
       "psapi.dll!GetPerformanceInfo": 2,
       "psapi.dll!GetProcessMemoryInfo": 5,
@@ -793,7 +795,7 @@
       "winmm.dll!mixerOpen": 5,
       "winmm.dll!mixerSetControlDetails": 4
     },
-    "trace": "8a3b748e51b845956644773dbb089a003e451201a244f349325130c04e7edef1",
+    "trace": "2b1b509626498ec9d1d60e0001df7d985d58ba4dd1f385759ebc07f458c7afc1",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "dbghelp.dll!EnumerateLoadedModules": 3,
@@ -805,6 +807,8 @@
       "dsound.dll!#9": 2,
       "kernel32.dll!OpenProcess": 3,
       "ole32.dll!StringFromGUID2": 3,
+      "oleaut32.dll!VariantClear": 1,
+      "oleaut32.dll!VariantInit": 1,
       "psapi.dll!EnumProcesses": 3,
       "psapi.dll!GetPerformanceInfo": 2,
       "psapi.dll!GetProcessMemoryInfo": 3,

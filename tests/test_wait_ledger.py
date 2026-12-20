@@ -38,3 +38,25 @@ class WaitLedger(unittest.TestCase):
         binding['handler']='unverified'
         with self.assertRaises(ValueError):
             attach_wait_contracts(rows)
+
+
+class HeapLedger(unittest.TestCase):
+    def test_bindings(self):
+        from tools.api_ledger import HEAP_SCOPE,attach_heap_contracts
+        rows=[dict(project='ReMaple',dll='kernel32.dll',api=name,words=words,
+                   convention='stdcall',implementation='kernel32.cpp::k_'+name)
+              for name,(words,_) in HEAP_SCOPE.items()]
+        other=dict(rows[1],project='ReBF2')
+        attach_heap_contracts([other,*rows])
+        self.assertNotIn('isolated',other)
+        self.assertEqual(len(rows),7)
+        for row in rows:
+            self.assertEqual(row['isolated'],'heap::k_'+row['api'])
+            self.assertEqual('heap_location' in row,row['api']!='GetProcessHeap')
+        for change in (dict(status='stub'),dict(implementation='other'),dict(words=5),
+                       dict(convention='cdecl'),dict(project_bindings=[{}])):
+            with self.assertRaises(ValueError):
+                attach_heap_contracts([dict(rows[0],**change),*rows[1:]])
+        for invalid in (rows[:-1],rows+rows):
+            with self.assertRaises(ValueError):
+                attach_heap_contracts(invalid)

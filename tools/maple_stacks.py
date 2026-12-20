@@ -8,6 +8,8 @@ import re
 def fingerprints(project):
     files=[project/'tools/vendor/recomp-kit/runtime/imports.cpp',project/'runtime/import-policy.cpp']
     tests=Path(__file__).resolve().parents[1]/'tests'
+    files.extend(project/'runtime'/name for name in ('heap-index.cmake','scheduler.cmake'))
+    files.extend(tests.parent/'runtime'/name for name in ('heap-region.inc','heap-owner.cmake','heap-kernel.cmake'))
     files.extend(tests/name for name in ['maple_stack.inc','maple_stack.py','maple_browser.py','maple_config.py'])
     return {file.name:hashlib.sha256(file.read_bytes()).hexdigest() for file in files}
 

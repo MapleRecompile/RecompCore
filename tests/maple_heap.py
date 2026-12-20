@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 
-def exercise(build,env,owned):
+def extract(build,owned):
     memory=(build/'generated/memory.cpp').read_text()
     kernel=(build/'generated/s4_kernel32.cpp').read_text()
     if ('void core_heap_release(' in memory)!=owned or ('core_heap_member(' in kernel)!=owned:
@@ -17,6 +17,10 @@ def exercise(build,env,owned):
         body,=re.findall(r'^void k_'+api+r'\(X86 \*c\) \{.*?^\}',kernel,re.M|re.S)
         bodies.append(body)
     (build/'arena.inc').write_text('\n'.join(bodies))
+
+
+def exercise(build,env,owned):
+    extract(build,owned)
     flags=['-std=c++20','-UNDEBUG','-I',build,Path(__file__).with_suffix('.cpp')]
     if owned: flags.append('-DOWNED')
     outputs=[]
@@ -141,3 +145,53 @@ def compare_heap(old,new):
     sizes=[tuple(int(field,16) for field in row.split()[10:12])
            for row in a if row.startswith('S11_HEAP HeapCreate ')]
     print(len(a),'heap calls matched, HeapCreate initial/maximum',sizes,flush=True)
+
+
+def contract(project,verify=False):
+    """Recreate both heap variants without reading the consumer build cache."""
+    import hashlib
+    import os
+    import sys
+    import tempfile
+    root=Path(__file__).resolve().parents[1]
+    pin=(project/'tools/recompcore.rev').read_text().strip()
+    for name in ('heap-region.inc','heap-kernel.cmake','heap-owner.cmake','wait.cmake'):
+        if not re.fullmatch('[0-9a-f]{40}',pin) or subprocess.check_output(
+                ['git','show',pin+':runtime/'+name],cwd=root)!=(root/'runtime'/name).read_bytes():
+            raise ValueError('heap source differs from ReMaple pin: '+name)
+    hashes={}
+    with tempfile.TemporaryDirectory(prefix='core-heap-contract-') as tmp:
+        folder=Path(tmp).resolve()
+        env=dict(os.environ,TMPDIR=str(folder),RECOMP_CORE_ROOT=str(root),
+                 EMCC_CORES='1',BINARYEN_CORES='1',PYTHONDONTWRITEBYTECODE='1')
+        (folder/'kernel32.cpp').touch()
+        (folder/'memory.cpp').touch()
+        (folder/'CMakeLists.txt').write_text('''cmake_minimum_required(VERSION 3.24)
+project(HeapContract NONE)
+set(EMSCRIPTEN ON)
+add_custom_target(recomp_runtime SOURCES kernel32.cpp memory.cpp)
+add_custom_target(recomp_runtime_testing SOURCES kernel32.cpp memory.cpp)
+include("${PROJECT_RUNTIME}/heap-index.cmake")
+include("${PROJECT_RUNTIME}/scheduler.cmake")
+''')
+        for owned in (True,False):
+            build=folder/('default' if owned else 'rollback')
+            subprocess.run(['cmake','-S',folder,'-B',build,
+                '-DPROJECT_RUNTIME='+str(project/'runtime'),
+                '-DPOP_ROOT='+str(project/'tools/vendor/recomp-kit'),
+                '-DPython3_EXECUTABLE='+sys.executable,
+                *([] if owned else ['-DV083_CORE_HEAP=OFF'])],env=env,check=True,stdout=subprocess.DEVNULL)
+            if not verify:
+                result=exercise(build,env,owned)
+                if owned:
+                    reference=result
+                elif result!=reference:
+                    raise ValueError('heap control and default disagree')
+            else:
+                extract(build,owned)
+            hashes[build.name]=hashlib.sha256((build/'arena.inc').read_bytes()).hexdigest()
+    for path in (Path(__file__),Path(__file__).with_suffix('.cpp')):
+        hashes[path.name]=hashlib.sha256(path.read_bytes()).hexdigest()
+    if not verify and hashes!=contract(project,True):
+        raise ValueError('heap fixture changed during test')
+    return hashes
