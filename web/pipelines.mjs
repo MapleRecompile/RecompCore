@@ -3,8 +3,18 @@ export class CorePipelines {
     constructor() {
         this.entries=new Map()
         this.pending=new Map()
+        this.resources=new Map()
         this.epoch=0
         this.stats={hits:0,misses:0,coalesced:0,created:0,failed:0}
+    }
+    bucket(kind){
+        if(!this.resources.has(kind))this.resources.set(kind,new Map())
+        return this.resources.get(kind)
+    }
+    resource(kind,key,create){
+        const map=this.bucket(kind)
+        if(!map.has(key))map.set(key,create())
+        return map.get(key)
     }
     get size(){return this.entries.size}
     get(key){
@@ -28,6 +38,7 @@ export class CorePipelines {
     clear(){
         this.epoch++
         this.last=null
+        for(const map of this.resources.values())map.clear()
         this.entries.clear()
         this.pending.clear()
     }
