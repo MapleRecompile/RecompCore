@@ -172,3 +172,18 @@ class Declarations(unittest.TestCase):
         table.resolve('bf2openal.dll','alBufferData').check(100,104)
         self.assertEqual(table.resolve('zlib122.dll','inflateInit2_').words,4)
         self.assertIsNone(table.resolve('msvcr71.dll','sscanf').words)
+
+    def test_dx_fallback_precedence(self):
+        from pathlib import Path
+        from recompcore.registry import Registry,Contract,bind_dx_shims
+        kit=Path(__file__).resolve().parents[1]/'vendor/recomp-kit'
+        table=Registry()
+        table.duplicates=set()
+        for api,n in [('waveOutOpen',6),('waveOutClose',2),('waveInOpen',6)]:
+            table.register('winmm.dll',api,Contract('stdcall',n,'stub',status='stub'))
+        bind_dx_shims(table,kit)
+        self.assertEqual(table.resolve('WINMM.dll','waveOutOpen').implementation,'../dx/waveout.cpp::open_wave')
+        self.assertEqual(table.resolve('WINMM.dll','waveOutClose').status,'conflict')
+        self.assertEqual(table.resolve('WINMM.dll','waveInOpen').status,'stub')
+        self.assertEqual(table.resolve('DINPUT8.dll','DirectInput8Create').words,5)
+        self.assertEqual(len(table.duplicates),2)

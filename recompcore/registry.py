@@ -51,6 +51,41 @@ def kit_registry(runtime: Path):
     return result
 
 
+def bind_dx_shims(table, kit: Path):
+    """Resolve non-null device handlers over matching placeholders in the pinned kit."""
+    imports=(kit/'runtime/imports.cpp').read_text()
+    if not re.search(r'if \(it != registry\(\).end\(\) && it->second.fn && !s.fn\)\s+continue;\s+registry\(\)\[k\] = s;',imports):
+        raise ValueError('unknown null-shim precedence')
+    dx=kit/'dx'
+    startup=(dx/'dx.cpp').read_text().split('void dx_register_shims() {',1)[1].split('\n}',1)[0]
+    exports=Registry()
+    for unit,symbol in [('dinput','g_dinput_exports'),('waveout','shims')]:
+        source=(dx/(unit+'.cpp')).read_text()
+        register=source.split('void '+unit+'_register() {',1)[1].split('\n}',1)[0]
+        if (unit+'_register();' not in startup or
+                f'imports_register({symbol}, std::size({symbol}));' not in register):
+            raise ValueError('unexpected device registration '+unit)
+        body=source.split('const ImportShim '+symbol+'[] = {',1)[1].split('};',1)[0]
+        if unit=='waveout':
+            if '{"WINMM.dll", #name, n, fn}' not in source:
+                raise ValueError('unknown waveform macro')
+            rows=[('winmm.dll',*m) for m in re.findall(r'W\((waveOut\w+), (\d+), (\w+)\)',body)]
+        else:
+            rows=re.findall(r'\{"(DINPUT8?\.dll)", "(\w+)", (\d+), (\w+)\}',body)
+        if not rows:
+            raise ValueError('empty export table '+unit)
+        for dll,name,n,fn in rows:
+            exports.register(dll,name,Contract('stdcall',int(n),'../dx/'+unit+'.cpp::'+fn))
+    for key,entry in exports.items():
+        old=table.get(key)
+        if old is not None:
+            table.duplicates.add(key)
+            if (old.status!='stub' or old.words!=entry.words or old.convention!=entry.convention):
+                table[key]=Contract('unknown',None,'multiple definitions',status='conflict')
+                continue
+        table[key]=entry
+
+
 def shim_registry(sources):
     table = Registry()
     table.duplicates = set()

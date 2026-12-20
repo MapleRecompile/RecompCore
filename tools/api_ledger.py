@@ -38,7 +38,12 @@ def attach_contracts(rows,project,baseline):
         cwd=project/'tools/s8'))
     mapping['throw_exception']=['throw','Entry checks and dispatch choice only. No guest unwinding.']
     for row in rows:
-        if row['project']!='ReMaple' or row.get('duplicate') or row['status']=='conflict':
+        if row['project']!='ReMaple' or row['status']=='conflict':
+            continue
+        # bind_dx_shims checks the pinned non-null precedence and rejects
+        # inconsistent signatures before admitting any device handler.
+        device=row.get('implementation','').startswith('../dx/')
+        if row.get('duplicate') and not device:
             continue
         handlers=set()
         bindings=row.get('project_bindings',[])
@@ -55,7 +60,11 @@ def attach_contracts(rows,project,baseline):
                 handlers.add(binding['handler'])
         if len(handlers)==1:
             handler=handlers.pop()
-            if handler in mapping:
+            if (device and row['dll']=='winmm.dll' and 'waveout' in exercised and
+                    handler in ('open_wave','close_wave','prepare','unprepare','write_wave','reset_wave')):
+                row['isolated']='waveout::'+handler
+                row['scope']='PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.'
+            elif handler in mapping:
                 suite,scope=mapping[handler]
                 if suite in exercised:
                     row['isolated']=suite+'::'+handler

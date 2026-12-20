@@ -8,7 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw'.split()
+SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout'.split()
 
 
 def run(project,suite,verify=False):
@@ -20,7 +20,12 @@ def run(project,suite,verify=False):
         extractor=suite+'_sources.py'
         flags=[]
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',BINARYEN_CORES='1')
-    if suite=='throw':
+    if suite=='waveout':
+        src=Path(__file__).resolve().parents[1]/'tests/waveout.cpp'
+        kit=project/'tools/vendor/recomp-kit'
+        files={Path(name).name:(kit/name).read_bytes() for name in (
+            'dx/waveout.cpp','runtime/imports.h','runtime/guest.h','runtime/x86.h','dx/host_api.h')}
+    elif suite=='throw':
         source=(project/'tools/vendor/recomp-kit/runtime/msvc_eh.cpp').read_bytes()
         files={'throw-'+name+'.inc':source[source.index(begin):source.index(end)]
                for name,begin,end in [('entry',b'void throw_exception(',b'void pass('),
@@ -38,8 +43,9 @@ def run(project,suite,verify=False):
     with TemporaryDirectory(prefix='core-abi-') as tmp:
         folder=Path(tmp)
         (folder/"tools/bin/s8/semantics").mkdir(parents=True)
-        for name,data in files.items():
-            (folder/name).write_bytes(data)
+        if suite!='waveout':
+            for name,data in files.items():
+                (folder/name).write_bytes(data)
         options=['-std=c++20','-UNDEBUG','-iquote',folder,'-iquote',tools]
         for base in ['backends','tools/bin/s3/gen','tools/vendor/recomp-kit/runtime',
                      'tools/vendor/recomp-kit','runtime','platforms/wasm']:

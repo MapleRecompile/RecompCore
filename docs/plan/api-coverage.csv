@@ -51,7 +51,7 @@ ReBF2,zlib122.dll,9,0,3,0,76,9,0,0,0,0,0
 ReBF2,TOTAL,1066,5,434,156,403945500,520,0,4,0,0,0
 ReMaple,advapi32.dll,20,0,5,1,40,10,0,8,0,4,0
 ReMaple,d3d8.dll,1,0,0,0,0,0,0,0,0,0,0
-ReMaple,dinput8.dll,1,0,0,0,0,1,1,0,0,0,0
+ReMaple,dinput8.dll,1,0,0,0,0,1,0,0,0,0,0
 ReMaple,gdi32.dll,7,0,0,0,0,11,1,16,0,6,0
 ReMaple,icmp.dll,3,0,0,0,0,0,0,0,0,0,0
 ReMaple,ijl15.dll,4,0,0,0,0,0,0,0,0,0,0
@@ -77,7 +77,7 @@ ReMaple,shlwapi.dll,10,0,2,0,2,0,0,0,0,2,0
 ReMaple,user32.dll,40,0,14,9,20,54,1,82,0,28,0
 ReMaple,version.dll,3,0,3,0,3,3,0,0,0,0,0
 ReMaple,wininet.dll,24,0,0,0,0,0,0,0,0,0,0
-ReMaple,winmm.dll,43,0,1,0,30,40,17,1,0,4,1
+ReMaple,winmm.dll,43,0,1,0,30,40,11,1,0,4,1
 ReMaple,ws2_32.dll,39,0,12,2,44,28,0,27,0,18,0
 ReMaple,zlz.dll,3,0,0,0,0,0,0,0,0,0,0
-ReMaple,TOTAL,549,0,136,22,36315,351,29,271,4,179,1
+ReMaple,TOTAL,549,0,136,22,36315,351,22,271,4,179,1

@@ -82,8 +82,15 @@ def enrich(rows, bf, maple):
     from dataclasses import asdict
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from recompcore.registry import kit_registry, bf_contracts, startup_contracts, annotate, annotate_declaration
+    from recompcore.registry import bind_dx_shims, kit_registry, bf_contracts, startup_contracts, annotate, annotate_declaration
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
+    for file in ('runtime/imports.cpp','dx/dx.cpp','dx/dinput.cpp','dx/waveout.cpp'):
+        if ((root/'vendor/recomp-kit'/file).read_bytes()!=
+                (maple/'tools/vendor/recomp-kit'/file).read_bytes()):
+            raise ValueError('device registry source differs '+file)
+    if 'dx_register_shims();' not in (maple/'runtime/startup.cpp').read_text():
+        raise ValueError('missing ReMaple device registration')
+    bind_dx_shims(kit,root/'vendor/recomp-kit')
     overrides = maple_bindings(maple)
     shared = startup_contracts()
     game = bf_contracts()

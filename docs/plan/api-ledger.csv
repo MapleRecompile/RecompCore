@@ -1247,7 +1247,7 @@ ReMaple,advapi32.dll,SetEntriesInAclW,nmcogame.dll|nmconew.dll,,,,unverified,,,,
 ReMaple,advapi32.dll,SetSecurityDescriptorDacl,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,4,32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/4
 ReMaple,advapi32.dll,SetSecurityDescriptorSacl,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,4,32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/4
 ReMaple,d3d8.dll,Direct3DCreate8,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,dinput8.dll,DirectInput8Create,MapleStory.exe,,,,missing,null-shim,misc.cpp::nullptr,stdcall,5,32|32|32|32|32,HRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/5
+ReMaple,dinput8.dll,DirectInput8Create,MapleStory.exe,,,,partial,isolated factory::DirectInput8Create,../dx/dinput.cpp::DirectInput8Create,stdcall,5,32|32|32|32|32,HRESULT,unknown,,guest,unknown,True,"Reject aggregation, promote version to 8, view failure.",,,MinGW i686 stdcall/5
 ReMaple,gdi32.dll,BitBlt,MapleStory.exe,,,,unverified,,,stdcall,9,32|32|32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/9
 ReMaple,gdi32.dll,CreateCompatibleDC,Canvas.dll|MapleStory.exe,,chrome-offline=2,,partial,isolated gdi::g_CreateCompatibleDC,gdi32.cpp::g_CreateCompatibleDC,stdcall,1,32,HDC,unknown,,guest,unknown,False,Allocate a memory DC with default objects.,,,MinGW i686 stdcall/1
 ReMaple,gdi32.dll,CreateDIBSection,MapleStory.exe,,chrome-offline=2,,unverified,,,stdcall,6,32|32|32|32|32|32,HBITMAP,,,,,,,,,MinGW i686 stdcall/6
@@ -1853,14 +1853,14 @@ ReMaple,winmm.dll,waveInPrepareHeader,mss32.dll,,,,missing,null-shim,misc.cpp::n
 ReMaple,winmm.dll,waveInReset,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,1,32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/1
 ReMaple,winmm.dll,waveInStart,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,1,32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/1
 ReMaple,winmm.dll,waveInUnprepareHeader,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/3
-ReMaple,winmm.dll,waveOutClose,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,1,32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/1
+ReMaple,winmm.dll,waveOutClose,mss32.dll,,,,partial,isolated waveout::close_wave,../dx/waveout.cpp::close_wave,stdcall,1,32,MMRESULT,unknown,,guest,unknown,True,"PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.",,,MinGW i686 stdcall/1
 ReMaple,winmm.dll,waveOutGetDevCapsA,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/3
 ReMaple,winmm.dll,waveOutGetID,mss32.dll,,,,unverified,,,stdcall,2,32|32,MMRESULT,nonzero,,guest,audio,,,,,MinGW i686 stdcall/2
-ReMaple,winmm.dll,waveOutOpen,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,6,32|32|32|32|32|32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/6
-ReMaple,winmm.dll,waveOutPrepareHeader,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/3
-ReMaple,winmm.dll,waveOutReset,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,1,32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/1
-ReMaple,winmm.dll,waveOutUnprepareHeader,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/3
-ReMaple,winmm.dll,waveOutWrite,mss32.dll,,,,missing,null-shim,misc.cpp::nullptr,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/3
+ReMaple,winmm.dll,waveOutOpen,mss32.dll,,,,partial,isolated waveout::open_wave,../dx/waveout.cpp::open_wave,stdcall,6,32|32|32|32|32|32,MMRESULT,unknown,,guest,unknown,True,"PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.",,,MinGW i686 stdcall/6
+ReMaple,winmm.dll,waveOutPrepareHeader,mss32.dll,,,,partial,isolated waveout::prepare,../dx/waveout.cpp::prepare,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,True,"PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.",,,MinGW i686 stdcall/3
+ReMaple,winmm.dll,waveOutReset,mss32.dll,,,,partial,isolated waveout::reset_wave,../dx/waveout.cpp::reset_wave,stdcall,1,32,MMRESULT,unknown,,guest,unknown,True,"PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.",,,MinGW i686 stdcall/1
+ReMaple,winmm.dll,waveOutUnprepareHeader,mss32.dll,,,,partial,isolated waveout::unprepare,../dx/waveout.cpp::unprepare,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,True,"PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.",,,MinGW i686 stdcall/3
+ReMaple,winmm.dll,waveOutWrite,mss32.dll,,,,partial,isolated waveout::write_wave,../dx/waveout.cpp::write_wave,stdcall,3,32|32|32,MMRESULT,unknown,,guest,unknown,True,"PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.",,,MinGW i686 stdcall/3
 ReMaple,ws2_32.dll,#115,,chrome-offline=1,,,partial,isolated network::startup,backends/network/winsock.cpp::startup|misc.cpp::w_WSAStartup,stdcall,2,,unknown,unknown,,guest,unknown,False,"WSADATA bounds, version negotiation, strings and reference increments.",,,
 ReMaple,ws2_32.dll,WSAAsyncSelect,,chrome-offline=3,chrome-offline=2,,partial,isolated network::async_select,backends/network/winsock.cpp::async_select,stdcall,4,32|32|32|32,int,SOCKET_ERROR,False,guest,network,,"Window and mask checks, read rearm, write readiness, connect and close events.",,,MinGW i686 stdcall/4
 ReMaple,ws2_32.dll,WSACleanup,MapleStory.exe|nmcogame.dll|nmconew.dll,chrome-offline=1,chrome-offline=2,,partial,isolated network::cleanup,backends/network/winsock.cpp::cleanup|misc.cpp::w_WSACleanup,stdcall,0,,int,SOCKET_ERROR,,guest,network,False,"Last reference clears sockets, extra cleanup fails.",,,MinGW i686 stdcall/0
