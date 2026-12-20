@@ -698,6 +698,65 @@ def attach_internet(rows,evidence):
         raise ValueError('missing WinINet bindings '+str(sorted(expected)))
 
 
+POLICY_SCOPE={
+    'icmp.dll':{
+        'IcmpCreateFile':('echo_create',0,'Two distinct guest echo handles. No socket created.'),
+        'IcmpCloseHandle':('echo_close',1,'Independent lifetime, stale handle and repeated close.'),
+        'IcmpSendEcho':('echo_send',8,'Guest loopback only. Overlap, empty payload, capacity, stale handle and nonlocal rejection.')},
+    'iphlpapi.dll':{
+        'GetBestInterface':('best_interface',2,'Guest loopback index 1, other routes unreachable, invalid output.')},
+    'advapi32.dll':{
+        'AllocateAndInitializeSid':('allocate_sid',11,'Guest SID authority, two subauthorities, excessive count and allocation failure.'),
+        'FreeSid':('free_sid',1,'Owned guest SID and stale pointer after release.'),
+        'InitializeSecurityDescriptor':('init_descriptor',2,'Absolute revision 1 descriptor, output guard and invalid revision.'),
+        'SetSecurityDescriptorDacl':('set_dacl',4,'Set and clear a new guest DACL, reject invalid descriptor.'),
+        'SetSecurityDescriptorSacl':('set_sacl',4,'Null, absent and explicit SACL, defaulted control, malformed ACE.'),
+        'GetSecurityDescriptorSacl':('get_sacl',4,'Read present, defaulted and pointer fields. Invalid output and absent SACL.'),
+        'SetEntriesInAclW':('entries',4,'New ACL only, explicit SID trustees, deny before allow and separate audit entries.'),
+        'LookupPrivilegeValueA':('lookup',3,'Guest LUID only. Local name, unknown name and truncated result.'),
+        'AdjustTokenPrivileges':('adjust',6,'No adjustable guest token. Fixed invalid handle, output unchanged.')},
+    'kernel32.dll':{
+        **{kind+'32'+step:(kind.lower()+'_entry',2,'Failure only. Denied snapshot, invalid handle and short entry. No host enumeration.')
+           for kind in ('Thread','Process') for step in ('First','Next')},
+        'CreateProcessW':('create_wide',10,'Failure only. No guest child. Structure checks and bounded result clearing.'),
+        'WinExec':('execute',2,'Failure only. Missing command or denied launch.'),
+        'EnumSystemLocalesA':('locales',2,'Two guest locales, simulated callback stop and continuation, invalid flags.'),
+        'FormatMessageW':('message_w',7,'English access denied, caller and allocated buffers. Unknown message and short output.')},
+}
+
+
+def attach_policy(rows,evidence):
+    if not evidence.get('policy') or not evidence.get('registration'):
+        raise ValueError('missing guest policy evidence')
+    expected={(dll,api):entry for dll,items in POLICY_SCOPE.items() for api,entry in items.items()}
+    expected['kernel32.dll','FormatMessageA']=('format_message',7,'Failure only. STG_E_FILENOTFOUND without insertion arguments and unsupported request.')
+    for row in rows:
+        key=row['dll'],row['api']
+        if row['project']!='ReMaple' or key not in expected:
+            continue
+        name,width,scope=expected.pop(key)
+        ansi=name=='format_message'
+        handler=name if ansi else 'guest_policy::'+name
+        source='runtime/guest-dialog.cpp' if ansi else 'runtime/startup.cpp'
+        bindings=row.get('project_bindings',[])
+        if (len(bindings)!=1 or bindings[0].get('source')!=source
+                or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=str(width)
+                or row.get('status') in ('stub','conflict') or row.get('duplicate') or row.get('opt_in')
+                or row.get('calls') or row.get('isolated') or row.get('abi_only')
+                or row.get('convention')!='stdcall' or row.get('words')!=width
+                or row.get('argument_bits')!=[32]*width or not row.get('returns')):
+            raise ValueError('invalid policy binding '+row['api'])
+        if ansi:
+            row.update(isolated='registration::format_message',scope=scope)
+        else:
+            row['abi_only' if name=='adjust' else 'isolated']='policy::'+handler
+            row.update(scope=scope,process_location='runtime/guest_policy.hpp::'+handler)
+            if name=='adjust':
+                row.update(error='FALSE',blocking=False,browser='none',thread='guest')
+    if expected:
+        raise ValueError('missing guest policies '+str(sorted(expected)))
+
+
 def attach_process_contracts(rows):
     expected={('user32.dll' if api.startswith('MessageBox') else 'kernel32.dll',api):entry
               for api,entry in PROCESS_BINDINGS.items()}
@@ -978,6 +1037,7 @@ def attach_contracts(rows,project,baseline,fixture):
     attach_crt_aliases(rows,project/'tools/vendor/recomp-kit/runtime',
                        ROOT/'vendor/recomp-kit/runtime',exercised)
     attach_internet(rows,exercised)
+    attach_policy(rows,exercised)
     attach_process_contracts(rows)
     attach_readonly_contracts(rows)
     attach_legacy_files(rows)
@@ -1845,7 +1905,7 @@ _CALLBACKS={
         'msacm32.dll':{'acmDriverAddA':'driver procedure','acmDriverEnum':'driver enumerator',
                        'acmFormatEnumA':'format enumerator'},
         'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
-                        'LoadLibraryExA':'DLL entry','LoadLibraryExW':'DLL entry',
+                        'LoadLibraryExA':'DLL entry','LoadLibraryExW':'DLL entry','EnumSystemLocalesA':'locale enumerator',
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
         'msvcr71.dll':{'qsort':'comparator'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},

@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='internet contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
+SUITES='policy internet contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
 
 
 def environment_bodies(project,env):
@@ -136,18 +136,20 @@ def run(project,suite,verify=False):
         extractor=suite+'_sources.py'
         flags=[]
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',BINARYEN_CORES='1')
-    if suite=='internet':
+    if suite in ('internet','policy'):
         core=Path(__file__).resolve().parents[1]
-        src=core/'tests/internet_guest.cpp'
-        header=(core/'runtime/offline_internet.hpp').read_bytes()
+        src=core/'tests'/(suite+'_guest.cpp')
+        name='guest_policy.hpp' if suite=='policy' else 'offline_internet.hpp'
+        header=(core/'runtime'/name).read_bytes()
         startup=(project/'runtime/startup.cpp').read_text()
-        if header!=(project/'runtime/offline_internet.hpp').read_bytes() or startup.count('#include "offline_internet.hpp"')!=1:
-            raise ValueError('different WinINet adapter')
-        start=startup.index('if (continue_startup) {\n        offline_internet::reset();\n        const ImportShim offline_web[]')
+        if header!=(project/'runtime'/name).read_bytes() or startup.count(f'#include "{name}"')!=1:
+            raise ValueError('different guest adapter '+name)
+        marker='guest_policy::echo.reset();\n        const ImportShim guest_policies[]' if suite=='policy' else 'offline_internet::reset();\n        const ImportShim offline_web[]'
+        start=startup.index('if (continue_startup) {\n        '+marker)
         table=startup[start:startup.index('\n    }',start)+6]
         gate=startup.index('static constexpr const char *legacy_crt')
         policy=startup[gate:startup.index('\n}',startup.index('static bool allowed(',gate))+2]
-        files={'offline_internet.hpp':header,'internet-table.inc':table.encode(),'internet-policy.inc':policy.encode()}
+        files={name:header,'guest-table.inc':table.encode(),'guest-policy.inc':policy.encode()}
     elif suite=='ole':
         core=Path(__file__).resolve().parents[1]
         src=core/'tests/ole_guest.cpp'
@@ -325,7 +327,7 @@ def run(project,suite,verify=False):
         if suite=='waveout':
             options.extend(['-I',kit/'dx'])
         options.append(src)
-        if suite in ('compat','io','nls','resources','ole','internet'):
+        if suite in ('compat','io','nls','resources','ole','internet','policy'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])
         if suite=='sound':
             options.extend([project/'tools/bin/s7/build/generated/s7_mixer.cpp',
