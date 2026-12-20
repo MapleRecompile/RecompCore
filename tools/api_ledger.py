@@ -1165,6 +1165,10 @@ CRT_SCOPE={
     '_c_exit':'Return without running registrations. No separate CRT termination tables.',
     'exit':'Actual execution loop exit code. VC71 invokes a registered guest import, MSVCRT leaves VC71 registrations alone.',
     '_exit':'Immediate execution loop exit with code 97 and callbacks untouched.',
+    '_assert':'Bounded assertion, filename and line trace, exit code 3, no modal UI.',
+    '_amsg_exit':'Diagnostic number, immediate code 255, registered cleanup skipped.',
+    '_purecall':'Headless R6025 path, code 255. No installed pure-call handler.',
+    '?terminate@@YAXXZ':'Headless abort path with no custom termination handler. Code 3, no onexit calls.',
     'abort':'Headless immediate exit code 3, callbacks untouched. No signal handler or report UI.',
     '_wtoi':'Signed prefix and nonnumeric wide string.',
     'fopen':'Writable binary update stream used for read, write and seek.',
@@ -1749,7 +1753,7 @@ _CALLBACKS={
         'dsound.dll':{'#2':'device enumerator'},
         'idirectinput8a':{'EnumDevices':'device enumerator'},
         'kernel32.dll':dict.fromkeys(('LoadLibraryA','LoadLibraryExA','FreeLibrary'),'DLL entry'),
-        'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_cexit':'onexit handlers'},
+        'msvcr71.dll':{'qsort':'comparator','_callnewh':'new handler','exit':'onexit handlers','_cexit':'onexit handlers'},
         'msvcrt.dll':{'qsort':'comparator'},
         'user32.dll':{'DispatchMessageA':'window procedure'},
     },
@@ -1958,6 +1962,8 @@ if __name__=='__main__':
     attach_guest_calls(rows,guest_report,bf_tables,fixture)
     from tools.legacy_crt import annotate as annotate_legacy_crt
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
+    from tools.crt_objects import attach as attach_crt_objects
+    attach_crt_objects(rows,fixture['crt_objects'],fixture['wasm'])
     from tools.crt_data import attach as attach_crt_data
     attach_crt_data(rows,fixture['crt_data'])
     from tools.maple_stacks import attach as attach_maple_stacks, fingerprints, return_matrix

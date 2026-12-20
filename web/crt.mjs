@@ -485,3 +485,64 @@ export function coreCrtExit(callbacks,invoke,handles,flush,done){
     }
     advance()
 }
+
+// VC71 x86 exception: vptr, ANSI message, ownership flag. The guest sees
+// callable slots rather than host pointers. No RTTI or native unwinder.
+export function coreCrtExceptions(guest,base,get,put,alloc,release,whatPC,deletePC){
+    const fallback=base+32,handler=base+64
+    function valid(p,n){
+        if(!p||p>guest.length-n)throw Error('invalid CRT object')
+        return p
+    }
+    function initialize(){
+        valid(base,68)
+        guest.fill(0,base,base+68)
+        for(let i=0;i<3;i++){
+            put(base+8*i,deletePC+16*i)
+            if(i!==2)put(base+8*i+4,whatPC)
+        }
+        guest.set(new TextEncoder().encode('Unknown exception\0'),fallback)
+    }
+    function construct(self,kind,message,owned){
+        valid(self,12)
+        if(owned && message){
+            const end=guest.indexOf(0,valid(message,1))
+            if(end<0)throw Error('unterminated CRT message')
+            const dest=alloc(end-message+1)
+            if(dest)guest.copyWithin(dest,message,end+1)
+            message=dest
+        }
+        put(self,base+8*kind)
+        put(self+4,message)
+        put(self+8,owned)
+        return self
+    }
+    function copy(self,kind,src){
+        valid(src,12)
+        return construct(self,kind,get(src+4),get(src+8))
+    }
+    function destroy(self,kind){
+        valid(self,kind===2?8:12)
+        const p=get(self+4)
+        if(p && (kind===2||get(self+8)))release(p)
+        put(self,kind===2?base+16:base)
+    }
+    function deleting(self,kind,flags){
+        if(flags&2){
+            if(kind===2)throw Error('unsupported type_info array')
+            const start=valid(self-4,4),length=get(start)
+            valid(self,12*length)
+            for(let i=length;i>0;i--)destroy(self+12*(i-1),kind)
+            if(flags&1)release(start)
+            return start
+        }
+        destroy(self,kind)
+        if(flags&1)release(self)
+        return self
+    }
+    return {initialize,construct,copy,destroy,deleting,
+        indirect(self,ref){return construct(self,0,get(valid(ref,4)),1)},
+        what(self){return get(valid(self,12)+4)||fallback},
+        exchange(fn){const previous=get(handler);put(handler,fn);return previous},
+        current(){return get(handler)}}
+}

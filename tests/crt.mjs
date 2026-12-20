@@ -295,3 +295,37 @@ import {coreCrtThreads,coreCrtExit} from '../web/crt.mjs'
     assert.deepEqual(events,[22,33,11,7,'exit'])
     assert.equal(callbacks.length,0)
 }
+
+import {coreCrtExceptions} from '../web/crt.mjs'
+{
+    const guest=new Uint8Array(512),view=new DataView(guest.buffer)
+    const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v,true)
+    const released=[]
+    let next=256
+    const ops=coreCrtExceptions(guest,16,get,put,()=>next,p=>released.push(p),1000,1024)
+    ops.initialize()
+    guest.set([65,66,0],120)
+    put(96,120)
+    assert.equal(ops.indirect(128,96),128)
+    assert.equal(get(get(128)+4),1000)
+    assert.equal(ops.what(128),256)
+    next=0
+    ops.copy(144,1,128)
+    assert.equal(ops.what(144),48)
+    assert.equal(ops.deleting(144,1,0),144)
+    assert.deepEqual(released,[])
+    ops.destroy(128,0)
+    assert.deepEqual(released,[256])
+    put(156,2)
+    ops.construct(160,0,0,0)
+    ops.construct(172,0,0,0)
+    for(const [p,v] of [[164,208],[168,1],[176,212],[180,1]])put(p,v)
+    assert.equal(ops.deleting(160,0,2),156)
+    assert.deepEqual(released,[256,212,208])
+    put(156,0xffffffff)
+    assert.throws(()=>ops.deleting(160,0,3),/invalid CRT object/)
+    assert.throws(()=>ops.copy(136,0,504),/invalid CRT object/)
+    assert.throws(()=>ops.what(0),/invalid CRT object/)
+    guest[511]=42
+    assert.throws(()=>ops.construct(160,1,511,1),/unterminated/)
+}

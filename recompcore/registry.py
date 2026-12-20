@@ -588,6 +588,11 @@ def bf_contracts():
         add('msvcr71.dll',api,'cdecl',n,result,failure,
             browser='filesystem' if api in ('exit','_cexit') else 'none',blocking=wait)
     add('msvcrt.dll','exit','cdecl',1,'void','process exit','filesystem',True)
+    add('msvcr71.dll','_assert','cdecl',3,'void','process exit')
+    add('msvcr71.dll','_amsg_exit','cdecl',1,'void','process exit')
+    for dll in ('msvcr71.dll','msvcrt.dll'):
+        add(dll,'?terminate@@YAXXZ','cdecl',0,'void','process exit')
+        add(dll,'_purecall','cdecl',0,'int','process exit')
 
     for api,words,result in [('FindResourceA',3,'HRSRC'),('FindResourceW',3,'HRSRC'),
                              ('LoadResource',2,'HGLOBAL'),('LockResource',1,'LPVOID'),

@@ -261,6 +261,7 @@
   "crt": {
     "counts": {
       "msvcr71.dll!??_V@YAXPAX@Z": 2,
+      "msvcr71.dll!?terminate@@YAXXZ": 1,
       "msvcr71.dll!_CIfmod": 5,
       "msvcr71.dll!_Getdays": 2,
       "msvcr71.dll!_Getmonths": 1,
@@ -283,6 +284,8 @@
       "msvcr71.dll!__pctype_func": 2,
       "msvcr71.dll!__set_app_type": 1,
       "msvcr71.dll!_aligned_malloc": 8,
+      "msvcr71.dll!_amsg_exit": 1,
+      "msvcr71.dll!_assert": 1,
       "msvcr71.dll!_atoi64": 8,
       "msvcr71.dll!_beginthread": 4,
       "msvcr71.dll!_beginthreadex": 6,
@@ -309,6 +312,7 @@
       "msvcr71.dll!_lseeki64": 6,
       "msvcr71.dll!_mkdir": 3,
       "msvcr71.dll!_onexit": 3,
+      "msvcr71.dll!_purecall": 1,
       "msvcr71.dll!_snprintf": 3,
       "msvcr71.dll!_splitpath": 1,
       "msvcr71.dll!_stat": 2,
@@ -423,6 +427,7 @@
       "msvcr71.dll!wcscmp": 2,
       "msvcr71.dll!wcslen": 2,
       "msvcr71.dll!wcstombs": 4,
+      "msvcrt.dll!?terminate@@YAXXZ": 1,
       "msvcrt.dll!_CIasin": 2,
       "msvcrt.dll!_CIcosh": 2,
       "msvcrt.dll!_CIexp": 2,
@@ -434,6 +439,7 @@
       "msvcrt.dll!_fpclass": 10,
       "msvcrt.dll!_initterm": 1,
       "msvcrt.dll!_isnan": 9,
+      "msvcrt.dll!_purecall": 1,
       "msvcrt.dll!_setjmp3": 4,
       "msvcrt.dll!_strdate": 2,
       "msvcrt.dll!_strdup": 1,
@@ -472,10 +478,11 @@
       "msvcrt.dll!wcslen": 2,
       "msvcrt.dll!wcstombs": 4
     },
-    "trace": "a3fed10b39009cc340e989797dde6ed2ed58e0e37ea10b45365415a423655cb9",
+    "trace": "9a85b83f4e5eeefe1cf0869be3f6658de0aad034fa6dd9009c502ad48c0e7867",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "msvcr71.dll!??_V@YAXPAX@Z": 1,
+      "msvcr71.dll!?terminate@@YAXXZ": 0,
       "msvcr71.dll!_CIfmod": 0,
       "msvcr71.dll!_Getdays": 0,
       "msvcr71.dll!_Getmonths": 0,
@@ -498,6 +505,8 @@
       "msvcr71.dll!__pctype_func": 0,
       "msvcr71.dll!__set_app_type": 1,
       "msvcr71.dll!_aligned_malloc": 2,
+      "msvcr71.dll!_amsg_exit": 1,
+      "msvcr71.dll!_assert": 3,
       "msvcr71.dll!_atoi64": 1,
       "msvcr71.dll!_beginthread": 3,
       "msvcr71.dll!_beginthreadex": 6,
@@ -524,6 +533,7 @@
       "msvcr71.dll!_lseeki64": 4,
       "msvcr71.dll!_mkdir": 1,
       "msvcr71.dll!_onexit": 1,
+      "msvcr71.dll!_purecall": 0,
       "msvcr71.dll!_snprintf": 4,
       "msvcr71.dll!_splitpath": 5,
       "msvcr71.dll!_stat": 2,
@@ -638,6 +648,7 @@
       "msvcr71.dll!wcscmp": 2,
       "msvcr71.dll!wcslen": 1,
       "msvcr71.dll!wcstombs": 3,
+      "msvcrt.dll!?terminate@@YAXXZ": 0,
       "msvcrt.dll!_CIasin": 0,
       "msvcrt.dll!_CIcosh": 0,
       "msvcrt.dll!_CIexp": 0,
@@ -649,6 +660,7 @@
       "msvcrt.dll!_fpclass": 2,
       "msvcrt.dll!_initterm": 2,
       "msvcrt.dll!_isnan": 2,
+      "msvcrt.dll!_purecall": 0,
       "msvcrt.dll!_setjmp3": 2,
       "msvcrt.dll!_strdate": 1,
       "msvcrt.dll!_strdup": 1,
@@ -766,6 +778,67 @@
       "__p__commode": 0,
       "__set_app_type": 1
     }
+  },
+  "crt_objects": {
+    "methods": {
+      "??0bad_cast@@QAE@ABV0@@Z": {
+        "cc": "thiscall",
+        "count": 1,
+        "words": 1
+      },
+      "??0bad_cast@@QAE@PBD@Z": {
+        "cc": "thiscall",
+        "count": 4,
+        "words": 1
+      },
+      "??0exception@@QAE@ABQBD@Z": {
+        "cc": "thiscall",
+        "count": 4,
+        "words": 1
+      },
+      "??0exception@@QAE@ABV0@@Z": {
+        "cc": "thiscall",
+        "count": 2,
+        "words": 1
+      },
+      "??0exception@@QAE@XZ": {
+        "cc": "thiscall",
+        "count": 1,
+        "words": 0
+      },
+      "??1bad_cast@@UAE@XZ": {
+        "cc": "thiscall",
+        "count": 2,
+        "words": 0
+      },
+      "??1exception@@UAE@XZ": {
+        "cc": "thiscall",
+        "count": 4,
+        "words": 0
+      },
+      "??1type_info@@UAE@XZ": {
+        "cc": "thiscall",
+        "count": 2,
+        "words": 0
+      },
+      "?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z": {
+        "cc": "cdecl",
+        "count": 2,
+        "words": 1
+      },
+      "?what@exception@@UBEPBDXZ": {
+        "cc": "thiscall",
+        "count": 5,
+        "words": 0
+      },
+      "_callnewh": {
+        "cc": "cdecl",
+        "count": 5,
+        "words": 1
+      }
+    },
+    "trace": "b82a6e21988801b2531847670f5191dd0268f89a503162b21ae3ecc9b91438fe",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "import_kinds": {
     "bf2voipserver.dll": {
