@@ -1,0 +1,57 @@
+{
+  "code": "2b8fc533a1e4839f63384a95f42cd8f29339cd02dec1a0d526271ce28e0f216e",
+  "images": {
+    "Canvas.dll": "ec1d0bb0eb33c100d7a851147d4ee8b2d4fb011eabe2fcf43a8c9ab1f5cebef5",
+    "Gr2D_DX8.dll": "c492a6fd7ffa82b19708fdeea0e812d30efe35b804fb4493283ffee3cd54bfe6",
+    "NameSpace.dll": "a42b4d18b4d06ba0fedf8eaf7e70cabb16375d966ffa4cc290e208f2c9ec1285",
+    "PCOM.dll": "2288329470d1869688dec95382a54c4db96f15eb284f233c73e1e4ec89d7e592",
+    "ResMan.dll": "9b7528fe849655f610d6ac3c801b21e3f26ed4eb5a12f32ea8151b2f1b24793f",
+    "Shape2D.dll": "e721422036f4c78b7ee8e41d1241842bc0536045e2a0a3dad8521f5d3dd7266f",
+    "Sound_DX8.dll": "b07302690c1e8e4c0eb1b49d0d27fae80b42b2436789f41c8ef8aa2519f510b2"
+  },
+  "results": {
+    "Canvas.dll": {
+      "classes": 2,
+      "comparisons": 16,
+      "instructions": 886,
+      "queries": 4
+    },
+    "Gr2D_DX8.dll": {
+      "classes": 1,
+      "comparisons": 6,
+      "instructions": 355,
+      "queries": 2
+    },
+    "NameSpace.dll": {
+      "classes": 4,
+      "comparisons": 48,
+      "instructions": 1471,
+      "queries": 8
+    },
+    "PCOM.dll": {
+      "classes": 3,
+      "comparisons": 30,
+      "instructions": 1561,
+      "queries": 6
+    },
+    "ResMan.dll": {
+      "classes": 1,
+      "comparisons": 6,
+      "instructions": 454,
+      "queries": 2
+    },
+    "Shape2D.dll": {
+      "classes": 3,
+      "comparisons": 30,
+      "instructions": 1083,
+      "queries": 6
+    },
+    "Sound_DX8.dll": {
+      "classes": 1,
+      "comparisons": 16,
+      "instructions": 741,
+      "queries": 4
+    }
+  },
+  "test": "3c0d3f985d45e245b0adff54b0a0cfb18aa8f30f224a1a40726688717dd2c2c0"
+}

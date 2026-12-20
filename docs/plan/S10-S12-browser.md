@@ -1873,3 +1873,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - SID 分配与释放、绝对安全描述符、空与缺席 SACL、显式 SID 新建 ACL、拒绝项排序、审计项及本地 LUID。未实现旧 ACL 合并或真实令牌。快照访问和子进程启动沿用拒绝策略，只验失败。枚举两个英文区域，模拟回调提前终止和继续。FormatMessageW 仅支持部分英文系统消息。
 - ICMP 仅模拟客户 IPv4 回环，核对 32 位响应布局、重叠缓冲、无负载、失效句柄和非回环拒绝。不使用宿主网络或查询宿主进程。
 - policy、registration、compat、internet、network 原生与 Wasm 测试、两套启动语法检查、223 项单测及双项目账本通过。ReMaple 剩 89 项未验证及 4 项可选 FLS 缺失，ReBF2 保持 `62b7bb0`，剩 32 项未验证。未跑浏览器和性能测试。回退到 Core `cb0b66b`、ReMaple `9e76143`。
+
+### S11.2、S11.5–6 WZ 类工厂和 PCOM
+
+- [导出测试基线](../baselines/maple-exports.json) 覆盖 7 个 DLL 的 DllCanUnloadNow 和 DllGetClassObject。原生和 Wasm 运行已翻译入口，逐条对照重定位后的指令字节，核对栈、寄存器和输出边界。覆盖 15 个类、32 次模拟 QueryInterface、未知类、空输出和三种模块锁计数。使用模拟工厂、时钟和预设模块状态，未验证完整初始化。
+- 从调用方核对 4 个 PCOM 入口的参数数目和 cdecl 清栈。PcRootNameSpace 验证设置、重复设置、读取、清空和引用计数。PcCreateObject、PcSerializeObject、PcSerializeString 仅验证失败路径。
+- 226 项单测和双项目账本通过。ReMaple 新增 18 项部分验证，累计 699 项，剩 71 项未验证、4 项可选 FLS 缺失。ReBF2 保持 1192 项部分验证、32 项未验证。未跑浏览器和性能测试。回退到 Core `1cc3cac`，项目保持 ReMaple `54d892c`、ReBF2 `62b7bb0`。

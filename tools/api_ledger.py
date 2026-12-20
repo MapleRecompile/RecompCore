@@ -14,6 +14,7 @@ from tools.api_matrix import bf_imports, maple_imports, inventory, enrich
 from tools.api_summary import report
 from tools.scene_calls import events
 from recompcore.registry import BF_MATH_CALLBACKS
+from tools.maple_exports import MODULES as MAPLE_COM_DLLS
 
 
 def check_audio(project):
@@ -1899,6 +1900,8 @@ _CALLBACKS={
         'user32.dll':{'DispatchMessageA':'window procedure'},
     },
     'ReMaple':{
+        **{dll:{'DllGetClassObject':'class factory QueryInterface'} for dll in MAPLE_COM_DLLS if dll!='pcom.dll'},
+        'pcom.dll':{'DllGetClassObject':'class factory QueryInterface','PcRootNameSpace':'root reference counting'},
         'ole32.dll':{'OleRun':'IRunnableObject'},
         'winmm.dll':{'midiOutLongMsg':'MOM_DONE'},
         'dsound.dll':{'DirectSoundEnumerateA':'output device enumerator'},
@@ -2106,6 +2109,11 @@ if __name__=='__main__':
                            'ReMaple':maple_exports(args.maple)})
     from tools.guest_stack import annotate as annotate_guest_stack, collect
     annotate_guest_stack(rows,collect(args.bf,args.maple))
+    from tools.maple_exports import run as run_exports,attach as attach_exports
+    evidence=run_exports(args.maple.resolve())
+    if evidence!=json.loads((baseline/'maple-exports.json').read_text()):
+        raise ValueError('changed translated Maple exports')
+    attach_exports(rows,evidence)
     annotate_data(rows,fixture['import_kinds'])
     from tools.haptic import attach_devices
     attach_devices(rows,fixture['haptic_devices'],fixture['wasm'])
