@@ -58,6 +58,48 @@ def com_methods(ast,keys):
     return methods
 
 
+def crt_signatures(compile_text,keys):
+    """Check fixed C prototypes against the 32-bit legacy CRT headers."""
+    headers='#define _USE_32BIT_TIME_T 1\n'+''.join(
+        f'#include <{name}.h>\n' for name in
+        'stdio stdlib string math time wchar float ctype wctype io direct process locale signal'.split())
+    wanted={(dll,api) for dll,api in keys if dll in ('msvcrt.dll','msvcr71.dll')
+            and not api.startswith(('_CI','__'))}
+    names={api for _,api in wanted}
+    types={}
+    ast=compile_text(headers,'-Xclang','-ast-dump','-fsyntax-only')
+    for line in ast.splitlines():
+        if 'FunctionDecl ' not in line or ' implicit ' in line:
+            continue
+        match=re.search(r" (\w+) '([^'()]+)\(([^'()]*)\)(?: __attribute__\(\(cdecl\)\))?'",line)
+        if not match or match[1] not in names or not match[3] or '...' in match[3]:
+            continue
+        api=match[1]
+        params=[] if match[3]=='void' else match[3].split(', ')
+        signature=match[2].strip(),params
+        if types.setdefault(api,signature)!=signature:
+            raise ValueError('ambiguous CRT prototype '+api)
+    source=headers
+    for api,(result,params) in sorted(types.items()):
+        widths=['(sizeof('+param+')+3)/4*32' for param in params]
+        source+=f'#undef {api}\nextern {result} __cdecl check_{api}({", ".join(params) or "void"});\n'
+        source+=f'_Static_assert(__builtin_types_compatible_p(__typeof__(&check_{api}),'
+        source+=f'__typeof__(&{api})), "CRT signature mismatch");\n'
+        source+=f'unsigned slots_{api}[]={{'+','.join(['1',*widths])+'};\n'
+    ir=compile_text(source,'-S','-emit-llvm','-o','-')
+    rows={}
+    for dll,api in sorted(wanted):
+        if api not in types:
+            continue
+        result,params=types[api]
+        slots=re.search(r'^@slots_'+api+r' = .*$',ir,re.M)
+        widths=[int(n) for n in re.findall(r'i32 (\d+)',slots[0])][1:]
+        if len(widths)!=len(params) or any(n not in (32,64) for n in widths):
+            raise ValueError('unverified CRT widths '+api)
+        rows[dll+'!'+api]=[result,params,widths,'cdecl']
+    return rows
+
+
 def extract(include,keys):
     cmd=['clang','-target','i686-w64-windows-gnu','-isystem',str(include),'-x','c','-']
     def compile_text(source,*flags):
@@ -112,6 +154,7 @@ def extract(include,keys):
         if not decorated or len(widths)!=len(params) or sum(widths)!=int(decorated[1])*8:
             raise ValueError('unverified x86 COM method '+name)
         rows[owner.lower()+'!'+api]=[result,params,widths,index]
+    rows.update(crt_signatures(compile_text,keys))
     return rows
 
 

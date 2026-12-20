@@ -146,3 +146,17 @@ class Declarations(unittest.TestCase):
         for receiver,slot in [('IDirect3DSurface9 *',43),('IDirect3DDevice9 *',-1)]:
             with self.assertRaisesRegex(ValueError,'COM slot'):
                 annotate_declaration(clear,{'idirect3ddevice9!Clear':['HRESULT',[receiver],[32],slot]})
+
+    def test_crt_fixed_arguments(self):
+        from recompcore.registry import annotate_declaration
+        from pathlib import Path
+        import json
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/win32-x86.json').read_text())
+        row=dict(dll='msvcr71.dll',api='ldexp')
+        annotate_declaration(row,declarations)
+        self.assertEqual((row['convention'],row['words'],row['argument_bits']),('cdecl',3,[64,32]))
+        bad=dict(dll='msvcr71.dll',api='ldexp',convention='stdcall',words=3)
+        annotate_declaration(bad,declarations)
+        self.assertEqual(bad['status'],'conflict')
+        for api in ('_CIpow','_snprintf','sscanf'):
+            self.assertNotIn('msvcr71.dll!'+api,declarations)

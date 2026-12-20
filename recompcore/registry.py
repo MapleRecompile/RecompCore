@@ -132,16 +132,20 @@ def annotate_declaration(row, declarations):
     if not result or len(params)!=len(widths) or any(n not in (32,64) for n in widths):
         raise ValueError('invalid MinGW signature '+identity)
     words=sum(widths)//32
-    row['declaration']=f'MinGW i686 stdcall/{words}'
+    convention='stdcall'
+    if offset==['cdecl'] and row['dll'] in ('msvcrt.dll','msvcr71.dll'):
+        convention='cdecl'
+        offset=[]
+    row['declaration']=f'MinGW i686 {convention}/{words}'
     if offset:
         if (len(offset)!=1 or type(offset[0]) is not int or offset[0]<0 or not params
                 or params[0].lower()!=row['dll']+' *' or widths[0]!=32):
             raise ValueError('invalid COM slot or receiver '+identity)
         row['declaration']+=f' slot {offset[0]}'
-    if row.get('convention','unknown') not in ('unknown','stdcall') or row.get('words') not in (None,words):
+    if row.get('convention','unknown') not in ('unknown',convention) or row.get('words') not in (None,words):
         row['status']='conflict'
         return
-    row.update(convention='stdcall',words=words,argument_bits=widths)
+    row.update(convention=convention,words=words,argument_bits=widths)
     if row.get('returns','unknown')=='unknown':
         row['returns']=result
 

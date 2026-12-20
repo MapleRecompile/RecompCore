@@ -731,190 +731,190 @@ ReBF2,msvcr71.dll,__setusermatherr,BF2.exe,,,,unverified,,web/boot.mjs,,,,,,,,,,
 ReBF2,msvcr71.dll,__uncaught_exception,msvcp71.dll,node-startup=268|oman-cold=498685|oman-warm=498691,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_acmdln,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_adjust_fdiv,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_aligned_malloc,BF2.exe|SwiffPlayer.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_aligned_malloc,BF2.exe|SwiffPlayer.dll,,,,unverified,,,cdecl,2,32|32,void *,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_amsg_exit,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_assert,AIDLL.dll|RendDX9.dll|SwiffPlayer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_atoi64,BF2.exe|RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_beginthread,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_beginthreadex,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_c_exit,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_atoi64,BF2.exe|RendDX9.dll,,,,unverified,,,cdecl,1,32,long long,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_beginthread,dice_py.dll,,,,unverified,,,cdecl,3,32|32|32,uintptr_t,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,_beginthreadex,BF2.exe,,,,unverified,,,cdecl,6,32|32|32|32|32|32,uintptr_t,,,,,,,,,MinGW i686 cdecl/6
+ReBF2,msvcr71.dll,_c_exit,BF2.exe,,,,unverified,,,cdecl,0,,void,,,,,,,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_callnewh,Memory.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_cexit,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_chdir,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_chmod,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_controlfp,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned,none,False,guest,none,,,1,,
+ReBF2,msvcr71.dll,_cexit,BF2.exe,,,,unverified,,,cdecl,0,,void,,,,,,,,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,_chdir,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_chmod,BF2.exe,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_controlfp,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned,none,False,guest,none,,,1,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_daylight,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_endthread,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_errno,BF2Audio.dll|PCRegExp.dll|dice_py.dll|msvcp71.dll,node-startup=150|oman-cold=849086|oman-warm=850082,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,,,
+ReBF2,msvcr71.dll,_errno,BF2Audio.dll|PCRegExp.dll|dice_py.dll|msvcp71.dll,node-startup=150|oman-cold=849086|oman-warm=850082,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_except_handler3,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_exit,BF2.exe|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_fileno,dice_py.dll,oman-cold=17|oman-warm=17,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_finite,AIDLL.dll|BF2.exe|BF2Audio.dll,oman-cold=24872|oman-warm=27635,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_fileno,dice_py.dll,oman-cold=17|oman-warm=17,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_finite,AIDLL.dll|BF2.exe|BF2Audio.dll,oman-cold=24872|oman-warm=27635,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_fstat,BF2.exe|dice_py.dll,oman-cold=20|oman-warm=20,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_ftime,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_gcvt,RendDX9.dll|SwiffPlayer.dll,oman-cold=6651|oman-warm=6697,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_get_osfhandle,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_getcwd,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_getpid,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_hypot,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_initterm,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=9|oman-cold=13|oman-warm=13,,,unverified,,web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,2,7,
+ReBF2,msvcr71.dll,_gcvt,RendDX9.dll|SwiffPlayer.dll,oman-cold=6651|oman-warm=6697,,,unverified,,web/boot.mjs,cdecl,4,64|32|32,char *,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,_get_osfhandle,dice_py.dll,,,,unverified,,,cdecl,1,32,intptr_t,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_getcwd,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_getpid,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,int,,,,,,,,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,_hypot,dice_py.dll,,,,unverified,,,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,_initterm,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=9|oman-cold=13|oman-warm=13,,,unverified,,web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,2,7,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_iob,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_isatty,dice_py.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_isatty,dice_py.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_ismbblead,BF2.exe,node-startup=7|oman-cold=7|oman-warm=7,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,7,,
-ReBF2,msvcr71.dll,_isnan,RendDX9.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_itoa,BF2.exe|RendDX9.dll|TextureAtlasBuilder.dll,oman-cold=10|oman-warm=10,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_isnan,RendDX9.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_itoa,BF2.exe|RendDX9.dll|TextureAtlasBuilder.dll,oman-cold=10|oman-warm=10,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,char *,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,_local_unwind2,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_lock,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_lseek,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_lseeki64,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_mkdir,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_onexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=3164|oman-cold=3169|oman-warm=3169,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,3164,,
+ReBF2,msvcr71.dll,_lseek,dice_py.dll,,,,unverified,,,cdecl,3,32|32|32,long,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,_lseeki64,dice_py.dll,,,,unverified,,,cdecl,4,32|64|32,long long,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,_mkdir,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_onexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=3164|oman-cold=3169|oman-warm=3169,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,3164,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_purecall,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_setmode,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_setmode,dice_py.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_snprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=940|oman-warm=982,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_splitpath,BF2.exe,oman-cold=11|oman-warm=11,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_splitpath,BF2.exe,oman-cold=11|oman-warm=11,,,unverified,,web/boot.mjs,cdecl,5,32|32|32|32|32,void,,,,,,,,,MinGW i686 cdecl/5
 ReBF2,msvcr71.dll,_stat,dice_py.dll,oman-cold=58|oman-warm=58,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_strcmpi,RendDX9.dll|SwiffPlayer.dll,oman-cold=600|oman-warm=600,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_strdup,dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_stricmp,AIDLL.dll|BF2.exe|Memory.dll|RendDX9.dll|SwiffPlayer.dll,node-startup=125141|oman-cold=16717029|oman-warm=16739655,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,_strlwr,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=963|oman-warm=963,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_strnicmp,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=869|oman-cold=1506180|oman-warm=1508456,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,_strtoi64,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_strtoui64,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_strupr,SwiffPlayer.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_strcmpi,RendDX9.dll|SwiffPlayer.dll,oman-cold=600|oman-warm=600,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_strdup,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_stricmp,AIDLL.dll|BF2.exe|Memory.dll|RendDX9.dll|SwiffPlayer.dll,node-startup=125141|oman-cold=16717029|oman-warm=16739655,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_strlwr,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=963|oman-warm=963,,,unverified,,web/boot.mjs,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_strnicmp,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=869|oman-cold=1506180|oman-warm=1508456,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,_strtoi64,msvcp71.dll,,,,unverified,,,cdecl,3,32|32|32,long long,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,_strtoui64,msvcp71.dll,,,,unverified,,,cdecl,3,32|32|32,unsigned long long,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,_strupr,SwiffPlayer.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_sys_errlist,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_sys_nerr,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_timezone,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_tzname,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_tzset,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_tzset,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,void,,,,,,,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_unlock,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_vsnprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=273|oman-cold=19317|oman-warm=19976,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,273,,
-ReBF2,msvcr71.dll,_vsnwprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=573|oman-warm=651,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_wcsicmp,BF2.exe,node-startup=4|oman-cold=991|oman-warm=991,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,4,,
-ReBF2,msvcr71.dll,_wfopen,dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_wtoi,RendDX9.dll,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,1,,
-ReBF2,msvcr71.dll,_wtoi64,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,_vsnprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=273|oman-cold=19317|oman-warm=19976,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,273,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,_vsnwprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=573|oman-warm=651,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,int,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,_wcsicmp,BF2.exe,node-startup=4|oman-cold=991|oman-warm=991,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,4,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_wfopen,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_wtoi,RendDX9.dll,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,1,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_wtoi64,RendDX9.dll,,,,unverified,,,cdecl,1,32,long long,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,abort,SwiffPlayer.dll|dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,abs,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,acos,dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,asctime,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,asin,dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,atan,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,atan2,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,atof,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=689|oman-warm=689,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,atoi,BF2.exe|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=137|oman-cold=2891|oman-warm=2920,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,137,,
-ReBF2,msvcr71.dll,atol,BF2.exe|BF2Audio.dll,oman-cold=7|oman-warm=7,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,calloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=45994|oman-warm=46126,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,
-ReBF2,msvcr71.dll,ceil,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=372511|oman-warm=370646,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,clearerr,SwiffPlayer.dll|dice_py.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,clock,BF2.exe|SwiffPlayer.dll|dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,cos,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,cosh,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,ctime,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,difftime,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,abs,dice_py.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,acos,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,asctime,dice_py.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,asin,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,atan,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,atan2,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,atof,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=689|oman-warm=689,,,unverified,,web/boot.mjs,cdecl,1,32,double,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,atoi,BF2.exe|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=137|oman-cold=2891|oman-warm=2920,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,137,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,atol,BF2.exe|BF2Audio.dll,oman-cold=7|oman-warm=7,,,unverified,,web/boot.mjs,cdecl,1,32,long,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,calloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=45994|oman-warm=46126,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,ceil,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=372511|oman-warm=370646,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,clearerr,SwiffPlayer.dll|dice_py.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,clock,BF2.exe|SwiffPlayer.dll|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,0,,clock_t,,,,,,,,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,cos,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,cosh,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,ctime,dice_py.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,difftime,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,32|32,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,exit,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,exp,dice_py.dll|msvcp71.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fabs,BF2.exe|dice_py.dll,oman-cold=82|oman-warm=71,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fclose,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=36|oman-warm=36,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fflush,PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=3|oman-warm=3,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fgetc,BF2.exe|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fgetpos,dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fgets,BF2.exe|PCRegExp.dll|RendDX9.dll|dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fgetwc,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,floor,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=8808044|oman-warm=8856670,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fmod,dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fopen,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=10|oman-cold=206|oman-warm=206,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,10,,
+ReBF2,msvcr71.dll,exp,dice_py.dll|msvcp71.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fabs,BF2.exe|dice_py.dll,oman-cold=82|oman-warm=71,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fclose,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=36|oman-warm=36,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,fflush,PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=3|oman-warm=3,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,fgetc,BF2.exe|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,fgetpos,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fgets,BF2.exe|PCRegExp.dll|RendDX9.dll|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,char *,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,fgetwc,msvcp71.dll,,,,unverified,,,cdecl,1,32,wint_t,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,floor,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=8808044|oman-warm=8856670,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fmod,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,fopen,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=10|oman-cold=206|oman-warm=206,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,10,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fprintf,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fputc,SwiffPlayer.dll|dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fputs,BF2.exe|dice_py.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fputwc,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fread,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2874390|oman-cold=3884188|oman-warm=3884188,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,
-ReBF2,msvcr71.dll,free,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=1118|oman-cold=695019|oman-warm=696506,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,frexp,BF2Audio.dll|dice_py.dll,oman-cold=18|oman-warm=18,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,fputc,SwiffPlayer.dll|dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fputs,BF2.exe|dice_py.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fputwc,msvcp71.dll,,,,unverified,,,cdecl,2,32|32,wint_t,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fread,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2874390|oman-cold=3884188|oman-warm=3884188,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,free,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=1118|oman-cold=695019|oman-warm=696506,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,frexp,BF2Audio.dll|dice_py.dll,oman-cold=18|oman-warm=18,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,fscanf,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fseek,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=61840|oman-cold=106743|oman-warm=106743,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,nonzero,True,guest,filesystem,,,61840,,
-ReBF2,msvcr71.dll,fsetpos,dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,ftell,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=10|oman-cold=16|oman-warm=16,,,unverified,,web/boot.mjs,cdecl,1,32,long,-1,False,guest,filesystem,,,10,,
-ReBF2,msvcr71.dll,fwrite,BF2.exe|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,getc,dice_py.dll,oman-cold=161249|oman-warm=161249,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,getenv,dice_py.dll,oman-cold=29|oman-warm=29,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,gmtime,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,isalnum,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=3557|oman-cold=115995|oman-warm=115995,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,isalpha,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=823|oman-cold=56681|oman-warm=56605,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,iscntrl,PCRegExp.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,isdigit,BF2.exe|PCRegExp.dll|RendDX9.dll|dice_py.dll,oman-cold=26628|oman-warm=26592,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,isgraph,PCRegExp.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,islower,PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=256|oman-warm=256,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,isprint,PCRegExp.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,ispunct,PCRegExp.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,isspace,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=11205|oman-cold=42919|oman-warm=42919,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,isupper,BF2.exe|PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=1767|oman-warm=1691,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,isxdigit,PCRegExp.dll|dice_py.dll,oman-cold=45|oman-warm=45,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,ldexp,BF2Audio.dll|dice_py.dll|msvcp71.dll,oman-cold=142|oman-warm=168,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,localeconv,msvcp71.dll,node-startup=16|oman-cold=123599|oman-warm=123663,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,16,,
-ReBF2,msvcr71.dll,localtime,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,log,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,log10,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,malloc,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=303192|oman-cold=8671374|oman-warm=8688191,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,,,
-ReBF2,msvcr71.dll,mbstowcs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=2|oman-cold=10298|oman-warm=10258,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,2,,
-ReBF2,msvcr71.dll,memchr,BF2Audio.dll|dice_py.dll|msvcp71.dll,node-startup=7650|oman-cold=1967239|oman-warm=1968834,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,NULL if absent,False,guest,none,,,,,
-ReBF2,msvcr71.dll,memcmp,dice_py.dll|msvcp71.dll,node-startup=656336|oman-cold=8071651|oman-warm=8239645,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,memcpy,dice_py.dll|msvcp71.dll,node-startup=308790|oman-cold=13935720|oman-warm=13979765,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,memmove,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=5053|oman-cold=1192361|oman-warm=1201787,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,memset,dice_py.dll|msvcp71.dll,node-startup=13842|oman-cold=18429808|oman-warm=18463124,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,mktime,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,modf,BF2.exe|dice_py.dll,oman-cold=7634|oman-warm=9272,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,perror,BF2Audio.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,pow,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,fseek,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=61840|oman-cold=106743|oman-warm=106743,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,nonzero,True,guest,filesystem,,,61840,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,fsetpos,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,ftell,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=10|oman-cold=16|oman-warm=16,,,unverified,,web/boot.mjs,cdecl,1,32,long,-1,False,guest,filesystem,,,10,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,fwrite,BF2.exe|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,getc,dice_py.dll,oman-cold=161249|oman-warm=161249,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,getenv,dice_py.dll,oman-cold=29|oman-warm=29,,,unverified,,web/boot.mjs,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,gmtime,dice_py.dll,,,,unverified,,,cdecl,1,32,struct tm *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isalnum,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=3557|oman-cold=115995|oman-warm=115995,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isalpha,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=823|oman-cold=56681|oman-warm=56605,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,iscntrl,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isdigit,BF2.exe|PCRegExp.dll|RendDX9.dll|dice_py.dll,oman-cold=26628|oman-warm=26592,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isgraph,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,islower,PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=256|oman-warm=256,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isprint,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,ispunct,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isspace,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=11205|oman-cold=42919|oman-warm=42919,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isupper,BF2.exe|PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=1767|oman-warm=1691,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isxdigit,PCRegExp.dll|dice_py.dll,oman-cold=45|oman-warm=45,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,ldexp,BF2Audio.dll|dice_py.dll|msvcp71.dll,oman-cold=142|oman-warm=168,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,localeconv,msvcp71.dll,node-startup=16|oman-cold=123599|oman-warm=123663,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,16,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,localtime,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,struct tm *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,log,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,log10,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,malloc,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=303192|oman-cold=8671374|oman-warm=8688191,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,mbstowcs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=2|oman-cold=10298|oman-warm=10258,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,2,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memchr,BF2Audio.dll|dice_py.dll|msvcp71.dll,node-startup=7650|oman-cold=1967239|oman-warm=1968834,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,NULL if absent,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memcmp,dice_py.dll|msvcp71.dll,node-startup=656336|oman-cold=8071651|oman-warm=8239645,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memcpy,dice_py.dll|msvcp71.dll,node-startup=308790|oman-cold=13935720|oman-warm=13979765,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memmove,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=5053|oman-cold=1192361|oman-warm=1201787,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memset,dice_py.dll|msvcp71.dll,node-startup=13842|oman-cold=18429808|oman-warm=18463124,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,mktime,dice_py.dll,,,,unverified,,,cdecl,1,32,time_t,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,modf,BF2.exe|dice_py.dll,oman-cold=7634|oman-warm=9272,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,perror,BF2Audio.dll,,,,unverified,,,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,pow,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,printf,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,putc,dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,putc,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,qsort,BF2.exe|BF2Audio.dll|Memory.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=1829|oman-warm=1871,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,rand,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll,oman-cold=54680|oman-warm=54902,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,realloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=15326|oman-warm=15330,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,remove,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,rename,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,rewind,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,setlocale,msvcp71.dll,node-startup=21|oman-cold=27|oman-warm=27,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,21,,
-ReBF2,msvcr71.dll,setvbuf,dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,signal,dice_py.dll,oman-cold=46|oman-warm=46,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,sin,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,sinh,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,rand,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll,oman-cold=54680|oman-warm=54902,,,unverified,,web/boot.mjs,cdecl,0,,int,,,,,,,,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,realloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=15326|oman-warm=15330,,,unverified,,web/boot.mjs,cdecl,2,32|32,void *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,remove,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,rename,BF2.exe,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,rewind,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,setlocale,msvcp71.dll,node-startup=21|oman-cold=27|oman-warm=27,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,21,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,setvbuf,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,4,32|32|32|32,int,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,signal,dice_py.dll,oman-cold=46|oman-warm=46,,,unverified,,web/boot.mjs,cdecl,2,32|32,__p_sig_fn_t,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,sin,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,sinh,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,sprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=181|oman-cold=76681|oman-warm=76683,,,unverified,,web/boot.mjs,cdecl,,,int,negative,False,guest,none,,,181,,
-ReBF2,msvcr71.dll,sqrt,dice_py.dll|msvcp71.dll,oman-cold=16|oman-warm=12,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,srand,BF2.exe|RendDX9.dll,oman-cold=15|oman-warm=15,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,sqrt,dice_py.dll|msvcp71.dll,oman-cold=16|oman-warm=12,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,srand,BF2.exe|RendDX9.dll,oman-cold=15|oman-warm=15,,,unverified,,web/boot.mjs,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,sscanf,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=2988|oman-warm=2988,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strcat,dice_py.dll,oman-cold=86|oman-warm=86,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strchr,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=13991|oman-warm=13991,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strcmp,dice_py.dll|msvcp71.dll,oman-cold=52824|oman-warm=52824,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strcpy,dice_py.dll,oman-cold=861|oman-warm=861,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strcspn,BF2.exe|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strerror,PCRegExp.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strftime,BF2.exe|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strlen,dice_py.dll|msvcp71.dll,node-startup=60503|oman-cold=2731748|oman-warm=2765100,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,strncmp,BF2.exe|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=1149|oman-warm=1149,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strncpy,BF2.exe|Memory.dll|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,node-startup=3|oman-cold=34812|oman-warm=34812,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,3,,
-ReBF2,msvcr71.dll,strrchr,BF2.exe|dice_py.dll,node-startup=171|oman-cold=354|oman-warm=354,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,171,,
-ReBF2,msvcr71.dll,strspn,BF2.exe,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strstr,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=4|oman-cold=4756|oman-warm=4756,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,4,,
-ReBF2,msvcr71.dll,strtod,dice_py.dll|msvcp71.dll,node-startup=15|oman-cold=260995|oman-warm=261244,,,unverified,,web/boot.mjs,cdecl,2,32|32,double,errno,False,guest,none,,,15,,
-ReBF2,msvcr71.dll,strtok,AIDLL.dll|BF2Audio.dll,oman-cold=53|oman-warm=53,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,strtol,dice_py.dll|msvcp71.dll,node-startup=37|oman-cold=37322|oman-warm=37558,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,long,errno,False,guest,none,,,37,,
-ReBF2,msvcr71.dll,strtoul,BF2.exe|dice_py.dll|msvcp71.dll,node-startup=23|oman-cold=118418|oman-warm=118444,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,unsigned long,errno,False,guest,none,,,23,,
+ReBF2,msvcr71.dll,strcat,dice_py.dll,oman-cold=86|oman-warm=86,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strchr,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=13991|oman-warm=13991,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strcmp,dice_py.dll|msvcp71.dll,oman-cold=52824|oman-warm=52824,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strcpy,dice_py.dll,oman-cold=861|oman-warm=861,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strcspn,BF2.exe|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strerror,PCRegExp.dll|dice_py.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,strftime,BF2.exe|dice_py.dll,,,,unverified,,,cdecl,4,32|32|32|32,size_t,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,strlen,dice_py.dll|msvcp71.dll,node-startup=60503|oman-cold=2731748|oman-warm=2765100,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,strncmp,BF2.exe|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=1149|oman-warm=1149,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,strncpy,BF2.exe|Memory.dll|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,node-startup=3|oman-cold=34812|oman-warm=34812,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,3,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,strrchr,BF2.exe|dice_py.dll,node-startup=171|oman-cold=354|oman-warm=354,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,171,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strspn,BF2.exe,,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strstr,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=4|oman-cold=4756|oman-warm=4756,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,4,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strtod,dice_py.dll|msvcp71.dll,node-startup=15|oman-cold=260995|oman-warm=261244,,,unverified,,web/boot.mjs,cdecl,2,32|32,double,errno,False,guest,none,,,15,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strtok,AIDLL.dll|BF2Audio.dll,oman-cold=53|oman-warm=53,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strtol,dice_py.dll|msvcp71.dll,node-startup=37|oman-cold=37322|oman-warm=37558,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,long,errno,False,guest,none,,,37,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,strtoul,BF2.exe|dice_py.dll|msvcp71.dll,node-startup=23|oman-cold=118418|oman-warm=118444,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,unsigned long,errno,False,guest,none,,,23,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,swprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,tan,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,tanh,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,time,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=36|oman-cold=321|oman-warm=349,,,unverified,,web/boot.mjs,cdecl,1,32,time_t,-1,False,guest,clock,,,36,,
-ReBF2,msvcr71.dll,tolower,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2006259|oman-cold=17931760|oman-warm=17972032,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,toupper,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll,node-startup=109690|oman-cold=760987|oman-warm=761662,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcr71.dll,towlower,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,towupper,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,ungetc,dice_py.dll|msvcp71.dll,oman-cold=14|oman-warm=14,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,ungetwc,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,vfprintf,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,vsprintf,BF2.exe|SwiffPlayer.dll|dice_py.dll,oman-cold=10|oman-warm=10,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,wcscmp,BF2.exe,oman-cold=1251|oman-warm=1317,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,wcslen,RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=9594|oman-cold=79391|oman-warm=79395,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,9594,,
-ReBF2,msvcr71.dll,wcstombs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=9581|oman-cold=11477|oman-warm=11477,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,9581,,
+ReBF2,msvcr71.dll,tan,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,tanh,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,time,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=36|oman-cold=321|oman-warm=349,,,unverified,,web/boot.mjs,cdecl,1,32,time_t,-1,False,guest,clock,,,36,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,tolower,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2006259|oman-cold=17931760|oman-warm=17972032,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,toupper,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll,node-startup=109690|oman-cold=760987|oman-warm=761662,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,towlower,msvcp71.dll,,,,unverified,,,cdecl,1,32,wint_t,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,towupper,msvcp71.dll,,,,unverified,,,cdecl,1,32,wint_t,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,ungetc,dice_py.dll|msvcp71.dll,oman-cold=14|oman-warm=14,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,ungetwc,msvcp71.dll,,,,unverified,,,cdecl,2,32|32,wint_t,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,vfprintf,dice_py.dll,,,,unverified,,,cdecl,3,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,vsprintf,BF2.exe|SwiffPlayer.dll|dice_py.dll,oman-cold=10|oman-warm=10,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,wcscmp,BF2.exe,oman-cold=1251|oman-warm=1317,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,wcslen,RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=9594|oman-cold=79391|oman-warm=79395,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,9594,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,wcstombs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=9581|oman-cold=11477|oman-warm=11477,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,9581,,MinGW i686 cdecl/3
 ReBF2,msvcrt.dll,??2@YAPAXI@Z,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1447831|oman-warm=1447831,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcrt.dll,??3@YAXPAX@Z,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1792162|oman-warm=1792162,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,
 ReBF2,msvcrt.dll,?terminate@@YAXXZ,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -929,60 +929,60 @@ ReBF2,msvcrt.dll,_CIsqrt,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcrt.dll,_CItanh,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcrt.dll,__CxxFrameHandler,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcrt.dll,_adjust_fdiv,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_controlfp,d3dx9_24.dll|d3dx9_25.dll,oman-cold=844|oman-warm=844,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned,none,False,guest,none,,,,,
+ReBF2,msvcrt.dll,_controlfp,d3dx9_24.dll|d3dx9_25.dll,oman-cold=844|oman-warm=844,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned,none,False,guest,none,,,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,_except_handler3,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_finite,d3dx9_24.dll|d3dx9_25.dll,oman-cold=44193|oman-warm=44193,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_fpclass,d3dx9_24.dll|d3dx9_25.dll,oman-cold=96|oman-warm=96,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_initterm,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,,1,
-ReBF2,msvcrt.dll,_isnan,d3dx9_24.dll|d3dx9_25.dll,oman-cold=148008|oman-warm=148008,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcrt.dll,_finite,d3dx9_24.dll|d3dx9_25.dll,oman-cold=44193|oman-warm=44193,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,_fpclass,d3dx9_24.dll|d3dx9_25.dll,oman-cold=96|oman-warm=96,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,_initterm,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,,1,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,_isnan,d3dx9_24.dll|d3dx9_25.dll,oman-cold=148008|oman-warm=148008,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,_purecall,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcrt.dll,_setjmp3,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_strdate,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_strdup,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_stricmp,d3dx9_24.dll|d3dx9_25.dll,oman-cold=3365490|oman-warm=3365490,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,_strtime,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_tempnam,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_ultoa,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,_vsnprintf,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1283|oman-warm=1283,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,,,
-ReBF2,msvcrt.dll,_wfopen,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,atof,d3dx9_24.dll|d3dx9_25.dll,oman-cold=5639|oman-warm=5639,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,atoi,d3dx9_24.dll|d3dx9_25.dll,oman-cold=36177|oman-warm=36177,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,atol,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,calloc,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,
-ReBF2,msvcrt.dll,ceil,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcrt.dll,_strdate,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,_strdup,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,unverified,,web/boot.mjs,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,_stricmp,d3dx9_24.dll|d3dx9_25.dll,oman-cold=3365490|oman-warm=3365490,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,_strtime,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,_tempnam,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,_ultoa,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,3,32|32|32,char *,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcrt.dll,_vsnprintf,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1283|oman-warm=1283,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,,,MinGW i686 cdecl/4
+ReBF2,msvcrt.dll,_wfopen,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,atof,d3dx9_24.dll|d3dx9_25.dll,oman-cold=5639|oman-warm=5639,,,unverified,,web/boot.mjs,cdecl,1,32,double,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,atoi,d3dx9_24.dll|d3dx9_25.dll,oman-cold=36177|oman-warm=36177,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,atol,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,long,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,calloc,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,ceil,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,exit,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,fclose,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,floor,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,fopen,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,,,
-ReBF2,msvcrt.dll,fread,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,
-ReBF2,msvcrt.dll,free,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,frexp,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,fwrite,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,isalnum,d3dx9_24.dll|d3dx9_25.dll,oman-cold=2843339|oman-warm=2843339,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,isalpha,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1604435|oman-warm=1604435,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,isdigit,d3dx9_24.dll|d3dx9_25.dll,oman-cold=300553|oman-warm=300553,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,isspace,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,iswalpha,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,iswdigit,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,iswpunct,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,iswspace,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,isxdigit,d3dx9_24.dll|d3dx9_25.dll,oman-cold=9462|oman-warm=9462,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,ldexp,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcrt.dll,fclose,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,floor,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,fopen,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,fread,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,MinGW i686 cdecl/4
+ReBF2,msvcrt.dll,free,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,frexp,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
+ReBF2,msvcrt.dll,fwrite,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/4
+ReBF2,msvcrt.dll,isalnum,d3dx9_24.dll|d3dx9_25.dll,oman-cold=2843339|oman-warm=2843339,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,isalpha,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1604435|oman-warm=1604435,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,isdigit,d3dx9_24.dll|d3dx9_25.dll,oman-cold=300553|oman-warm=300553,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,isspace,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,iswalpha,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,iswdigit,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,iswpunct,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,iswspace,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,isxdigit,d3dx9_24.dll|d3dx9_25.dll,oman-cold=9462|oman-warm=9462,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,ldexp,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcrt.dll,longjmp,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,malloc,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,,,
-ReBF2,msvcrt.dll,memmove,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1614|oman-warm=1614,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,modf,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcrt.dll,malloc,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,memmove,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1614|oman-warm=1614,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcrt.dll,modf,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcrt.dll,qsort,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1159|oman-warm=1159,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,rand,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,realloc,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,setlocale,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,
-ReBF2,msvcrt.dll,srand,d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
+ReBF2,msvcrt.dll,rand,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,0,,int,,,,,,,,,MinGW i686 cdecl/0
+ReBF2,msvcrt.dll,realloc,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,void *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,setlocale,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,srand,d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcrt.dll,sscanf,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,strchr,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,tolower,d3dx9_24.dll|d3dx9_25.dll,oman-cold=343089|oman-warm=343089,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,toupper,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,wcslen,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,,,
-ReBF2,msvcrt.dll,wcstombs,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,,,
+ReBF2,msvcrt.dll,strchr,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,tolower,d3dx9_24.dll|d3dx9_25.dll,oman-cold=343089|oman-warm=343089,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,toupper,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,wcslen,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,wcstombs,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,,,MinGW i686 cdecl/3
 ReBF2,novinthfx.dll,??0ConstantEffectParams@NovintHFX@@QAE@XZ,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,??0ControlBoxEffectParams@NovintHFX@@QAE@XZ,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,??0EnvelopeEffectParams@NovintHFX@@QAE@XZ,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
@@ -1556,42 +1556,42 @@ ReMaple,msvcr71.dll,__security_error_handler,WzFlashRenderer.dll,,,,unverified,,
 ReMaple,msvcr71.dll,_adjust_fdiv,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
 ReMaple,msvcr71.dll,_callnewh,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
 ReMaple,msvcr71.dll,_except_handler3,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,_finite,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
+ReMaple,msvcr71.dll,_finite,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
 ReMaple,msvcr71.dll,_ftol,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,_initterm,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!_initterm,cdecl,2,32|32,void,none,False,guest,none,,,,,
+ReMaple,msvcr71.dll,_initterm,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!_initterm,cdecl,2,32|32,void,none,False,guest,none,,,,,MinGW i686 cdecl/2
 ReMaple,msvcr71.dll,_iob,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,_onexit,WzFlashRenderer.dll,,,,unverified,,,cdecl,1,32,pointer,NULL,False,guest,none,,,,,
+ReMaple,msvcr71.dll,_onexit,WzFlashRenderer.dll,,,,unverified,,,cdecl,1,32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/1
 ReMaple,msvcr71.dll,_purecall,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
 ReMaple,msvcr71.dll,_snprintf,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,_stricmp,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!_stricmp,cdecl,2,32|32,int,none,False,guest,none,,,,,
-ReMaple,msvcr71.dll,_vsnprintf,WzFlashRenderer.dll,,,,unverified,,,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,,,
-ReMaple,msvcr71.dll,atof,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,ceil,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,clearerr,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
+ReMaple,msvcr71.dll,_stricmp,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!_stricmp,cdecl,2,32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/2
+ReMaple,msvcr71.dll,_vsnprintf,WzFlashRenderer.dll,,,,unverified,,,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,,,MinGW i686 cdecl/4
+ReMaple,msvcr71.dll,atof,WzFlashRenderer.dll,,,,unverified,,,cdecl,1,32,double,,,,,,,,,MinGW i686 cdecl/1
+ReMaple,msvcr71.dll,ceil,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcr71.dll,clearerr,WzFlashRenderer.dll,,,,unverified,,,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
 ReMaple,msvcr71.dll,exit,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,fclose,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fclose,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,floor,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,fopen,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fopen,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,,,
+ReMaple,msvcr71.dll,fclose,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fclose,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReMaple,msvcr71.dll,floor,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcr71.dll,fopen,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fopen,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,,,MinGW i686 cdecl/2
 ReMaple,msvcr71.dll,fprintf,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,fputs,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,fread,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fread,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,
-ReMaple,msvcr71.dll,free,WzFlashRenderer.dll,,,,partial,isolated system::free_,alias msvcr80.dll!free,cdecl,1,32,void,none,False,guest,none,,Successful release and duplicate release with EINVAL.,,,
-ReMaple,msvcr71.dll,fseek,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fseek,cdecl,3,32|32|32,int,nonzero,True,guest,filesystem,,,,,
-ReMaple,msvcr71.dll,ftell,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!ftell,cdecl,1,32,long,-1,False,guest,filesystem,,,,,
-ReMaple,msvcr71.dll,fwrite,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,getenv,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,malloc,WzFlashRenderer.dll,,,,partial,isolated system::malloc_,alias msvcr80.dll!malloc,cdecl,1,32,pointer,NULL,False,guest,none,,Aligned adjacent allocation and excessive size with ENOMEM.,,,
-ReMaple,msvcr71.dll,memmove,WzFlashRenderer.dll,,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memmove,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Overlapping spans, zero bytes and truncated source.",,,
+ReMaple,msvcr71.dll,fputs,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcr71.dll,fread,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fread,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,MinGW i686 cdecl/4
+ReMaple,msvcr71.dll,free,WzFlashRenderer.dll,,,,partial,isolated system::free_,alias msvcr80.dll!free,cdecl,1,32,void,none,False,guest,none,,Successful release and duplicate release with EINVAL.,,,MinGW i686 cdecl/1
+ReMaple,msvcr71.dll,fseek,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fseek,cdecl,3,32|32|32,int,nonzero,True,guest,filesystem,,,,,MinGW i686 cdecl/3
+ReMaple,msvcr71.dll,ftell,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!ftell,cdecl,1,32,long,-1,False,guest,filesystem,,,,,MinGW i686 cdecl/1
+ReMaple,msvcr71.dll,fwrite,WzFlashRenderer.dll,,,,unverified,,,cdecl,4,32|32|32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/4
+ReMaple,msvcr71.dll,getenv,WzFlashRenderer.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
+ReMaple,msvcr71.dll,malloc,WzFlashRenderer.dll,,,,partial,isolated system::malloc_,alias msvcr80.dll!malloc,cdecl,1,32,pointer,NULL,False,guest,none,,Aligned adjacent allocation and excessive size with ENOMEM.,,,MinGW i686 cdecl/1
+ReMaple,msvcr71.dll,memmove,WzFlashRenderer.dll,,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memmove,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Overlapping spans, zero bytes and truncated source.",,,MinGW i686 cdecl/3
 ReMaple,msvcr71.dll,qsort,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!qsort,cdecl,,,,,,,,,,,,
-ReMaple,msvcr71.dll,realloc,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!realloc,cdecl,,,,,,,,,,,,
+ReMaple,msvcr71.dll,realloc,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!realloc,cdecl,2,32|32,void *,,,,,,,,,MinGW i686 cdecl/2
 ReMaple,msvcr71.dll,sprintf,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!sprintf,cdecl,,,int,negative,False,guest,none,,,,,
 ReMaple,msvcr71.dll,sscanf,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,strncmp,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strncmp,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,strncpy,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strncpy,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,
-ReMaple,msvcr71.dll,strstr,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strstr,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,,,
-ReMaple,msvcr71.dll,strtod,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,32|32,double,errno,False,guest,none,,,,,
-ReMaple,msvcr71.dll,tolower,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!tolower,cdecl,1,32,int,none,False,guest,none,,,,,
-ReMaple,msvcr71.dll,toupper,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!toupper,cdecl,1,32,int,none,False,guest,none,,,,,
+ReMaple,msvcr71.dll,strncmp,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strncmp,cdecl,3,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3
+ReMaple,msvcr71.dll,strncpy,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strncpy,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReMaple,msvcr71.dll,strstr,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strstr,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,,,MinGW i686 cdecl/2
+ReMaple,msvcr71.dll,strtod,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,32|32,double,errno,False,guest,none,,,,,MinGW i686 cdecl/2
+ReMaple,msvcr71.dll,tolower,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!tolower,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReMaple,msvcr71.dll,toupper,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!toupper,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
 ReMaple,msvcr80.dll,__CxxFrameHandler3,,chrome-offline=1,,,partial,isolated ui::frame_handler3,msvc_eh.cpp::frame_handler3,cdecl,,,unknown,unknown,,guest,unknown,False,"FuncInfo mismatch, ordinary SEH, unwind branch and C++ dispatch arguments.",,,
 ReMaple,msvcrt.dll,??1type_info@@UAE@XZ,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,,,,unverified,,,,,,,,,,,,,,,
 ReMaple,msvcrt.dll,?raw_name@type_info@@QBEPBDXZ,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=5,,,partial,isolated compat::raw_type_name,runtime/startup.cpp::raw_type_name,stdcall,0,,,,,,,,"ECX descriptor, dot prefix and null rejection.",,,
@@ -1601,39 +1601,39 @@ ReMaple,msvcrt.dll,_CxxThrowException,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM
 ReMaple,msvcrt.dll,__CxxFrameHandler,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,,,,partial,isolated ui::frame_handler3,alias msvcr80.dll!__CxxFrameHandler3,cdecl,,,,,,,,,"FuncInfo mismatch, ordinary SEH, unwind branch and C++ dispatch arguments.",,,
 ReMaple,msvcrt.dll,__dllonexit,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,chrome-offline=29,,,partial,isolated compat::register_dll_exit_callback,runtime/startup.cpp::register_dll_exit_callback,cdecl,3,32|32|32,pointer,NULL,False,guest,none,,"Append, simulated growth failure and retry, relocated array and alias rejection.",,,
 ReMaple,msvcrt.dll,_adjust_fdiv,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,_beginthreadex,Sound_DX8.dll,,,,unverified,,alias msvcr80.dll!_beginthreadex,,,,,,,,,,,,,
+ReMaple,msvcrt.dll,_beginthreadex,Sound_DX8.dll,,,,unverified,,alias msvcr80.dll!_beginthreadex,cdecl,6,32|32|32|32|32|32,uintptr_t,,,,,,,,,MinGW i686 cdecl/6
 ReMaple,msvcrt.dll,_except_handler3,Gr2D_DX8.dll|NameSpace.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,_finite,Gr2D_DX8.dll,,,,unverified,,alias msvcr80.dll!_finite,,,,,,,,,,,,,
+ReMaple,msvcrt.dll,_finite,Gr2D_DX8.dll,,,,unverified,,alias msvcr80.dll!_finite,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
 ReMaple,msvcrt.dll,_ftol,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|Shape2D.dll,,,,unverified,,alias msvcr80.dll!_ftol,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,_initterm,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,chrome-offline=1,,,unverified,,alias msvcr80.dll!_initterm,cdecl,2,32|32,void,none,False,guest,none,,,,,
-ReMaple,msvcrt.dll,_lrotl,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=3556,,,partial,isolated hot::rotate_long_left,runtime/startup.cpp::rotate_long_left,cdecl,2,32|32,unsigned,none,False,guest,none,,Repeated one-bit reference over counts 0 through 64.,,,
-ReMaple,msvcrt.dll,_lrotr,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=11684,,,partial,isolated hot::rotate_long_right,runtime/startup.cpp::rotate_long_right,cdecl,2,32|32,unsigned,none,False,guest,none,,Repeated one-bit reference over counts 0 through 64.,,,
+ReMaple,msvcrt.dll,_initterm,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,chrome-offline=1,,,unverified,,alias msvcr80.dll!_initterm,cdecl,2,32|32,void,none,False,guest,none,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,_lrotl,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=3556,,,partial,isolated hot::rotate_long_left,runtime/startup.cpp::rotate_long_left,cdecl,2,32|32,unsigned,none,False,guest,none,,Repeated one-bit reference over counts 0 through 64.,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,_lrotr,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=11684,,,partial,isolated hot::rotate_long_right,runtime/startup.cpp::rotate_long_right,cdecl,2,32|32,unsigned,none,False,guest,none,,Repeated one-bit reference over counts 0 through 64.,,,MinGW i686 cdecl/2
 ReMaple,msvcrt.dll,_mbsstr,Sound_DX8.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,_onexit,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,,,,unverified,,,cdecl,1,32,pointer,NULL,False,guest,none,,,,,
+ReMaple,msvcrt.dll,_onexit,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,,,,unverified,,,cdecl,1,32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/1
 ReMaple,msvcrt.dll,_purecall,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,abs,Canvas.dll|Gr2D_DX8.dll,,,,unverified,,alias msvcr80.dll!abs,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,cos,Shape2D.dll,,,,unverified,,alias msvcr80.dll!cos,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,div,Canvas.dll|Gr2D_DX8.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,fclose,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!fclose,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,floor,Gr2D_DX8.dll,,,,unverified,,alias msvcr80.dll!floor,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,fmod,Shape2D.dll,,,,unverified,,alias msvcr80.dll!fmod,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,fopen,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!fopen,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,,,
-ReMaple,msvcrt.dll,fread,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!fread,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,
-ReMaple,msvcrt.dll,free,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,chrome-offline=1,,,partial,isolated system::free_,alias msvcr80.dll!free,cdecl,1,32,void,none,False,guest,none,,Successful release and duplicate release with EINVAL.,,,
-ReMaple,msvcrt.dll,malloc,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,chrome-offline=1,,,partial,isolated system::malloc_,alias msvcr80.dll!malloc,cdecl,1,32,pointer,NULL,False,guest,none,,Aligned adjacent allocation and excessive size with ENOMEM.,,,
-ReMaple,msvcrt.dll,memcmp,Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,partial,isolated hot::memory_compare,alias msvcr80.dll!memcmp,cdecl,3,32|32|32,int,none,False,guest,none,,Equality and negative ordering.,,,
-ReMaple,msvcrt.dll,memcpy,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=1,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memcpy|misc_dlls.cpp::crt_memcpy,cdecl,3,32|32|32,pointer,none,False,guest,none,False,"Overlapping spans, zero bytes and truncated source.",,,
-ReMaple,msvcrt.dll,memmove,Gr2D_DX8.dll|NameSpace.dll|PCOM.dll,,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memmove,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Overlapping spans, zero bytes and truncated source.",,,
-ReMaple,msvcrt.dll,memset,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=2,,,partial,isolated hot::memory_set,alias msvcr80.dll!memset|misc_dlls.cpp::crt_memset,cdecl,3,32|32|32,pointer,none,False,guest,none,False,Low byte only; adjacent bytes unchanged.,,,
-ReMaple,msvcrt.dll,sin,Shape2D.dll,,,,unverified,,alias msvcr80.dll!sin,,,,,,,,,,,,,
+ReMaple,msvcrt.dll,abs,Canvas.dll|Gr2D_DX8.dll,,,,unverified,,alias msvcr80.dll!abs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReMaple,msvcrt.dll,cos,Shape2D.dll,,,,unverified,,alias msvcr80.dll!cos,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,div,Canvas.dll|Gr2D_DX8.dll,,,,unverified,,,cdecl,2,32|32,div_t,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,fclose,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!fclose,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
+ReMaple,msvcrt.dll,floor,Gr2D_DX8.dll,,,,unverified,,alias msvcr80.dll!floor,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,fmod,Shape2D.dll,,,,unverified,,alias msvcr80.dll!fmod,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
+ReMaple,msvcrt.dll,fopen,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!fopen,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,fread,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!fread,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,MinGW i686 cdecl/4
+ReMaple,msvcrt.dll,free,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,chrome-offline=1,,,partial,isolated system::free_,alias msvcr80.dll!free,cdecl,1,32,void,none,False,guest,none,,Successful release and duplicate release with EINVAL.,,,MinGW i686 cdecl/1
+ReMaple,msvcrt.dll,malloc,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll|ZLZ.dll,chrome-offline=1,,,partial,isolated system::malloc_,alias msvcr80.dll!malloc,cdecl,1,32,pointer,NULL,False,guest,none,,Aligned adjacent allocation and excessive size with ENOMEM.,,,MinGW i686 cdecl/1
+ReMaple,msvcrt.dll,memcmp,Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,partial,isolated hot::memory_compare,alias msvcr80.dll!memcmp,cdecl,3,32|32|32,int,none,False,guest,none,,Equality and negative ordering.,,,MinGW i686 cdecl/3
+ReMaple,msvcrt.dll,memcpy,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=1,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memcpy|misc_dlls.cpp::crt_memcpy,cdecl,3,32|32|32,pointer,none,False,guest,none,False,"Overlapping spans, zero bytes and truncated source.",,,MinGW i686 cdecl/3
+ReMaple,msvcrt.dll,memmove,Gr2D_DX8.dll|NameSpace.dll|PCOM.dll,,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memmove,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Overlapping spans, zero bytes and truncated source.",,,MinGW i686 cdecl/3
+ReMaple,msvcrt.dll,memset,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=2,,,partial,isolated hot::memory_set,alias msvcr80.dll!memset|misc_dlls.cpp::crt_memset,cdecl,3,32|32|32,pointer,none,False,guest,none,False,Low byte only; adjacent bytes unchanged.,,,MinGW i686 cdecl/3
+ReMaple,msvcrt.dll,sin,Shape2D.dll,,,,unverified,,alias msvcr80.dll!sin,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReMaple,msvcrt.dll,sprintf,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,unverified,,alias msvcr80.dll!sprintf,cdecl,,,int,negative,False,guest,none,,,,,
-ReMaple,msvcrt.dll,sqrt,Canvas.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,strcpy,Canvas.dll|Gr2D_DX8.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!strcpy,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,strlen,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!strlen,cdecl,1,32,size_t,none,False,guest,none,,,,,
-ReMaple,msvcrt.dll,towlower,Canvas.dll,,,,unverified,,alias msvcr80.dll!towlower,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,wcscmp,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,unverified,,alias msvcr80.dll!wcscmp,,,,,,,,,,,,,
-ReMaple,msvcrt.dll,wcslen,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=1,,,unverified,,alias msvcr80.dll!wcslen,cdecl,1,32,size_t,none,False,guest,none,,,,,
-ReMaple,msvcrt.dll,wcsncpy,Canvas.dll,,,,unverified,,alias msvcr80.dll!wcsncpy,,,,,,,,,,,,,
+ReMaple,msvcrt.dll,sqrt,Canvas.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,strcpy,Canvas.dll|Gr2D_DX8.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!strcpy,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,strlen,Canvas.dll|PCOM.dll,,,,unverified,,alias msvcr80.dll!strlen,cdecl,1,32,size_t,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReMaple,msvcrt.dll,towlower,Canvas.dll,,,,unverified,,alias msvcr80.dll!towlower,cdecl,1,32,wint_t,,,,,,,,,MinGW i686 cdecl/1
+ReMaple,msvcrt.dll,wcscmp,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,unverified,,alias msvcr80.dll!wcscmp,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
+ReMaple,msvcrt.dll,wcslen,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,chrome-offline=1,,,unverified,,alias msvcr80.dll!wcslen,cdecl,1,32,size_t,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReMaple,msvcrt.dll,wcsncpy,Canvas.dll,,,,unverified,,alias msvcr80.dll!wcsncpy,cdecl,3,32|32|32,wchar_t *,,,,,,,,,MinGW i686 cdecl/3
 ReMaple,netapi32.dll,Netbios,MapleStory.exe,,,,partial,isolated contracts::s_Netbios,misc.cpp::s_Netbios,stdcall,1,32,UCHAR,unknown,,guest,unknown,False,Absent adapter returns NRC_BRIDGE. A valid NCB receives the same retcode. No LAN emulation.,,,MinGW i686 stdcall/1
 ReMaple,nmcogame.dll,NMCO_CallNMFunc,MapleStory.exe,,,,unverified,,,,,,,,,,,,,,,
 ReMaple,nmcogame.dll,NMCO_MemoryFree,MapleStory.exe,,,,unverified,,,,,,,,,,,,,,,
