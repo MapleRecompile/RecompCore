@@ -47,16 +47,20 @@ def publish(root, module, fault, validate, build, replay, *, fixture=False):
         manifest=json.loads((old/'manifest.json').read_text())
         if manifest['image']!=module.digest or manifest['module']!=module.name:
             raise ValueError('image changed')
+        if digest(old/'app.wasm')!=fault.build or manifest.get('build',fault.build)!=fault.build:
+            raise ValueError('stale build')
         known=set(manifest['entries'])
+        if len(known)!=len(manifest['entries']):
+            raise ValueError('duplicate entry in active manifest')
         if fault.rva in known:
             return old
-        if digest(old/'app.wasm')!=fault.build:
-            raise ValueError('stale build')
         stage=Path(tempfile.mkdtemp(prefix='release-',dir=root))
         link=root/'.next'
         try:
             expected,actual=build(old,stage,fault)
-            if len(set(actual))!=len(actual) or not known|{fault.rva} <= set(expected):
+            expected,actual=list(expected),list(actual)
+            if (len(set(actual))!=len(actual) or len(set(expected))!=len(expected)
+                    or not known|{fault.rva} <= set(expected)):
                 raise ValueError('duplicate or missing entry')
             verify_table(set(expected),set(actual))
             for rva in actual:

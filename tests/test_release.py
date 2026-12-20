@@ -46,3 +46,11 @@ class Transaction(unittest.TestCase):
                        digest(self.base/'app.wasm'),'sample',0)
         with self.assertRaisesRegex(RuntimeError,'unchanged'):
             recover_scenario(self.root,self.mod,lambda _:fault,lambda _:True,None,None)
+
+    def test_known_entry_still_checks_bundle(self):
+        path=self.base/'manifest.json'
+        old=json.loads(path.read_text())
+        for entries,build in [([0,4],'0'*64),([0,4,4],self.fault.build)]:
+            path.write_text(json.dumps(dict(old,entries=entries,build=build)))
+            with self.assertRaises(ValueError):
+                publish(self.root,self.mod,self.fault,lambda _:True,None,None)

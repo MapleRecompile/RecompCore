@@ -11,3 +11,8 @@ assert.deepEqual(events,['cold','keydown','ready','close','warm','keydown','read
 await assert.rejects(replay(scenario,launch,'0'.repeat(64)),/unexpected/)
 await assert.rejects(replay({...scenario,timeoutMs:20},()=>({...launch(),ready:()=>new Promise(()=>{})}),sha),/timeout/)
 await assert.rejects(replay(scenario,(m,s,fail)=>({...launch(),observe(){fail('worker')}}),sha),/worker/)
+let finishLaunch,closed=false
+await assert.rejects(replay({...scenario,timeoutMs:20},()=>new Promise(done=>finishLaunch=done),sha),/timeout/)
+finishLaunch({close(){closed=true}})
+await new Promise(done=>setImmediate(done))
+assert(closed)
