@@ -749,3 +749,26 @@ Core `4af011f`、ReBF2 `2ceed70`、ReMaple 本地 `3f0bb5a`。
 - S11.2 Core `8c2763b` 在独立于 D3D8 的翻译单元指定 D3DX_SDK_VERSION 25。
   MinGW i686 声明复核共 1,123 条，新增的 51 条 ReBF2 静态导入均保留 unverified。
   Core 73 项单测和双项目清单生成通过。回退时可分别撤销上述提交，声明与清单一同回退。
+
+### S11.2、S11.5–6 WinMM 真实时钟输入回放与设备注册
+
+Core `7ee1280`、`ab4e0e7`，ReMaple 本地 `02be018`。
+在 Core 运行 `python3 -B tests/maple_browser.py ../MapleStory_v083_Recompile --winmm --replay-clock --audio`。
+仅离线启动时在临时 Worker 的 callMain 入口记录和复用两类时钟输入。按顺序校验来源和读取次数，
+页面与看门狗继续使用实时时钟。控制组、开启组、重复控制组均到达 WinMain 和预期的离线
+connection_error，指令数 12,076,690，fallback 为零，API 计数和 570 条解析记录一致。
+首次独立测试读取 492 次，第二次读取 494 次。此结果说明相同时钟输入下可以复现，
+未证明先前独立实时时钟运行的全部差异都由时钟导致。
+
+| 配置 | Wasm SHA-256 | 原时钟私有世界冷、热两轮 |
+|---|---|---|
+| 关闭 | `464e6291bb7ff9e6c7dc359e5bee3fd201641a8df543e7a9a0b422dd42198c1e` | 12 步，10 步有音频 |
+| 开启 | `18b8533e84d05abb254c6b218f2ce11e9c89a7095f13ab1dcc399499d4d0f4b8` | 12 步，10 步有音频 |
+
+- 两端设备配置的测试使用临时目录重编 startup.cpp 和 miles.cpp。重链后校验输入和加载摘要。
+  临时 CMake 配置另核对新 Wasm 默认只给这两个文件加宏，旧缓存缺选项时隔离候选沿用关闭状态。
+  显式设置 `-DV083_CORE_WINMM=OFF` 可回退。共享构建目录与已发布版本未切换。
+- Native 和 Wasm 的 waveout 夹具核对先前已解析的 14 个空入口及 mixerOpen 的替换、
+  参数、非返回通用寄存器和栈。辅助及录音设备按无设备分支验证，未使用麦克风。
+  11 项静态导入在新 Wasm 默认配置计为部分验证，未新增游戏实调证据。旧产物和关闭配置仍缺这 11 项。
+  ReMaple 共 368 项部分验证，394 项未验证，12 项缺失。Core 75 项单测和 1,123 条声明核对通过。
