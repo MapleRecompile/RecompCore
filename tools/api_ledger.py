@@ -461,13 +461,19 @@ def attach_parity(rows,probe,fixture,checks,methods):
         if key not in methods:
             continue
         row=index[key]
-        if suite not in ('d3d9','input') or type(n) is not int or n<=0:
+        if suite not in ('d3d9','input','managed_resources') or type(n) is not int or n<=0:
             raise ValueError('invalid COM check '+key)
         evidence=f'{suite}.mjs ({n})'
         if row['api']=='PreLoad':
-            if suite!='d3d9' or row['returns']!='void' or row['words']!=1:
+            if suite not in ('d3d9','managed_resources') or row['returns']!='void' or row['words']!=1:
                 raise ValueError('unexpected PreLoad signature '+key)
-            row.update(abi_only=evidence,scope='Void resource hint. Slot, receiver, stable reference count and no queued command only. Residency unverified.')
+            if suite=='d3d9':
+                row.update(abi_only=evidence,scope='Resident copy and reference count only.')
+            else:
+                if n<5 or 'abi_only' not in row:
+                    raise ValueError('incomplete managed resource fixture '+key)
+                row.update(isolated=row.pop('abi_only')+' + '+evidence,
+                           scope='Simulated eviction, reupload from CPU bytes, repeated hints, lock, device loss and implicit bind. No memory pressure model.')
             continue
         row['isolated']=' + '.join(filter(None,[row.get('isolated'),evidence]))
         if key=='idirectinput8a!EnumDevices':

@@ -5,7 +5,9 @@ import sys
 from threading import Thread
 from chrome import ROOT, browser
 
-bf,maple = [Path(path)/'web' for path in sys.argv[1:]]
+managed=sys.argv[-1:] == ['--managed']
+bf,maple = [Path(path)/'web' for path in (sys.argv[1:-1] if managed else sys.argv[1:])]
+fixture='managed_browser.js' if managed else 'gpu_browser.js'
 files = {'/gpu.mjs': maple/'gpu.mjs','/tiles.mjs': maple/'tiles.mjs',
          '/bf/d3d9.mjs': bf/'d3d9.mjs','/bf/gpu.mjs': bf/'gpu.mjs','/bf/replay.mjs': bf/'replay.mjs',
          '/variants.mjs': ROOT/'web/variants.mjs', '/cache.mjs': ROOT/'web/pipelines.mjs'}
@@ -17,7 +19,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/':
             body = ('<!doctype html><body><script type=module>window.result=(async()=>{\n'
-                    + (ROOT/'tests/gpu_browser.js').read_text()+'\n})();</script>').encode()
+                    + (ROOT/'tests'/fixture).read_text()+'\n})();</script>').encode()
             mime = 'text/html'
         elif self.path in files:
             body = files[self.path].read_bytes()

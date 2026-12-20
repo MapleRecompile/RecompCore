@@ -937,3 +937,17 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - 88 项单测、启动对照、清单和签名复核通过。774 条实调记录声明列空白由 8 降至 0，
   清单生成会拒绝以后缺少声明来源的实调记录。767 项部分验证，7 项行为未验证。
   静态未调用项仍有未知字段，声明列有来源也不等于已逐调用核验堆栈和错误路径。
+
+### S11.5–6 托管资源逐出与 PreLoad
+
+- ReBF2 26c0756 接入 Core 的托管副本生命周期。依据 [PreLoad](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3dresource9-preload)
+  和 [EvictManagedResources](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-evictmanagedresources)，
+  逐出后保留 CPU 副本，PreLoad 或再次绑定时重建并上传。非托管资源不响应提示。
+  实现保留正在绑定、锁定或仅有 GPU 写入结果的资源，不模拟显存压力或自动逐出策略。
+- tests/managed_resources.mjs 按 COM 槽调用顶点缓冲区、索引缓冲区、二维纹理。
+  验证锁定和设备丢失、替换设备后 Reset、重复提示、隐式恢复、字节内容、引用计数和释放。
+  tools/bf_com.py 另核对内嵌模块、方法位置和参数槽。三项由仅 ABI 调整为部分覆盖。
+- `python3 -B tests/gpu_browser.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile --managed`
+  使用私有 Chrome 和真实 WebGPU，仅为测试设备的缓冲区添加 COPY_SRC。首次尝试在提交上传前回读失败，
+  改为等 Present 提交后再用独立编码器读取。复验两次，两个 64 字节缓冲区及 4,096 个像素全部匹配，
+  无验证错误。未重跑整局游戏。774 条实调记录中 770 条部分验证，4 条仅有调用边界证据。

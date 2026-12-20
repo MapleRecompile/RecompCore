@@ -10,6 +10,9 @@ import tempfile
 
 def registrations(bf,checks=None):
     source=(bf/'web/d3d9.mjs').read_text()
+    from tools.sync_web import render
+    if source.count(render('managed'))!=1:
+        raise ValueError('managed resource adapter differs from Core')
     marker='    function object(type,names,words,run){'
     if source.count(marker)!=1:
         raise ValueError('unexpected COM registration hook')
@@ -24,10 +27,10 @@ def registrations(bf,checks=None):
         (root/'web/d3d9.mjs').write_text(source.replace(marker,marker+hook))
         shutil.copyfile(bf/'web/input.mjs',root/'web/input.mjs')
         found={}
-        for suite in ['d3d9','device_reset','input']:
+        for suite in ['d3d9','device_reset','input','managed_resources']:
             script=root/'tests'/(suite+'.mjs')
             shutil.copyfile(bf/'tests'/script.name,script)
-            if suite in ('d3d9','input') and checks is not None:
+            if suite in ('d3d9','input','managed_resources') and checks is not None:
                 instrumented,count=re.subn(r'assert[.]equal\(call\(([^;\n]+)\),(0x[0-9a-f]+|[0-9]+)\)',
                     r'checkResult(\2,\1)',script.read_text())
                 if not count:
@@ -57,7 +60,8 @@ ok(get(1208),2)
                     key=owner.lower()+'!'+name
                     if found.get(key)!=(slot,words):
                         raise ValueError('unexpected tested method '+key)
-                    checks[key,suite]+=1
+                    if suite!='managed_resources' or name=='PreLoad':
+                        checks[key,suite]+=1
                 if not line.startswith('COM '):
                     continue
                 owner,names,words=json.loads(line[4:])
