@@ -7,7 +7,13 @@ export function signal(h,id){
     }
     if(h.kind==='CreateMutexA'){
         if(h.locked&&h.owner!==id)return
-        h.owner=id;h.locked++;return 0
+        h.owner=id;h.locked++
+        if(h.abandoned){h.abandoned=false;return 128}
+        return 0
+    }
+    if(h.kind==='CreateSemaphoreA'){
+        if(!h.count)return
+        h.count--;return 0
     }
     throw Error('unexpected wait object')
 }
