@@ -11,7 +11,8 @@ def exercise(build,env,owned):
         raise ValueError('inconsistent heap configuration')
     start=memory.index('struct Blk {')
     bodies=[memory[start:memory.index('} // namespace',start)],
-            memory[memory.index('uint32_t heap_alloc('):memory.index('HeapStats heap_stats()')]]
+            memory[memory.index('static uint32_t core_allocate_in(' if owned else 'uint32_t heap_alloc('):memory.index('HeapStats heap_stats()')],
+            memory[memory.index('std::string heap_check()'):]]
     for api in ('GetProcessHeap','HeapCreate','HeapDestroy','HeapAlloc','HeapReAlloc','HeapFree','HeapSize'):
         body,=re.findall(r'^void k_'+api+r'\(X86 \*c\) \{.*?^\}',kernel,re.M|re.S)
         bodies.append(body)
@@ -104,4 +105,6 @@ def compare_heap(old,new):
         differences.append((i,left[1],[k for k,u,v in zip(names,left,right) if u!=v]))
     if differences:
         raise ValueError(('heap calls changed',len(differences),differences[:3]))
-    print(len(a),'heap calls matched',flush=True)
+    sizes=[tuple(int(field,16) for field in row.split()[10:12])
+           for row in a if row.startswith('S11_HEAP HeapCreate ')]
+    print(len(a),'heap calls matched, HeapCreate initial/maximum',sizes,flush=True)

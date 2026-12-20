@@ -7,7 +7,7 @@
 #include <map>
 #include <string>
 #include <vector>
-constexpr uint32_t HEAP_BASE=4096, HEAP_LIMIT=131072, ERROR_INVALID_HANDLE_=6;
+constexpr uint32_t HEAP_BASE=4096, HEAP_LIMIT=1048576, ERROR_NOT_ENOUGH_MEMORY_=8, ERROR_INVALID_HANDLE_=6;
 static uint8_t g_mem[HEAP_LIMIT];
 struct X86 { uint32_t args[4], eax; };
 unsigned arg(X86 *c,unsigned i){return c->args[i];}
@@ -98,6 +98,46 @@ int main(){
         assert(!call(k_HeapAlloc,h,0,HEAP_ARENA_BYTES));
         assert(call(k_HeapDestroy,h) && !heap_owns(fresh));
     }
+    const auto count=objects.size();
+    assert(!call(k_HeapCreate,0,4097,4096) && last_error==8);
+    assert(!call(k_HeapCreate,0,0,UINT32_MAX) && last_error==8);
+    assert(!call(k_HeapCreate,0,UINT32_MAX,0) && objects.size()==count);
+    auto x=call(k_HeapCreate,0,1,1), y=call(k_HeapCreate,0,0,4097);
+    assert(x && y && x!=y && heap_check().empty());
+    auto outside=call(k_HeapAlloc,proc,0,1);
+    assert(outside==HEAP_BASE+12288);
+    auto first=call(k_HeapAlloc,x,0,4080), last=call(k_HeapAlloc,x,0,0);
+    assert(first==HEAP_BASE && last==first+4080 && !call(k_HeapAlloc,x,0,1));
+    g_mem[first]=37;
+    assert(!call(k_HeapReAlloc,x,0,first,4097) && heap_size(first)==4080 && g_mem[first]==37);
+    assert(call(k_HeapFree,x,0,last));
+    assert(call(k_HeapReAlloc,x,0x18,first,4096)==first);
+    assert(!call(k_HeapReAlloc,x,0x10,first,4097) && heap_size(first)==4096);
+    assert(call(k_HeapReAlloc,x,0,first,16)==first && !call(k_HeapAlloc,x,0,4081));
+    auto small=call(k_HeapAlloc,y,0,16), barrier=call(k_HeapAlloc,y,0,16);
+    g_mem[small]=31;
+    auto relocated=call(k_HeapReAlloc,y,8,small,8160);
+    assert(small==HEAP_BASE+4096 && relocated==barrier+16 && g_mem[relocated]==31);
+    assert(!call(k_HeapReAlloc,y,0,relocated,8176) && heap_check().empty());
+    assert(call(k_HeapDestroy,x) && !heap_owns(first) && heap_owns(relocated));
+    assert(call(k_HeapFree,proc,0,outside) && heap_check().empty());
+    assert(call(k_HeapDestroy,y) && heap_check().empty());
+    auto fixed=call(k_HeapCreate,0,0,600000);
+    assert(fixed && !call(k_HeapAlloc,fixed,0,524288));
+    auto item=call(k_HeapAlloc,fixed,0,1024);
+    assert(item && !call(k_HeapReAlloc,fixed,0,item,524288) && heap_size(item)==1024);
+    assert(call(k_HeapDestroy,fixed));
+    auto full=call(k_HeapCreate,0,0,HEAP_ARENA_BYTES);
+    assert(full && !call(k_HeapCreate,0,4096,0) && !call(k_HeapCreate,0,0,1));
+    assert(!call(k_HeapAlloc,proc,0,1) && call(k_HeapDestroy,full));
+    auto growing=call(k_HeapCreate,0,4096,0);
+    auto shared=call(k_HeapAlloc,proc,0,16);
+    assert(shared==HEAP_BASE && growing);
+    auto initial=call(k_HeapAlloc,growing,0,4096);
+    assert(initial==HEAP_BASE+16 && call(k_HeapAlloc,growing,0,524288)==initial+4096);
+    assert(call(k_HeapDestroy,growing) && heap_check().empty());
+    assert(call(k_HeapFree,proc,0,shared) && heap_check().empty());
+    assert(g_total_allocs==g_total_frees);
     assert(call(k_HeapAlloc,proc,0,HEAP_ARENA_BYTES)==HEAP_BASE);
 #else
     assert(call(k_HeapSize,b,0,moved)==520 && call(k_HeapFree,b,0,moved));
