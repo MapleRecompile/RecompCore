@@ -28,7 +28,9 @@ def maple_exports(project):
     import pefile
     base=project/'tools/bin/s3'
     modules={}
-    for dll,meta in json.loads((base/'dll-inputs-media.json').read_text()).items():
+    images=json.loads((base/'dll-inputs-media.json').read_text())
+    images['MapleStory.exe']={'sha256':json.loads((project/'runtime/v083/boot-seeds.json').read_text())['image_sha256']}
+    for dll,meta in images.items():
         data=(base/'client'/dll).read_bytes()
         if hashlib.sha256(data).hexdigest()!=meta['sha256']:
             raise ValueError(dll)

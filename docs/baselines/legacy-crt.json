@@ -1,0 +1,172 @@
+{
+  "msvcr71.dll!_CxxThrowException": {
+    "argument_bits": [
+      32,
+      32
+    ],
+    "convention": "stdcall",
+    "words": 2
+  },
+  "msvcr71.dll!_Getdays": {
+    "argument_bits": [],
+    "convention": "cdecl",
+    "returns": "char *",
+    "words": 0
+  },
+  "msvcr71.dll!_Getmonths": {
+    "argument_bits": [],
+    "convention": "cdecl",
+    "returns": "char *",
+    "words": 0
+  },
+  "msvcr71.dll!_Gettnames": {
+    "argument_bits": [],
+    "convention": "cdecl",
+    "returns": "void *",
+    "words": 0
+  },
+  "msvcr71.dll!_Strftime": {
+    "argument_bits": [
+      32,
+      32,
+      32,
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "returns": "size_t",
+    "words": 5
+  },
+  "msvcr71.dll!__CxxFrameHandler": {
+    "argument_bits": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "words": 4
+  },
+  "msvcr71.dll!___lc_collate_cp_func": {
+    "argument_bits": [],
+    "convention": "cdecl",
+    "words": 0
+  },
+  "msvcr71.dll!__crtCompareStringA": {
+    "convention": "cdecl"
+  },
+  "msvcr71.dll!__crtCompareStringW": {
+    "convention": "cdecl"
+  },
+  "msvcr71.dll!__crtGetStringTypeW": {
+    "convention": "cdecl"
+  },
+  "msvcr71.dll!__crtLCMapStringA": {
+    "convention": "cdecl"
+  },
+  "msvcr71.dll!__crtLCMapStringW": {
+    "convention": "cdecl"
+  },
+  "msvcr71.dll!__security_error_handler": {
+    "argument_bits": [
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "words": 2
+  },
+  "msvcr71.dll!_adjust_fdiv": {
+    "data": true
+  },
+  "msvcr71.dll!_amsg_exit": {
+    "argument_bits": [
+      32
+    ],
+    "convention": "cdecl",
+    "words": 1
+  },
+  "msvcr71.dll!_callnewh": {
+    "argument_bits": [
+      32
+    ],
+    "convention": "cdecl",
+    "words": 1
+  },
+  "msvcr71.dll!_except_handler3": {
+    "argument_bits": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "words": 4
+  },
+  "msvcr71.dll!_iob": {
+    "data": true
+  },
+  "msvcr71.dll!_local_unwind2": {
+    "argument_bits": [
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "words": 2
+  },
+  "msvcr71.dll!_lock": {
+    "argument_bits": [
+      32
+    ],
+    "convention": "cdecl",
+    "words": 1
+  },
+  "msvcr71.dll!_purecall": {
+    "argument_bits": [],
+    "convention": "cdecl",
+    "words": 0
+  },
+  "msvcr71.dll!_unlock": {
+    "argument_bits": [
+      32
+    ],
+    "convention": "cdecl",
+    "words": 1
+  },
+  "msvcr71.dll!swprintf": {
+    "argument_bits": [
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "returns": "int",
+    "words": null
+  },
+  "msvcrt.dll!__CxxFrameHandler": {
+    "argument_bits": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "words": 4
+  },
+  "msvcrt.dll!_adjust_fdiv": {
+    "data": true
+  },
+  "msvcrt.dll!_except_handler3": {
+    "argument_bits": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "convention": "cdecl",
+    "words": 4
+  },
+  "msvcrt.dll!_purecall": {
+    "argument_bits": [],
+    "convention": "cdecl",
+    "words": 0
+  }
+}

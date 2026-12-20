@@ -1186,3 +1186,17 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - Core 120 项单测通过。ReBF2 部分验证 500 项、未验证 724 项，ReMaple 部分验证
   385 项、未验证 381 项、缺失 8 项。排除已识别数据导出后，缺少调用约定的条目从 138 降到 67。
   回退可恢复 Core `5142bed`、ReBF2 `0daf185`、本地 ReMaple `2b612de` 的相关文件。
+
+### S11.2 旧版 CRT 与客户导出
+
+- `tools/legacy_crt.py SPECS MINGW_I686 --nm llvm-nm` 验证 Wine 10.0
+  [msvcr71](https://github.com/wine-mirror/wine/blob/wine-10.0/dlls/msvcr71/msvcr71.spec)
+  和 [msvcrt](https://github.com/wine-mirror/wine/blob/wine-10.0/dlls/msvcrt/msvcrt.spec)
+  的固定摘要，交叉核对 MinGW i686 导入库及 5 个头文件原型。27 个符号涉及本轮 36 行，
+  其中 4 行为数据。5 个内部 NLS 函数只记调用约定。swprintf 采用旧式双参数前缀。
+- ReBF2 `5a23eae` 提供 i386 返回路径检查。生成 api-ledger 时验证 31 个固定映像导出，
+  包括 ijl15、主程序分配器和 NMCO 调用方清栈。栈槽数不能证明参数类型，未据此补写类型或提升覆盖级别。
+  缺少调用约定的行从 67 降至 6。getSoundEngine、PcFreeUnusedLibraries、PcInitModule、
+  PcTermModule、IsRenderFlash 和 ReleaseFlash 仅证实无清栈的返回，仍需独立声明。
+- 126 项 Core 单测和 ReBF2 两项路径测试通过。boot_evidence 复核 99 个接口、86,756 次直接调用、
+  10 次恢复。覆盖状态未变。回退可恢复 Core `0abfaee` 和 ReBF2 `3623448` 的相关文件。

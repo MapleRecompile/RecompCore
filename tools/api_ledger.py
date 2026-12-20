@@ -762,7 +762,11 @@ if __name__=='__main__':
     from tools.guest_exports import annotate as annotate_exports, bf_exports, maple_exports, annotate_data
     annotate_exports(rows,{'ReBF2':bf_exports((args.bf/'generated/client/src/initializers/modules.inc').read_text()),
                            'ReMaple':maple_exports(args.maple)})
+    from tools.guest_stack import annotate as annotate_guest_stack, collect
+    annotate_guest_stack(rows,collect(args.bf,args.maple))
     annotate_data(rows,fixture['import_kinds'])
+    from tools.legacy_crt import annotate as annotate_legacy_crt
+    annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
     from tools.python_signatures import annotate as annotate_python
     annotate_python(rows,json.loads((baseline/'python234-x86.json').read_text()),fixture['import_kinds']['dice_py.dll'])
     from tools.maple_stacks import attach as attach_maple_stacks, fingerprints, return_matrix
