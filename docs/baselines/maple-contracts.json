@@ -1,8 +1,8 @@
 {
   "compat": {
-    "bodies": "38c6c8d35a9d2821769723d5bc99d8dcd182ae212a721cd6a728e679b18f7628",
-    "inputs": "55b5cbd6f29a4c06e1f45b1dbe425bec114178943ee6fa3b0415bc1a823f1e3e",
-    "test": "b885cf9ae4b176a4ee553e4bea6e8d30cee8b511859832a21250b503d260d636"
+    "bodies": "526ac64f3d402141ef4a83b6a48de552a74385c595708e5ce09b3c1f4e6fa4fd",
+    "inputs": "896ee95a095c008d8a861396c241c19cdd06482c514e2b433ceb4ae98bed264a",
+    "test": "e7f73e95eda29efa194cf27ee0f6925308c0b24e59d6add053e41d7c55949755"
   },
   "contracts": {
     "bodies": "ec0459a803451a0aecaedb80e83d303e566706fa9c556957d498bfffefad71f2",

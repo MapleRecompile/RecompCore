@@ -182,7 +182,16 @@ def attach_contracts(rows,project,baseline):
                             # The generated implementation can invoke guest IUnknown even
                             # when the underlying kit declaration is synchronous.
                             row.update(blocking=None,automation_callback='IUnknown reference counting')
-                    if 'replaced_words' in row:
+                    kit_only=False
+                    if suite=='compat' and row['dll']=='kernel32.dll':
+                        failure={'k_IsBadWritePtr':'none','k_LocalAlloc':'NULL','k_LocalFree':'input handle',
+                                 'k_GetCommandLineW':'NULL','k_GetEnvironmentStrings':'NULL',
+                                 'k_lstrlenA':'none','k_lstrlenW':'none',
+                                 'k_GetTempPathW':'zero or required length'}
+                        if handler in failure:
+                            row.update(error=failure[handler],blocking=False,thread='guest',browser='none')
+                        kit_only=handler in ('k_lstrlenW','k_GetTempPathW')
+                    if kit_only or 'replaced_words' in row:
                         row['abi_only']=suite+'::'+handler
                     else:
                         row['isolated']=suite+'::'+handler
@@ -220,6 +229,22 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
+    'GetStdHandle':'No standard streams attached. Fixed NULL.',
+    'IsDebuggerPresent':'Fixed false.',
+    'LocalFree':'Null and non-owned pointer with adjacent bytes preserved.',
+    'FormatMessageA':'Missing system message table, error 317, pointer and buffer clearing only.',
+    'OutputDebugStringA':'Guest trace truncation at 200 ASCII characters and preserved input.',
+    'SetPriorityClass':'Unsupported, fixed error 50.',
+    'SetUnhandledExceptionFilter':'Swap and restore under the current TEB only. No dispatch or unwind.',
+    'GetTempFileNameA':'Guest-only empty file, collision, truncated prefix, explicit ID, missing directory and invalid output.',
+    'GetTempFileNameW':'UTF-16 guest-only empty file, collision, truncated prefix, explicit ID, missing directory and invalid output.',
+    'GetTempPathA':'Guest TMP precedence, trailing separator, size probe, short and invalid buffer.',
+    'ExpandEnvironmentStringsA':'Single-pass ASCII mixed-case, unknown tokens, short and invalid output.',
+    'GetComputerNameA':'Synthetic name, short buffer, invalid size pointer and success length.',
+    'GetVersion':'Synthetic XP version DWORD.',
+    'GetProcessTimes':'Pseudo and synthetic process handles, closed handle, output ranges and simulated elapsed time only.',
+    'lstrcpyA':'Terminated byte copy and short guest range.',
+    'lstrcmpiA':'ASCII case and prefix order only. No locale collation.',
     'CreateEventA':'Manual and automatic reset, named alias, initial state and blocked wake.',
     'GetProcessAffinityMask':'Pseudo process masks, invalid handle and invalid output pointer.',
     'SetProcessAffinityMask':'Single logical CPU, reject unavailable CPU bit.',
@@ -638,6 +663,8 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         if suite=='system' and key in ('winmm.dll!mixerClose','advapi32.dll!RegQueryValueExA',
                                       'advapi32.dll!RegCloseKey'):
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
+        elif suite=='kernel' and api in ('GetStdHandle','IsDebuggerPresent','SetPriorityClass'):
+            row.update(abi_only=f'kernel_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
         elif suite=='crt' and api=='___mb_cur_max_func':
