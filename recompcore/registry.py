@@ -123,14 +123,14 @@ def kernel_contracts():
         ('GetFileSize',2,'DWORD','INVALID_FILE_SIZE/check LastError'), ('GetFileSizeEx',2,'BOOL','FALSE'),
         ('SetFilePointer',4,'DWORD','INVALID_SET_FILE_POINTER/check LastError'),
         ('SetEndOfFile',1,'BOOL','FALSE'),
-        ('ReadFile',5,'BOOL','FALSE'), ('WriteFile',5,'BOOL','FALSE'),
+        ('GetOverlappedResult',4,'BOOL','FALSE'), ('ReadFile',5,'BOOL','FALSE'), ('WriteFile',5,'BOOL','FALSE'),
         ('GetProcAddress',2,'pointer','NULL'), ('GetSystemTimeAsFileTime',1,'void','none'),
         ('GetProcessHeap',0,'HANDLE','none'),
         ('HeapAlloc',3,'pointer','NULL'), ('HeapFree',3,'BOOL','FALSE'),
         ('IsBadReadPtr',2,'BOOL','predicate'), ('IsBadWritePtr',2,'BOOL','predicate'),
         ('IsDBCSLeadByte',1,'BOOL','predicate'),
         ('VirtualAlloc',4,'pointer','NULL'), ('VirtualFree',3,'BOOL','FALSE')]:
-        io = name in ('ReadFile','WriteFile','GetFileSize','GetFileSizeEx','SetFilePointer','SetEndOfFile')
+        io = name in ('GetOverlappedResult','ReadFile','WriteFile','GetFileSize','GetFileSizeEx','SetFilePointer','SetEndOfFile')
         result.register('kernel32.dll',name,Contract('stdcall',words,'',returns,error,
                         name.startswith('WaitFor') or name in ('ReadFile','WriteFile','SetEndOfFile'),
                         browser='filesystem' if io else 'none'))
@@ -684,7 +684,7 @@ def _maple_isolated_contracts():
             if key in table:
                 raise ValueError('duplicate isolated contract '+name)
             table[key]=(error,browser,wait)
-    group('advapi32','RegCreateKeyExA RegSetValueExA','nonzero LSTATUS')
+    group('advapi32','RegCreateKeyExA RegSetValueExA RegCreateKeyExW RegSetValueExW RegOpenKeyExW RegQueryValueExW RegQueryValueA','nonzero LSTATUS')
     group('gdi32','CreateCompatibleDC SelectObject','NULL','graphics')
     group('gdi32','DeleteDC DeleteObject GetTextMetricsA TextOutA','FALSE','graphics')
     group('gdi32','GetObjectA SetBkMode','zero','graphics')
@@ -697,7 +697,7 @@ def _maple_isolated_contracts():
     group('kernel32','CreateProcessA','FALSE or unsupported arguments','filesystem')
     group('kernel32','GetFileAttributesA','INVALID_FILE_ATTRIBUTES','filesystem')
     group('kernel32','GetFileType','FILE_TYPE_UNKNOWN','filesystem')
-    group('kernel32','GetTempPathA','zero or required length','filesystem')
+    group('kernel32','GetTempPathA GetTempPathW GetSystemDirectoryW','zero or required length','filesystem')
     group('kernel32','DeleteFileA FindNextFileA UnmapViewOfFile','FALSE','filesystem')
     group('kernel32','GetVolumeInformationA GetCPInfo','none (always TRUE)')
     group('kernel32','FreeEnvironmentStringsW','FALSE')
@@ -716,7 +716,7 @@ def _maple_isolated_contracts():
     group('kernel32','HeapSize ResumeThread','0xffffffff')
     group('kernel32','IsBadReadPtr IsValidCodePage','predicate')
     group('kernel32','LCMapStringW LCMapStringA GetLocaleInfoA GetLocaleInfoW CompareStringA CompareStringW','zero')
-    group('kernel32','GetOEMCP GetThreadLocale GetUserDefaultLCID','none')
+    group('kernel32','GetOEMCP GetThreadLocale GetUserDefaultLCID GetConsoleCP GetConsoleOutputCP GlobalMemoryStatus lstrlenW','none')
     group('kernel32','IsValidLocale','predicate')
     group('kernel32','RaiseException','SEH dispatch or unhandled exception','none',None)
     group('msvcr80','__CxxFrameHandler3','exception disposition or fatal unwind error','none',None)

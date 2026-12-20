@@ -1006,3 +1006,38 @@ import {corePeResources} from '../web/pe_resources.mjs'
     assert.equal(lookup('LockResource',data),0)
     assert.equal(last,1812)
 }
+
+import {coreOverlappedResult} from '../web/win32.mjs'
+{
+    const guest=new Uint8Array(128),view=new DataView(guest.buffer)
+    const file={f:{size:8},pos:2,overlapped:true},request=32,out=8
+    const event={kind:'CreateEventA',signaled:false},handles=new Map([[9,event]])
+    const put=(p,v)=>view.setUint32(p,v,true),get=p=>view.getUint32(p,true)
+    let notifications=0,code
+    const error=n=>code=n
+    const fs={readInto(h,n,dest,p){
+        assert.equal(h.pos,0x100000004)
+        dest[p]=73
+        h.pos++
+        return 1
+    },write(){throw Object.assign(Error('full'),{win32Error:112})}}
+    const context={guest,view,fs,handles,error,notify(h){
+        assert.equal(h,event)
+        assert(h.signaled)
+        assert.equal(file.pos,2)
+        assert.equal(get(request),0)
+        assert.equal(get(request+4),1)
+        notifications++
+    }}
+    put(request+8,4);put(request+12,1);put(request+16,9)
+    assert.equal(coreTransfer(file,80,3,0,request,false,context),1)
+    assert.equal(guest[80],73)
+    assert.equal(coreOverlappedResult(file,request,out,true,view,error),1)
+    assert.equal(get(out),1)
+    assert.equal(coreTransfer(file,80,3,0,request,true,context),0)
+    assert.equal(code,112)
+    assert.equal(file.pos,2)
+    assert.equal(notifications,1)
+    assert.equal(coreOverlappedResult(file,request,out,false,view,error),0)
+    assert.equal(get(out),0)
+}
