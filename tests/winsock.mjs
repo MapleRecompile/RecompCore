@@ -70,3 +70,48 @@ import {serialize,deserialize} from 'node:v8'
     assert.equal(db('getprotobyname',guest.length),0)
     assert.equal(last,10014)
 }
+
+import {coreLoopbackStreams} from '../web/winsock.mjs'
+{
+    const guest=new Uint8Array(140000),view=new DataView(guest.buffer),handles=new Map()
+    const get=p=>view.getUint32(p,true),put=(p,x)=>view.setUint32(p,x,true)
+    let serial=1,code
+    const stream=coreLoopbackStreams({guest,view,get,put,handles,next:()=>serial++,error:e=>code=e})
+    const call=stream.dispatch,listener=stream.open(),client=stream.open()
+    put(4,2);put(8,0x0100007f)
+    assert.equal(call('bind',listener,4,16),0)
+    assert.equal(call('listen',listener,2),0)
+    view.setUint16(6,handles.get(listener).port)
+    assert.equal(call('connect',client,4,16),0)
+    const server=call('accept',listener,0,0)
+    assert(handles.has(server))
+    const writable=()=>{
+        put(32,1);put(36,client)
+        return coreSocketSelect(guest,get,put,k=>handles.get(k),[0,32,0],0).ready()
+    }
+    const src=128,dst=70000
+    for(let i=0;i<65536;i++)guest[src+i]=i%251
+    assert.equal(call('send',client,src,65537,0),65536)
+    assert.equal(writable(),0)
+    assert.equal(call('send',client,src,1,0),-1)
+    assert.equal(code,10035)
+    assert.equal(call('recv',server,dst,65530,0),65530)
+    assert.deepEqual(guest.slice(dst,dst+65530),guest.slice(src,src+65530))
+    assert.equal(writable(),1)
+    assert.equal(call('send',client,src,16,0),16)
+    for(const flag of [2,0]){
+        assert.equal(call('recv',server,dst,32,flag),22)
+        assert.deepEqual(guest.slice(dst,dst+6),guest.slice(src+65530,src+65536))
+        assert.deepEqual(guest.slice(dst+6,dst+22),guest.slice(src,src+16))
+    }
+    const pending=stream.open()
+    assert.equal(call('connect',pending,4,16),0)
+    assert.equal(call('closesocket',listener),0)
+    assert.equal(call('recv',pending,dst,1,0),0)
+    assert.equal(call('send',pending,src,1,0),-1)
+    assert.equal(code,10054)
+    assert.equal(call('shutdown',server,0),0)
+    assert.equal(writable(),0)
+    for(const fd of [pending,server,client])assert.equal(call('closesocket',fd),0)
+    assert.equal(handles.size,0)
+}
