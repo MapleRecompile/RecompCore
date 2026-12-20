@@ -1006,6 +1006,142 @@ export function coreGdi(guest,handles,next,alloc,release){
         }
         return create({kind:'gdi',type:font,header:guest.slice(p,p+28),face})
     }
+    // Printable ASCII, five bits per row. One horizontal and one vertical
+    // spacing pixel complete a 6x8 cell. Missing characters use '?'.
+    const rows=[
+        '0000000','4444404','aa00000','aavava0','4fke5u4','oh248h3','cik8laq','4400000',
+        '2488842','8422248','0alela0','004v400','0000048','000v000','0000004','112448g',
+        'ehjlphe','4c4444e','eh1248v','u11e11u','26aiv22','vggu11u','68guhhe','v124888',
+        'ehhehhe','ehhf12c','0040040','0040048','1248421','00v0v00','g84248g','eh12404',
+        'ehlnlge','ehhvhhh','uhhuhhu','fgggggf','uhhhhhu','vgguggv','vgguggg','fggnhhf',
+        'hhhvhhh','e44444e','72222ic','hikokih','ggggggv','hrllhhh','hppljjh','ehhhhhe',
+        'uhhuggg','ehhhlid','uhhukhh','fgge11u','v444444','hhhhhhe','hhhhha4','hhhllla',
+        'hha4ahh','hha4444','v1248gv','e88888e','gg84421','e22222e','4ah0000','000000v',
+        '8400000','00e1fhf','gguhhhu','00fgggf','11fhhhf','00ehvge','349e888','00fhf1e',
+        'gguhhhh','40c444e','206222c','ggiokih','c44444e','00qlllh','00uhhhh','00ehhhe',
+        '00uhhug','00fhhf1','00mpggg','00fge1u','88u8896','00hhhhf','00hhha4','00hhlla',
+        '00ha4ah','00hhf1e','00v248v','3488443','4444444','o42244o','009m000'
+    ]
+    function layout(h){
+        const target=dc(h)
+        if(!target||target.mapMode!==1)return null
+        const {header}=object(target.selected[font])
+        const log=new DataView(header.buffer,header.byteOffset,header.byteLength)
+        const height=Math.abs(log.getInt32(0,true))||16
+        const width=Math.abs(log.getInt32(4,true))||Math.max(1,Math.round(height*0.75))
+        if(height>512||width>512||log.getInt32(8,true)||log.getInt32(12,true))return null
+        const ascent=Math.max(1,Math.round(height*7/8))
+        return {target,header,height,width,ascent,ink:Math.max(1,Math.round(width*5/6))}
+    }
+    const glyph=ch=>ch>=32&&ch<=126?ch:63
+    function inkAt(shape,ch,x,y){
+        const row=rows[glyph(ch)-32][Math.floor(y*7/shape.ascent)]
+        return (parseInt(row,32)>>(4-Math.floor(x*5/shape.ink)))&1
+    }
+    function metrics(h,out,wide){
+        const shape=layout(h),size=wide?60:56
+        if(!shape||!span(out,size))return 0
+        const {height,width,ascent,header}=shape
+        const weight=new DataView(header.buffer,header.byteOffset).getInt32(16,true)||400
+        guest.fill(0,out,out+size)
+        ;[height,ascent,height-ascent,0,0,width,width,weight,0,96,96].forEach((v,i)=>put(out+i*4,v))
+        const unit=wide?2:1
+        ;[32,126,63,32].forEach((v,i)=>guest[out+44+unit*i]=v)
+        guest.set([header[20],header[21],header[22],header[27]&0xf0,header[23]],out+44+4*unit)
+        return 1
+    }
+    function outline(h,ch,format,gm,size,buf,mat){
+        const shape=layout(h),mode=format&~0x80,fail=0xffffffff
+        if(!shape||!span(gm,20)||!span(mat,16)||![0,1,4,5,6].includes(mode))return fail
+        for(let i=0;i<4;i++)if(view.getUint32(mat+4*i,true)!==(i%3===0?65536:0))return fail
+        const {width,ascent,ink}=shape
+        const stride=Math.ceil((mode===1?ink/8:ink)/4)*4
+        const count=ch===32||!mode?0:stride*ascent
+        if(count&&buf&&size&&(size<count||!span(buf,count)))return fail
+        put(gm,ch===32?0:ink);put(gm+4,ch===32?0:ascent)
+        put(gm+8,0);put(gm+12,ch===32?0:ascent);put(gm+16,width)
+        if(!count||!buf||!size)return count
+        guest.fill(0,buf,buf+count)
+        for(let y=0;y<ascent;y++)for(let x=0;x<ink;x++){
+            if(!inkAt(shape,ch,x,y))continue
+            const p=buf+y*stride
+            if(mode===1)guest[p+(x>>3)]|=128>>(x&7)
+            else guest[p+x]=1<<(2*(mode-3))
+        }
+        return count
+    }
+    function placement(h,src,count,max,result,flags,wide){
+        const shape=layout(h),unit=wide?2:1
+        if(!shape||!count||count>65535||!span(src,count*unit)||(flags&~0x100000))return 0
+        const {width,height}=shape
+        const fit=flags&0x100000?Math.min(count,Math.floor(max/width)):count
+        if(fit*width>65535)return 0
+        if(result){
+            if(!span(result,36)||view.getUint32(result,true)!==36)return 0
+            const capacity=view.getUint32(result+28,true),n=Math.min(fit,capacity)
+            const ptrs=Array.from({length:6},(_,i)=>view.getUint32(result+4+i*4,true))
+            if(ptrs.some((p,i)=>p&&!span(p,n*[unit,4,4,4,1,2][i])))return 0
+            const [text,order,dx,caret,classes,glyphs]=ptrs
+            const input=guest.slice(src,src+n*unit)
+            if(text)guest.set(input,text)
+            for(let i=0;i<n;i++){
+                const ch=wide?input[i*2]|input[i*2+1]<<8:input[i]
+                if(order)put(order+4*i,i)
+                if(dx)put(dx+4*i,width)
+                if(caret)put(caret+4*i,i*width)
+                if(classes)guest[classes+i]=ch>=48&&ch<=57?5:(ch>=65&&ch<=90)||(ch>=97&&ch<=122)?1:3
+                if(glyphs)view.setUint16(glyphs+2*i,glyph(ch),true)
+            }
+            put(result+28,n);put(result+32,fit)
+        }
+        return height*65536+fit*width
+    }
+    function drawText(h,x,y,flags,rect,src,count,dx,wide){
+        const shape=layout(h),unit=(wide||(flags&16))?2:1
+        if(!shape||(flags&~0x1016)||count>8192||(count&&!span(src,count*unit))||
+            (dx&&count&&!span(dx,count*4))||(flags&6&&!span(rect,16)))return 0
+        const {target,width,height,ink,ascent}=shape
+        const dib=object(target.selected[bitmap]),align=target.alignment
+        if(!dib?.bits||(align&0x100))return 0
+        const {bits,stride,bpp}=dib,lines=Math.abs(dib.height),bytes=bpp/8
+        let left=0,right=dib.width,top=0,bottom=lines
+        function pixel(col,row,color){
+            const off=bits+(dib.height<0?row:lines-1-row)*stride+col*bytes
+            guest[off]=color>>16;guest[off+1]=color>>8;guest[off+2]=color
+            if(bytes===4)guest[off+3]=0
+        }
+        function fill(l,t,r,b){
+            for(let j=Math.max(t,top);j<Math.min(b,bottom);j++)
+                for(let i=Math.max(l,left);i<Math.min(r,right);i++)pixel(i,j,target.background)
+        }
+        const chars=Array.from({length:count},(_,i)=>unit===2?view.getUint16(src+i*2,true):guest[src+i])
+        const advance=chars.map((_,i)=>dx?view.getInt32(dx+4*i,true):width)
+        const length=advance.reduce((sum,n)=>sum+n,0)
+        if(align&1){x=target.x;y=target.y}
+        x|=0;y|=0
+        if(flags&6){
+            const [l,t,r,b]=[0,4,8,12].map(i=>view.getInt32(rect+i,true))
+            if(flags&2)fill(l,t,r,b)
+            if(flags&4){
+                left=Math.max(left,l);right=Math.min(right,r)
+                top=Math.max(top,t);bottom=Math.min(bottom,b)
+            }
+        }
+        if(align&1)target.x=(x+length)>>>0
+        if((align&6)===6)x-=Math.floor(length/2)
+        else if(align&2)x-=length
+        if((align&24)===24)y-=ascent
+        else if(align&8)y-=height
+        if(target.backgroundMode===2&&count)fill(Math.min(x,x+length),y,Math.max(x,x+length),y+height)
+        for(let i=0;i<count;i++){
+            if(i)x+=advance[i-1]
+            if(chars[i]===32||x>=right||x+ink<=left)continue
+            for(let j=Math.max(0,top-y);j<Math.min(ascent,bottom-y);j++)
+                for(let k=Math.max(0,left-x);k<Math.min(ink,right-x);k++)
+                    if(inkAt(shape,chars[i],k,j))pixel(x+k,y+j,target.text)
+        }
+        return 1
+    }
     function describe(h,n,p,wide){
         const item=object(h)
         if(!item)return 0
@@ -1085,7 +1221,7 @@ export function coreGdi(guest,handles,next,alloc,release){
             guest.copyWithin(item.bits,p,p+size)
             return size
         },
-        section,createFont,describe,select,remove,change
+        section,createFont,describe,select,remove,change,metrics,placement,outline,drawText
     }
 }
 

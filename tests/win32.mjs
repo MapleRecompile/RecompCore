@@ -1041,3 +1041,61 @@ import {coreOverlappedResult} from '../web/win32.mjs'
     assert.equal(coreOverlappedResult(file,request,out,false,view,error),0)
     assert.equal(get(out),0)
 }
+
+// Every printable glyph should match its extracted bitmap on both DIB layouts.
+{
+    const guest=new Uint8Array(new ArrayBuffer(32768),9,32000)
+    const view=new DataView(guest.buffer,guest.byteOffset,guest.length)
+    const put=(p,x)=>view.setUint32(p,x,true)
+    const get=p=>view.getUint32(p,true)
+    const mat=128,gm=160,out=256,info=512,src=640,rect=688
+    put(mat,65536);put(mat+12,65536)
+    for(const [height,bpp] of [[8,24],[-8,32]]){
+        const handles=new Map()
+        let serial=1
+        const load=map=>coreGdi(guest,map,()=>serial++,()=>4096,()=>{})
+        const g=load(handles),h=g.createDC(0)
+        guest.fill(0,info,info+92)
+        put(info,-8);put(info+4,6)
+        const font=g.createFont(info,false)
+        assert(g.select(h,font))
+        put(info,40);put(info+4,6);put(info+8,height);put(info+12,1|(bpp<<16))
+        const bitmap=g.section(h,info,0,out,0,0),bits=get(out)
+        assert(bitmap&&g.select(h,bitmap))
+        const resumed=load(structuredClone(handles))
+        const stride=height>0?20:24
+        const on=(x,y)=>guest[bits+(height<0?y:7-y)*stride+x*bpp/8]===0
+        for(let ch=32;ch<=126;ch++){
+            guest[src]=ch
+            assert.equal(resumed.outline(h,ch,1,gm,28,out,mat),ch===32?0:28)
+            guest.fill(0xcc,bits,bits+stride*8)
+            assert.equal(resumed.drawText(h,0,0,0,0,src,1,0,false),1)
+            let pixels=0
+            for(let y=0;y<8;y++)for(let x=0;x<6;x++){
+                const ink=ch!==32&&y<7&&!!(guest[out+y*4]&(128>>x))
+                assert.equal(on(x,y),ink,[ch,x,y].join('/'))
+                pixels+=+ink
+            }
+            assert.equal(pixels>0,ch!==32)
+            if(height>0)for(let y=0;y<8;y++)assert.equal(guest[bits+stride*y+18],0xcc)
+        }
+        assert.equal(resumed.outline(h,0x6771,1,gm,28,out,mat),28)
+        const missing=guest.slice(out,out+28)
+        resumed.outline(h,63,1,gm,28,out,mat)
+        assert.deepEqual(missing,guest.slice(out,out+28))
+        put(rect,0);put(rect+4,0);put(rect+8,6);put(rect+12,8)
+        assert.equal(resumed.drawText(h,0,0,2,rect,0,0,0,true),1)
+        assert(!on(0,0))
+        put(src,65)
+        assert.equal(resumed.drawText(h,0,0,16,0,src,1,0,true),1)
+        assert(on(1,0))
+        const saved=guest.slice(bits,bits+stride*8)
+        for(const [flags,p,n] of [[0,guest.length-1,1],[0,src,8193],[0x80000000,src,1]]){
+            assert.equal(resumed.drawText(h,0,0,flags,0,p,n,0,true),0)
+            assert.deepEqual(guest.slice(bits,bits+stride*8),saved)
+        }
+        assert.equal(resumed.change(h,'mapMode',2),1)
+        assert.equal(resumed.metrics(h,out,true),0)
+        assert.equal(resumed.outline(h,65,1,gm,28,out,mat),0xffffffff)
+    }
+}
