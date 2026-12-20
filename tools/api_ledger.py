@@ -118,7 +118,7 @@ def attach_stacks(rows,probe,stacks):
 
 KERNEL_SCOPE={
     'MoveFileA':'Guest overlay rename, open handle denial and existing destination.',
-    'MoveFileW':'Case insensitive source, Unicode destination and missing source.',
+    'MoveFileW':'Case insensitive source, Unicode rename, sharing, collision, missing source or parent, directory, wildcard and invalid pointers.',
     'CopyFileW':'Guest copy, collision, overwrite, self-copy, missing parent and invalid pointer.',
     'DeleteFileA':'Open handle denial, moved source and closed overlay deletion.',
     'DeleteFileW':'Unicode deletion, missing file, directory and wildcard rejection.',

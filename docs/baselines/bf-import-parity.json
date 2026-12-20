@@ -306,7 +306,7 @@
       "kernel32.dll!InterlockedExchange": 1,
       "kernel32.dll!IsProcessorFeaturePresent": 2,
       "kernel32.dll!MoveFileA": 3,
-      "kernel32.dll!MoveFileW": 2,
+      "kernel32.dll!MoveFileW": 9,
       "kernel32.dll!ReadFile": 4,
       "kernel32.dll!ReleaseMutex": 6,
       "kernel32.dll!ReleaseSemaphore": 5,
@@ -326,7 +326,7 @@
       "kernel32.dll!WaitForSingleObject": 24,
       "kernel32.dll!WriteFile": 4
     },
-    "trace": "f005ce1026cb2f0ddca02f421517f8b6bd5cade34ed3e54239540036bee62cf6",
+    "trace": "38b36e244fe5dd07c58023b3ad7be470c00aaeafed5d132eb865c7f282c93e50",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "kernel32.dll!CloseHandle": 1,

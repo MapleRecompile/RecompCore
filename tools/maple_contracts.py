@@ -85,6 +85,10 @@ def run(project,suite,verify=False):
             [sys.executable,'-B',tools/extractor,*flags],cwd=project,env=env)}
     if suite=='waveout':
         files['winmm-bodies.inc']=winmm_registration(project,kit)
+    if suite=='io':
+        header=(Path(__file__).resolve().parents[1]/'runtime/readonly_files.hpp').read_bytes()
+        if header!=(project/'runtime/readonly_files.hpp').read_bytes() or header.removeprefix(b'#pragma once') not in files['io-bodies.inc']:
+            raise ValueError('read-only file handlers differ from Core or are absent from fixture')
     if not all(code.strip() for code in files.values()):
         raise ValueError('empty guest fixture')
     hashes=dict(bodies=hashlib.sha256(b'\0'.join(files.values())).hexdigest(),
