@@ -17,3 +17,29 @@ export function signal(h,id){
     }
     throw Error('unexpected wait object')
 }
+
+// Hold the guest turn for the entire transaction. The wait-all probe runs
+// against snapshots so an unavailable later object cannot consume a signal.
+export function signalMany(objects,id,all){
+    if(!all){
+        for(const [i,h] of objects.entries()){
+            const result=signal(h,id)
+            if(result!==undefined)return result+i
+        }
+        return
+    }
+    const staged=new Map()
+    let result=0
+    for(const h of objects){
+        if(!staged.has(h))staged.set(h,{...h})
+        const status=signal(staged.get(h),id)
+        if(status===undefined)return
+        result|=status
+    }
+    for(const [h,next] of staged)if(h.kind!=='thread')Object.assign(h,next)
+    return result
+}
+
+export function waitable(object){
+    return ['thread','CreateEventA','CreateMutexA','CreateSemaphoreA'].includes(object?.kind)
+}

@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,'-G','Ninja',
                     '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON','-DREMAPLE_SOURCE_BUILD=ON',f'-DS3_GAME_DIR={src}/wasm',f'-DSEED_DIR={src}/src',
                     '-DV083_STRICT_AOT=OFF','-DV083_SIZE_TRIAL=OFF','-DV083_WRITE_GUARD=OFF',
-                    '-DS4_NATIVE_MEDIA=OFF','-DV083_CORE_TLS=ON','-DCMAKE_C_FLAGS=-pthread',
+                    '-DS4_NATIVE_MEDIA=OFF','-DV083_CORE_TLS=ON','-DV083_CORE_WAIT=ON' if '--wait' in sys.argv else '-DV083_CORE_WAIT=OFF','-DCMAKE_C_FLAGS=-pthread',
                     '-DCMAKE_CXX_FLAGS=-pthread -fwasm-exceptions -Wno-error'],env=env,check=True)
     commands=json.loads((build/'compile_commands.json').read_text())
     objects=[]
