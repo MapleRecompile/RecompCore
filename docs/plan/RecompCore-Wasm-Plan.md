@@ -130,7 +130,7 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ## 第三阶段 · 从 v0.1 基础框架到 v1.0
 
-[2026-12-20 离线进度、提交和未验收项](S10-S12-offline.md) · [API 覆盖矩阵](api-coverage.csv)
+[2026-12-20 离线进度、提交和未验收项](S10-S12-offline.md) · [API 覆盖矩阵](api-coverage.csv) · [逐项证据](api-ledger.csv) · [浏览器与接口复验](S10-S12-browser.md)
 
 版本号为规划目标。S0–S9 的离线构建结果见 [隔离构建复验](../baselines/README.md)。四个 Wasm 产物与隔离基线一致，独立打包的 JS、实战表现和 FPS 仍需浏览器验证。
 
@@ -179,7 +179,7 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 从 ReMaple 的 `runtime/import-policy.cpp`、固定版本的 recomp-kit 和 ReBF2 的 `web/boot.mjs`、`web/threads.mjs`、`web/files.mjs` 建立对照。优先让 Wasm 处理高频计算和客户程序状态，JS 负责浏览器文件、网络、音频、图形及输入接口。逐组迁移并保留旧实现开关。
 
-- [ ] **S11.1（1–2 人日）生成覆盖矩阵。** 合并 EXE/DLL 静态导入、按序号导入、动态解析记录和场景调用频次。按项目、DLL 和 API 列出已实现、部分实现、缺失及未验证项。标明覆盖分母和未跑场景，固定返回成功的占位实现不计入完整覆盖。
+- [x] **S11.1（1–2 人日）生成覆盖矩阵。** 合并 EXE/DLL 静态导入、按序号导入、动态解析记录和场景调用频次。按项目、DLL 和 API 列出已实现、部分实现、缺失及未验证项。标明覆盖分母和未跑场景，固定返回成功的占位实现不计入完整覆盖。
 - [ ] **S11.2（2–3 人日）建立 API Registry。** 记录 DLL、名称或序号、调用约定、参数宽度与数量、返回类型、错误码、阻塞属性、线程上下文、浏览器依赖、实现位置和测试状态。检查重复注册、签名冲突、栈平衡及未知导入。
 - [ ] **S11.3（4–7 人日）统一基础状态。** 迁移 Kernel32 句柄表、引用计数、堆与虚拟内存、TLS、线程局部 LastError、事件、互斥量和信号量。覆盖重复关闭、无效句柄、超时、递归持锁、唤醒顺序和线程退出。
 - [ ] **S11.4（4–7 人日）统一文件、时间、注册表和 CRT。** 覆盖路径、偏移、短读、EOF、字符集、时间转换、计时器、Advapi32 注册表、字符串和内存函数。比较返回值、输出缓冲区、错误码及 Wasm/JS 调用次数。

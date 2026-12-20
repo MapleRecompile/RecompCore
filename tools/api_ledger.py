@@ -14,6 +14,42 @@ from tools.api_summary import report
 from tools.scene_calls import events
 
 
+def attach_contracts(rows,project,baseline):
+    import subprocess
+    from tools.maple_contracts import run,SUITES
+    exercised=json.loads((baseline/'maple-contracts.json').read_text())
+    for name,hashes in exercised.items():
+        if name not in SUITES or run(project,name,verify=True)!=hashes:
+            raise ValueError('stale contract evidence '+name)
+    mapping=json.loads(subprocess.check_output([sys.executable,'-B','-c',
+        'import boundaries as b,json;print(json.dumps({h:[b.contract_suite(h),s] for h,s in b.CONTRACTS.items()}))'],
+        cwd=project/'tools/s8'))
+    mapping['throw_exception']=['throw','Entry checks and dispatch choice only. No guest unwinding.']
+    for row in rows:
+        if row['project']!='ReMaple' or row.get('duplicate') or row['status']=='conflict':
+            continue
+        handlers=set()
+        bindings=row.get('project_bindings',[])
+        if not bindings and 'implementation' in row:
+            source,sep,handler=row['implementation'].partition('::')
+            if sep and (ROOT/'vendor/recomp-kit/runtime'/source).read_bytes()==(
+                    project/'tools/vendor/recomp-kit/runtime'/source).read_bytes():
+                handlers.add(handler)
+        for binding in bindings:
+            if 'alias_of' in binding:
+                target=binding.get('contract',{}).get('implementation','')
+                handlers.add(target.partition('::')[2])
+            else:
+                handlers.add(binding['handler'])
+        if len(handlers)==1:
+            handler=handlers.pop()
+            if handler in mapping:
+                suite,scope=mapping[handler]
+                if suite in exercised:
+                    row['isolated']=suite+'::'+handler
+                    row['scope']=scope
+
+
 def classify(row, audited):
     """Partial requires scoped evidence. Lookup success or a switch label is insufficient."""
     key = row['project'],row['dll'],row['api']
@@ -29,6 +65,8 @@ def classify(row, audited):
         return 'missing','lookup-only'
     if row['status']=='stub' and not bindings:
         return 'missing','null-shim'
+    if 'isolated' in row:
+        return 'partial','isolated '+row['isolated']
     suites = sorted({b['isolated']['test'] for b in bindings if b.get('isolated')})
     if suites:
         return 'unverified','listed: '+'|'.join(suites)
@@ -39,7 +77,7 @@ def generate(rows, audited, out):
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','api','owners','calls','resolved','absent','coverage','evidence',
                      'location_or_candidate','convention','stack_words','argument_bits','returns',
-                     'failure','blocking','thread','browser','duplicate'])
+                     'failure','blocking','thread','browser','duplicate','isolated_scope'])
     seen=set()
     counts=Counter()
     for row in rows:
@@ -61,7 +99,7 @@ def generate(rows, audited, out):
                   for field in ('calls','resolved','absent')]
         writer.writerow([*key,'|'.join(row['owners']),*activity,status,evidence,'|'.join(locations),
                          row.get('convention'),row.get('words'),'|'.join(map(str,row.get('argument_bits',[]))),
-                         *(row.get(k) for k in ('returns','error','blocking','thread','browser','duplicate'))])
+                         *(row.get(k) for k in ('returns','error','blocking','thread','browser','duplicate')),row.get('scope')])
     if audited.keys()-seen:
         raise ValueError('audit outside inventory')
     return counts
@@ -84,6 +122,7 @@ if __name__=='__main__':
     rows=inventory({'ReBF2':bf_imports(args.bf),'ReMaple':maple_imports(args.maple)},
                    events(bf,baseline/'maple-offline-api.json'))
     rows=list(enrich(rows,args.bf,args.maple))
+    attach_contracts(rows,args.maple.resolve(),baseline)
     from io import StringIO
     ledger,summary=StringIO(),StringIO()
     print(generate(rows,audits,ledger))

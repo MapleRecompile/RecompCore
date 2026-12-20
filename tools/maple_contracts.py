@@ -1,0 +1,82 @@
+"""One isolated correctness pass over the consumer's existing guest ABI harnesses."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw'.split()
+
+
+def run(project,suite,verify=False):
+    tools=project/'tools/s8'
+    src=tools/(suite+'.test.cpp')
+    extractor='contract_sources.py'
+    flags=['--'+suite] if suite!='contracts' else []
+    if suite in ('ui','factory','io'):
+        extractor=suite+'_sources.py'
+        flags=[]
+    env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',BINARYEN_CORES='1')
+    if suite=='throw':
+        source=(project/'tools/vendor/recomp-kit/runtime/msvc_eh.cpp').read_bytes()
+        files={'throw-'+name+'.inc':source[source.index(begin):source.index(end)]
+               for name,begin,end in [('entry',b'void throw_exception(',b'void pass('),
+                                      ('types',b'struct Exception {',b'struct State {')]}
+    else:
+        name='contract' if suite=='contracts' else suite
+        files={name+'-bodies.inc':subprocess.check_output(
+            [sys.executable,'-B',tools/extractor,*flags],cwd=project,env=env)}
+    if not all(code.strip() for code in files.values()):
+        raise ValueError('empty guest fixture')
+    hashes=dict(bodies=hashlib.sha256(b'\0'.join(files.values())).hexdigest(),
+                test=hashlib.sha256(src.read_bytes()).hexdigest())
+    if verify:
+        return hashes
+    with TemporaryDirectory(prefix='core-abi-') as tmp:
+        folder=Path(tmp)
+        (folder/"tools/bin/s8/semantics").mkdir(parents=True)
+        for name,data in files.items():
+            (folder/name).write_bytes(data)
+        options=['-std=c++20','-UNDEBUG','-iquote',folder,'-iquote',tools]
+        for base in ['backends','tools/bin/s3/gen','tools/vendor/recomp-kit/runtime',
+                     'tools/vendor/recomp-kit','runtime','platforms/wasm']:
+            options.extend(['-I',project/base])
+        options.append(src)
+        if suite in ('compat','io'):
+            options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])
+        if suite=='sound':
+            options.extend([project/'tools/bin/s7/build/generated/s7_mixer.cpp',
+                            project/'tools/vendor/recomp-kit/host/audio_math.cpp',
+                            '-I',project/'tools/vendor/recomp-kit/host/audio'])
+        def check(*cmd):
+            subprocess.run(cmd,cwd=folder,env=env,check=True,timeout=120,stdout=sys.stderr)
+        check('c++',*options,'-o','native')
+        check('./native')
+        check('em++',*options,'-fwasm-exceptions','-sALLOW_MEMORY_GROWTH','-sENVIRONMENT=node',
+              '-sNODERAWFS','-o','guest.js')
+        check('node','guest.js')
+    print(suite,'native + wasm OK',file=sys.stderr,flush=True)
+    if hashes!=run(project,suite,verify=True):
+        raise ValueError('fixture changed during test '+suite)
+    return hashes
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('project',type=Path)
+    parser.add_argument('--suite',choices=SUITES,action='append')
+    parser.add_argument('--report',type=Path)
+    parser.add_argument('--verify',type=Path)
+    args=parser.parse_args()
+    if args.verify:
+        expected=json.loads(args.verify.read_text())
+        for name,evidence in expected.items():
+            if name not in SUITES or run(args.project.resolve(),name,True)!=evidence:
+                raise ValueError('stale evidence '+name)
+        sys.exit(0)
+    data={name:run(args.project.resolve(),name) for name in args.suite or SUITES}
+    if args.report:
+        args.report.write_text(json.dumps(data,sort_keys=True,indent=2)+'\n')

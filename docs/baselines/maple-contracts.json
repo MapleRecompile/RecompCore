@@ -1,0 +1,54 @@
+{
+  "compat": {
+    "bodies": "f89b2191d4cffe61b1983168479e8f65f4afd70d4edadffa8db0b6c8a257df17",
+    "test": "31ea26ca21dad6cacc19a016b799ba1666a60a74b7166f76732a2004915439bd"
+  },
+  "contracts": {
+    "bodies": "ec0459a803451a0aecaedb80e83d303e566706fa9c556957d498bfffefad71f2",
+    "test": "959868f8b262e59b44b0911235a70960bcf39463018d14a5bc0e079bf69b7b13"
+  },
+  "factory": {
+    "bodies": "05dc7898cbcb7f1184609f0fdd684120fa0e7d18df3d1cace9aaf8d0e0e1ed8f",
+    "test": "cee68c12c34c685d49502fc1adf98bf7d6c92504f6a8188226f9d52a036a774f"
+  },
+  "gdi": {
+    "bodies": "079804c4d754a46ab59567360ea1c1d7849eec743ed8c1397e946edeb6492e0f",
+    "test": "e7ad31d081138b6b6af90e9dbc9a12963575f89a171e611bcc034046fb8d83e6"
+  },
+  "graphics": {
+    "bodies": "6420249d3ee96a6238f8515c2f2c38e7d1b83aa0068928b6073c1810f44a37cf",
+    "test": "901d60d43aaddf15fe54e984ea5997bfd3f6d35040182b6e3fe6cff570123d0d"
+  },
+  "hot": {
+    "bodies": "73e6ac486426076c14afac377c75540b4bd5751a9671ce03254d5d767f46c0a0",
+    "test": "afab91001aec69d009829d904b6e86badc2abc6a74c45d88b97dc3ebc0d4777d"
+  },
+  "input": {
+    "bodies": "1e66b3a73ae5fd394b508c5bf8c5c85362c179da847cb28b43ec45fd031b2e9a",
+    "test": "90934960b70175fa6d0bd925a00b42a265716f2b3cd256fbda3114be1990d8c3"
+  },
+  "io": {
+    "bodies": "18802cd664c457534e69608f7d40d846e72ae7d8c5c770f77efab4d3ed4cb675",
+    "test": "ee6dd8ae3138db8c7aeba68053b6b173b901d23b8fd6f2b8bc4c9d716a17c451"
+  },
+  "network": {
+    "bodies": "af39df0cf6342ad3aec2aaf1c11e4045c8c0f8d697e2f0f8a871a66e5c7ccbdf",
+    "test": "33655c353b500d3d7c0779a33f760051256f7f64e1ddf6729ddcfe18311c8b39"
+  },
+  "sound": {
+    "bodies": "ac3ef6ca82f17faba6ad850c629192b8a0653af0ed9eca79c4f60d6105a16e23",
+    "test": "a02b20f9811c904abce841da68d6a782009731d13d1e23bb412782076d22e04b"
+  },
+  "system": {
+    "bodies": "30cfc8089ccd43994922fa0d876aec4f3b13e678f944f4d375ed6dfba4813ebd",
+    "test": "311222e2acc0ca56fd8a332ab9404ab11f5609c8c33906810baf61643947df19"
+  },
+  "throw": {
+    "bodies": "4aac5d109f7e8313d228985abcbef9f9c8109401face6365315c87649694bfae",
+    "test": "65c6e4ad10368d3a649c8f12f235f44c9acc40b74fbc4dc7802003de64c0e380"
+  },
+  "ui": {
+    "bodies": "922922663c20d3c0eac3c5a8d19d41a4001ccdc321caf6393bea6da3ee30b926",
+    "test": "2e0bae7e7c250e901667f27a7a10b9483040c8d426d9fc451345cb0429053287"
+  }
+}
