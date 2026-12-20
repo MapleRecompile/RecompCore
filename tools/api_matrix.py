@@ -110,6 +110,7 @@ def enrich(rows, bf, maple):
     shared = startup_contracts()
     game = bf_contracts()
     declarations=json.loads((root/'docs/baselines/win32-x86.json').read_text())
+    socket_cases=set(re.findall(r"case '([^']+)'",(bf/'web/offline.mjs').read_text()))
     cases = set(re.findall(r"case '([^']+)'", (bf/'web/boot.mjs').read_text()))
     for row in rows:
         key = row['dll'], row['api']
@@ -153,6 +154,8 @@ def enrich(rows, bf, maple):
                         row['argument_bits']=[32,224,32]
                 if row['convention']=='x87':
                     row['declaration']+=' ST(0),ST(1)' if row['api'] in ('_CIpow','_CIfmod') else ' ST(0)'
+            if row['dll']=='ws2_32.dll' and row['api'] in socket_cases and key in contracts:
+                row['candidate']='web/offline.mjs'
             if row['dll']=='bf2openal.dll' and key in contracts:
                 row['candidate']='web/audio.mjs'
             if row['dll']=='zlib122.dll' and key in contracts:

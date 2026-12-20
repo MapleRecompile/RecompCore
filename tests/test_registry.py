@@ -298,7 +298,19 @@ class Declarations(unittest.TestCase):
         fixture['user']=dict(wasm=probe['wasm'],trace='f'*64,counts={peek:2},words={peek:5})
         with self.assertRaisesRegex(ValueError,'invalid user case'):
             attach_parity([dict(row),dict(kernel),dict(crt),dict(audio),dict(user,words=4)],probe,fixture,{},{})
-        attach_parity([row,kernel,crt,audio,user],probe,fixture,{},{})
+        select='ws2_32.dll!select'
+        socket=dict(row,dll='ws2_32.dll',api='select',candidate='web/offline.mjs',convention='stdcall',words=5)
+        fixture['winsock']=dict(wasm=probe['wasm'],trace='1'*64,counts={select:2},words={select:5})
+        with self.assertRaisesRegex(ValueError,'invalid winsock case'):
+            attach_parity([dict(r) for r in (row,kernel,crt,audio,user)]+[dict(socket,words=4)],probe,fixture,{},{})
+        inflate='zlib122.dll!inflate'
+        codec=dict(row,dll='zlib122.dll',api='inflate',candidate='web/codec.mjs',convention='cdecl',words=2)
+        fixture['codec']=dict(wasm=probe['wasm'],trace='2'*64,counts={inflate:1},words={inflate:2})
+        with self.assertRaisesRegex(ValueError,'invalid codec case'):
+            attach_parity([dict(r) for r in (row,kernel,crt,audio,user,socket)]+[dict(codec,convention='stdcall')],probe,fixture,{},{})
+        attach_parity([row,kernel,crt,audio,user,socket,codec],probe,fixture,{},{})
+        self.assertIn('codec_dispatch.mjs',codec['isolated'])
+        self.assertIn('winsock_dispatch.mjs',socket['isolated'])
         self.assertIn('user_dispatch.mjs',user['isolated'])
         self.assertIn('audio_dispatch.mjs',audio['isolated'])
         self.assertIn('crt_dispatch.mjs',crt['isolated'])

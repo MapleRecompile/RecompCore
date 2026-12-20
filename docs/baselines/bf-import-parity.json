@@ -57,6 +57,32 @@
       "bf2openal.dll!alcOpenDevice": 1
     }
   },
+  "codec": {
+    "counts": {
+      "zlib122.dll!adler32": 2,
+      "zlib122.dll!crc32": 2,
+      "zlib122.dll!deflate": 2,
+      "zlib122.dll!deflateEnd": 2,
+      "zlib122.dll!deflateInit2_": 1,
+      "zlib122.dll!deflateInit_": 1,
+      "zlib122.dll!inflate": 4,
+      "zlib122.dll!inflateEnd": 6,
+      "zlib122.dll!inflateInit2_": 4
+    },
+    "trace": "eaef1f9787b6c1cc6e5d86db2f50e10c36670680cafee14a66dd35ada3c56167",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
+    "words": {
+      "zlib122.dll!adler32": 3,
+      "zlib122.dll!crc32": 3,
+      "zlib122.dll!deflate": 2,
+      "zlib122.dll!deflateEnd": 1,
+      "zlib122.dll!deflateInit2_": 8,
+      "zlib122.dll!deflateInit_": 4,
+      "zlib122.dll!inflate": 2,
+      "zlib122.dll!inflateEnd": 1,
+      "zlib122.dll!inflateInit2_": 4
+    }
+  },
   "counts": {
     "KERNEL32.dll!DeleteCriticalSection": 1,
     "KERNEL32.dll!EnterCriticalSection": 2,
@@ -337,5 +363,61 @@
       "user32.dll!TranslateMessage": 1
     }
   },
-  "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
+  "winsock": {
+    "counts": {
+      "ws2_32.dll!WSACleanup": 3,
+      "ws2_32.dll!WSAGetLastError": 20,
+      "ws2_32.dll!WSASetLastError": 2,
+      "ws2_32.dll!WSAStartup": 4,
+      "ws2_32.dll!__WSAFDIsSet": 1,
+      "ws2_32.dll!bind": 4,
+      "ws2_32.dll!closesocket": 2,
+      "ws2_32.dll!gethostbyname": 2,
+      "ws2_32.dll!gethostname": 2,
+      "ws2_32.dll!getsockname": 1,
+      "ws2_32.dll!getsockopt": 1,
+      "ws2_32.dll!htonl": 1,
+      "ws2_32.dll!htons": 1,
+      "ws2_32.dll!inet_addr": 1,
+      "ws2_32.dll!inet_ntoa": 2,
+      "ws2_32.dll!ioctlsocket": 3,
+      "ws2_32.dll!ntohl": 1,
+      "ws2_32.dll!ntohs": 1,
+      "ws2_32.dll!recv": 1,
+      "ws2_32.dll!recvfrom": 5,
+      "ws2_32.dll!select": 6,
+      "ws2_32.dll!sendto": 3,
+      "ws2_32.dll!setsockopt": 3,
+      "ws2_32.dll!socket": 3
+    },
+    "trace": "41739ea6997ed1c27f7bc5bfe31acc24a04eee6d2985370ccda89e1b32f1e4e6",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
+    "words": {
+      "ws2_32.dll!WSACleanup": 0,
+      "ws2_32.dll!WSAGetLastError": 0,
+      "ws2_32.dll!WSASetLastError": 1,
+      "ws2_32.dll!WSAStartup": 2,
+      "ws2_32.dll!__WSAFDIsSet": 2,
+      "ws2_32.dll!bind": 3,
+      "ws2_32.dll!closesocket": 1,
+      "ws2_32.dll!gethostbyname": 1,
+      "ws2_32.dll!gethostname": 2,
+      "ws2_32.dll!getsockname": 3,
+      "ws2_32.dll!getsockopt": 5,
+      "ws2_32.dll!htonl": 1,
+      "ws2_32.dll!htons": 1,
+      "ws2_32.dll!inet_addr": 1,
+      "ws2_32.dll!inet_ntoa": 1,
+      "ws2_32.dll!ioctlsocket": 3,
+      "ws2_32.dll!ntohl": 1,
+      "ws2_32.dll!ntohs": 1,
+      "ws2_32.dll!recv": 4,
+      "ws2_32.dll!recvfrom": 6,
+      "ws2_32.dll!select": 5,
+      "ws2_32.dll!sendto": 6,
+      "ws2_32.dll!setsockopt": 5,
+      "ws2_32.dll!socket": 3
+    }
+  }
 }

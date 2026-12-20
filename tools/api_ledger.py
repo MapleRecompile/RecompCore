@@ -196,6 +196,47 @@ USER_SCOPE={
 }
 
 
+CODEC_SCOPE={
+    'adler32':'Initial value and 123456789 check vector.',
+    'crc32':'Initial value and comparison with Node zlib.',
+    'deflateInit_':'56-byte guest stream, zlib wrapper, default method.',
+    'deflateInit2_':'Raw DEFLATE with negative window bits.',
+    'deflate':'Finish raw and wrapped streams, check lengths and decode with Node zlib.',
+    'deflateEnd':'Release raw and wrapped streams and clear guest state.',
+    'inflateInit2_':'Raw DEFLATE, invalid stream size and reuse after errors.',
+    'inflate':'Invalid block, truncated input and split output with exact bytes.',
+    'inflateEnd':'Release after success and failure, reject repeated release.',
+}
+
+
+WINSOCK_SCOPE={
+    'WSAStartup':'1.1 and 2.2, invalid version, truncated WSADATA, nested startup.',
+    'WSACleanup':'Nested cleanup, last reference closes remaining UDP sockets, excess cleanup.',
+    'WSAGetLastError':'Calling thread only, including select wakeup after close.',
+    'WSASetLastError':'Independent values across two simulated guest threads.',
+    'socket':'UDP IPv4 creation and rejection before startup.',
+    'bind':'Loopback, duplicate port, repeat bind and truncated sockaddr.',
+    'closesocket':'Close while select waits, repeat close and invalid handle.',
+    'gethostbyname':'Offline name, hostent pointers and unknown name only. No host DNS.',
+    'gethostname':'Offline guest name and truncated buffer.',
+    'inet_addr':'Dotted loopback IPv4 address only.',
+    'inet_ntoa':'Thread-local IPv4 text buffers.',
+    'htonl':'32-bit byte order.',
+    'ntohl':'32-bit byte order.',
+    'htons':'16-bit byte order.',
+    'ntohs':'16-bit byte order.',
+    'sendto':'UDP loopback copy, truncated input and automatic port collision avoidance.',
+    'recv':'Loopback datagram following select wakeup.',
+    'recvfrom':'UDP peek, truncation, invalid output, address and empty queue.',
+    'select':'Read and write sets, invalid descriptor, timeout, peer delivery and close during wait.',
+    'ioctlsocket':'Nonblocking flag, queued byte count and truncated word.',
+    'getsockopt':'Read receive buffer size only.',
+    'setsockopt':'Receive buffer option, unsupported option and invalid input.',
+    'getsockname':'Implicitly allocated local UDP port.',
+    '__WSAFDIsSet':'Membership of one valid socket.',
+}
+
+
 def attach_dispatch(index,probe,fixture,suite,scopes):
     sample=fixture[suite]
     if (sample['wasm']!=probe['wasm'] or not sample['counts']
@@ -213,6 +254,12 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         expected=row.get('words')
         if suite=='kernel':
             valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
+        elif suite=='codec':
+            valid=(dll=='zlib122.dll' and row.get('convention')=='cdecl' and expected==words
+                   and row['candidate']=='web/codec.mjs' and api in scopes)
+        elif suite=='winsock':
+            valid=(dll=='ws2_32.dll' and row.get('convention')=='stdcall' and expected==words
+                   and row['candidate']=='web/offline.mjs' and api in scopes)
         elif suite=='user':
             valid=(dll=='user32.dll' and row.get('convention')=='stdcall' and expected==words
                    and (api in scopes or (dll,api) in audited))
@@ -250,6 +297,8 @@ def attach_parity(rows,probe,fixture,checks,methods):
     attach_dispatch(index,probe,fixture,'crt',CRT_SCOPE)
     attach_dispatch(index,probe,fixture,'audio',AUDIO_SCOPE)
     attach_dispatch(index,probe,fixture,'user',USER_SCOPE)
+    attach_dispatch(index,probe,fixture,'winsock',WINSOCK_SCOPE)
+    attach_dispatch(index,probe,fixture,'codec',CODEC_SCOPE)
     for (key,suite),n in sorted(checks.items()):
         if key not in methods:
             continue

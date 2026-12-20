@@ -1152,35 +1152,35 @@ ReBF2,winmm.dll,mixerGetLineControlsA,BF2.exe|SwiffPlayer.dll,,,,unverified,,,st
 ReBF2,winmm.dll,mixerGetLineInfoA,BF2.exe|SwiffPlayer.dll,,,,unverified,,,stdcall,3,32|32|32,MMRESULT,nonzero,,guest,audio,,,,,MinGW i686 stdcall/3
 ReBF2,winmm.dll,mixerOpen,BF2.exe|SwiffPlayer.dll,,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,MMRESULT,nonzero,,guest,audio,,,,,MinGW i686 stdcall/5
 ReBF2,winmm.dll,mixerSetControlDetails,BF2.exe|SwiffPlayer.dll,,,,unverified,,,stdcall,3,32|32|32,MMRESULT,nonzero,,guest,audio,,,,,MinGW i686 stdcall/3
-ReBF2,ws2_32.dll,WSACleanup,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,,stdcall,0,,int,SOCKET_ERROR,,guest,network,,,,,MinGW i686 stdcall/0
-ReBF2,ws2_32.dll,WSAGetLastError,BF2.exe,oman-cold=306|oman-warm=335,,,unverified,,,stdcall,0,,int,none,False,guest,none,,,,,MinGW i686 stdcall/0
-ReBF2,ws2_32.dll,WSASetLastError,BF2.exe,oman-cold=306|oman-warm=335,,,unverified,,,stdcall,1,32,void,none,False,guest,none,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,WSAStartup,BF2.exe,oman-cold=28|oman-warm=28,,,unverified,,,stdcall,2,32|32,int,nonzero,,guest,network,,,,,MinGW i686 stdcall/2
-ReBF2,ws2_32.dll,__WSAFDIsSet,BF2.exe,,,,unverified,,,stdcall,2,32|32,int,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,ws2_32.dll,WSACleanup,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated winsock_dispatch.mjs (3),web/offline.mjs,stdcall,0,,int,SOCKET_ERROR,,guest,network,,"Nested cleanup, last reference closes remaining UDP sockets, excess cleanup.",,,MinGW i686 stdcall/0
+ReBF2,ws2_32.dll,WSAGetLastError,BF2.exe,oman-cold=306|oman-warm=335,,,partial,isolated winsock_dispatch.mjs (20),web/offline.mjs,stdcall,0,,int,none,False,guest,none,,"Calling thread only, including select wakeup after close.",,,MinGW i686 stdcall/0
+ReBF2,ws2_32.dll,WSASetLastError,BF2.exe,oman-cold=306|oman-warm=335,,,partial,isolated winsock_dispatch.mjs (2),web/offline.mjs,stdcall,1,32,void,none,False,guest,none,,Independent values across two simulated guest threads.,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,WSAStartup,BF2.exe,oman-cold=28|oman-warm=28,,,partial,isolated winsock_dispatch.mjs (4),web/offline.mjs,stdcall,2,32|32,int,nonzero,,guest,network,,"1.1 and 2.2, invalid version, truncated WSADATA, nested startup.",,,MinGW i686 stdcall/2
+ReBF2,ws2_32.dll,__WSAFDIsSet,BF2.exe,,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,2,32|32,int,none,False,guest,none,,Membership of one valid socket.,,,MinGW i686 stdcall/2
 ReBF2,ws2_32.dll,accept,BF2.exe,,,,unverified,,,stdcall,3,32|32|32,SOCKET,INVALID_SOCKET,True,guest,network,,,,,MinGW i686 stdcall/3
-ReBF2,ws2_32.dll,bind,BF2.exe,oman-cold=4|oman-warm=4,,,unverified,,,stdcall,3,32|32|32,int,SOCKET_ERROR,False,guest,network,,,,,MinGW i686 stdcall/3
-ReBF2,ws2_32.dll,closesocket,BF2.exe,oman-cold=3|oman-warm=3,,,unverified,,,stdcall,1,32,int,SOCKET_ERROR,True,guest,network,,,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,bind,BF2.exe,oman-cold=4|oman-warm=4,,,partial,isolated winsock_dispatch.mjs (4),web/offline.mjs,stdcall,3,32|32|32,int,SOCKET_ERROR,False,guest,network,,"Loopback, duplicate port, repeat bind and truncated sockaddr.",,,MinGW i686 stdcall/3
+ReBF2,ws2_32.dll,closesocket,BF2.exe,oman-cold=3|oman-warm=3,,,partial,isolated winsock_dispatch.mjs (2),web/offline.mjs,stdcall,1,32,int,SOCKET_ERROR,True,guest,network,,"Close while select waits, repeat close and invalid handle.",,,MinGW i686 stdcall/1
 ReBF2,ws2_32.dll,connect,BF2.exe,,,,unverified,,,stdcall,3,32|32|32,int,SOCKET_ERROR,True,guest,network,,,,,MinGW i686 stdcall/3
-ReBF2,ws2_32.dll,gethostbyname,BF2.exe,oman-cold=15|oman-warm=15,,,unverified,,,stdcall,1,32,pointer,NULL,True,guest,network,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,gethostname,BF2.exe,oman-cold=5|oman-warm=5,,,unverified,,,stdcall,2,32|32,int,,,,,,,,,MinGW i686 stdcall/2
-ReBF2,ws2_32.dll,getsockname,BF2.exe,,,,unverified,,,stdcall,3,32|32|32,int,SOCKET_ERROR,False,guest,network,,,,,MinGW i686 stdcall/3
-ReBF2,ws2_32.dll,getsockopt,BF2.exe,,,,unverified,,,stdcall,5,32|32|32|32|32,int,SOCKET_ERROR,False,guest,network,,,,,MinGW i686 stdcall/5
-ReBF2,ws2_32.dll,htonl,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,,stdcall,1,32,u_long,none,False,guest,none,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,htons,BF2.exe,oman-cold=18|oman-warm=18,,,unverified,,,stdcall,1,32,u_short,none,False,guest,none,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,inet_addr,BF2.exe,oman-cold=11|oman-warm=11,,,unverified,,,stdcall,1,32,unsigned long,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,inet_ntoa,BF2.exe,oman-cold=4|oman-warm=4,,,unverified,,,stdcall,1,32,char *,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,ioctlsocket,BF2.exe,oman-cold=3|oman-warm=3,,,unverified,,,stdcall,3,32|32|32,int,SOCKET_ERROR,False,guest,network,,,,,MinGW i686 stdcall/3
+ReBF2,ws2_32.dll,gethostbyname,BF2.exe,oman-cold=15|oman-warm=15,,,partial,isolated winsock_dispatch.mjs (2),web/offline.mjs,stdcall,1,32,pointer,NULL,True,guest,network,,"Offline name, hostent pointers and unknown name only. No host DNS.",,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,gethostname,BF2.exe,oman-cold=5|oman-warm=5,,,partial,isolated winsock_dispatch.mjs (2),web/offline.mjs,stdcall,2,32|32,int,SOCKET_ERROR,False,guest,network,,Offline guest name and truncated buffer.,,,MinGW i686 stdcall/2
+ReBF2,ws2_32.dll,getsockname,BF2.exe,,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,3,32|32|32,int,SOCKET_ERROR,False,guest,network,,Implicitly allocated local UDP port.,,,MinGW i686 stdcall/3
+ReBF2,ws2_32.dll,getsockopt,BF2.exe,,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,5,32|32|32|32|32,int,SOCKET_ERROR,False,guest,network,,Read receive buffer size only.,,,MinGW i686 stdcall/5
+ReBF2,ws2_32.dll,htonl,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,1,32,u_long,none,False,guest,none,,32-bit byte order.,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,htons,BF2.exe,oman-cold=18|oman-warm=18,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,1,32,u_short,none,False,guest,none,,16-bit byte order.,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,inet_addr,BF2.exe,oman-cold=11|oman-warm=11,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,1,32,unsigned long,INADDR_NONE,False,guest,none,,Dotted loopback IPv4 address only.,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,inet_ntoa,BF2.exe,oman-cold=4|oman-warm=4,,,partial,isolated winsock_dispatch.mjs (2),web/offline.mjs,stdcall,1,32,char *,NULL,False,guest,none,,Thread-local IPv4 text buffers.,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,ioctlsocket,BF2.exe,oman-cold=3|oman-warm=3,,,partial,isolated winsock_dispatch.mjs (3),web/offline.mjs,stdcall,3,32|32|32,int,SOCKET_ERROR,False,guest,network,,"Nonblocking flag, queued byte count and truncated word.",,,MinGW i686 stdcall/3
 ReBF2,ws2_32.dll,listen,BF2.exe,,,,unverified,,,stdcall,2,32|32,int,SOCKET_ERROR,False,guest,network,,,,,MinGW i686 stdcall/2
-ReBF2,ws2_32.dll,ntohl,BF2.exe,,,,unverified,,,stdcall,1,32,u_long,none,False,guest,none,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,ntohs,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,,stdcall,1,32,u_short,none,False,guest,none,,,,,MinGW i686 stdcall/1
-ReBF2,ws2_32.dll,recv,BF2.exe,,,,unverified,,,stdcall,4,32|32|32|32,int,SOCKET_ERROR,True,guest,network,,,,,MinGW i686 stdcall/4
-ReBF2,ws2_32.dll,recvfrom,BF2.exe,oman-cold=306|oman-warm=335,,,unverified,,,stdcall,6,32|32|32|32|32|32,int,SOCKET_ERROR,True,guest,network,,,,,MinGW i686 stdcall/6
-ReBF2,ws2_32.dll,select,BF2.exe,oman-cold=306|oman-warm=335,,,unverified,,,stdcall,5,32|32|32|32|32,int,SOCKET_ERROR,True,guest,network,,,,,MinGW i686 stdcall/5
+ReBF2,ws2_32.dll,ntohl,BF2.exe,,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,1,32,u_long,none,False,guest,none,,32-bit byte order.,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,ntohs,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,1,32,u_short,none,False,guest,none,,16-bit byte order.,,,MinGW i686 stdcall/1
+ReBF2,ws2_32.dll,recv,BF2.exe,,,,partial,isolated winsock_dispatch.mjs (1),web/offline.mjs,stdcall,4,32|32|32|32,int,SOCKET_ERROR,True,guest,network,,Loopback datagram following select wakeup.,,,MinGW i686 stdcall/4
+ReBF2,ws2_32.dll,recvfrom,BF2.exe,oman-cold=306|oman-warm=335,,,partial,isolated winsock_dispatch.mjs (5),web/offline.mjs,stdcall,6,32|32|32|32|32|32,int,SOCKET_ERROR,True,guest,network,,"UDP peek, truncation, invalid output, address and empty queue.",,,MinGW i686 stdcall/6
+ReBF2,ws2_32.dll,select,BF2.exe,oman-cold=306|oman-warm=335,,,partial,isolated winsock_dispatch.mjs (6),web/offline.mjs,stdcall,5,32|32|32|32|32,int,SOCKET_ERROR,True,guest,network,,"Read and write sets, invalid descriptor, timeout, peer delivery and close during wait.",,,MinGW i686 stdcall/5
 ReBF2,ws2_32.dll,send,BF2.exe,,,,unverified,,,stdcall,4,32|32|32|32,int,SOCKET_ERROR,True,guest,network,,,,,MinGW i686 stdcall/4
-ReBF2,ws2_32.dll,sendto,BF2.exe,oman-cold=2|oman-warm=3,,,unverified,,,stdcall,6,32|32|32|32|32|32,int,SOCKET_ERROR,True,guest,network,,,,,MinGW i686 stdcall/6
-ReBF2,ws2_32.dll,setsockopt,BF2.exe,oman-cold=2|oman-warm=2,,,unverified,,,stdcall,5,32|32|32|32|32,int,SOCKET_ERROR,False,guest,network,,,,,MinGW i686 stdcall/5
+ReBF2,ws2_32.dll,sendto,BF2.exe,oman-cold=2|oman-warm=3,,,partial,isolated winsock_dispatch.mjs (3),web/offline.mjs,stdcall,6,32|32|32|32|32|32,int,SOCKET_ERROR,True,guest,network,,"UDP loopback copy, truncated input and automatic port collision avoidance.",,,MinGW i686 stdcall/6
+ReBF2,ws2_32.dll,setsockopt,BF2.exe,oman-cold=2|oman-warm=2,,,partial,isolated winsock_dispatch.mjs (3),web/offline.mjs,stdcall,5,32|32|32|32|32,int,SOCKET_ERROR,False,guest,network,,"Receive buffer option, unsupported option and invalid input.",,,MinGW i686 stdcall/5
 ReBF2,ws2_32.dll,shutdown,BF2.exe,,,,unverified,,,stdcall,2,32|32,int,SOCKET_ERROR,False,guest,network,,,,,MinGW i686 stdcall/2
-ReBF2,ws2_32.dll,socket,BF2.exe,oman-cold=12|oman-warm=12,,,unverified,,,stdcall,3,32|32|32,SOCKET,INVALID_SOCKET,False,guest,network,,,,,MinGW i686 stdcall/3
+ReBF2,ws2_32.dll,socket,BF2.exe,oman-cold=12|oman-warm=12,,,partial,isolated winsock_dispatch.mjs (3),web/offline.mjs,stdcall,3,32|32|32,SOCKET,INVALID_SOCKET,False,guest,network,,UDP IPv4 creation and rejection before startup.,,,MinGW i686 stdcall/3
 ReBF2,wsock32.dll,WSACleanup,SwiffPlayer.dll|dice_py.dll,,,,unverified,,,stdcall,0,,int,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,wsock32.dll,WSAGetLastError,SwiffPlayer.dll|dice_py.dll,,,,unverified,,,stdcall,0,,int,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,wsock32.dll,WSAStartup,SwiffPlayer.dll|dice_py.dll,,,,unverified,,,stdcall,2,32|32,int,,,,,,,,,MinGW i686 stdcall/2
@@ -1214,15 +1214,15 @@ ReBF2,wsock32.dll,sendto,SwiffPlayer.dll|dice_py.dll,,,,unverified,,,stdcall,6,3
 ReBF2,wsock32.dll,setsockopt,SwiffPlayer.dll|dice_py.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,int,,,,,,,,,MinGW i686 stdcall/5
 ReBF2,wsock32.dll,shutdown,dice_py.dll,,,,unverified,,,stdcall,2,32|32,int,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,wsock32.dll,socket,SwiffPlayer.dll|dice_py.dll,,,,unverified,,,stdcall,3,32|32|32,SOCKET,,,,,,,,,MinGW i686 stdcall/3
-ReBF2,zlib122.dll,adler32,dice_py.dll,,,,unverified,,web/codec.mjs,cdecl,3,32|32|32,uLong,none,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,crc32,dice_py.dll,,,,unverified,,web/codec.mjs,cdecl,3,32|32|32,uLong,none,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,deflate,dice_py.dll,,,,unverified,,web/codec.mjs,cdecl,2,32|32,int,zlib status,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,deflateEnd,dice_py.dll,,,,unverified,,web/codec.mjs,cdecl,1,32,int,zlib status,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,deflateInit2_,dice_py.dll,,,,unverified,,web/codec.mjs,cdecl,8,32|32|32|32|32|32|32|32,int,zlib status,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,deflateInit_,dice_py.dll,,,,unverified,,web/codec.mjs,cdecl,4,32|32|32|32,int,zlib status,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,inflate,dice_py.dll,oman-cold=14|oman-warm=14,,,unverified,,web/codec.mjs,cdecl,2,32|32,int,zlib status,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,inflateEnd,dice_py.dll,oman-cold=12|oman-warm=12,,,unverified,,web/codec.mjs,cdecl,1,32,int,zlib status,False,guest,wasm,,,,,
-ReBF2,zlib122.dll,inflateInit2_,dice_py.dll,oman-cold=12|oman-warm=12,,,unverified,,web/codec.mjs,cdecl,4,32|32|32|32,int,zlib status,False,guest,wasm,,,,,
+ReBF2,zlib122.dll,adler32,dice_py.dll,,,,partial,isolated codec_dispatch.mjs (2),web/codec.mjs,cdecl,3,32|32|32,uLong,none,False,guest,wasm,,Initial value and 123456789 check vector.,,,
+ReBF2,zlib122.dll,crc32,dice_py.dll,,,,partial,isolated codec_dispatch.mjs (2),web/codec.mjs,cdecl,3,32|32|32,uLong,none,False,guest,wasm,,Initial value and comparison with Node zlib.,,,
+ReBF2,zlib122.dll,deflate,dice_py.dll,,,,partial,isolated codec_dispatch.mjs (2),web/codec.mjs,cdecl,2,32|32,int,zlib status,False,guest,wasm,,"Finish raw and wrapped streams, check lengths and decode with Node zlib.",,,
+ReBF2,zlib122.dll,deflateEnd,dice_py.dll,,,,partial,isolated codec_dispatch.mjs (2),web/codec.mjs,cdecl,1,32,int,zlib status,False,guest,wasm,,Release raw and wrapped streams and clear guest state.,,,
+ReBF2,zlib122.dll,deflateInit2_,dice_py.dll,,,,partial,isolated codec_dispatch.mjs (1),web/codec.mjs,cdecl,8,32|32|32|32|32|32|32|32,int,zlib status,False,guest,wasm,,Raw DEFLATE with negative window bits.,,,
+ReBF2,zlib122.dll,deflateInit_,dice_py.dll,,,,partial,isolated codec_dispatch.mjs (1),web/codec.mjs,cdecl,4,32|32|32|32,int,zlib status,False,guest,wasm,,"56-byte guest stream, zlib wrapper, default method.",,,
+ReBF2,zlib122.dll,inflate,dice_py.dll,oman-cold=14|oman-warm=14,,,partial,isolated codec_dispatch.mjs (4),web/codec.mjs,cdecl,2,32|32,int,zlib status,False,guest,wasm,,"Invalid block, truncated input and split output with exact bytes.",,,
+ReBF2,zlib122.dll,inflateEnd,dice_py.dll,oman-cold=12|oman-warm=12,,,partial,isolated codec_dispatch.mjs (6),web/codec.mjs,cdecl,1,32,int,zlib status,False,guest,wasm,,"Release after success and failure, reject repeated release.",,,
+ReBF2,zlib122.dll,inflateInit2_,dice_py.dll,oman-cold=12|oman-warm=12,,,partial,isolated codec_dispatch.mjs (4),web/codec.mjs,cdecl,4,32|32|32|32,int,zlib status,False,guest,wasm,,"Raw DEFLATE, invalid stream size and reuse after errors.",,,
 ReMaple,advapi32.dll,AdjustTokenPrivileges,MapleStory.exe,,,,unverified,,,stdcall,6,32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/6
 ReMaple,advapi32.dll,AllocateAndInitializeSid,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,11,32|32|32|32|32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/11
 ReMaple,advapi32.dll,FreeSid,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,1,32,PVOID,,,,,,,,,MinGW i686 stdcall/1
@@ -1976,8 +1976,8 @@ ReMaple,ws2_32.dll,getsockname,MapleStory.exe|nmconew.dll,audio-cold=1|audio-war
 ReMaple,ws2_32.dll,getsockopt,,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,unverified,,misc.cpp::s_socket_error,stdcall,5,32|32|32|32|32,int,SOCKET_ERROR,False,guest,network,False,,,,MinGW i686 stdcall/5
 ReMaple,ws2_32.dll,htonl,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,1,32,u_long,none,False,guest,none,,,,,MinGW i686 stdcall/1
 ReMaple,ws2_32.dll,htons,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,1,32,u_short,none,False,guest,none,,,,,MinGW i686 stdcall/1
-ReMaple,ws2_32.dll,inet_addr,MapleStory.exe|nmcogame.dll|nmconew.dll,audio-cold=3|audio-warm=3|chrome-offline=3|fourth-job-cold=3|fourth-job-warm=3,,,partial,isolated network::ipv4_address,backends/network/winsock.cpp::ipv4_address,stdcall,1,32,unsigned long,,,,,,Valid loopback and malformed dotted IPv4.,,,MinGW i686 stdcall/1
-ReMaple,ws2_32.dll,inet_ntoa,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,1,32,char *,,,,,,,,,MinGW i686 stdcall/1
+ReMaple,ws2_32.dll,inet_addr,MapleStory.exe|nmcogame.dll|nmconew.dll,audio-cold=3|audio-warm=3|chrome-offline=3|fourth-job-cold=3|fourth-job-warm=3,,,partial,isolated network::ipv4_address,backends/network/winsock.cpp::ipv4_address,stdcall,1,32,unsigned long,INADDR_NONE,False,guest,none,,Valid loopback and malformed dotted IPv4.,,,MinGW i686 stdcall/1
+ReMaple,ws2_32.dll,inet_ntoa,nmcogame.dll|nmconew.dll,,,,unverified,,,stdcall,1,32,char *,NULL,False,guest,none,,,,,MinGW i686 stdcall/1
 ReMaple,ws2_32.dll,ioctlsocket,,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,unverified,listed: tools/s8/network.test.cpp,backends/network/winsock.cpp::socket_ioctl|misc.cpp::s_socket_error,stdcall,3,32|32|32,int,SOCKET_ERROR,False,guest,network,False,,,,MinGW i686 stdcall/3
 ReMaple,ws2_32.dll,listen,nmconew.dll,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,unverified,,misc.cpp::s_socket_error,stdcall,2,32|32,int,SOCKET_ERROR,False,guest,network,False,,,,MinGW i686 stdcall/2
 ReMaple,ws2_32.dll,ntohl,MapleStory.exe,audio-cold=19|audio-warm=19|chrome-offline=10|fourth-job-cold=19|fourth-job-warm=19,,,partial,isolated network::byte_swap_long,backends/network/winsock.cpp::byte_swap_long,stdcall,1,32,u_long,none,False,guest,none,,32-bit host order conversion.,,,MinGW i686 stdcall/1
