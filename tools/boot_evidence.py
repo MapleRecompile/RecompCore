@@ -42,7 +42,8 @@ def parity(project):
     if crt['runtime']!=locked:
         raise ValueError('wrong CRT export fixture')
     result['crt_exports']=crt
-    subprocess.run(['node','tests/exit_tables.mjs'],cwd=project,check=True)
+    for suite in ('exit_tables','threads'):
+        subprocess.run(['node',f'tests/{suite}.mjs'],cwd=project,check=True)
     print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')
     for suite in ('kernel','crt','audio','user','winsock','codec','system','optional'):
         evidence=json.loads(subprocess.check_output(['node',f'tests/{suite}_dispatch.mjs'],cwd=project))

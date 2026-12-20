@@ -62,3 +62,22 @@ export function finishGuestThread(tasks,current,task,code,cleanup){
     if(task!==current)tasks.splice(slot,1)
     return 0
 }
+
+// Complete object waits at the signal boundary. A later reset, competing poll
+// or expired timer must not undo an acquisition before the CPU is restored.
+export function pollObjectWait(task,now){
+    const wait=task.wait
+    if(wait.completed!==undefined)return wait.completed
+    if(wait.deadline!==Infinity&&now()>=wait.deadline)return wait.completed=wait.timedOut
+    return wait.completed=wait.test(task.id)
+}
+
+export function notifyObjectWaiters(tasks,changed,now){
+    const pending=tasks.filter(t=>!t.done&&t.wait?.objects&&t.wait.completed===undefined&&
+        (!changed||t.wait.objects.includes(changed)))
+    if(!pending.length)return
+    // Tie-break eligible waiters by registration order in this cooperative VM.
+    pending.sort((a,b)=>a.wait.order-b.wait.order)
+    const instant=pending.some(t=>t.wait.deadline!==Infinity)?now():0
+    for(const task of pending)pollObjectWait(task,()=>instant)
+}

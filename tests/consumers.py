@@ -22,7 +22,7 @@ def run(project,*command):
     subprocess.run(command,cwd=project,env=env,check=True)
 
 
-for project,files in [(bf,['boot.mjs','gpu.mjs','threads.mjs','gpu/d9wg_uploads.js','gpu/webgpu_host.js','gpu/d3d9_executor.js','audio.mjs','input.mjs','offline.mjs']),
+for project,files in [(bf,['boot.mjs','d3d9.mjs','gpu.mjs','threads.mjs','gpu/d9wg_uploads.js','gpu/webgpu_host.js','gpu/d3d9_executor.js','audio.mjs','input.mjs','offline.mjs']),
                       (maple,['gpu.mjs','resources.mjs','network.mjs','input.mjs'])]:
     run(project,py,'-c',"import sys;sys.path.insert(0,'tools');from core_loader import activate;assert activate()")
     run(project,py,root/'tools/sync_web.py',*[project/'web'/name for name in files])

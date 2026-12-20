@@ -56,3 +56,31 @@ import {finishGuestThread,signal} from '../web/wait.mjs'
     assert.equal(tasks.indexOf(peer),1)
     assert.deepEqual(cleaned,[3,2])
 }
+
+import {notifyObjectWaiters,pollObjectWait} from '../web/wait.mjs'
+{
+    const event={kind:'CreateEventA',signaled:true}
+    const sem={kind:'CreateSemaphoreA',count:0}
+    const waiting=(id,order,objects)=>({id,wait:{objects,order,deadline:10,timedOut:258,
+        test:owner=>signalMany(objects,owner,true)}})
+    const young=waiting(1,3,[event]),old=waiting(2,2,[event]),all=waiting(3,1,[event,sem])
+    const tasks=[young,old,all,{id:4,wait:{test(){assert.fail('unrelated socket')}}}]
+    notifyObjectWaiters(tasks,event,()=>1)
+    assert.equal(old.wait.completed,0)
+    assert.equal(young.wait.completed,undefined)
+    assert.equal(all.wait.completed,undefined)
+    assert(!event.signaled)
+    sem.count=1
+    notifyObjectWaiters(tasks,sem,()=>2)
+    assert.equal(sem.count,1)
+    event.signaled=true
+    notifyObjectWaiters(tasks,event,()=>3)
+    assert.equal(sem.count,0)
+    assert(!event.signaled)
+    assert.equal(pollObjectWait(all,()=>20),0)
+    assert.equal(pollObjectWait(old,()=>20),0)
+    event.signaled=true
+    notifyObjectWaiters(tasks,event,()=>20)
+    assert.equal(pollObjectWait(young,()=>20),258)
+    assert(event.signaled)
+}
