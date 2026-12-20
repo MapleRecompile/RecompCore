@@ -149,7 +149,12 @@ def run(project,suite,verify=False):
     if suite=='waveout':
         files['winmm-bodies.inc']=winmm_registration(project,kit)
     if suite=='io':
-        vectors=(Path(__file__).resolve().parents[1]/'tests/mapping_cases.json').read_bytes()
+        core=Path(__file__).resolve().parents[1]
+        process=(core/'runtime/guest_process.hpp').read_bytes()
+        if process!=(project/'runtime/guest_process.hpp').read_bytes():
+            raise ValueError('guest process handlers differ from Core')
+        files['guest_process.hpp']=process
+        vectors=(core/'tests/mapping_cases.json').read_bytes()
         cases=json.loads(vectors)
         if not cases or any(len(row)!=7 or any(type(n) is not int or not 0<=n<=0xffffffff for n in row)
                             for row in cases):

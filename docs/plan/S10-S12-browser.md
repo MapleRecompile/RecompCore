@@ -1585,7 +1585,7 @@ Core `6ac6885`，ReBF2 `cad527b`，ReMaple 本地 `f5990d5`。回退对应文件
   LCMapStringA 检查原地转换和部分重叠。比较局限于英语和 CP1252 大小写，未实现完整
   语言排序、排序键和其他区域。默认线程区域固定。ReBF2 只接入实际导入的 A 版查询与比较。
 - `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile` 用上一版 8 组夹具验证
-  [2,389 次调用一致](../baselines/bf-dispatch-pair.json)。新版 Kernel32 111 项 863 次，
+  [2,389 次调用一致](../baselines/bf-dispatch-locale.json)。新版 Kernel32 111 项 863 次，
   固定启动 99 项 86,766 次。Core Python 163 项和 Node win32、ReBF2 files、input、
   threads、固定版本检查、ReMaple boundary 和 bindings 6 项通过。未重建整套 Maple 客户端，
   未重跑浏览器场景。既有场景记录不能证明新增路径已在游戏中执行。
@@ -1593,3 +1593,31 @@ Core `6ac6885`，ReBF2 `cad527b`，ReMaple 本地 `f5990d5`。回退对应文件
   浏览器依赖、阻塞、实现位置和测试范围。配置文件写入、文件系统访问按可能等待标记，
   回调另列。ReBF2 部分验证 664 项，其中 234 项仅隔离验证，未验证 560 项。ReMaple
   部分验证 444 项，其中 104 项仅隔离验证，未验证 322 项、缺失 8 项。
+
+### S11.2–6 客户进程、工作线程退出与离线对话框
+
+Core `4e95d03`，ReBF2 `f7a9eb0`，ReMaple 本地 `5e1ee6e`。可分别回退到
+`e88a935`、`cad527b`（含固定版本）及 `f5990d5` 的对应文件。
+
+- 两端仅支持当前客户进程。记录请求的访问掩码和继承标记，检查 XP 的
+  [查询权限](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getexitcodeprocess)、
+  STILL_ACTIVE、伪句柄、关闭后重用、无效输出缓冲区和终止权限。没有子进程继承或宿主进程访问。
+  ReBF2 旧快照中无访问掩码的进程句柄沿用旧权限。ExitProcess 和 TerminateProcess 由两个独立
+  Wasm 夹具从导入入口执行至主循环停止，核对栈和退出码。
+- ReMaple 的启动分发接入进程句柄关闭，IO 夹具测试句柄表及原套件退出函数。模拟调度器和退出
+  跳转点。TerminateThread 仅支持当前工作线程伪句柄，拒绝主线程和跨线程终止。
+  [控制处理函数](https://learn.microsoft.com/en-us/windows/console/setconsolectrlhandler)只验证注册、移除、
+  重复项和忽略标志，不投递控制事件。ReBF2 未附加控制台时保留原有失败路径。
+- MessageBoxA 和 ReMaple 的 W 版离线选择默认按钮。测试 7 种按钮组、无效默认位置、空字符串指针
+  和越界地址。ReBF2 记录选择，可用 onMessageBox 读取消息。
+  [FatalAppExitA](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-fatalappexita)
+  使用有界诊断并按退出码 1 结束客户运行，未实现交互窗口。
+- 原生和 Wasm 的 io、nls 夹具、ReMaple 启动单元 Wasm 语法检查及 6 项边界和绑定测试通过。
+  未重新链接或回放完整 ReMaple。Core Python 165 项与 Node win32 通过。ReBF2 files、threads、
+  input、offline、固定版本检查通过。旧版 [8 组 2,425 次调用](../baselines/bf-dispatch-pair.json)
+  一致。新版 Kernel32 113 项 878 次，User32 36 项 178 次，系统分发 71 项 299 次。
+- ReBF2 用 core_scene.run 复验 startup，种子 1。冷暖启动各 310 个调用键，三个 DLL 返回，
+  两轮 800×600 RGBA 首帧均为 `09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981`。
+  未触发此次新增的退出、状态查询、控制处理或对话框路径。
+- ReBF2 部分验证 668 项，未验证 556 项。ReMaple 部分验证 452 项，未验证 318 项。
+  4 个静态空处理函数已有受限实现。剩余 4 个缺失项均为 XP 动态 FLS 探测，保留缺失记录。

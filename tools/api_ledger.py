@@ -329,6 +329,36 @@ def attach_input_contracts(rows):
         raise ValueError(('missing input bindings',sorted(pending)))
 
 
+PROCESS_BINDINGS={
+    'TerminateThread':('end_current_guest_worker',2,'Current guest worker pseudo handle only. Reject main and peer termination. Simulated worker exit landing.'),
+    'OpenProcess':('open_guest_process',3,'Single guest PID 1. Inherit flag, distinct access masks, invalid PID and close.'),
+    'GetExitCodeProcess':('guest_process_status',2,'Live guest and pseudo handle, query permission, output range and closed handle.'),
+    'TerminateProcess':('end_guest_process',2,'Guest exit through the original kit landing pad, denied or closed handle. Simulated scheduler.'),
+    'FatalAppExitA':('guest_fatal_exit',2,'Headless diagnostic and unsuccessful guest exit. No host dialog.'),
+    'SetConsoleCtrlHandler':('guest_console_handler',2,'Handler registration, duplicate removal and ignore flag. No control signal delivery.'),
+    'MessageBoxA':('guest_dialog_ansi',4,'ANSI default button parity with kit, null strings and invalid address. Headless.'),
+    'MessageBoxW':('guest_dialog_wide',4,'UTF-16 default button parity with kit, null strings and invalid address. Headless.')}
+
+
+def attach_process_contracts(rows):
+    expected={('user32.dll' if api.startswith('MessageBox') else 'kernel32.dll',api):entry
+              for api,entry in PROCESS_BINDINGS.items()}
+    for row in rows:
+        key=row['dll'],row['api']
+        if row['project']!='ReMaple' or key not in expected:
+            continue
+        name,width,scope=expected.pop(key)
+        bindings=row.get('project_bindings',[])
+        if (len(bindings)!=1 or bindings[0].get('source')!='runtime/startup.cpp'
+                or bindings[0].get('handler')!=name or bindings[0].get('arguments')!=str(width)
+                or row.get('status')=='conflict' or row.get('duplicate') or row.get('words')!=width
+                or row.get('convention')!='stdcall' or row.get('opt_in') or row.get('abi_only')):
+            raise ValueError('unexpected process binding '+row['api'])
+        row.update(isolated='io::'+name,scope=scope,process_location='runtime/guest_process.hpp::'+name)
+    if expected:
+        raise ValueError('missing guest process contracts '+str(sorted(expected)))
+
+
 def attach_contracts(rows,project,baseline,fixture):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -477,6 +507,7 @@ def attach_contracts(rows,project,baseline,fixture):
     from tools.vm_evidence import validate as validate_vm
     validate_vm(json.loads((baseline/'maple-vm.json').read_text()))
     attach_vm_contracts(rows,exercised['vm'],fixture['vm'])
+    attach_process_contracts(rows)
     attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
     attach_page_attributes(rows,exercised['vm'])
     if not {'io','registration'}<=exercised.keys():
@@ -523,6 +554,8 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
+    'ExitProcess':'Linked Wasm guest execution stops with full 32-bit exit code at the import boundary.',
+    'GetExitCodeProcess':'Current guest process only. Pseudo handle, query access, invalid output, closed handle and denied query.',
     'CompareStringA':'English CP1252 comparison, secondary case weight, explicit and terminated lengths, invalid flags and pointers.',
     'GetLocaleInfoA':'English US default and UK fields, CP1252 pound, numeric DWORD, lengths and error paths.',
     'GetStdHandle':'Detached NULL, invalid selector, three guest console handles and reattachment.',
@@ -596,7 +629,7 @@ KERNEL_SCOPE={
     'DeleteFileW':'Unicode deletion, missing file, directory and wildcard rejection.',
     'GetConsoleCP':'Detached error and attached guest code page 1252.',
     'GetConsoleOutputCP':'Detached error and attached guest code page 1252.',
-    'SetConsoleCtrlHandler':'No console. Invalid handle only.',
+    'SetConsoleCtrlHandler':'Attached handler stack, duplicate removal, ignore flag and detached error. No control signal delivery.',
     'SetThreadPriority':'Unsupported priority change only.',
     'VirtualLock':'Unsupported page locking only.',
     'FindFirstChangeNotificationA':'Unsupported notifications only.',
@@ -820,6 +853,7 @@ AUDIO_SCOPE={
 
 
 USER_SCOPE={
+    'MessageBoxA':'Headless default selection for seven button sets, fallback, null strings and unreadable input. No modal window.',
     'GetDesktopWindow':'Virtual desktop handle and 1024x768 bounds through GetWindowInfo.',
     'GetWindowInfo':'60-byte x86 layout, class atom, virtual desktop, focus, styles, caption and bounds. Synthetic version.',
     'SetWindowLongA':'Procedure, user data, style, extended style, invalid index and non-window rejection.',
@@ -929,7 +963,8 @@ SYSTEM_SCOPE={
     'winmm.dll!mixerGetLineControlsA':'No controls. Invalid device, handle, destination and query flags.',
     'winmm.dll!mixerGetControlDetailsA':'No control data. Invalid device, handle, destination and query flags.',
     'winmm.dll!mixerSetControlDetails':'No control changes. Invalid device, handle, source and query flags.',
-    'kernel32.dll!OpenProcess':'Single guest PID and rejection of unknown PID. No access mask checks.',
+    'kernel32.dll!OpenProcess':'Guest PID only. Inheritance flag, query and terminate rights. Unknown PID rejected.',
+    'kernel32.dll!TerminateProcess':'Guest-only exit via Wasm execution loop, denied query-only handle and stale handle.',
     'psapi.dll!EnumProcesses':'One guest PID, short buffer and invalid byte count output.',
     'psapi.dll!GetProcessMemoryInfo':'Guest accounting, short and invalid buffers, closed and pseudo handles.',
     'psapi.dll!GetPerformanceInfo':'Synthetic guest page and thread fields, size and end guard only.',
@@ -1285,7 +1320,7 @@ def generate(rows, audited, out):
         if partial and not row.get('scope','').strip():
             raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
+        locations=[row[k] for k in ('process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

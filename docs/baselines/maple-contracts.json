@@ -51,11 +51,11 @@
     "test": "4e9f282a553beb3702ed2166decd614cd3cc6ecdd124ccc16b834580bbf8a843"
   },
   "io": {
-    "bodies": "df5ed0696af4419a68174ced119bcaf75f7accca8e962fc1185c6565fba542a6",
-    "inputs": "603996086ba50ea1f70f7cba992d5730c7970d846adfd7b81f787fc016c40063",
+    "bodies": "090161a441299f812ff89639d6b96428d4351bfe596a3ecbefbf4846968d8b95",
+    "inputs": "4d126dcc8f3303f1507ff611c88b44e76a2de963e34466be63d9a30ca4b38a65",
     "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
     "stack_bytes": 16777216,
-    "test": "7bb1c98f066d5c83ec493ea330deed57b633ccf101d90755f1f20e694ad71dbd"
+    "test": "75f99837cfaa1c38ea4f81ecaef9a79157164bdac0582b650ec0f378a8153d9b"
   },
   "network": {
     "bodies": "af39df0cf6342ad3aec2aaf1c11e4045c8c0f8d697e2f0f8a871a66e5c7ccbdf",
@@ -63,7 +63,7 @@
     "test": "33655c353b500d3d7c0779a33f760051256f7f64e1ddf6729ddcfe18311c8b39"
   },
   "nls": {
-    "bodies": "97b299620ba706abfc43f7ff93823587e1dc3c7dd3a17601db6c9e02c8c97fad",
+    "bodies": "0f20485a7cc6c559ca65f018a435962fbefe27d968cac1dbd96c3497b34b66c4",
     "inputs": "7f7d0c5ff8a56d4ab2894d7a1237f3757da1cc2502f962f28a2ed780c5093db7",
     "test": "dd61d55d9a65dddb2a1e7c08199088f83111acec79efecd6a2ef05ca2d25a4a4"
   },
