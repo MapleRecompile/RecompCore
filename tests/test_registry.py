@@ -281,7 +281,13 @@ class Declarations(unittest.TestCase):
         for change in (dict(words=2),dict(calls={}),dict(candidate='web/boot.mjs')):
             with self.assertRaisesRegex(ValueError,'invalid audio case'):
                 attach_parity([dict(row),dict(kernel),dict(crt),dict(audio,**change)],probe,fixture,{},{})
-        attach_parity([row,kernel,crt,audio],probe,fixture,{},{})
+        peek='user32.dll!PeekMessageA'
+        user=dict(row,dll='user32.dll',api='PeekMessageA',convention='stdcall',words=5)
+        fixture['user']=dict(wasm=probe['wasm'],trace='f'*64,counts={peek:2},words={peek:5})
+        with self.assertRaisesRegex(ValueError,'invalid user case'):
+            attach_parity([dict(row),dict(kernel),dict(crt),dict(audio),dict(user,words=4)],probe,fixture,{},{})
+        attach_parity([row,kernel,crt,audio,user],probe,fixture,{},{})
+        self.assertIn('user_dispatch.mjs',user['isolated'])
         self.assertIn('audio_dispatch.mjs',audio['isolated'])
         self.assertIn('crt_dispatch.mjs',crt['isolated'])
         self.assertIn('kernel_dispatch.mjs',kernel['isolated'])

@@ -173,6 +173,29 @@ AUDIO_SCOPE={
 }
 
 
+USER_SCOPE={
+    'DefWindowProcA':'ANSI window title copy, length, truncation and invalid output only.',
+    'PeekMessageA':'Key and character filtering, peek vs removal, truncated output preserves queue.',
+    'DispatchMessageA':'Simulated window proc, stdcall cleanup, return value and invalid input.',
+    'TranslateMessage':'WM_KEYDOWN posts WM_CHAR. Truncated message rejected.',
+    'SetWindowPos':'Position, dimensions, visibility flags and invalid handle.',
+    'GetFocus':'Focus after creating the only window.',
+    'GetForegroundWindow':'Foreground after creating the only window.',
+    'EnumDisplaySettingsA':'Current WebGPU mode, unknown mode and invalid DEVMODEA.',
+    'GetAsyncKeyState':'KeyW pressed and consumed transition bit.',
+    'GetKeyState':'KeyW down and up.',
+    'GetKeyboardLayout':'Fixed guest US layout used for key conversion.',
+    'GetKeyboardState':'KeyW high bit and truncated output.',
+    'MapVirtualKeyExA':'US W scan code and unshifted character. Unknown mapping returns zero.',
+    'ToAsciiEx':'US W with and without Shift. Invalid state buffer.',
+    'ShowCursor':'Nested visibility counts and pointer lock intent.',
+    'SetCursor':'Install and clear simulated cursor.',
+    'LoadImageA':'Simulated cursor resource and unsupported bitmap.',
+    'LoadCursorFromFileA':'Missing file only.',
+    'InflateRect':'Signed deltas and truncated rectangle.',
+}
+
+
 def attach_dispatch(index,probe,fixture,suite,scopes):
     sample=fixture[suite]
     if (sample['wasm']!=probe['wasm'] or not sample['counts']
@@ -190,6 +213,9 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         expected=row.get('words')
         if suite=='kernel':
             valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
+        elif suite=='user':
+            valid=(dll=='user32.dll' and row.get('convention')=='stdcall' and expected==words
+                   and (api in scopes or (dll,api) in audited))
         elif suite=='audio':
             valid=(dll=='bf2openal.dll' and row.get('convention')=='cdecl' and expected==words
                    and row.get('candidate')=='web/audio.mjs' and api in scopes
@@ -223,6 +249,7 @@ def attach_parity(rows,probe,fixture,checks,methods):
     attach_dispatch(index,probe,fixture,'kernel',KERNEL_SCOPE)
     attach_dispatch(index,probe,fixture,'crt',CRT_SCOPE)
     attach_dispatch(index,probe,fixture,'audio',AUDIO_SCOPE)
+    attach_dispatch(index,probe,fixture,'user',USER_SCOPE)
     for (key,suite),n in sorted(checks.items()):
         if key not in methods:
             continue
