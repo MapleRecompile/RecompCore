@@ -737,7 +737,7 @@ CRT_SCOPE={
     'rand':'First three values for seed one.',
     'srand':'Seed one followed by three checked draws.',
     'strtok':'Skip repeated delimiters, terminate token, resume and exhaust.',
-    'vsprintf':'Single zero padded hexadecimal argument and NUL terminator.',
+    'vsprintf':'Zero padded hex, signed and unsigned I64 followed by a 32-bit word and NUL terminator.',
     'wcscmp':'Equal and ordered UTF-16 strings.',
     '___lc_codepage_func':'Fixed default locale code page only.',
     '___lc_handle_func':'Stable aligned C locale handle array distinct from reader count.',
@@ -1465,11 +1465,17 @@ if __name__=='__main__':
     annotate_msvc(rows,msvc)
     annotate_returns(rows,msvc,fixture['cpp_returns'])
     from tools.guest_exports import annotate as annotate_exports, bf_exports, maple_exports, annotate_data
-    annotate_exports(rows,{'ReBF2':bf_exports((args.bf/'generated/client/src/initializers/modules.inc').read_text()),
+    bf_tables=bf_exports((args.bf/'generated/client/src/initializers/modules.inc').read_text())
+    annotate_exports(rows,{'ReBF2':bf_tables,
                            'ReMaple':maple_exports(args.maple)})
     from tools.guest_stack import annotate as annotate_guest_stack, collect
     annotate_guest_stack(rows,collect(args.bf,args.maple))
     annotate_data(rows,fixture['import_kinds'])
+    from tools.bf_guest_calls import collect as guest_calls,attach as attach_guest_calls
+    guest_report=guest_calls(args.bf)
+    if guest_report!=json.loads((baseline/'bf-guest-calls.json').read_text()):
+        raise ValueError('changed ReBF2 guest exports')
+    attach_guest_calls(rows,guest_report,bf_tables,fixture)
     from tools.legacy_crt import annotate as annotate_legacy_crt
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
     from tools.python_signatures import annotate as annotate_python

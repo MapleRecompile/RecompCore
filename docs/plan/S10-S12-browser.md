@@ -1664,5 +1664,12 @@ Core `4e95d03`，ReBF2 `f7a9eb0`，ReMaple 本地 `5e1ee6e`。可分别回退到
   测试使用 C 区域设置和模拟的文件路径映射。
 - ReBF2 新增 5 项隔离验证。检查英文星期与月份的分配释放、[日期格式化](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strftime-wcsftime-strftime-l-wcsftime-l)的字段和缓冲区，以及 strerror 的线程隔离与退出清理。
   未覆盖时区格式符、自定义区域数据和所有错误消息。
-- [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,716 次共同调用。CRT 分派从 741 次增至 757 次。
+- [新旧分派对照](../baselines/bf-dispatch-crt.json)覆盖 8 组 2,716 次共同调用。CRT 分派从 741 次增至 757 次。
   未复跑完整浏览器场景。ReBF2 部分验证 684 项，未验证 540 项。ReMaple 部分验证 506 项，未验证 264 项，另有 4 项 XP 可选 FLS 缺失。
+
+### S11.2、S11.4–6 客户 DLL 导出与声明检查
+
+- ReBF2 `27e2d10` 通过真实 IAT 隔离调用已链接的客户 DLL。[验证记录](../baselines/bf-guest-calls.json)覆盖 MSVCP71 的 157 项和 D3DX9_25 的 24 项，含辅助调用共 333 和 53 次。分别用 1 和 4096 步预算执行，固定测试时钟，比较寄存器、LastError 和工作区摘要，并检查导入槽、栈哨兵、保留寄存器和线程。
+- VC7 用例覆盖窄宽字符串、复数、流及锁。4 个流构造函数的实际出栈比修饰名多一字，账本单列虚基类构造标志。补齐 BF2 的 I64 整数格式化，检查有符号最小值、无符号跨字取参、后续参数和截断。CRT 分派从 757 增至 759 次。
+- D3DX 覆盖向量、矩阵、包围体、半精度、着色器常量表和 COM 对象。图像信息读取仍受限于缺失的 `_setjmp3`，未计入。未验证渲染结果。
+- [新旧分派对照](../baselines/bf-dispatch-pair.json)以 ReBF2 `dd17b5a` 和 Core `8e09f6a` 为参照，8 组 2,732 次共同调用一致。新增 181 项仅计隔离部分验证，未复跑完整浏览器场景。ReBF2 部分验证 865 项，未验证 359 项。ReMaple 部分验证 506 项，未验证 264 项，另有 4 项 XP 可选 FLS 缺失。
