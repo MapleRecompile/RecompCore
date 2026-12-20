@@ -80,6 +80,23 @@ try{
 await devices.at(-1).lost
 if(errors.length||cache.size)throw Error('GPU validation: '+errors.join(','))
 const generations=devices.length
+const retained=await presenter(document.createElement('canvas'))
+try{
+    await checkTiles(async batch=>{
+        if(!batch.an){
+            // The guest has already recycled the delta, including its original bytes.
+            new Uint8Array(batch.heap,batch.atlas,4).fill(0)
+            const old=devices.at(-1)
+            old.destroy()
+            await old.lost
+            await retained.compute({...batch,offset:8}).then(
+                ()=>{throw Error('accepted atlas gap')},
+                e=>{if(!e.message.includes('full atlas'))throw e})
+        }
+        await retained.compute(batch)
+    })
+}finally{retained.close()}
+await devices.at(-1).lost
 // Force a failed initialization and close a presenter while its replacement
 // is still compiling. Neither device may become the next canvas owner.
 const createCompute=GPUDevice.prototype.createComputePipelineAsync
