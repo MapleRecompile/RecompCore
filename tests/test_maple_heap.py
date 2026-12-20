@@ -1,5 +1,5 @@
 import unittest
-from maple_heap import WORDS, compare_heap, verify
+from maple_heap import track_private, WORDS, compare_heap, verify
 
 
 def trace():
@@ -8,6 +8,26 @@ def trace():
 
 
 class HeapTrace(unittest.TestCase):
+    def test_capacity(self):
+        heaps={}
+        def call(op,*values):
+            track_private(heaps,op,['0']*6+[format(v,'08x') for v in values])
+        call('HeapCreate',3,0,0,1)
+        call('HeapAlloc',100,3,0,4080)
+        call('HeapAlloc',200,3,0,0)
+        call('HeapReAlloc',0,3,0,100,4097)
+        call('HeapSize',4080,3,0,100)
+        with self.assertRaisesRegex(ValueError,'incorrect'):
+            call('HeapSize',4097,3,0,100)
+        with self.assertRaisesRegex(ValueError,'reused'):
+            call('HeapAlloc',100,3,0,1)
+        call('HeapFree',1,3,0,200)
+        call('HeapReAlloc',300,3,0,100,4096)
+        with self.assertRaisesRegex(ValueError,'capacity'):
+            call('HeapAlloc',400,3,0,1)
+        call('HeapDestroy',1,3)
+        self.assertFalse(heaps)
+
     def test_counts(self):
         guest=trace()
         self.assertEqual(verify(guest),guest['heaps'])

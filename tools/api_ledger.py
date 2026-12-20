@@ -211,10 +211,10 @@ KERNEL_SCOPE={
     'GetExitCodeThread':'Running, completed, invalid handle and truncated output.',
     'WaitForSingleObject':'Event reset before resume, semaphore handoff, completed thread, closed handle, mutex contention and abandonment.',
     'GetProcessHeap':'Stable process heap identity and preserved LastError.',
-    'HeapAlloc':'Process heap zero fill, zero size, invalid handle and oversize failure.',
-    'HeapFree':'Ownership, flag rejection and double free. No private heaps.',
-    'VirtualAlloc':'Reservation and mixed page recommit. No page protection faults.',
-    'VirtualFree':'Decommit and release, including invalid ranges. No page protection faults.',
+    'HeapAlloc':'Process heap zero fill, zero size, flag and handle rejection, oversize failure and isolation from virtual pages.',
+    'HeapFree':'Ownership, interior pointer rejection, flags and double free. No private heaps.',
+    'VirtualAlloc':'Reservation, serialized mixed pages, legacy page map and post-release rejection. No page protection faults.',
+    'VirtualFree':'Cross-page and whole-region decommit, release and invalid range preservation. No page protection faults.',
     'GetModuleFileNameA':'XP executable path, exact truncation, invalid module and output.',
 }
 

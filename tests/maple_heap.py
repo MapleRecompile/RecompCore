@@ -70,6 +70,37 @@ def instrument(source):
     return source
 
 
+def track_private(heaps,op,fields):
+    """Check observed private allocations independently of baseline equality."""
+    result,*args=(int(field,16) for field in fields[6:])
+    if op=='HeapCreate' and result:
+        _,initial,maximum=args
+        if result in heaps or (maximum and initial>maximum):
+            raise ValueError('invalid private heap creation')
+        heaps[result]=((maximum+4095)&~4095,{})
+    if op in ('GetProcessHeap','HeapCreate') or args[0] not in heaps:
+        return
+    owner=args[0]
+    limit,blocks=heaps[owner]
+    if op=='HeapSize':
+        if args[2] in blocks and blocks[args[2]]!=result:
+            raise ValueError('incorrect private heap size')
+        return
+    if not result:
+        return
+    if op=='HeapDestroy':
+        del heaps[owner]
+        return
+    if op in ('HeapFree','HeapReAlloc'):
+        blocks.pop(args[2],None)
+    if op in ('HeapAlloc','HeapReAlloc'):
+        if result in blocks:
+            raise ValueError('private heap reused a live address')
+        blocks[result]=args[-1]
+        if limit and (args[-1]>=524288 or sum((max(1,n)+15)&~15 for n in blocks.values())>limit):
+            raise ValueError('private heap capacity exceeded')
+
+
 def verify(guest):
     from collections import Counter
     counts=Counter()
@@ -78,6 +109,7 @@ def verify(guest):
         if match and match[1] in WORDS:
             counts[match[1]]+=int(match[2])
     actual=Counter()
+    heaps={}
     for row in guest['heaps']:
         marker,op,*fields=row.split()
         if (marker!='S11_HEAP' or op not in WORDS or len(fields)!=7+WORDS[op] or
@@ -87,6 +119,7 @@ def verify(guest):
             result,flags,original=(int(fields[i],16) for i in (6,8,9))
             if flags&0x10 and result not in (0,original):
                 raise ValueError('in-place heap resize moved')
+        track_private(heaps,op,fields)
         actual[op]+=1
     if counts!=actual or any(not counts[op] for op in WORDS if op!='HeapDestroy'):
         raise ValueError(('incomplete heap trace',counts,actual))

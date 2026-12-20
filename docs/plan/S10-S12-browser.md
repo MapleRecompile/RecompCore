@@ -1212,3 +1212,25 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   127 项单测通过。浏览器未单独统计 0x10 的使用次数，未复跑音频及四转。
   创建容量限制仍未覆盖。关闭 V083_CORE_HEAP 可回退，默认保持关闭。
 - 更新固定版本后重跑 wait 对照和候选的原生及 Wasm 测试。覆盖表和返回清单再生成无变化。
+
+### S11.3、S11.6 固定私有堆、跨页释放和恢复
+
+- Core `414bdb2` 对 [HeapCreate](https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heapcreate)
+  非零上限按 4 KiB 向上取整，预留连续区域。分配、合并、扩展及搬移不得跨区，销毁时回收整个区域。
+  固定堆拒绝 512 KiB 及以上的单块请求，未模拟 Windows 在此阈值以下的元数据开销。
+  可增长堆只检查初始容量是否可用，沿用已提交的共享内存，未模拟独立页提交。
+  曾尝试给每个可增长堆也预留独立区域，离线启动 5 次创建参数均为 4096/0，
+  与原版出现 7,232 次调用差异，故未采用。保留原始逐项对照标准。
+- ReBF2 `513754e` 通过 56 个内核接口的 271 次调用。新增 V8 序列化页状态恢复、
+  缺失位图的旧记录、跨页和整区撤销提交、释放后拒绝提交、非法范围不改写数据和进程堆隔离。
+  未模拟页保护异常。guest_heap 的 100,000 次分配及存档恢复对照通过。
+  boot_evidence 复核 99 个接口、86,756 次直接调用和 10 次恢复。
+- ReMaple 本地 `488048e` 固定 Core `414bdb2`。原生和 Wasm 验证固定堆容量、
+  零大小请求、相邻堆隔离、移址失败保留、整堆回收及空闲索引一致性。
+  `tests/maple_kernel.py ../MapleStory_v083_Recompile --heap --browser` 对比
+  ec41b364、a7004556 和原版回放，9,420 次调用逐项一致，额外跟踪私有分配地址、容量和请求大小。
+  离线启动只创建可增长堆，固定上限仅在独立夹具验证。
+- 在 ReMaple 将 RECOMP_CORE_ROOT 指向 Core、RECOMP_KIT_ROOT 指向项目 tools/vendor/recomp-kit，
+  运行 `python3 -B tests/entry_relink.py --browser --heap-kernel`。重链 ee808b83，
+  音频及四转冷、热共 22 个检查点通过。wait 两版原生和 Wasm、Core 128 项单测及 win32.mjs 通过。
+  V083_CORE_HEAP 默认关闭。回退可恢复 Core `e813afa`、ReBF2 `5a23eae` 和本地 ReMaple `4ab732b`。
