@@ -66,3 +66,22 @@ for(const cause of ['clear','delete','set','lost']){
 }
 assert.throws(()=>c.resource('shader','stale',()=>{c.bind({});return make()}),/retired resource/)
 assert.equal(c.bucket('shader').size,0)
+
+// Late callers between device loss and rebind cannot repopulate the cache.
+for(const rejected of [true,false]){
+    let lose,created=0
+    const cache=new CorePipelines().bind({lost:new Promise((ok,fail)=>lose=rejected?fail:ok)})
+    const build=()=>({serial:++created})
+    const old=await cache.request('render','scene',build)
+    lose(Error('lost'))
+    await Promise.resolve()
+    assert.equal(cache.device,null)
+    assert.equal(cache.size,0)
+    await assert.rejects(cache.request('render','scene',build),/retired/)
+    assert.throws(()=>cache.set('scene',old),/retired/)
+    assert.throws(()=>cache.resource('layout','scene',build),/retired/)
+    await cache.compile('optional',build,()=>assert.fail('retired warmup'))
+    assert.equal(created,1)
+    cache.bind({})
+    assert.notEqual(await cache.request('render','scene',build),old)
+}
