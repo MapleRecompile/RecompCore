@@ -76,23 +76,24 @@ def launch(project,folder,binary,*,record=False,trace=None):
     if glue.count('var ENV = {};')!=1:
         raise ValueError('unexpected Emscripten environment')
     worker=folder/'web/worker.js'
-    script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[],tls=[],waits=[]
+    script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[],tls=[],waits=[],heaps=[]
         const print = line => {
             if(line==='S11_PEER begin'||line==='S11_PEER end'){
                 globalThis.s11Peer(line==='S11_PEER begin')
                 return
             }
+            if(line.startsWith('S11_HEAP ')){heaps.push(line);return}
             if(line.startsWith('S11_WAIT ')){waits.push(line);return}
             if(line.startsWith('S11_TLS ')){tls.push(line);return}
             if(line.startsWith('S11_RESOLVE '))lookups.push(line)
             if(line.startsWith('S8_API ')||line.startsWith('S8_BOUNDARY '))counts.push(line)''')
-    script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,tls,waits,milestones,')
+    script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,tls,waits,heaps,milestones,')
     if record or trace is not None:
         glue,script=clock_probe(glue,script,trace)
     (dest/(name+'.js')).write_text(glue.replace('var ENV = {};','var ENV = {V083_TRACE_RESOLUTIONS:"1"};'))
     worker.write_text(script)
     server=tools/'s7/serve.mjs'
-    server.write_text(server.read_text().replace('text.length>16384','text.length>524288'))
+    server.write_text(server.read_text().replace('text.length>16384','text.length>2097152'))
     output=subprocess.run(['node',server,'--test'],cwd=folder,capture_output=True,text=True)
     if output.returncode:
         # The Worker error precedes a long startup log. Preserve that cause.
@@ -116,7 +117,7 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False,peer=False):
+def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False,peer=False,heap=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -173,7 +174,14 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
               len(Counter(right['lookups'])-Counter(left['lookups'])),flush=True)
         return x!=y or sorted(left['lookups'])!=sorted(right['lookups']) or left['milestones']!=right['milestones']
     errors=[]
-    def tls_differences(label,other):
+    def call_differences(label,other):
+        if heap:
+            from maple_heap import compare_heap
+            try:
+                compare_heap(old,other)
+            except ValueError as error:
+                errors.append((label,error.args))
+                print(label,error,flush=True)
         if tls_calls:
             from tls_trace import compare_tls
             try:
@@ -182,14 +190,14 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
                 errors.append((label,error.args))
                 print(label,error,flush=True)
     changed=differences(old,new)
-    tls_differences('candidate',new)
+    call_differences('candidate',new)
     if events:
         Path(events).write_text('\n'.join(new['lookups']+new['counts'])+'\n')
     repeated=False
     if changed or replay_clock or wait_calls:
         repeat=launch(project,build/'repeat',reference,trace=trace)
         repeated=differences(old,repeat)
-        tls_differences('control replay',repeat)
+        call_differences('control replay',repeat)
         if wait_calls:
             from wait_trace import compare_wait_replay
             compare_wait_replay(old,new,repeat)
