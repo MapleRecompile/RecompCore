@@ -130,6 +130,8 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ## 第三阶段 · 从 v0.1 基础框架到 v1.0
 
+[2026-12-20 离线进度、提交和未验收项](S10-S12-offline.md) · [API 覆盖矩阵](api-coverage.csv)
+
 版本号为规划目标。S0–S9 的离线构建结果见 [隔离构建复验](../baselines/README.md)。四个 Wasm 产物与隔离基线一致，独立打包的 JS、实战表现和 FPS 仍需浏览器验证。
 
 | 执行顺序 | 阶段 | 交付目标 | 预计人日 |

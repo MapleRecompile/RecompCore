@@ -22,13 +22,13 @@ def run(project,*command):
     subprocess.run(command,cwd=project,env=env,check=True)
 
 
-for project,files in [(bf,['boot.mjs','threads.mjs','gpu/d9wg_uploads.js','audio.mjs','input.mjs']),
+for project,files in [(bf,['boot.mjs','threads.mjs','gpu/d9wg_uploads.js','gpu/d3d9_executor.js','audio.mjs','input.mjs']),
                       (maple,['gpu.mjs','resources.mjs','network.mjs','input.mjs'])]:
     run(project,py,'-c',"import sys;sys.path.insert(0,'tools');from core_loader import activate;assert activate()")
     run(project,py,root/'tools/sync_web.py',*[project/'web'/name for name in files])
     for name in files:
         run(project,'node','--check','web/'+name)
-for test in 'files effect_cache d3d9 timing threads strings audio input gpu_draw_state present_queue'.split():
+for test in 'files installation guest_heap import_trace effect_cache d3d9 timing threads strings audio input gpu_draw_state present_queue'.split():
     run(bf,'node','tests/'+test+'.mjs')
 for test in 'direct_calls chain layout entry_hints extra_chain'.split():
     run(bf,py,'tests/'+test+'.py')
@@ -40,3 +40,4 @@ run(maple,'node','--test','tools/s7/gpu.test.mjs','tools/s7/network.test.mjs',
 if args.staged:
     run(maple,py,'tools/s6/test_entry_repair.py')
     run(maple,py,'tools/s6/check_core_recovery.py')
+run(root,'node',root/'tools/gpu_consumers.mjs',bf,maple)
