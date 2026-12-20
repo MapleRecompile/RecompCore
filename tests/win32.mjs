@@ -701,3 +701,43 @@ import {coreGuestString,coreTempFile,coreTempPath,coreExpandEnvironment} from '.
         assert.equal(expand('%a%',()=> 'a'.repeat(32767)),0);assert.equal(code,206)
     }
 }
+
+import {coreClipboard} from '../web/win32.mjs'
+{
+    const guest=new Uint8Array(256).fill(123),released=[]
+    let id=1,last=111,next=16
+    const clip=coreClipboard(guest,{alloc(n){if(n>256-next)return 0;next+=n;return next-n},
+        release:p=>released.push(p)},()=>id,code=>last=code)
+    const call=clip.invoke
+    assert.equal(call('GlobalAlloc',2,0),0);assert.equal(last,87)
+    assert.equal(call('GlobalAlloc',2,255),0);assert.equal(last,8)
+    const fixed=call('GlobalAlloc',0x40,4)
+    assert.equal(fixed,16);assert.equal(call('GlobalLock',fixed),fixed)
+    assert.equal(call('GlobalUnlock',fixed),1)
+    const first=call('GlobalAlloc',2,16),second=call('GlobalAlloc',66,16)
+    assert.equal(call('OpenClipboard',0),1);assert.equal(call('EmptyClipboard'),1)
+    assert.equal(call('SetClipboardData',1,first),0)
+    assert.equal(call('CloseClipboard'),1)
+    assert.equal(call('OpenClipboard',42),1);assert.equal(call('EmptyClipboard'),1)
+    assert.equal(call('SetClipboardData',1,fixed),0)
+    assert.equal(call('SetClipboardData',1,first),first)
+    assert.equal(call('SetClipboardData',1,first),first)
+    assert.equal(call('GlobalFree',first),first);assert.equal(last,6)
+    assert.equal(call('SetClipboardData',1,second),second)
+    assert.deepEqual(released,[20])
+    const copy=structuredClone(clip.state)
+    clip.state.clear()
+    for(const [k,v] of copy)clip.state.set(k,v)
+    id=2
+    for(const api of ['GetClipboardData','CloseClipboard','EmptyClipboard','OpenClipboard'])
+        assert.equal(call(api,1),0)
+    assert.equal(call('IsClipboardFormatAvailable',1),1)
+    clip.exit(2);assert.equal(call('OpenClipboard',44),0)
+    clip.exit(1);assert.equal(call('OpenClipboard',44),1)
+    assert.equal(call('GetClipboardData',1),second)
+    assert.equal(call('EmptyClipboard'),1);assert.equal(call('CloseClipboard'),1)
+    assert.equal(call('GlobalFree',fixed),0)
+    assert.equal(call('GlobalUnlock',fixed),0);assert.equal(last,6)
+    assert.deepEqual(released,[20,36,16])
+    assert.equal(clip.state.size,1)
+}

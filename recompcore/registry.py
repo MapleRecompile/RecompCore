@@ -532,6 +532,14 @@ def bf_contracts():
         ('OutputDebugStringA',1,'void','none'),('SetPriorityClass',2,'BOOL','FALSE'),
         ('SetUnhandledExceptionFilter',1,'LPTOP_LEVEL_EXCEPTION_FILTER','none')]:
         add('kernel32.dll',api,'stdcall',words,result,error)
+    for api,words,result,error in [
+        ('GlobalAlloc',2,'HGLOBAL','NULL'),('GlobalLock',1,'LPVOID','NULL'),
+        ('GlobalUnlock',1,'BOOL','FALSE with nonzero LastError'),('GlobalFree',1,'HGLOBAL','input handle')]:
+        add('kernel32.dll',api,'stdcall',words,result,error)
+    for api,words in [('OpenClipboard',1),('CloseClipboard',0),('EmptyClipboard',0),('IsClipboardFormatAvailable',1)]:
+        add('user32.dll',api,'stdcall',words,'BOOL','FALSE')
+    for api,words in [('SetClipboardData',2),('GetClipboardData',1)]:
+        add('user32.dll',api,'stdcall',words,'HANDLE','NULL')
     for api in ('GetTempFileNameA','GetTempFileNameW'):
         add('kernel32.dll',api,'stdcall',4,'UINT','zero','filesystem')
     add('kernel32.dll','GetTempPathA','stdcall',2,'DWORD','zero or required length','filesystem')
