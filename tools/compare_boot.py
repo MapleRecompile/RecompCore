@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import shutil
+import sys
 from collections import Counter
 
 root = Path(__file__).resolve().parents[1]
@@ -28,11 +29,20 @@ def probe(tree):
         marker='    function hostSlow(dll,s,key,sp,ret,a,b,c,d){'
         if source.count(marker)!=1:
             raise ValueError('unexpected import dispatcher')
+        sys.path.insert(0,str(root))
+        from recompcore.registry import startup_contracts
+        pop={dll+'!'+name:0 if c.convention=='cdecl' else c.words
+             for (dll,name),c in startup_contracts().items()}
+        hook='        const {dll,s,key}=bound'
+        if source.count(hook)!=1:
+            raise ValueError('unexpected host binding')
+        stack=(root/'tests/stack_audit.js').read_text().replace('__CORE_POP_TABLE__',json.dumps(pop))
+        source=source.replace(hook,stack+hook)
         audit=(root/'tests/import_audit.js').read_text()
-        boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.audit=[]\n"+
+        boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.checked={};globalThis.deferred={};globalThis.audit=[]\n"+
                         source.replace(marker,audit+marker.replace('hostSlow','originalSlow')))
         tool=tree/'tools/probe.mjs'
-        tool.write_text(tool.read_text().replace('JSON.stringify({','JSON.stringify({audit:globalThis.audit,'))
+        tool.write_text(tool.read_text().replace('JSON.stringify({','JSON.stringify({checked:globalThis.checked,deferred:globalThis.deferred,audit:globalThis.audit,'))
     raw = subprocess.check_output(['node','--import',root/'tests/fixed_clock.mjs','tools/probe.mjs',
                                    'msvcp71.dll','Memory.dll','dice_py.dll','BF2.exe'],
                                   env=dict(os.environ,BF2_D3DX='1',BF2_TRACE='',BF2_CHECKPOINT='',BF2_RESOLUTIONS='1'),
@@ -66,6 +76,8 @@ with tempfile.TemporaryDirectory() as tmp:
         left,right=before.pop('audit'),after.pop('audit')
         if not left or left!=right:
             raise ValueError('per-call comparison failed')
+        if not after['checked']:
+            raise ValueError('no stack evidence')
         print(dict(Counter(row[0] for row in right)))
         baseline_view.pop('audit',None)
     if before!=baseline_view:

@@ -113,9 +113,80 @@ def annotate(row, contracts):
     contract = contracts.get((row['dll'],row['api']))
     if contract is None:
         return
-    if 'convention' in row and (row['convention'],row['words'])!=(contract.convention,contract.words):
+    if 'convention' in row and row['convention']!='unknown' and (
+            row['convention']!=contract.convention or
+            row.get('words') is not None and row['words']!=contract.words):
         row['status']='conflict'
         return
-    row.update(convention=contract.convention,words=contract.words,argument_bits=[32]*contract.words,
+    row.update(convention=contract.convention,words=contract.words,argument_bits=[32]*(contract.words or 0),
                returns=contract.returns,error=contract.error,blocking=contract.blocking,
                thread=contract.thread,browser=contract.browser)
+
+
+def startup_contracts():
+    """Declaration evidence for x86 guest calls. COM counts include the object pointer."""
+    table=kernel_contracts()
+
+    def group(dll,returns,failure,names,*,cc='stdcall',browser='none',blocking=False):
+        for token in names.split():
+            api,width=token.rsplit(':',1)
+            words=None if width=='...' else int(width)
+            table.register(dll,api,Contract(cc,words,'',returns,failure,blocking,browser=browser))
+
+    k='kernel32.dll'
+    group(k,'BOOL','FALSE','CreateDirectoryW:2 CreateDirectoryA:2 FindClose:1 FindNextFileW:2 FindNextFileA:2',
+          browser='filesystem',blocking=None)
+    group(k,'HANDLE','INVALID_HANDLE_VALUE','CreateFileW:7 CreateFileA:7 FindFirstFileW:2 FindFirstFileA:2',
+          browser='filesystem',blocking=None)
+    group(k,'void','none','DeleteCriticalSection:1 InitializeCriticalSection:1 LeaveCriticalSection:1 GetStartupInfoA:1 GlobalMemoryStatus:1')
+    group(k,'void','none','EnterCriticalSection:1 Sleep:1',blocking=True)
+    group(k,'BOOL','FALSE','DisableThreadLibraryCalls:1 GetThreadTimes:5 GetProcessTimes:5 SetProcessWorkingSetSize:3')
+    group(k,'BOOL','FALSE','QueryPerformanceCounter:1 QueryPerformanceFrequency:1',browser='clock')
+    group(k,'DWORD','0','GetCurrentDirectoryW:2 GetCurrentDirectoryA:2')
+    group(k,'DWORD','none','GetCurrentProcessId:0 GetCurrentThreadId:0')
+    group(k,'DWORD','none','GetTickCount:0',browser='clock')
+    group(k,'HANDLE','none','GetCurrentProcess:0 GetCurrentThread:0')
+    group(k,'HMODULE','NULL','GetModuleHandleA:1 GetModuleHandleW:1')
+    group(k,'HMODULE','NULL','LoadLibraryA:1 LoadLibraryW:1 LoadLibraryExA:3 LoadLibraryExW:3',blocking=None)
+    group(k,'LONG','none','InterlockedDecrement:1 InterlockedIncrement:1 InterlockedExchange:2 InterlockedCompareExchange:3')
+    group(k,'int','0','MultiByteToWideChar:6 WideCharToMultiByte:8')
+    group('advapi32.dll','LSTATUS','nonzero','RegOpenKeyA:3 RegOpenKeyW:3 RegOpenKeyExA:5 RegOpenKeyExW:5 RegCloseKey:1 RegQueryValueExA:6 RegQueryValueExW:6')
+    group('shell32.dll','HRESULT','FAILED(hr)','SHGetFolderPathW:5 SHGetFolderPathA:5',browser='filesystem')
+    group('gdi32.dll','HBRUSH','NULL','CreateSolidBrush:1')
+    group('user32.dll','int','none','GetSystemMetrics:1')
+    group('user32.dll','pointer','NULL','CreateWindowExA:12 CreateWindowExW:12 LoadCursorA:2 LoadIconA:2',blocking=None,browser='window')
+    group('user32.dll','ATOM','0','RegisterClassExA:1 RegisterClassExW:1',browser='window')
+    group('user32.dll','BOOL','FALSE','SetForegroundWindow:1 SystemParametersInfoA:4 UpdateWindow:1',browser='window',blocking=None)
+    group('user32.dll','BOOL','previous visibility','ShowWindow:2',browser='window',blocking=None)
+    group('user32.dll','int','unknown','wsprintfA:... wsprintfW:...',cc='cdecl')
+    group('dsound.dll','HRESULT','FAILED(hr)','#2:2',browser='audio',blocking=None)
+    group('d3d9.dll','pointer','NULL','Direct3DCreate9:1',browser='WebGPU')
+    group('idirect3d9','UINT','none','GetAdapterCount:1',browser='WebGPU')
+    group('idirect3d9','HRESULT','FAILED(hr)','GetAdapterIdentifier:4 GetAdapterDisplayMode:3 CheckDeviceType:6 CreateDevice:7',
+          browser='WebGPU',blocking=None)
+    group('idxdiagcontainer','HRESULT','FAILED(hr)','EnumChildContainerNames:4 GetChildContainer:3 GetNumberOfChildContainers:2 GetProp:3')
+    group('idxdiagprovider','HRESULT','FAILED(hr)','GetRootContainer:2 Initialize:2')
+    for dll in ['idxdiagcontainer','idxdiagprovider','idirect3d9']:
+        group(dll,'ULONG','none','Release:1 AddRef:1')
+    for dll in ['msvcr71.dll','msvcr80.dll','msvcrt.dll']:
+        def crt(returns,failure,names,**kw):
+            group(dll,returns,failure,names,cc='cdecl',**kw)
+        crt('void','none','free:1 _initterm:2 __set_app_type:1 ??3@YAXPAX@Z:1')
+        crt('pointer','NULL','malloc:1 calloc:2 _onexit:1 __dllonexit:3 setlocale:2')
+        crt('pointer','none','memcpy:3 memmove:3 memset:3 strncpy:3 _errno:0 localeconv:0 __iob_func:0 __p__commode:0 __p__fmode:0 __pctype_func:0')
+        crt('pointer','NULL if absent','memchr:3 strrchr:2 strstr:2')
+        crt('size_t','none','strlen:1 wcslen:1')
+        crt('size_t','-1','mbstowcs:3 wcstombs:3')
+        crt('int','none','atoi:1 _wtoi:1 isalnum:1 isalpha:1 isspace:1 tolower:1 toupper:1 _ismbblead:1 _stricmp:2 _strnicmp:3 _wcsicmp:2 memcmp:3')
+        crt('unsigned','none','_controlfp:2 _lrotl:2 _lrotr:2')
+        crt('int','negative','sprintf:... _vsnprintf:4')
+        crt('int','nonzero','__getmainargs:5')
+        crt('long','errno','strtol:3')
+        crt('unsigned long','errno','strtoul:3')
+        crt('double','errno','strtod:2')
+        crt('time_t','-1','time:1',browser='clock')
+        crt('FILE*','NULL','fopen:2',browser='filesystem',blocking=True)
+        crt('size_t','short count','fread:4',browser='filesystem',blocking=True)
+        crt('int','nonzero','fseek:3',browser='filesystem',blocking=True)
+        crt('long','-1','ftell:1',browser='filesystem')
+    return table

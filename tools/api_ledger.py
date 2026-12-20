@@ -50,6 +50,21 @@ def attach_contracts(rows,project,baseline):
                     row['scope']=scope
 
 
+def attach_stacks(rows,probe,stacks):
+    if probe['wasm']!=stacks['wasm']:
+        raise ValueError('stack evidence belongs to another Wasm')
+    index={(r['dll'],r['api']):r for r in rows if r['project']=='ReBF2'}
+    for field in ('checked','deferred'):
+        for name,count in stacks[field].items():
+            dll,api=name.split('!',1)
+            key=(dll.lower(),'#'+api if api.isdecimal() else api)
+            row=index[key]
+            if type(count) is not int or count<=0 or field in row or (
+                    count+row.get('checked',0)>row['calls'].get('node-startup',0)):
+                raise ValueError('invalid stack evidence '+name)
+            row[field]=count
+
+
 def classify(row, audited):
     """Partial requires scoped evidence. Lookup success or a switch label is insufficient."""
     key = row['project'],row['dll'],row['api']
@@ -77,7 +92,7 @@ def generate(rows, audited, out):
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','api','owners','calls','resolved','absent','coverage','evidence',
                      'location_or_candidate','convention','stack_words','argument_bits','returns',
-                     'failure','blocking','thread','browser','duplicate','isolated_scope'])
+                     'failure','blocking','thread','browser','duplicate','isolated_scope','stack_checked','callback_pending'])
     seen=set()
     counts=Counter()
     for row in rows:
@@ -99,7 +114,7 @@ def generate(rows, audited, out):
                   for field in ('calls','resolved','absent')]
         writer.writerow([*key,'|'.join(row['owners']),*activity,status,evidence,'|'.join(locations),
                          row.get('convention'),row.get('words'),'|'.join(map(str,row.get('argument_bits',[]))),
-                         *(row.get(k) for k in ('returns','error','blocking','thread','browser','duplicate')),row.get('scope')])
+                         *(row.get(k) for k in ('returns','error','blocking','thread','browser','duplicate')),row.get('scope'),row.get('checked'),row.get('deferred')])
     if audited.keys()-seen:
         raise ValueError('audit outside inventory')
     return counts
@@ -123,6 +138,7 @@ if __name__=='__main__':
                    events(bf,baseline/'maple-offline-api.json'))
     rows=list(enrich(rows,args.bf,args.maple))
     attach_contracts(rows,args.maple.resolve(),baseline)
+    attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from io import StringIO
     ledger,summary=StringIO(),StringIO()
     print(generate(rows,audits,ledger))

@@ -68,15 +68,24 @@ def maple_bindings(root):
     return result
 
 
+def merge_signatures(row, signatures):
+    conventions={cc for cc,_ in signatures if cc!='unknown'}
+    widths={words for _,words in signatures if words is not None}
+    if len(conventions)>1 or len(widths)>1:
+        row['status']='conflict'
+    elif conventions:
+        row.update(convention=conventions.pop(),words=next(iter(widths),None))
+
+
 def enrich(rows, bf, maple):
     import sys
     from dataclasses import asdict
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from recompcore.registry import kit_registry, kernel_contracts, annotate
+    from recompcore.registry import kit_registry, startup_contracts, annotate
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
     overrides = maple_bindings(maple)
-    contracts = kernel_contracts()
+    contracts = startup_contracts()
     cases = set(re.findall(r"case '([^']+)'", (bf/'web/boot.mjs').read_text()))
     for row in rows:
         key = row['dll'], row['api']
@@ -97,16 +106,18 @@ def enrich(rows, bf, maple):
                             annotate(row,{key:contracts[target]})
                 elif entry['arguments'].isdigit():
                     signatures.add(('stdcall',int(entry['arguments'])))
-            if len(signatures)>1 or (signatures and row.get('convention') and
-                    (row['convention'],row['words']) not in signatures):
-                row['status']='conflict'
-            elif signatures:
-                row['convention'],row['words']=signatures.pop()
+            if row.get('convention'):
+                signatures.add((row['convention'],row['words']))
+            merge_signatures(row,signatures)
         annotate(row, contracts)
         if row['project'] == 'ReBF2' and row['api'] in cases:
             row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
+        if row['project']=='ReBF2':
+            if row['dll'] in ('idirect3d9','idxdiagprovider','idxdiagcontainer') and key in contracts:
+                row['candidate']='web/d3d9.mjs'
+            if key==('dsound.dll','#2'):
+                row['candidate']='web/boot.mjs'
         yield row
-
 
 
 if __name__ == '__main__':

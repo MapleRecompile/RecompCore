@@ -88,3 +88,28 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(classify(dict(row,status='conflict'),{key:1})[0],'unverified')
         from recompcore.registry import kernel_contracts
         kernel_contracts().resolve('Ole32.dll','CoInitialize').check(40,48)
+
+    def test_caller_cleanup_and_alias_width(self):
+        from recompcore.registry import startup_contracts,annotate
+        from tools.api_matrix import merge_signatures
+        rows=startup_contracts()
+        rows.resolve('msvcrt.dll','memcpy').check(100,104)
+        rows.resolve('IDirect3D9','CreateDevice').check(100,132)
+        row=dict(dll='msvcrt.dll',api='memcpy',status='unverified',convention='cdecl',words=None)
+        annotate(row,rows)
+        merge_signatures(row,{('cdecl',None),('cdecl',3)})
+        self.assertEqual((row['words'],row['status']),(3,'unverified'))
+        merge_signatures(row,{('stdcall',3),('cdecl',3)})
+        self.assertEqual(row['status'],'conflict')
+        self.assertIsNone(rows.resolve('msvcrt.dll','sprintf').words)
+
+    def test_stack_provenance(self):
+        from tools.api_ledger import attach_stacks
+        row=dict(project='ReBF2',dll='dsound.dll',api='#2',calls={'node-startup':3})
+        data=dict(wasm='a',checked={'DSOUND.dll!2':2},deferred={'DSOUND.dll!2':1})
+        with self.assertRaises(ValueError):
+            attach_stacks([row],dict(wasm='b'),data)
+        attach_stacks([row],data,data)
+        self.assertEqual((row['checked'],row['deferred']),(2,1))
+        with self.assertRaises(ValueError):
+            attach_stacks([dict(row,calls={'node-startup':1})],data,data)
