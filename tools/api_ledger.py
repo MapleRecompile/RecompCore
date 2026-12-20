@@ -28,7 +28,7 @@ def check_audio(project):
 
 
 WAIT_SCOPE={
-    'CloseHandle':(1,'Independent named handles, repeated close, last reference and name reuse.'),
+    'CloseHandle':(1,'Named aliases, last reference, mapping close, reject heap and find handles.'),
     'CreateEventA':(4,'Named auto-reset event, alias signalling and reuse.'),
     'CreateEventW':(4,'Reopen a named ANSI event through the wide entry. Names already decoded.'),
     'CreateMutexA':(3,'Initial ownership, named alias and release through the alias.'),
@@ -39,9 +39,11 @@ WAIT_SCOPE={
     'ResetEvent':(1,'Reset after wake, manual signal clearing and invalid handles.'),
     'ReleaseMutex':(1,'Non-owner, invalid handle, recursive release and final handoff.'),
     'WaitForSingleObject':(2,'Immediate success, timeout, invalid handle and deferred selection.'),
-    'WaitForMultipleObjects':(4,'Guest handle array, truncated range, wait-any and atomic wait-all.'),
+    'WaitForMultipleObjects':(4,'Reject truncated arrays and invalid object types before consuming any signal. Wait-any and atomic wait-all.'),
     'FindClose':(1,'Find handle retirement, wrong object type and double close.'),
-    'HeapDestroy':(1,'Heap handle retirement, wrong object type and double close. No heap storage audit.'),
+    'HeapCreate':(3,'Distinct private heap handle and retirement. No heap storage audit.'),
+    'GetProcessHeap':(0,'Process heap identity survives rejected CloseHandle and HeapDestroy.'),
+    'HeapDestroy':(1,'Private heap retirement, process heap rejection, wrong type and double close.'),
 }
 
 

@@ -1055,3 +1055,12 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   CreateSemaphoreA、ReleaseSemaphore、ResetEvent、FindClose、HeapDestroy、OpenMutexA 从未验证改为部分验证。
   六项均没有新增场景调用。ReMaple 现有 379 项部分验证、387 项未验证、8 项缺失。
   99 项单测及声明检查通过。回退可恢复 Core `f3bdaf2` 的清单、基线和测试工具，运行时不受影响。
+
+### S11.3 关闭和等待前的类型检查
+
+- ReMaple 本地 `00a1ae9` 固定 Core `3d895f8`。CloseHandle 拒绝堆和查找句柄，
+  HeapDestroy 保留进程堆。单对象和多对象等待拒绝堆、查找、模块和映射句柄，
+  先验证整个数组，防止等待任一对象时消耗排在无效类型之前的信号。
+- wait 夹具原生及 Wasm 通过，覆盖进程堆及私有堆、查找和映射，未测模块句柄和分配块归属。
+  复跑上文 --peer-wait --default-wait，旧版 `9d38ce53`、新版 `4e127bfa` 和旧版回放
+  均通过双线程及离线启动检查。99 项单测通过。未重跑音频及四转。关闭 WAIT 可回退。

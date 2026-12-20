@@ -76,9 +76,9 @@
     "test": "eb29bb6b5af12a902149be8eea0387fec23768d39bb3cf4bec4289cc77972420"
   },
   "wait": {
-    "bodies": "9821d0f66988d949f7b64948de4d31ab1a44beb65ad9d7c6f1ee5f09b64bc26f",
-    "extractor": "590d32e8f4dfcc959422d1addbc112ae789dc914df6c39d1b5df79e3b7da1ae6",
-    "test": "59a1c58f63a74312d51da9956ed205dbf5fc0b434605fb5eb271f554440a4c8d"
+    "bodies": "e5f6fbcd2aaa5f556a4f24d1f3947061595d4e6e2157a859b7b0bdcdc9759b10",
+    "extractor": "8f1d81ad4d58d3e060ad91de6917c8d771b41c8eeac543e8137441f3c1dd7d30",
+    "test": "abf661bcec0c888e799af8b699ad0e9c95fb82c620b0319b5746c74fd3aab80c"
   },
   "waveout": {
     "bodies": "94371c7cd4432be041fe7334d3d89b85d21b4de473ce37c7083b0b67c378a7f3",
