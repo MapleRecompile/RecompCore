@@ -254,6 +254,10 @@ def startup_contracts():
     group(k,'int','0','MultiByteToWideChar:6 WideCharToMultiByte:8')
     group('winmm.dll','MMRESULT','nonzero','mixerOpen:5 mixerClose:1 mixerGetDevCapsA:3 mixerGetLineControlsA:3 mixerGetLineInfoA:3 mixerGetControlDetailsA:3 mixerSetControlDetails:3 waveOutGetID:2',browser='audio',blocking=None)
     ws='ws2_32.dll'
+    group(ws,'int','SOCKET_ERROR','gethostname:2',browser='network')
+    group(ws,'int','none','__WSAFDIsSet:2')
+    group(ws,'unsigned long','INADDR_NONE','inet_addr:1')
+    group(ws,'char *','NULL','inet_ntoa:1')
     group(ws,'SOCKET','INVALID_SOCKET','socket:3 WSASocketW:6',browser='network')
     group(ws,'SOCKET','INVALID_SOCKET','accept:3',browser='network',blocking=True)
     group(ws,'int','SOCKET_ERROR','bind:3 getsockname:3 getsockopt:5 ioctlsocket:3 listen:2 setsockopt:5 shutdown:2 WSAAsyncSelect:4 WSAEventSelect:3 WSAEnumNetworkEvents:3',browser='network')
