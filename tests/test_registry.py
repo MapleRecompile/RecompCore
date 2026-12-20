@@ -469,6 +469,13 @@ class Declarations(unittest.TestCase):
         row=dict(project='ReBF2',dll='msvcrt.dll',api='qsort',calls={'cold':1},
                  thread='guest',browser='none',error='none',blocking=None)
         self.assertEqual(checked_blocking(row),'callback: comparator')
+        ole=dict(row,project='ReMaple',dll='oleaut32.dll',api='#9',
+                 automation_location='generated/oleaut32.cpp',automation_callback='IUnknown reference counting')
+        for calls in [{},{'cold':1}]:
+            self.assertEqual(checked_blocking(dict(ole,calls=calls)),'callback: IUnknown reference counting')
+        for change in [dict(project='ReBF2'),dict(automation_location=''),dict(blocking=False)]:
+            with self.assertRaises(ValueError):
+                checked_blocking(dict(ole,**change))
         for patch in [dict(blocking=False),dict(api='other'),dict(project='ReMaple'),
                       dict(error='unknown'),dict(thread=''),dict(browser=None)]:
             with self.assertRaises(ValueError):
@@ -682,15 +689,30 @@ class Declarations(unittest.TestCase):
             attach_parity([row],probe,fixture,{},{})
 
 
+class SystemDispatchEvidence(unittest.TestCase):
+    def test_dxdiag_dispatch_binding(self):
+        from tools.api_ledger import attach_dispatch,SYSTEM_SCOPE
+        key='idxdiagcontainer!GetProp'
+        probe=dict(wasm='a'*64,audited={'IDxDiagContainer!GetProp':30})
+        fixture=dict(system=dict(wasm=probe['wasm'],trace='b'*64,counts={key:4},words={key:3}))
+        row=dict(dll='idxdiagcontainer',api='GetProp',candidate='web/d3d9.mjs',convention='stdcall',words=3)
+        for delta in [dict(candidate='web/boot.mjs'),dict(words=2),dict(convention='cdecl')]:
+            with self.assertRaisesRegex(ValueError,'invalid system case'):
+                attach_dispatch({key:dict(row,**delta)},probe,fixture,'system',SYSTEM_SCOPE)
+        attach_dispatch({key:row},probe,fixture,'system',SYSTEM_SCOPE)
+        self.assertIn('system_dispatch.mjs (4)',row['scope'])
+        self.assertNotIn('isolated',row)
+
+
 class GeneratedAutomation(unittest.TestCase):
     def test_table(self):
         from tools.api_matrix import automation_bindings
         from dataclasses import replace
         dll='oleaut32.dll'
         def entry(name):
-            return Contract('stdcall',1,'oleaut32.cpp::o_'+name)
+            return Contract('stdcall',2 if name=='SetErrorInfo' else 1,'oleaut32.cpp::o_'+name)
         base={(dll,'VariantClear'):entry('VariantClear')}
-        names=('SysAllocString','SafeArrayDestroy')
+        names=('SysAllocString','SafeArrayDestroy','CreateErrorInfo','SetErrorInfo')
         table={**base,**{(dll,n):entry(n) for n in names}}
         source=''.join('void o_'+n+'(X86 *c) {}' for n in names)
         startup=' || '.join('api == "'+n+'"' for n in names)
@@ -699,7 +721,7 @@ class GeneratedAutomation(unittest.TestCase):
         self.assertEqual(kit,table)
         for key in table:
             changed=dict(table)
-            changed[key]=replace(changed[key],words=2)
+            changed[key]=replace(changed[key],words=3)
             with self.assertRaises(ValueError):
                 automation_bindings(Registry(base),changed,source,startup)
         for text,policy in [(source+source,startup),('',startup),(source,'')]:

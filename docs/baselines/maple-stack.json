@@ -1,5 +1,5 @@
 {
-  "reference": "957adbbbe1d9ac4aa82584ee197880744fd784389ee27d4333d6403d70d31e3a",
+  "reference": "41b5ea8b14771eb0a3e3fac5b096db91cc4321866f32964c746b4496d9a94c90",
   "slots": {
     "KERNEL32.dll!CreateEventW": [
       4,
@@ -819,8 +819,9 @@
     ]
   },
   "sources": {
-    "automation.cmake": "a98c46df30e90955649b301c93a86692ecbc922f8ff54d3695d3a1144458bb0d",
+    "automation.cmake": "44d0833fb13de395318dfa30f5f910d1374363eef3d163129234124c1672db1e",
     "automation.hpp": "df92fdbde1e1ffecb3781c3f956e336b7ff585aea294c379c9f549b76ed487c4",
+    "error-info.inc": "1c2fa3f774b9b38abce0c67553f96f862c57ac232c1a8cf255ec85e4ae4b3e91",
     "heap-index.cmake": "8c6ca5ee624e32b27624179e982df0841cffeeecf544db993f865e02eb4bdf14",
     "heap-kernel.cmake": "acbc53e7f52897b4d60bebfafe64033a82fd73b1c3dabc12b6b77b539f461f64",
     "heap-owner.cmake": "3641078e834cae27f165636676ec42f90f5c6e89b0723023139a2b871a9168da",
@@ -834,5 +835,5 @@
     "oleaut32.cpp": "0f1de65d58c39bb68bb1aa0d4e670f3ae3b2553cc7cdb21dbf728f044df8be56",
     "scheduler.cmake": "d4747f84316d6bc575f45fd4c48747e7da52b5b276b7ed5e86a063f79431072f"
   },
-  "wasm": "212d8cfed6c9bbdc33337c79ecd447d43850b725f28b7d7c7f318cb444ab950d"
+  "wasm": "4f5e2a8ff033e7ec08dba5ac5431e9109d6592480692ac4377698c04e6f82ad0"
 }

@@ -1278,3 +1278,26 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   每轮均有 29 次 VariantClear 和 28 次 VariantInit。冷、热各有 113 和 120 项频次不同，
   仅选图及加载的 4 张画面摘要与原记录相同，不保证逐帧一致。回退可恢复 Core `6dd536e`、
   ReBF2 `a1fb31c` 与本地 ReMaple `82bb414` 的相关文件。
+
+### S11.2、S11.4–6 错误对象与客户虚表
+
+- 本地 ReMaple `0ec101c` 接入 Core `runtime/error-info.inc`，生成时注入 OLE 实现。
+  清单校验生成代码与 Core 一致，核对三个入口、线程退出钩子和方法放行规则。
+  [SetErrorInfo](https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-seterrorinfo)
+  持有客户线程的引用，替换时释放前一个引用。
+  [GetErrorInfo](https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-geterrorinfo)
+  一次性转交该引用。按客户线程 ID 隔离，未实现纤程或跨单元代理。
+  hot 原生及 Wasm 夹具用模拟线程和外部对象验证共用身份、8 个虚表槽、GUID、帮助上下文、
+  三项 BSTR 复制、分配失败、重复替换、Release 重入和退出清理。三个入口没有实机场景调用。
+  生成版 VARIANT 和 SetErrorInfo 可能回调客户 IUnknown，按名称和序号标记。
+- ReBF2 `6db871c`、`39014e9` 的 `tests/system_dispatch.mjs` 经链接的客户栈核对 41 个入口、
+  129 次调用。新增嵌套 STA、DxDiag 提供方及四个容器、UI4 与 BSTR 属性、D3D9 适配器、
+  离线注册表和画刷句柄。DxDiag 仅比较 GUID 首字，适配器数据为模拟值。离线查询和关闭
+  注册表键只核对固定失败路径，画刷在测试中手动清理，DeleteObject 仍缺失。
+  未改 ReBF2 运行时，沿用上次阿曼湾记录。启动复验覆盖 99 个接口、86,756 次直接返回和 10 次恢复。
+- ReMaple `tests/maple_game_stack.py` 对照版 41b5ea8b 和检测版 4f5e2a8f 的离线调用、
+  解析及栈统计一致。音频、四转冷暖 22 个检查点覆盖 338 个接口，535,622,139 次进入、
+  535,622,091 次正常返回，48 次差额符合既有退出、等待和异常记录。69 组 VARIANT 三端对照、
+  131 项单测和 win32.mjs 通过。ReMaple 部分验证 392、未验证 374、缺失 8。
+  ReBF2 的 434 个实调接口中，缺少单独行为范围记录的从 76 降到 58，仍需补足 L2。
+  回退可按文件恢复 Core `953792e`、ReBF2 `9bf8f1b` 和本地 ReMaple `4c8e14d`。

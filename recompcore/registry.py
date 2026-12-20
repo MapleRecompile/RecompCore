@@ -614,7 +614,7 @@ def _maple_isolated_contracts():
     group('ole32','CoUninitialize','none')
     group('ole32','CoCreateInstance','FAILED(hr)')
     group('oleaut32','#8 VariantInit','none')
-    group('oleaut32','#9 #10 #11 #12 VariantChangeType VariantClear VariantCopy','FAILED(hr)')
+    group('oleaut32','#9 #10 #11 #12 VariantChangeType VariantClear VariantCopy VariantCopyInd','FAILED(hr)',wait=None)
     group('shell32','SHGetSpecialFolderPathA','FALSE','filesystem')
     group('user32','DestroyWindow','FALSE','window',None)
     group('user32','FindWindowA LoadIconA','NULL','window')

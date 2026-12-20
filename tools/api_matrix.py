@@ -185,13 +185,14 @@ def check_ordinal_bindings(bindings):
 def automation_bindings(kit,generated,source,startup):
     dll='oleaut32.dll'
     original={key:value for key,value in kit.items() if key[0]==dll}
-    added={(dll,'SysAllocString'),(dll,'SafeArrayDestroy')}
+    widths=dict(SysAllocString=1,SafeArrayDestroy=1,CreateErrorInfo=1,SetErrorInfo=2)
+    added={(dll,n) for n in widths}
     if set(generated)!=original.keys()|added or any(generated[k]!=v for k,v in original.items()):
         raise ValueError('changed generated OLE table')
     for key in added:
         entry=generated[key]
         name=key[1]
-        if (entry.words!=1 or entry.convention!='stdcall' or entry.implementation!='oleaut32.cpp::o_'+name
+        if (entry.words!=widths[name] or entry.convention!='stdcall' or entry.implementation!='oleaut32.cpp::o_'+name
                 or source.count('void o_'+name+'(X86 *c) {')!=1
                 or 'api == "'+name+'"' not in startup):
             raise ValueError('invalid generated OLE binding '+name)
@@ -208,7 +209,12 @@ def bind_automation(kit,project,startup):
         subprocess.run(['cmake','-DPOP_ROOT='+str((project/'tools/vendor/recomp-kit').resolve()),
                         '-P',(project/'runtime/resources/automation.cmake').resolve()],cwd=root,check=True)
         path=root/'generated/oleaut32.cpp'
-        automation_bindings(kit,kit_registry(path.parent),path.read_text(),startup)
+        source=path.read_text()
+        shared=(Path(__file__).resolve().parents[1]/'runtime/error-info.inc').read_text()
+        if (source.count(shared)!=1 or source.count('sched_set_thread_exit_observer(error_info::detach);')!=1
+                or 'api.starts_with("ErrorInfo_")' not in startup or 'api == "GetErrorInfo"' not in startup):
+            raise ValueError('inconsistent error info integration')
+        automation_bindings(kit,kit_registry(path.parent),source,startup)
 
 
 def enrich(rows, bf, maple):

@@ -172,11 +172,17 @@ def attach_contracts(rows,project,baseline):
                             scope=('Opt-in only. ' if 'opt_in' in row else 'Kit registration replaced. ')+scope
                     if suite=='hot' and row['dll']=='oleaut32.dll':
                         row['automation_location']='generated/oleaut32.cpp via runtime/resources/automation.cmake'
-                        failure={'o_SysFreeString':'none','o_SafeArrayCreate':'NULL','o_GetErrorInfo':'S_FALSE only',
+                        failure={'o_SysFreeString':'none','o_SafeArrayCreate':'NULL','o_GetErrorInfo':'S_FALSE if empty or FAILED(hr)',
+                                 'o_SetErrorInfo':'FAILED(hr)','o_CreateErrorInfo':'FAILED(hr)',
                                  'o_SysAllocString':'NULL','o_SafeArrayDestroy':'FAILED(hr)'}
                         if handler in failure:
                             row.update(error=failure[handler],blocking=False,thread='guest',browser='none')
-                    if 'replaced_words' in row or handler=='o_GetErrorInfo':
+                        if handler in ('o_SetErrorInfo','o_VariantClear','o_VariantCopy',
+                                       'o_VariantCopyInd','o_VariantChangeType'):
+                            # The generated implementation can invoke guest IUnknown even
+                            # when the underlying kit declaration is synchronous.
+                            row.update(blocking=None,automation_callback='IUnknown reference counting')
+                    if 'replaced_words' in row:
                         row['abi_only']=suite+'::'+handler
                     else:
                         row['isolated']=suite+'::'+handler
@@ -399,6 +405,26 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    'advapi32.dll!RegOpenKeyA':'Offline HKCU and HKLM missing key. Output, handle count and last error preserved.',
+    'advapi32.dll!RegOpenKeyExA':'Offline KEY_READ missing key. Output, handle count and last error preserved.',
+    'advapi32.dll!RegQueryValueExA':'Offline fixed invalid handle only. Type, data and size outputs unchanged.',
+    'advapi32.dll!RegCloseKey':'Offline fixed invalid handle only.',
+    'gdi32.dll!CreateSolidBrush':'Distinct handles preserve COLORREF and reject CloseHandle. No DeleteObject support.',
+    'idxdiagprovider!Initialize':'Guest vtable. Short and 16-byte DxDiag parameter size.',
+    'idxdiagprovider!GetRootContainer':'Guest vtable. Root container creation and traversal.',
+    'idxdiagprovider!Release':'Guest vtable. Balanced AddRef and final disposal.',
+    'idxdiagcontainer!GetNumberOfChildContainers':'Root, system, display list and display child counts.',
+    'idxdiagcontainer!EnumChildContainerNames':'Exact UTF-16 output size, short buffer and suffix guard.',
+    'idxdiagcontainer!GetChildContainer':'Resolve system, display list and display by enumerated names.',
+    'idxdiagcontainer!GetProp':'Synthetic UI4 and BSTR results, adjacent sentinel and VariantClear ownership.',
+    'idxdiagcontainer!Release':'Final disposal of four linked containers.',
+    'd3d9.dll!Direct3DCreate9':'SDK version 31 rejected and 32 accepted. Synthetic adapter only.',
+    'idirect3d9!GetAdapterIdentifier':'Invalid adapter, null output, driver and description strings with end guard.',
+    'idirect3d9!GetAdapterDisplayMode':'Invalid adapter, short range, synthetic mode words and end guard.',
+    'idirect3d9!CheckDeviceType':'Selected accepted and unavailable windowed color formats.',
+    'ole32.dll!CoInitialize':'First and nested STA initialization on one guest thread.',
+    'ole32.dll!CoUninitialize':'Balanced nested and final STA release on one guest thread.',
+    'ole32.dll!CoCreateInstance':'Unknown class and DxDiag provider. Guest vtable AddRef, Initialize, GetRootContainer and Release. Only first GUID words matched.',
     'oleaut32.dll!VariantInit':'Clear exactly 16 bytes with adjacent sentinels.',
     'oleaut32.dll!VariantClear':'DirectInput release after clearing, retained BYREF, embedded NUL BSTR ownership, malformed inputs and repeated clear.',
     'winmm.dll!mixerOpen':'No driver or callback. Invalid device, callback flags and truncated handle output.',
@@ -486,8 +512,9 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             valid=((key in scopes or key in OPTIONAL_ABI_ONLY) and row.get('convention')==cc
                    and expected==words and row['candidate']=='web/boot.mjs')
         elif suite=='system':
+            source='web/d3d9.mjs' if dll in ('idxdiagcontainer','idxdiagprovider','idirect3d9') else 'web/boot.mjs'
             valid=(key in scopes and row.get('convention')=='stdcall' and expected==words
-                   and row['candidate']=='web/boot.mjs')
+                   and row['candidate']==source)
         elif suite=='codec':
             valid=(dll=='zlib122.dll' and row.get('convention')=='cdecl' and expected==words
                    and row['candidate']=='web/codec.mjs' and api in scopes)
@@ -508,7 +535,8 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
         if not valid:
             raise ValueError(f'invalid {suite} case '+key)
-        if suite=='system' and key=='winmm.dll!mixerClose':
+        if suite=='system' and key in ('winmm.dll!mixerClose','advapi32.dll!RegQueryValueExA',
+                                      'advapi32.dll!RegCloseKey'):
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
@@ -673,13 +701,17 @@ _CALLBACKS={
 
 def checked_blocking(row):
     wait=row.get('blocking')
+    automation=row.get('automation_callback')
+    if automation and (row['project']!='ReMaple' or row['dll']!='oleaut32.dll'
+                       or not row.get('automation_location') or wait is not None):
+        raise ValueError('invalid generated automation callback')
     if not row.get('calls'):
-        return wait
+        return 'callback: '+automation if automation else wait
     key=row['dll']+'!'+row['api']
     for field in ('error','thread','browser'):
         if row.get(field) in (None,'','unknown'):
             raise ValueError('missing '+field+' '+key)
-    callback=_CALLBACKS.get(row['project'],{}).get(row['dll'],{}).get(row['api'])
+    callback=automation or _CALLBACKS.get(row['project'],{}).get(row['dll'],{}).get(row['api'])
     if callback and wait is None:
         return 'callback: '+callback
     if callback or type(wait) is not bool:
