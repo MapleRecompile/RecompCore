@@ -86,7 +86,7 @@ ReMaple,v083.dll,0,0,1,1,4,0,0,0,0,1,0
 ReMaple,version.dll,3,0,3,0,15,3,0,0,0,0,0
 ReMaple,wininet.dll,24,0,0,0,0,0,0,0,0,0,0
 ReMaple,winmm.dll,43,0,9,0,278802,40,11,1,0,15,0
-ReMaple,ws2_32.dll,39,0,16,2,1443,28,0,27,0,18,0
+ReMaple,ws2_32.dll,39,0,16,2,1443,28,0,27,0,29,0
 ReMaple,wzflashrenderer.dll,0,0,0,0,0,0,0,5,0,0,0
 ReMaple,zlz.dll,3,0,0,0,0,0,0,0,0,0,0
-ReMaple,TOTAL,549,0,340,128,436500546,461,22,293,4,233,0
+ReMaple,TOTAL,549,0,340,128,436500546,461,22,293,4,244,0

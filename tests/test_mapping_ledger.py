@@ -38,10 +38,14 @@ class MappingLedger(unittest.TestCase):
     def test_socket_imports(self):
         probe=dict(wasm='build',audited=[])
         for dll in ('wsock32.dll','ws2_32.dll'):
-            for api,width in [('connect',3),('listen',2)]:
+            for api,width in [('connect',3),('listen',2),('accept',3)]:
                 key=dll+'!'+api
                 row=dict(dll=dll,api=api,words=width,candidate='web/offline.mjs',convention='stdcall')
                 sample=dict(wasm='build',counts={key:1},words={key:width},trace='a'*64)
+                if api in ('listen','accept'):
+                    with self.assertRaisesRegex(ValueError,'missing loopback stream'):
+                        attach_dispatch({key:row},probe,dict(winsock=sample),'winsock',WINSOCK_SCOPE)
+                    sample['counts'][key]=6
                 attach_dispatch({key:row},probe,dict(winsock=sample),'winsock',WINSOCK_SCOPE)
-                self.assertEqual('isolated' in row,api=='connect')
-                self.assertEqual('abi_only' in row,api=='listen')
+                self.assertIn('isolated',row)
+                self.assertNotIn('abi_only',row)

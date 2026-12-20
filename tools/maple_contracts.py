@@ -163,6 +163,10 @@ def run(project,suite,verify=False):
         name='contract' if suite=='contracts' else suite
         files={name+'-bodies.inc':subprocess.check_output(
             [sys.executable,'-B',tools/extractor,*flags],cwd=project,env=env)}
+    if suite=='network':
+        header=(Path(__file__).resolve().parents[1]/'runtime/offline_winsock.hpp').read_bytes()
+        if header!=(project/'runtime/offline_winsock.hpp').read_bytes() or header.removeprefix(b'#pragma once') not in files['network-bodies.inc']:
+            raise ValueError('offline Winsock handlers differ from Core or are absent from fixture')
     if suite=='waveout':
         files['winmm-bodies.inc']=winmm_registration(project,kit)
     if suite=='io':

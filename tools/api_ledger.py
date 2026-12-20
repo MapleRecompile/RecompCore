@@ -437,6 +437,10 @@ def attach_contracts(rows,project,baseline,fixture):
                 handlers.add(target.partition('::')[2])
             else:
                 handlers.add(binding['handler'])
+        if row['dll']=='ws2_32.dll' and row['api'] in ('gethostbyname','gethostbyaddr','getservbyname','getservbyport','inet_ntoa'):
+            if len(bindings)!=1 or bindings[0]['source']!='backends/network/winsock.cpp':
+                raise ValueError('unexpected offline Winsock binding '+row['api'])
+            row['socket_location']='runtime/offline_winsock.hpp::'+bindings[0]['handler']
         if row['dll']=='kernel32.dll' and row['api'] in locale_bindings and 'nls' in exercised:
             name,width,scope=locale_bindings[row['api']]
             if (len(bindings)!=1 or bindings[0].get('source')!='runtime/nls.cpp'
@@ -1031,21 +1035,21 @@ CODEC_SCOPE={
 
 
 WINSOCK_SCOPE={
-    'connect':'UDP loopback only. Invalid sockaddr, remote address rejected, implicit local port and source filtering.',
+    'connect':'Loopback UDP and TCP. Invalid sockaddr, remote address rejected, implicit local port, stream backlog and repeated connect.',
     'getpeername':'Default UDP peer address, short destination and unconnected socket.',
-    'send':'Connected loopback copy, missing peer, invalid buffer and disabled sending.',
-    'shutdown':'UDP send and receive halves, invalid mode and unconnected socket.',
-    'listen':'Invalid socket and unsupported UDP only. No stream listener.',
-    'accept':'Invalid socket and unsupported UDP only. No stream accept.',
+    'send':'Loopback datagram and stream copy, pre-accept send, missing peer, invalid buffer and shutdown.',
+    'shutdown':'UDP halves, invalid mode, unconnected socket and TCP half-close with reverse delivery.',
+    'listen':'Guest-only stream listener. Bound endpoint, backlog saturation, select, UDP and invalid socket rejection.',
+    'accept':'Guest-only stream accept, empty queue, short output retry, peer address, queued bytes and EOF.',
     'gethostbyaddr':'Guest localhost only. Invalid address and unknown reverse lookup.',
     'getprotobyname':'Fixed offline UDP record with empty aliases and missing protocol.',
     'getservbyname':'Offline domain/udp record with network-order port and invalid input.',
     'getservbyport':'Offline http/tcp record and wrong protocol. No host services.',
     'WSAStartup':'1.1 and 2.2, invalid version, truncated WSADATA, nested startup.',
-    'WSACleanup':'Nested cleanup, last reference closes remaining UDP sockets, excess cleanup.',
+    'WSACleanup':'Nested cleanup, last reference closes remaining datagram and stream sockets, excess cleanup.',
     'WSAGetLastError':'Calling thread only, including select wakeup after close.',
     'WSASetLastError':'Independent values across two simulated guest threads.',
-    'socket':'UDP IPv4 creation and rejection before startup.',
+    'socket':'IPv4 UDP and guest-only TCP stream creation and rejection before startup.',
     'bind':'Loopback, duplicate port, repeat bind and truncated sockaddr.',
     'closesocket':'Close while select waits, repeat close and invalid handle.',
     'gethostbyname':'Offline name, hostent pointers and unknown name only. No host DNS.',
@@ -1057,13 +1061,13 @@ WINSOCK_SCOPE={
     'htons':'16-bit byte order.',
     'ntohs':'16-bit byte order.',
     'sendto':'UDP loopback copy, truncated input and automatic port collision avoidance.',
-    'recv':'Loopback datagram following select wakeup.',
+    'recv':'Datagram following select wakeup. Stream peek, split and coalesced reads, EOF after shutdown.',
     'recvfrom':'UDP peek, truncation, invalid output, address and empty queue.',
     'select':'Read and write sets, invalid descriptor, timeout, peer delivery and close during wait.',
     'ioctlsocket':'Nonblocking flag, queued byte count and truncated word.',
     'getsockopt':'Read receive buffer size only.',
     'setsockopt':'Receive buffer option, unsupported option and invalid input.',
-    'getsockname':'Implicitly allocated local UDP port.',
+    'getsockname':'Implicitly allocated UDP and TCP ports.',
     '__WSAFDIsSet':'Membership of one valid socket.',
 }
 
@@ -1115,7 +1119,9 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         if not valid or (scope_key not in scopes and not (suite=='optional' and key in OPTIONAL_ABI_ONLY)):
             raise ValueError(f'invalid {suite} case '+key)
         if suite=='winsock' and api in ('accept','listen'):
-            row.update(abi_only=f'winsock_dispatch.mjs ({n})',scope=scopes[api])
+            if n<6:
+                raise ValueError('missing loopback stream tests '+key)
+            row.update(isolated=f'winsock_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='system' and key=='winmm.dll!mixerClose':
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
         elif suite=='kernel' and api in ('IsDebuggerPresent','SetPriorityClass'):
@@ -1358,7 +1364,7 @@ def generate(rows, audited, out):
         if partial and not row.get('scope','').strip():
             raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
+        locations=[row[k] for k in ('socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

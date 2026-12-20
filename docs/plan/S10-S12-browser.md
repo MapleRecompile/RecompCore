@@ -1642,5 +1642,16 @@ Core `4e95d03`，ReBF2 `f7a9eb0`，ReMaple 本地 `5e1ee6e`。可分别回退到
 - ReBF2 新增 1 项隔离验证。以独立偏移读写覆盖层文件，保留文件指针，检查事件、EOF、追加和错误返回。
   [GetOverlappedResult](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getoverlappedresult) 读取立即完成的结果。
   外部挂起请求轮询返回 996，等待返回 50，尚未支持异步排队。
-- [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,573 次共同调用，另有 33 次新增文件分派检查。
+- [新旧分派对照](../baselines/bf-dispatch-overlapped.json)覆盖 8 组 2,573 次共同调用，另有 33 次新增文件分派检查。
   未复跑完整浏览器场景。ReBF2 部分验证 675 项，未验证 549 项。ReMaple 部分验证 471 项，未验证 299 项，另有 4 项可选 FLS 缺失。
+
+### S11.2、S11.5、S11.6 Winsock 回环与多缓冲区收发
+
+- Core `d2c3d41`，ReBF2 `48d9405`，ReMaple 本地 `aa8a003`。上轮分别为 `013dae0`、`1cabbf1`、`e3d92f0`。
+- ReBF2 的 WS2_32 与 WSOCK32 各增加 listen 和 [accept](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-accept) 的回环验证。
+  覆盖队列满、地址缓冲区重试、连接建立前后的就绪状态、跨缓冲区边界收发、半关闭与清理。
+  仅在客户进程内配对，空队列返回 WSAEWOULDBLOCK，未实现阻塞 accept 或外部 TCP 监听。
+- ReMaple 原生与 Wasm 使用模拟传输，新增 13 项隔离验证。检查注册表项、启动白名单、按客户线程隔离的错误码和查询结果、离线主机和服务、字节序、FIONREAD、默认 TCP 提供程序及原有连接限制。
+  [WSARecv](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsarecv) 和 [WSASend](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsasend) 只覆盖同步路径，每次最多处理 1,024 个描述符和 64 KiB，拒绝重叠请求和完成回调。
+- [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,606 次共同调用。Winsock 分派从 251 次增加至 361 次。
+  未复跑完整浏览器场景。ReBF2 部分验证 679 项，未验证 545 项。ReMaple 部分验证 484 项，未验证 286 项，另有 4 项可选 FLS 缺失。
