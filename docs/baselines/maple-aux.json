@@ -1,0 +1,58 @@
+{
+  "code": "b42213a685012723b34e9c3eac2cff09fdcc890c59481f858906bc1b4ffcd3d3",
+  "images": {
+    "ijl15.dll": "be741d3e1da126ee17682962d4afd95b58378252a98fe9cfd0a61b5a39c458b2",
+    "nmcogame.dll": "080f905f4780dbc4fcb568fc36b799a8703d22f7d18b675f09b951bbe20db031"
+  },
+  "results": {
+    "NMCO_CallNMFunc": {
+      "calls": 3,
+      "instructions": 471
+    },
+    "NMCO_MemoryFree": {
+      "calls": 2,
+      "instructions": 252
+    },
+    "NMCO_SetLocale": {
+      "calls": 3,
+      "instructions": 562
+    },
+    "NMCO_SetLocaleAndRegion": {
+      "calls": 3,
+      "instructions": 663
+    },
+    "NMCO_SetPatchOption": {
+      "calls": 3,
+      "instructions": 372
+    },
+    "NMCO_SetUseFriendModuleOption": {
+      "calls": 3,
+      "instructions": 372
+    },
+    "NMCO_SetUseNGMOption": {
+      "calls": 3,
+      "instructions": 372
+    },
+    "NMCO_SetVersionFileUrlA": {
+      "calls": 2,
+      "instructions": 436
+    },
+    "ijlFree": {
+      "calls": 2,
+      "instructions": 282
+    },
+    "ijlInit": {
+      "calls": 3,
+      "instructions": 953
+    },
+    "ijlRead": {
+      "calls": 2,
+      "instructions": 198
+    },
+    "ijlWrite": {
+      "calls": 2,
+      "instructions": 198
+    }
+  },
+  "test": "1d9f7e0b53052f174bb7919e9ef9071aff7e3e5cadf683c15778b5fe73b3c9ec"
+}

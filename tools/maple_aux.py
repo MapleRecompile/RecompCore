@@ -1,0 +1,102 @@
+"""Run NMCO configuration and IJL state management without host services."""
+import hashlib
+import json
+from pathlib import Path
+from tools.maple_exports import block_reader,run_fixture
+
+NM='nmcogame.dll'
+IJ='ijl15.dll'
+CONFIG={
+    NM:(0xfa0000,('NMCO_CallNMFunc','NMCO_MemoryFree','NMCO_SetLocale','NMCO_SetLocaleAndRegion',
+                  'NMCO_SetPatchOption','NMCO_SetUseFriendModuleOption','NMCO_SetUseNGMOption',
+                  'NMCO_SetVersionFileUrlA')),
+    IJ:(0xea0000,('ijlInit','ijlFree','ijlRead','ijlWrite')),
+}
+HELPERS=(0xfb1c30,0xfb18b0,0xfb1a50,0xfb1c60,0xfb1b70,0xfa1000,0xfa6a00,0xfa6870,0xfa6500,0xfa6510,0xfa6820,0xfa6d30,
+         0xfa6a30,0xfa1310,0xfa78e0,0xfc81e4,0xec8970,0xec7aa0,0xec7de0,0xec94a0,0xec8a40,0xec7d10,0xec7db0,0xee674f,0xee675d)
+IMPORTS={0xfd8034:'MultiByteToWideChar',0xfd8038:'lstrlenA',0xfd8098:'InterlockedDecrement',
+         0xfd80c8:'GetCurrentThreadId',0xfd80cc:'InterlockedCompareExchange'}
+
+
+def run(project):
+    import pefile
+    root=project/'tools/bin/s3'
+    meta=json.loads((root/'dll-inputs-media.json').read_text())
+    blocks,block=block_reader(project)
+    images={}
+    entries=[]
+    generated=''
+    for dll,(base,names) in CONFIG.items():
+        data=(root/'client'/dll).read_bytes()
+        if base!=meta[dll]['base'] or hashlib.sha256(data).hexdigest()!=meta[dll]['sha256']:
+            raise ValueError('unexpected module '+dll)
+        with pefile.PE(data=data) as pe:
+            if pe.FILE_HEADER.Machine!=0x14c:raise ValueError('expected i386')
+            if dll==NM:
+                imports={i.address-pe.OPTIONAL_HEADER.ImageBase+base:i.name.decode()
+                         for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports if i.name}
+                if not IMPORTS.items()<=imports.items():raise ValueError('unexpected NMCO imports')
+            elif pe.get_data(0x27930,1)!=b'\xc3' or pe.get_data(0x27c80,15).hex()!='578b7c24088b4c240c33c0f3aa5fc3':
+                raise ValueError('unexpected IJL zero fill')
+            table={e.name.decode():base+e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols
+                   if e.name and not e.forwarder}
+            pe.relocate_image(base)
+            images[dll]=pe.get_memory_mapped_image()
+        if len(images[dll])>min(0x60000,meta[dll]['size']):raise ValueError('oversized '+dll)
+        generated+=f'constexpr U size_{dll.split(".")[0]}={len(images[dll])};\n'
+        for name in names:
+            block(table[name])
+            entries.append(name)
+            generated+=f'constexpr U {name}={table[name]};\n'
+    for pc in HELPERS:block(pc)
+    generated+='\n'.join(blocks.values())
+    generated+='\nstatic const Block blocks[]={'+','.join(f'{{0x{pc:x},fn_{pc:08x}}}' for pc in blocks)+'};\n'
+    return run_fixture(project,images,generated.encode(),'maple_aux',entries,('calls','instructions'),[Path(__file__)])
+
+
+# stack words, calls, result, isolated behavior
+CASES={
+    'NMCO_CallNMFunc':(4,3,'U32','Four forwarded words and three callback results.'),
+    'NMCO_MemoryFree':(1,2,'void','No hook and simulated free hook with pointer forwarding.'),
+    'NMCO_SetLocale':(1,3,'U32','Rejected and accepted locale, reset hooks and retry count.'),
+    'NMCO_SetLocaleAndRegion':(2,3,'U32','Rejected and accepted locale and region pairs.'),
+    'NMCO_SetPatchOption':(1,3,'U32','Patch option stored verbatim.'),
+    'NMCO_SetUseFriendModuleOption':(1,3,'U32','Friend module option stored verbatim.'),
+    'NMCO_SetUseNGMOption':(1,3,'U32','NGM option stored verbatim.'),
+    'NMCO_SetVersionFileUrlA':(1,2,'U32','ASCII conversion up to 127 bytes with absent locale. No URL persistence.'),
+    'ijlInit':(1,3,'S32','Defaults and both allocation failures. Second failure requires ijlFree.'),
+    'ijlFree':(1,2,'S32','Release after partial or successful initialization.'),
+    'ijlRead':(2,2,'S32','Empty input with -1 and 4096 modes returns -8.'),
+    'ijlWrite':(2,2,'S32','Empty output with -1 and 4096 modes returns -8.'),
+}
+CALLBACKS={'NMCO_CallNMFunc':'NMCO dispatch','NMCO_MemoryFree':'NMCO release'}
+
+
+def attach(rows,report):
+    if set(report['images'])!=set(CONFIG) or set(report['results'])!=set(CASES):
+        raise ValueError('incomplete auxiliary evidence')
+    pending={(dll,key) for dll,(_,names) in CONFIG.items() for key in names}
+    for row in rows:
+        dll,key=row['dll'],row['api']
+        if row['project']!='ReMaple' or dll not in CONFIG:continue
+        if ((dll,key) not in pending or row.get('guest_export')!='guest export '+dll+'!'+key
+                or row.get('owners')!=['MapleStory.exe'] or row.get('status') in ('stub','conflict')
+                or any(row.get(k) for k in ('calls','resolved','absent','project_bindings','candidate',
+                                            'duplicate','implementation','isolated','abi_only'))):
+            raise ValueError('unexpected auxiliary export '+key)
+        pending.remove((dll,key))
+        words,count,returns,scope=CASES[key]
+        convention,decl=('cdecl','i386 IAT caller cleanup + plain RET') if dll==NM else (
+                         'stdcall','i386 stack reads + callee cleanup')
+        if row.get('convention')!=convention or row.get('words')!=words or row.get('declaration')!=decl:
+            raise ValueError('unexpected stack '+key)
+        result=report['results'][key]
+        if result['calls']!=count or type(result['instructions']) is not int or result['instructions']<=count:
+            raise ValueError('insufficient execution '+key)
+        scope+=(' Single thread, simulated lock primitives and local tables.' if dll==NM else
+                ' Simulated allocator and CPU dispatch. No pixel conversion.')
+        error=('negative IJL status' if dll==IJ else 'zero' if key.startswith('NMCO_SetLocale')
+               else 'callback result' if key=='NMCO_CallNMFunc' else 'no separate error observed')
+        row.update(isolated='maple_aux.cpp',scope=scope,argument_bits=[32]*words,returns=returns,
+                   error=error,thread='guest',browser='none',blocking=None if key in CALLBACKS else dll==NM)
+    if pending:raise ValueError('missing auxiliary exports '+str(sorted(pending)))
