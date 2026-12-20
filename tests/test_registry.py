@@ -75,6 +75,31 @@ class RegistryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(events(bf,maple))
 
+    def test_maple_ecx_receiver(self):
+        from tools.api_matrix import RAW_NAME,maple_stack_binding
+        entry=dict(source='runtime/startup.cpp',handler='raw_type_name',arguments='0')
+        source='static void raw_type_name(X86 *c) { const uint32_t descriptor = c->r[R_ECX]; set_eax(c, descriptor + 8); }'
+        self.assertEqual(maple_stack_binding(RAW_NAME,entry,source),('thiscall',0))
+        self.assertEqual(maple_stack_binding(('fixture','other'),entry,source),('stdcall',0))
+        with self.assertRaises(ValueError):
+            maple_stack_binding(RAW_NAME,entry,source.replace('R_ECX','R_EDX'))
+        with self.assertRaises(ValueError):
+            maple_stack_binding(RAW_NAME,dict(entry,arguments='1'),source)
+
+    def test_called_widths(self):
+        from tools.api_ledger import check_called_shape
+        row=dict(dll='fixture.dll',api='sample',calls={'cold':1},convention='cdecl',words=3,returns='int',
+                 argument_bits=[32,64])
+        check_called_shape(row)
+        check_called_shape(dict(row,words=None,declaration='MinGW i686 cdecl/3+...'))
+        check_called_shape(dict(row,words=0,argument_bits=[]))
+        check_called_shape(dict(row,calls={},words=None))
+        for patch in [dict(returns='unknown'),dict(words=None),dict(words=True),dict(status='conflict'),dict(convention='unknown'),
+                      dict(argument_bits=[]),dict(argument_bits=[16,80]),
+                      dict(words=None,declaration='MinGW i686 cdecl/2+...')]:
+            with self.assertRaisesRegex(ValueError,'incomplete called ABI'):
+                check_called_shape(dict(row,**patch))
+
     def test_ledger_scope(self):
         from tools.api_ledger import classify
         row=dict(project='ReBF2',dll='ole32.dll',api='CoInitialize',calls={'node-startup':1},

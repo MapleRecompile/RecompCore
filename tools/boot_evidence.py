@@ -12,6 +12,11 @@ REFERENCE='bf6576619d77b249213669b7037bdde2cc0b6b5e'
 
 def parity(project):
     result=json.loads(subprocess.check_output(['node','tests/import_parity.mjs'],cwd=project))
+    locale=json.loads(subprocess.check_output([sys.executable,'-B','tests/locale_abi.py'],cwd=project))
+    locked=json.loads((project/'profiles/bf2-150/inputs.lock.json').read_text())['files']['msvcr71.dll']
+    if locale!={'runtime':locked,'stack_inputs':0}:
+        raise ValueError('unexpected locale ABI')
+    result['locale']=locale
     print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')
     for suite in ('kernel','crt','audio','user','winsock','codec','system','optional'):
         evidence=json.loads(subprocess.check_output(['node',f'tests/{suite}_dispatch.mjs'],cwd=project))

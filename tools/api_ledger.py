@@ -428,6 +428,24 @@ def classify(row, audited):
     return 'unverified',''
 
 
+def check_called_shape(row):
+    if not row.get('calls'):
+        return
+    words=row.get('words')
+    convention=row.get('convention')
+    widths=row.get('argument_bits',[])
+    valid=(row.get('returns') not in (None,'','unknown')
+           and convention in ('cdecl','stdcall','thiscall','x87') and row.get('status')!='conflict'
+           and all(type(n) is int and n>0 and n%32==0 for n in widths))
+    if words is None:
+        prefix=f'MinGW i686 cdecl/{sum(widths)//32}+...'
+        valid=valid and convention=='cdecl' and bool(widths) and row.get('declaration')==prefix
+    else:
+        valid=valid and type(words) is int and sum(widths)==32*words
+    if not valid:
+        raise ValueError('incomplete called ABI '+row['dll']+'!'+row['api'])
+
+
 def generate(rows, audited, out):
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','api','owners','calls','resolved','absent','coverage','evidence',
@@ -440,6 +458,7 @@ def generate(rows, audited, out):
         if key in seen:
             raise ValueError(('duplicate inventory row',key))
         seen.add(key)
+        check_called_shape(row)
         status,evidence=classify(row,audited)
         counts[key[0],status]+=1
         locations=[]

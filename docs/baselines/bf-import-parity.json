@@ -143,6 +143,8 @@
   "crt": {
     "counts": {
       "msvcr71.dll!_CIfmod": 1,
+      "msvcr71.dll!___setlc_active_func": 1,
+      "msvcr71.dll!___unguarded_readlc_active_add_func": 2,
       "msvcr71.dll!__getmainargs": 1,
       "msvcr71.dll!_fileno": 2,
       "msvcr71.dll!_fstat": 2,
@@ -200,10 +202,12 @@
       "msvcrt.dll!qsort": 1,
       "msvcrt.dll!setlocale": 2
     },
-    "trace": "b9e98370bb38f4d7ae04124b61e4ad4d440c24be98db6ea57325d3a1d55f6432",
+    "trace": "ed6813491f790bf08e4cd307ed159e49b13392d01fea9a0d5317461e204598e8",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "msvcr71.dll!_CIfmod": 0,
+      "msvcr71.dll!___setlc_active_func": 0,
+      "msvcr71.dll!___unguarded_readlc_active_add_func": 0,
       "msvcr71.dll!__getmainargs": 5,
       "msvcr71.dll!_fileno": 1,
       "msvcr71.dll!_fstat": 2,
@@ -375,6 +379,10 @@
       "kernel32.dll!WaitForSingleObject": 2,
       "kernel32.dll!WriteFile": 5
     }
+  },
+  "locale": {
+    "runtime": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe",
+    "stack_inputs": 0
   },
   "optional": {
     "counts": {

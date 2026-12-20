@@ -66,9 +66,9 @@
     "test": "65c6e4ad10368d3a649c8f12f235f44c9acc40b74fbc4dc7802003de64c0e380"
   },
   "ui": {
-    "bodies": "922922663c20d3c0eac3c5a8d19d41a4001ccdc321caf6393bea6da3ee30b926",
-    "inputs": "58af93e949c2723ba9e8e9c25dd6b28d47b07b71c04046fa1eb7688703e58e63",
-    "test": "2e0bae7e7c250e901667f27a7a10b9483040c8d426d9fc451345cb0429053287"
+    "bodies": "ccaf37ebbae4ec46d28a0a828fda199ec3b6f5bfe3a73abafba1afc1fc482f22",
+    "inputs": "c7d3c679c744437e5d6a4710c18d37e923e00ab5319084fb4aa653e2c5cd0a32",
+    "test": "eb29bb6b5af12a902149be8eea0387fec23768d39bb3cf4bec4289cc77972420"
   },
   "waveout": {
     "bodies": "ab57d9a0ce0c75365ab7ea550be021f41cdf73e87a292dadbafc07d99bbbd18d",

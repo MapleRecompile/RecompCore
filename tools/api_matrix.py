@@ -84,6 +84,24 @@ def merge_signatures(row, signatures):
         row.update(convention=conventions.pop(),words=next(iter(widths),None))
 
 
+RAW_NAME=('msvcrt.dll','?raw_name@type_info@@QBEPBDXZ')
+
+
+def maple_stack_binding(key,entry,startup):
+    # The registration counts popped stack words. A C++ receiver in ECX
+    # does not appear in this count, even when it is the only input.
+    if key==RAW_NAME:
+        if (entry['source']!='runtime/startup.cpp' or entry['handler']!='raw_type_name'
+                or entry['arguments']!='0' or startup.count('static void raw_type_name(X86 *c)')!=1):
+            raise ValueError('unexpected type_info binding')
+        body=startup.split('static void raw_type_name(X86 *c)',1)[1].split('\n}',1)[0]
+        if ('const uint32_t descriptor = c->r[R_ECX];' not in body
+                or 'set_eax(c, descriptor + 8);' not in body):
+            raise ValueError('unexpected type_info receiver')
+        return 'thiscall',0
+    return 'stdcall',int(entry['arguments'])
+
+
 def maple_winmm(row,bindings):
     # The default media startup registers only the first entry of this table.
     # Keep disabled handlers separate from default coverage and retain the
@@ -109,11 +127,13 @@ def enrich(rows, bf, maple):
     from recompcore.registry import bind_dx_shims, kit_registry, bf_contracts, startup_contracts, annotate, annotate_declaration
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
     for file in ('runtime/imports.cpp','runtime/misc.cpp','dx/dx.cpp','dx/dinput.cpp','dx/waveout.cpp',
-                 'dx/d3d8.cpp','dx/dsound.cpp','dx/com.cpp','runtime/crt_math.cpp','runtime/crt_startup.cpp'):
+                 'dx/d3d8.cpp','dx/dsound.cpp','dx/com.cpp','runtime/crt_math.cpp','runtime/crt_startup.cpp',
+                 'runtime/seh.cpp','runtime/msvc_eh.cpp'):
         if ((root/'vendor/recomp-kit'/file).read_bytes()!=
                 (maple/'tools/vendor/recomp-kit'/file).read_bytes()):
             raise ValueError('device registry source differs '+file)
-    if 'dx_register_shims();' not in (maple/'runtime/startup.cpp').read_text():
+    startup=(maple/'runtime/startup.cpp').read_text()
+    if 'dx_register_shims();' not in startup:
         raise ValueError('missing ReMaple device registration')
     from recompcore.registry import Contract
     math=(root/'vendor/recomp-kit/runtime/crt_math.cpp').read_text()
@@ -127,6 +147,15 @@ def enrich(rows, bf, maple):
     winmm_registration(maple, maple/'tools/vendor/recomp-kit')
     overrides = maple_bindings(maple)
     shared = startup_contracts()
+    handler=('msvcr80.dll','__CxxFrameHandler3')
+    seh=(root/'vendor/recomp-kit/runtime/seh.cpp').read_text()
+    caller=seh.split('uint32_t call_handler(',1)[1].split('\n}',1)[0]
+    binding=kit[handler]
+    if (binding.convention!='cdecl' or binding.implementation!='msvc_eh.cpp::frame_handler3'
+            or 'uint32_t args[] = {d->record, reg, d->context, 0};' not in caller
+            or 'guest_call(c, handler, args, 4)' not in caller):
+        raise ValueError('unexpected SEH dispatch')
+    shared[handler]=Contract('cdecl',4,binding.implementation,returns='EXCEPTION_DISPOSITION')
     game = bf_contracts()
     declarations=json.loads((root/'docs/baselines/win32-x86.json').read_text())
     socket_cases=set(re.findall(r"case '([^']+)'",(bf/'web/offline.mjs').read_text()))
@@ -155,12 +184,18 @@ def enrich(rows, bf, maple):
                         if target in contracts:
                             annotate(row,{key:contracts[target]})
                 elif entry['arguments'].isdigit():
-                    signatures.add(('stdcall',int(entry['arguments'])))
+                    signatures.add(maple_stack_binding(key,entry,startup))
+                    if key==RAW_NAME:
+                        row.update(declaration='ReMaple thiscall/0 this=ECX',returns='const char *',
+                                   error='reject invalid descriptor',blocking=False,thread='guest',browser='none')
             if row.get('convention'):
                 signatures.add((row['convention'],row['words']))
             merge_signatures(row,signatures)
         annotate(row, contracts)
         annotate_declaration(row,declarations)
+        if row['project']=='ReMaple' and (key==handler or any(
+                b.get('alias_of')=='!'.join(handler) for b in row.get('project_bindings',[]))):
+            row['declaration']='kit seh.cpp call_handler cdecl/4 FuncInfo=EAX'
         if 'replaced_words' in row:
             row['declaration']+=' (overrides kit stdcall/'+str(row['replaced_words'])+')'
         if row['project'] == 'ReBF2' and row['api'] in cases:
@@ -170,6 +205,8 @@ def enrich(rows, bf, maple):
                 row['candidate']='web/d3d9.mjs'
             if key in game and key not in shared and 'declaration' not in row:
                 row['declaration']='ReBF2 dispatcher'
+                if key[0]=='msvcr71.dll' and key[1] in ('___setlc_active_func','___unguarded_readlc_active_add_func'):
+                    row['declaration']='locked MSVCR71 export cdecl/0 stack inputs'
                 if row['convention']=='thiscall':
                     row['declaration']+=' this=ECX'
                     if row['api'].startswith('?CreateInstance@CBF2VoipServer@'):

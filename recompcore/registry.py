@@ -232,6 +232,9 @@ def startup_contracts():
             table.register(dll,api,Contract(cc,words,'',returns,failure,blocking,browser=browser))
 
     k='kernel32.dll'
+    group(k,'void','none','ExitThread:1 ExitProcess:1',blocking=None)
+    group('msvcr80.dll','void','none','__recomp_crt_thread:1',blocking=True)
+    group('v083.dll','DWORD','none','IntroPreload:1',blocking=True,browser='filesystem')
     group(k,'HANDLE','NULL','CreateThread:6 OpenProcess:3')
     group(k,'BOOL','FALSE','GetExitCodeThread:2 TerminateThread:2 SetThreadPriority:2 GetProcessAffinityMask:3 SetProcessAffinityMask:2')
     group(k,'BOOL','FALSE','GetVersionExA:1 SetConsoleCtrlHandler:2 VirtualLock:2')
@@ -262,7 +265,7 @@ def startup_contracts():
     group(k,'HANDLE','none','GetCurrentProcess:0 GetCurrentThread:0')
     group(k,'HMODULE','NULL','GetModuleHandleA:1 GetModuleHandleW:1')
     group(k,'HMODULE','NULL','LoadLibraryA:1 LoadLibraryW:1 LoadLibraryExA:3 LoadLibraryExW:3',blocking=None)
-    group(k,'LONG','none','InterlockedDecrement:1 InterlockedIncrement:1 InterlockedExchange:2 InterlockedCompareExchange:3')
+    group(k,'LONG','none','InterlockedDecrement:1 InterlockedIncrement:1 InterlockedExchange:2 InterlockedExchangeAdd:2 InterlockedCompareExchange:3')
     group(k,'int','0','MultiByteToWideChar:6 WideCharToMultiByte:8')
     group('winmm.dll','MMRESULT','nonzero',
           'waveOutGetDevCapsA:3 auxGetDevCapsA:3 auxGetVolume:2 auxSetVolume:2 '
@@ -278,7 +281,7 @@ def startup_contracts():
     group(ws,'SOCKET','INVALID_SOCKET','accept:3',browser='network',blocking=True)
     group(ws,'int','SOCKET_ERROR','bind:3 getsockname:3 getsockopt:5 ioctlsocket:3 listen:2 setsockopt:5 shutdown:2 WSAAsyncSelect:4 WSAEventSelect:3 WSAEnumNetworkEvents:3',browser='network')
     group(ws,'int','SOCKET_ERROR','connect:3 closesocket:1 recv:4 recvfrom:6 select:5 send:4 sendto:6 WSAConnect:7 WSASend:7',browser='network',blocking=True)
-    group(ws,'int','nonzero','WSAStartup:2',browser='network',blocking=None)
+    group(ws,'int','nonzero','WSAStartup:2 #115:2',browser='network',blocking=None)
     group(ws,'int','SOCKET_ERROR','WSACleanup:0',browser='network',blocking=None)
     group(ws,'int','none','WSAGetLastError:0')
     group(ws,'void','none','WSASetLastError:1')
@@ -411,9 +414,13 @@ def bf_contracts():
         add(dll,'__uncaught_exception','cdecl',0,'bool')
         add(dll,'___lc_codepage_func','cdecl',0,'unsigned')
         add(dll,'___lc_handle_func','cdecl',0,'pointer')
-        # The current host does no callee cleanup. Do not infer arity from that.
-        for api in ('___setlc_active_func','___unguarded_readlc_active_add_func'):
-            add(dll,api,'cdecl',None,'unknown')
+        if dll=='msvcr71.dll':
+            # Zero stack inputs in the locked DLL, checked by tests/locale_abi.py.
+            add(dll,'___setlc_active_func','cdecl',0,'int','none')
+            add(dll,'___unguarded_readlc_active_add_func','cdecl',0,'int *','none')
+        else:
+            for api in ('___setlc_active_func','___unguarded_readlc_active_add_func'):
+                add(dll,api,'cdecl',None,'unknown')
 
     for api,n,result in [
         ('??0Vect3@NovintHFX@@QAE@ABN00@Z',3,'this'),
