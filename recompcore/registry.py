@@ -526,6 +526,21 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    for api,words,result,error in [
+        ('FormatMessageA',7,'DWORD','zero'),('GetStdHandle',1,'HANDLE','NULL'),
+        ('IsDebuggerPresent',0,'BOOL','none'),('LocalFree',1,'HLOCAL','input handle'),
+        ('OutputDebugStringA',1,'void','none'),('SetPriorityClass',2,'BOOL','FALSE'),
+        ('SetUnhandledExceptionFilter',1,'LPTOP_LEVEL_EXCEPTION_FILTER','none')]:
+        add('kernel32.dll',api,'stdcall',words,result,error)
+    for api in ('GetTempFileNameA','GetTempFileNameW'):
+        add('kernel32.dll',api,'stdcall',4,'UINT','zero','filesystem')
+    add('kernel32.dll','GetTempPathA','stdcall',2,'DWORD','zero or required length','filesystem')
+    add('kernel32.dll','ExpandEnvironmentStringsA','stdcall',3,'DWORD','zero or required length')
+    add('kernel32.dll','GetComputerNameA','stdcall',2,'BOOL','FALSE')
+    add('kernel32.dll','GetVersion','stdcall',0,'DWORD','none')
+    add('kernel32.dll','lstrcpyA','stdcall',2,'LPSTR','NULL')
+    add('kernel32.dll','lstrcmpiA','stdcall',2,'int','none')
+
     for result,error,entries in [
         ('HDC','NULL',{'CreateCompatibleDC':1}),
         ('HBITMAP','NULL',{'CreateDIBSection':6}),

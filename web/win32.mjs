@@ -821,3 +821,58 @@ export function coreGdi(guest,handles,next,alloc,release){
         section,createFont,describe,select,remove,change
     }
 }
+
+// Read only terminated guest strings. A paths follow the guest UTF-8 convention.
+export function coreGuestString(guest,p,wide=false){
+    const unit=wide?2:1
+    if(!coreGuestRange(guest,p,unit))return null
+    const end=Math.min(guest.length,p+unit*32768)
+    for(let i=p;i+unit<=end;i+=unit){
+        if(!guest[i]&&(!wide||!guest[i+1]))
+            return new TextDecoder(wide?'utf-16le':'utf-8',{ignoreBOM:true}).decode(guest.slice(p,i))
+    }
+    return null
+}
+
+export function coreTempPath(variable){
+    const path=variable('TMP')||variable('TEMP')||variable('USERPROFILE')||'C:\\WINDOWS'
+    return path.replace(/[\\/]+$/,'')+'\\'
+}
+
+export function coreExpandEnvironment(view,input,out,size,variable,error){
+    if(input===null){error(998);return 0}
+    let expanded='',start=0
+    for(const token of input.matchAll(/%([^%]+)%/g)){
+        expanded+=input.slice(start,token.index)+(variable(token[1])??token[0])
+        if(expanded.length>=32767){error(206);return 0}
+        start=token.index+token[0].length
+    }
+    expanded+=input.slice(start)
+    const need=new TextEncoder().encode(expanded).length+1
+    if(need>32767){error(206);return 0}
+    if(size<need)return need
+    if(!coreGuestRange(view,out,need)){error(998);return 0}
+    corePathResult(view,expanded,out,size,false,0,error)
+    return need
+}
+
+export function coreTempFile(view,path,prefix,unique,out,wide,dir,create,error){
+    if(path===null||prefix===null){error(998);return 0}
+    const length=s=>wide?s.length:new TextEncoder().encode(s).length
+    if(length(path)>246){error(111);return 0}
+    prefix=prefix.slice(0,3)
+    if(!path||/[\\/:*?"<>|]/.test(prefix)){error(123);return 0}
+    if(!unique&&!dir(path)){error(3);return 0}
+    const stem=path.replace(/[\\/]+$/,'')+'\\'+prefix
+    for(let id=unique?unique&65535:1;id<=65535;id++){
+        const name=stem+id.toString(16).toUpperCase()+'.tmp'
+        const size=length(name)+1
+        if(size>260){error(111);return 0}
+        // Check the destination before exclusive creation so a failed write cannot leak a file.
+        if(!coreGuestRange(view,out,size*(wide?2:1))){error(998);return 0}
+        if(!unique&&(dir(name)||!create(name)))continue
+        corePathResult(view,name,out,size,wide,0,error)
+        return unique||id
+    }
+    error(80);return 0
+}

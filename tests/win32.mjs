@@ -668,3 +668,36 @@ import {coreGdi} from '../web/win32.mjs'
     assert.deepEqual(released,[bad,4112])
     assert.equal(g.current(dc,7),bitmap)
 }
+
+import {coreGuestString,coreTempFile,coreTempPath,coreExpandEnvironment} from '../web/win32.mjs'
+{
+    const env={USERPROFILE:'C:\\User'}
+    const variable=name=>env[name]
+    assert.equal(coreTempPath(()=>undefined),'C:\\WINDOWS\\')
+    assert.equal(coreTempPath(variable),'C:\\User\\')
+    env.TEMP='C:\\Temp\\'
+    assert.equal(coreTempPath(variable),env.TEMP)
+    env.TMP='D:\\'
+    assert.equal(coreTempPath(variable),env.TMP)
+    for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
+        const guest=new Uint8Array(new Memory(600),7,576),view=new DataView(guest.buffer,7,576)
+        let code,creates=0
+        const error=e=>code=e
+        const make=(path,prefix,out,id=0)=>coreTempFile(view,path,prefix,id,out,true,()=>false,
+            ()=>{creates++;return true},error)
+        assert.equal(make('a'.repeat(247),'ab',8),0);assert.equal(code,111)
+        assert.equal(make('D:\\','a/b',8),0);assert.equal(code,123)
+        assert.equal(make('D:\\','aa',8),0);assert.equal(code,3)
+        assert.equal(make('D:\\','雪花山水',9,0x10000),0x10000)
+        assert.equal(coreGuestString(guest,9,true),'D:\\雪花山0.tmp')
+        assert.equal(creates,0)
+        guest.fill(255)
+        assert.equal(coreGuestString(guest,573,true),null)
+        assert.equal(coreGuestString(guest,574),null)
+        assert.equal(coreGuestString(guest,0),null)
+        const expand=(src,fn)=>coreExpandEnvironment(view,src,1,575,fn,error)
+        assert.equal(expand('%a%%b%',name=>name==='a'?'%b%':''),4)
+        assert.equal(coreGuestString(guest,1),'%b%')
+        assert.equal(expand('%a%',()=> 'a'.repeat(32767)),0);assert.equal(code,206)
+    }
+}
