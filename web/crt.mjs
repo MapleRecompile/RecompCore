@@ -317,3 +317,72 @@ export function coreDecimal64(guest,src,wide,errno){
     if(value>limit){errno(34);value=limit}
     return BigInt.asUintN(64,negative?-value:value)
 }
+
+// VC7 English C locale. Preserve arbitrary literal bytes in ANSI formats.
+const crtWeek='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')
+const crtMonths='January February March April May June July August September October November December'.split(' ')
+export function coreCalendarNames(months){
+    return (months?crtMonths:crtWeek).map(s=>':'+s.slice(0,3)+':'+s).join('')
+}
+export function coreStrftime(guest,out,capacity,format,fields,errno){
+    const invalid=()=>{errno(22);return 0}
+    if(!out||!capacity||out>guest.length-capacity||!format||format>=guest.length)return invalid()
+    const [sec,min,hour,day,month,year,weekday,yday]=fields
+    if(!coreAsciiTime(fields)||yday<0||yday>365)return invalid()
+    const full=year+1900
+    let used=0
+    for(let i=format;i<guest.length;i++){
+        let part=String.fromCharCode(guest[i])
+        if(!guest[i]){guest[out+used]=0;return used}
+        if(part==='%'){
+            const short=guest[++i]===35
+            if(short)i++
+            const num=(n,width=2)=>String(n).padStart(short?1:width,'0')
+            const date=()=>short?crtWeek[weekday]+', '+crtMonths[month]+' '+day+', '+full:
+                num(month+1)+'/'+num(day)+'/'+num(full%100)
+            const clock=()=>[hour,min,sec].map(n=>String(n).padStart(2,'0')).join(':')
+            switch(String.fromCharCode(guest[i])){
+            case '%':part='%';break
+            case 'a':part=crtWeek[weekday].slice(0,3);break
+            case 'A':part=crtWeek[weekday];break
+            case 'b':part=crtMonths[month].slice(0,3);break
+            case 'B':part=crtMonths[month];break
+            case 'c':part=date()+' '+clock();break
+            case 'x':part=date();break
+            case 'X':part=clock();break
+            case 'd':part=num(day);break
+            case 'H':part=num(hour);break
+            case 'I':part=num(hour%12||12);break
+            case 'j':part=num(yday+1,3);break
+            case 'm':part=num(month+1);break
+            case 'M':part=num(min);break
+            case 'p':part=hour<12?'AM':'PM';break
+            case 'S':part=num(sec);break
+            case 'U':part=num(Math.floor((yday+7-weekday)/7));break
+            case 'W':part=num(Math.floor((yday+7-(weekday+6)%7)/7));break
+            case 'w':part=String(weekday);break
+            case 'y':part=num(full%100);break
+            case 'Y':part=String(full);break
+            default:guest[out]=0;return invalid()
+            }
+        }
+        if(used+part.length>=capacity){guest[out]=0;return 0}
+        for(let j=0;j<part.length;j++)guest[out+used++]=part.charCodeAt(j)
+    }
+    guest[out]=0
+    return invalid()
+}
+
+export function coreCrtErrorText(code){
+    return ({0:'No error',1:'Operation not permitted',2:'No such file or directory',3:'No such process',
+        4:'Interrupted function call',5:'Input/output error',6:'No such device or address',
+        7:'Argument list too long',8:'Exec format error',9:'Bad file descriptor',10:'No child processes',
+        11:'Resource temporarily unavailable',12:'Not enough space',13:'Permission denied',14:'Bad address',
+        16:'Device or resource busy',17:'File exists',18:'Improper link',19:'No such device',20:'Not a directory',
+        21:'Is a directory',22:'Invalid argument',23:'Too many open files in system',24:'Too many open files',
+        25:'Inappropriate I/O control operation',27:'File too large',28:'No space left on device',
+        29:'Invalid seek',30:'Read-only file system',31:'Too many links',32:'Broken pipe',
+        33:'Domain error',34:'Result too large',36:'Resource deadlock avoided',38:'File name too long',
+        39:'No locks available',40:'Function not implemented',41:'Directory not empty',
+        42:'Illegal byte sequence'}[code]??'Unknown error')
+}

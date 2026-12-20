@@ -192,3 +192,30 @@ for(const wide of [false,true]){
     assert(!h.eof)
     assert.equal(seek(-0x100000001n,1),0)
 }
+
+import {coreStrftime,coreCalendarNames,coreCrtErrorText} from '../web/crt.mjs'
+{
+    const memory=new Uint8Array(512),out=192
+    const fields=[7,5,13,29,1,124,4,59,0]
+    let error
+    const render=(fmt,expected,tm=fields)=>{
+        memory.set(Buffer.from(fmt+'\0','latin1'),8)
+        memory.fill(0xcc,out)
+        const n=coreStrftime(memory,out,expected.length+1,8,tm,x=>error=x)
+        assert.equal(n,expected.length)
+        assert.equal(Buffer.from(memory.slice(out,out+n)).toString('latin1'),expected)
+        assert.equal(memory[out+n],0)
+        assert.equal(memory[out+n+1],0xcc)
+    }
+    render('%#x %X','Thursday, February 29, 2024 13:05:07')
+    render('%c %I %p %#S %j','02/29/24 13:05:07 01 PM 7 060')
+    render('é %W %U %w %y','é 01 00 1 24',[0,0,0,1,0,124,1,0,0])
+    render('%W %U %w','00 01 0',[0,0,0,1,0,123,0,0,0])
+    render('','')
+    assert.equal(error,undefined)
+    render('%Q','')
+    assert.equal(error,22)
+    assert.equal(coreCalendarNames(false).split(':')[7],'Wed')
+    assert.equal(coreCalendarNames(true).split(':')[24],'December')
+    assert.equal(coreCrtErrorText(13),'Permission denied')
+}

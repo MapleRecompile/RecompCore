@@ -458,6 +458,8 @@ def startup_contracts():
             crt('int','none','abs:1 isgraph:1 isprint:1 ispunct:1 iscntrl:1')
             crt('wint_t','none','towlower:1 towupper:1')
             crt('double','errno','log10:2 sinh:2 cosh:2 tanh:2 _hypot:4')
+            crt('char *','NULL','_Getdays:0 _Getmonths:0 strerror:1')
+            crt('size_t','zero','strftime:4 _Strftime:5',browser='clock')
             crt('struct tm *','NULL','gmtime:1',browser='clock')
             crt('char *','NULL','asctime:1 ctime:1',browser='clock')
             crt('time_t','-1','mktime:1',browser='clock')
