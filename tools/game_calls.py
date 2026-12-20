@@ -6,7 +6,45 @@ import re
 import sys
 
 
+def validate_route_checks(checks):
+    if not isinstance(checks,dict) or checks.keys()!={'cold','warm'}:
+        raise ValueError('missing route checks')
+    for mode,item in checks.items():
+        def natural(n):
+            return type(n) is int and n>=0
+        if (not isinstance(item,dict) or any(not natural(item.get(k)) or not item[k]
+                for k in ('nonzero','plays','signalBuffers'))
+                or not natural(item.get('audioErrors')) or item['audioErrors']!=0
+                or item.get('modules')!=['attach','detach']):
+            raise ValueError('invalid route audio or map lifecycle '+mode)
+        for key,names in [('frames',['spawn','turn','move']),('draws',['selected','spawn','turn','move'])]:
+            values=item.get(key)
+            if (not isinstance(values,dict) or set(values)!=set(names)
+                    or not all(natural(values[k]) for k in names)
+                    or any(values[a]>=values[b] for a,b in zip(names,names[1:]))):
+                raise ValueError('invalid route '+key+' '+mode)
+        walk=item.get('walk')
+        if (not isinstance(walk,list) or len(walk)!=2 or not all(map(natural,walk))
+                or not item['frames']['turn']<=walk[0]<=walk[1]<=item['frames']['move']
+                or walk[1]-walk[0]<30):
+            raise ValueError('invalid route movement '+mode)
+
+
+def validate_walk(sample,counts,route):
+    from tools.input_evidence import checked_walk
+    result=checked_walk(sample,counts)
+    frames=[frame for frame,key,_ in result['edges'] if key=='KeyW']
+    if frames!=route['walk']:
+        raise ValueError('movement frames disagree with input trace')
+    keyboard=sample['keyboard']
+    if keyboard['queued']!=keyboard['read'] or keyboard['dropped']:
+        raise ValueError('incomplete keyboard delivery')
+    return [frame for frame,key,_ in result['reads'] if key=='KeyW']
+
+
 def events(data):
+    if 'routeChecks' in data:
+        validate_route_checks(data['routeChecks'])
     if not re.fullmatch('[a-f0-9]{64}',data['wasm']):
         raise ValueError('invalid Wasm digest')
     if data['scene']!='return-menu' or set(data['calls'])!={'cold','warm'}:
@@ -87,6 +125,7 @@ if __name__=='__main__':
     replay_frames(rows,'return-menu',1,build,'web/bf2fx.wasm',ROUTES['return-menu'])
     data=dict(scene='return-menu',wasm=build,calls=calls,
               frames={row['mode']+'/'+row['state']:row['hash'] for row in rows})
+    data['routeChecks']={row['mode']:row['routeChecks'] for row in rows if row['state']=='returned'}
     if observations:
         data['input']=observations
         data['sync_input']=sync
@@ -98,14 +137,12 @@ if __name__=='__main__':
     for mode,delta in changes.items():
         print(mode,'missing',delta['missing'],'added',delta['added'],
               'frequency changes',len(delta['counts']),'matching frames',delta['matching_frames'])
-    with args.output.open('x') as out:
-        json.dump(data,out,indent=2,sort_keys=True)
-        out.write('\n')
-
     if options:
-        from tools.input_evidence import checked_walk
         if set(observations)!={'cold','warm'}:
             raise ValueError('missing keyboard capture')
         for mode,sample in observations.items():
-            result=checked_walk(sample,calls[mode])
-            print(mode,'movement read frames',[f for f,key,_ in result['reads'] if key=='KeyW'])
+            frames=validate_walk(sample,calls[mode],data['routeChecks'][mode])
+            print(mode,'movement read frames',frames)
+    with args.output.open('x') as out:
+        json.dump(data,out,indent=2,sort_keys=True)
+        out.write('\n')

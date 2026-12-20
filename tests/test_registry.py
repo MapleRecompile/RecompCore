@@ -779,3 +779,23 @@ class GeneratedAutomation(unittest.TestCase):
                  calls={},isolated='ui::frame_handler3')
         annotate_maple_isolated(row,partial=True)
         self.assertEqual(checked_blocking(row,partial=True),'callback: unwind or catch handler')
+
+    def test_readonly_import_bindings(self):
+        from tools.api_ledger import READONLY_BINDINGS,attach_readonly_contracts
+        rows=[]
+        for name,(n,fn) in READONLY_BINDINGS.items():
+            binding=dict(source='runtime/startup.cpp',arguments=str(n),handler=fn)
+            rows.append(dict(project='ReMaple',dll='winmm.dll' if name.startswith('mmio') else 'kernel32.dll',
+                             api=name,convention='stdcall',words=n,argument_bits=[32]*n,
+                             project_bindings=[binding],isolated='io::'+fn,scope='read-only'))
+        attach_readonly_contracts(rows)
+        self.assertEqual(len(rows),16)
+        for row in rows:
+            header='readonly_mmio' if row['dll']=='winmm.dll' else 'readonly_files'
+            self.assertIn(header+'.hpp::',row['file_location'])
+        for change in (dict(duplicate=True),dict(words=3),dict(abi_only='other'),dict(project_bindings=[]),
+                       dict(isolated='io::wrong'),dict(convention='cdecl'),dict(argument_bits=[64])):
+            with self.assertRaisesRegex(ValueError,'invalid read-only'):
+                attach_readonly_contracts([dict(rows[0],**change),*rows[1:]])
+        with self.assertRaisesRegex(ValueError,'missing read-only'):
+            attach_readonly_contracts(rows[1:])

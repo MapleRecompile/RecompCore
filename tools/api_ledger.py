@@ -340,6 +340,48 @@ PROCESS_BINDINGS={
     'MessageBoxW':('guest_dialog_wide',4,'UTF-16 default button parity with kit, null strings and invalid address. Headless.')}
 
 
+READONLY_BINDINGS={
+    'CreateDirectoryA':(2,'readonly_create_a'),
+    'CreateDirectoryW':(2,'readonly_create_w'),
+    'RemoveDirectoryA':(1,'readonly_remove_a'),
+    'RemoveDirectoryW':(1,'readonly_remove_w'),
+    'SetFileAttributesA':(2,'readonly_set_a'),
+    'SetFileAttributesW':(2,'readonly_set_w'),
+    'GetFileAttributesExA':(3,'readonly_attributes_ex_a'),
+    'GetFileInformationByHandle':(2,'readonly_handle_info'),
+    'MoveFileW':(2,'move_readonly_wide'),
+    'SetFileTime':(4,'set_readonly_file_time'),
+    'mmioOpenA':(3,'readonly_mmio::open_file'),
+    'mmioRead':(3,'readonly_mmio::read_file'),
+    'mmioSeek':(3,'readonly_mmio::seek_file'),
+    'mmioClose':(2,'readonly_mmio::close_file'),
+    'mmioDescend':(4,'readonly_mmio::descend'),
+    'mmioAscend':(3,'readonly_mmio::ascend'),
+}
+
+
+def attach_readonly_contracts(rows):
+    expected={('winmm.dll' if api.startswith('mmio') else 'kernel32.dll',api):entry
+              for api,entry in READONLY_BINDINGS.items()}
+    for row in rows:
+        key=row['dll'],row['api']
+        if row['project']!='ReMaple' or key not in expected:
+            continue
+        width,handler=expected.pop(key)
+        bindings=row.get('project_bindings',[])
+        if (len(bindings)!=1 or bindings[0].get('source')!='runtime/startup.cpp'
+                or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=str(width)
+                or row.get('convention')!='stdcall' or row.get('words')!=width
+                or row.get('argument_bits')!=[32]*width or row.get('duplicate')
+                or row.get('status')=='conflict' or row.get('opt_in') or row.get('abi_only')
+                or row.get('isolated')!='io::'+handler or not row.get('scope')):
+            raise ValueError('invalid read-only binding '+row['api'])
+        header='readonly_mmio' if key[0]=='winmm.dll' else 'readonly_files'
+        row['file_location']=f'runtime/{header}.hpp::{handler}'
+    if expected:
+        raise ValueError('missing read-only bindings '+str(sorted(expected)))
+
+
 def attach_process_contracts(rows):
     expected={('user32.dll' if api.startswith('MessageBox') else 'kernel32.dll',api):entry
               for api,entry in PROCESS_BINDINGS.items()}
@@ -545,6 +587,7 @@ def attach_contracts(rows,project,baseline,fixture):
     attach_crt_aliases(rows,project/'tools/vendor/recomp-kit/runtime',
                        ROOT/'vendor/recomp-kit/runtime',exercised)
     attach_process_contracts(rows)
+    attach_readonly_contracts(rows)
     attach_resource_contracts(rows,exercised)
     attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
     attach_page_attributes(rows,exercised['vm'])
@@ -1307,6 +1350,7 @@ _CALLBACKS={
         'user32.dll':{'DispatchMessageA':'window procedure'},
     },
     'ReMaple':{
+        'winmm.dll':{'midiOutLongMsg':'MOM_DONE'},
         'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
         'msvcr71.dll':{'qsort':'comparator'},
@@ -1385,7 +1429,7 @@ def generate(rows, audited, out):
         if partial and not row.get('scope','').strip():
             raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('crt_location','socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
+        locations=[row[k] for k in ('crt_location','file_location','socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

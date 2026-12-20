@@ -184,6 +184,9 @@ def run(project,suite,verify=False):
             raise ValueError('mapping probe missing')
         table=',\n'.join('{'+','.join(str(n)+'u' for n in row)+'}' for row in cases)
         files['io-bodies.inc']+=('\n#define CORE_MAPPING_CASES 1\nstatic constexpr unsigned mapping_cases[][7]={'+table+'};\n').encode()
+        mmio=(core/'runtime/readonly_mmio.hpp').read_bytes()
+        if mmio!=(project/'runtime/readonly_mmio.hpp').read_bytes() or mmio.removeprefix(b'#pragma once') not in files['io-bodies.inc']:
+            raise ValueError('MMIO handlers differ from Core or are absent from fixture')
         header=(Path(__file__).resolve().parents[1]/'runtime/readonly_files.hpp').read_bytes()
         if header!=(project/'runtime/readonly_files.hpp').read_bytes() or header.removeprefix(b'#pragma once') not in files['io-bodies.inc']:
             raise ValueError('read-only file handlers differ from Core or are absent from fixture')

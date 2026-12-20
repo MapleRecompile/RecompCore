@@ -736,6 +736,8 @@ def _maple_isolated_contracts():
     group('winmm','waveOutOpen waveOutClose waveOutReset waveOutWrite waveOutPrepareHeader '
           'waveOutUnprepareHeader','nonzero MMRESULT','audio')
     # The wide find APIs stat each returned item, even on a cached name list.
+    group('kernel32','GetFileAttributesExA GetFileInformationByHandle CreateDirectoryA CreateDirectoryW '
+          'RemoveDirectoryA RemoveDirectoryW SetFileAttributesA SetFileAttributesW','FALSE','filesystem',True)
     group('kernel32','CopyFileA DeleteFileW MoveFileW FindNextFileW','FALSE','filesystem',True)
     group('kernel32','CreateFileW FindFirstFileW','INVALID_HANDLE_VALUE','filesystem',True)
     group('kernel32','GetFileAttributesW','INVALID_FILE_ATTRIBUTES','filesystem',True)
@@ -760,6 +762,10 @@ def _maple_isolated_contracts():
     group('user32','wsprintfA','trap on unsupported format or invalid output')
     group('version','GetFileVersionInfoA VerQueryValueA','FALSE','filesystem')
     group('version','GetFileVersionInfoSizeA','zero','filesystem')
+    group('winmm','mmioOpenA','NULL','filesystem',True)
+    group('winmm','mmioRead mmioSeek','-1','filesystem',True)
+    group('winmm','mmioAscend mmioDescend mmioClose','nonzero MMRESULT','filesystem',True)
+    group('winmm','midiOutLongMsg','nonzero MMRESULT','audio',None)
     group('winmm','midiOutClose midiOutOpen midiOutPrepareHeader midiOutReset midiOutShortMsg '
           'midiOutUnprepareHeader','nonzero MMRESULT','audio')
     group('winmm','timeBeginPeriod timeEndPeriod','nonzero MMRESULT','clock')

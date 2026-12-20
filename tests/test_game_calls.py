@@ -128,6 +128,49 @@ class OmanTextReplay(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'coverage changed'):
                 compare_rounds(original,report)
 
+    def test_file_and_audio_rounds(self):
+        import json
+        from pathlib import Path
+        from tools.game_calls import compare_rounds,round_differences,validate_route_checks,validate_walk
+        from tools.input_evidence import checked_walk
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        original,plain,observed=[json.loads((base/f'bf-oman-{name}.json').read_text())
+                                 for name in ('api','0f9c044','route-checks')]
+        missing=['USER32.dll!'+name for name in ('GetKeyboardLayout','GetKeyboardState','MapVirtualKeyExA','ToAsciiEx')]
+        for report,frequencies in ((plain,(114,116)),(observed,(113,119))):
+            delta=round_differences(original,report)
+            for mode,n in zip(('cold','warm'),frequencies):
+                self.assertEqual(delta[mode]['added'],[])
+                self.assertEqual(delta[mode]['missing'],[] if report is plain and mode=='cold' else missing)
+                self.assertEqual(len(delta[mode]['counts']),n)
+                self.assertTrue({'loading','selection'}<=set(delta[mode]['matching_frames']))
+            with self.assertRaisesRegex(ValueError,'coverage changed'):
+                compare_rounds(original,report)
+        checks=observed['routeChecks']
+        validate_route_checks(checks)
+        for mode,item in checks.items():
+            sample=observed['input'][mode]
+            delivery=checked_walk(sample,observed['calls'][mode])
+            self.assertEqual(len(validate_walk(sample,observed['calls'][mode],item)),2)
+            with self.assertRaisesRegex(ValueError,'disagree'):
+                validate_walk(sample,observed['calls'][mode],dict(item,walk=[1,31]))
+            stats=dict(sample['keyboard'],queued=sample['keyboard']['queued']+1)
+            with self.assertRaisesRegex(ValueError,'incomplete keyboard'):
+                validate_walk(dict(sample,keyboard=stats),observed['calls'][mode],item)
+            self.assertEqual(sample['keyboard']['dropped'],0)
+            self.assertEqual(sample['keyboard']['queued'],sample['keyboard']['read'])
+            self.assertEqual([f for f,key,_ in delivery['edges'] if key=='KeyW'],item['walk'])
+            self.assertEqual(delivery['edges'][:2],[(495,'Escape',True),(496,'Escape',False)])
+            self.assertGreater(delivery['reads'][0][0],496)
+            for change in (dict(audioErrors=False),dict(plays=0),dict(modules=['attach']),
+                           dict(walk=[0,30]),dict(walk=[item['walk'][0]]*2),
+                           dict(frames=dict(item['frames'],move=True)),
+                           dict(draws=dict(item['draws'],move=item['draws']['turn']))):
+                with self.assertRaises(ValueError):
+                    validate_route_checks({**checks,mode:{**item,**change}})
+        with self.assertRaises(ValueError):
+            validate_route_checks(dict(cold=checks['cold']))
+
     def test_mapping_host_round(self):
         import json
         from pathlib import Path
