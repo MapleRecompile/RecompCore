@@ -9,7 +9,9 @@ MARKED = re.compile(r'^([ \t]*)// RecompCore: ([a-z0-9_]+)\n.*?^\1// End RecompC
 
 
 def render(name, spaces=''):
-    body = (WEB / (name+'.mjs')).read_text().strip().replace('export function ', 'function ')
+    body = (WEB / (name+'.mjs')).read_text().strip().replace('export function ', 'function ').replace('export class ', 'class ')
+    if name == 'uploads':
+        body = body.removeprefix("import {corePitch} from './pitch.mjs'\n")
     return indent(f'// RecompCore: {name}\n{body}\n// End RecompCore', spaces)
 
 
