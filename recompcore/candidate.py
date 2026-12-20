@@ -35,6 +35,32 @@ def check_replay(rows, scene, seed, last_step, build):
     return length
 
 
+def _frames(rows,length,wasm,scene):
+    """Keep only ordered frame digests and measured audio flags, never browser logs."""
+    if not isinstance(rows,list) or len(rows)!=2*length:
+        raise ValueError('incomplete replay evidence')
+    frames=[]
+    for i,row in enumerate(rows):
+        if (not isinstance(row,dict) or not isinstance(row.get('state'),str)
+                or not re.fullmatch(r'[A-Za-z0-9_.-]{1,96}',row['state'])
+                or not isinstance(row.get('hash'),str) or not re.fullmatch('[a-f0-9]{64}',row['hash'])
+                or i>=length and row['state']!=frames[i-length]['state']):
+            raise ValueError('invalid scene frame')
+        frame=dict(state=row['state'],hash=row['hash'])
+        for field in ('sound','routeAudio'):
+            if field in row:
+                if type(row[field]) is not bool:
+                    raise ValueError('invalid audio flag')
+                frame[field]=row[field]
+        frames.append(frame)
+    for run in (frames[:length],frames[length:]):
+        if wasm=='web/bf2fx.wasm' and scene in ('battle','return-menu') and not run[-1].get('routeAudio'):
+            raise ValueError('missing route audio')
+        if wasm=='v083-startup.wasm' and scene=='audio' and sum(r.get('sound',False) for r in run)<2:
+            raise ValueError('missing field audio')
+    return frames
+
+
 def active_candidate(root, original, wasm):
     """Resolve a verified repair chain without confusing it with the unpatched build."""
     original=Path(original).resolve(strict=True)
@@ -49,6 +75,10 @@ def active_candidate(root, original, wasm):
     prior=current.resolve(strict=True)
     if prior.parent!=root or not prior.is_dir():
         raise ValueError('invalid current release')
+    return _bundle(prior,original,wasm)
+
+
+def _bundle(prior,original,wasm):
     base=prior/wasm
     if base==original and not (prior/'verified.json').exists():
         return original,[]
@@ -59,7 +89,10 @@ def active_candidate(root, original, wasm):
     record=json.loads((prior/'verified.json').read_text())
     candidate=json.loads((prior/'candidate.json').read_text())
     entries=record['entries']
-    if (record['files']!=files or record['build']!=files[wasm]
+    scenes=record.get('scenes')
+    if (not isinstance(scenes,dict) or not scenes
+            or any(type(n) is not int or n<1 for n in scenes.values())
+            or record['files']!=files or record['build']!=files[wasm]
             or prior.name!='release-'+files[wasm] or candidate['build']!=files[wasm]
             or record.get('source_build',candidate['original'])!=digest(original)
             or not isinstance(entries,list) or not entries
@@ -67,6 +100,17 @@ def active_candidate(root, original, wasm):
             or entries!=sorted(set(entries))
             or entries!=sorted(candidate.get('inherited',[])+candidate['entries'])):
         raise ValueError('changed release or original build')
+    fault=candidate.get('observation',{})
+    if (candidate.get('fixture') is not False or fault.get('build')!=candidate['original']
+            or fault.get('category')!='candidate' or fault.get('reason') not in MISSING
+            or type(fault.get('step')) is not int or fault['step']<0
+            or scenes.get(fault.get('scenario'),0)<=fault['step']):
+        raise ValueError('missing verified fault replay')
+    if 'predecessor' in record:
+        frames=record.get('frames')
+        if (not isinstance(frames,dict) or frames.keys()!=scenes.keys()
+                or any(_frames(frames[k],n,wasm,k)!=frames[k] for k,n in scenes.items())):
+            raise ValueError('invalid saved replay evidence')
     return base,entries
 
 
@@ -108,19 +152,22 @@ def promote(stage, root, original, wasm, required, scenes, replay):
         if prior and (prior.parent!=root or prior==stage or stage.is_relative_to(prior)):
             raise ValueError('invalid current release')
         base,inherited=active_candidate(root,original,wasm)
+        predecessor=_predecessor(prior,inherited)
         source_build=digest(original)
         if digest(base)!=candidate['original']:
             raise ValueError('stale base')
         if candidate.get('inherited',[])!=inherited or set(entries).intersection(inherited):
             raise ValueError('lost or duplicate verified entries')
-        checked={}
+        checked,frames={},{}
         for scene in dict.fromkeys([fault['scenario'],*scenes]):
             step=fault['step'] if scene==fault['scenario'] else 0
             rows=replay(stage,scene,fault['seed'],build)
             checked[scene]=check_replay(rows,scene,fault['seed'],step,build)
+            frames[scene]=_frames(rows,checked[scene],wasm,scene)
         active=current.resolve(strict=True) if current.is_symlink() else None
         if (active!=prior or snapshot(stage)!=files or digest(base)!=candidate['original']
-                or digest(original)!=source_build or active_candidate(root,original,wasm)!=(base,inherited)):
+                or digest(original)!=source_build or _predecessor(prior,inherited)!=predecessor
+                or active_candidate(root,original,wasm)!=(base,inherited)):
             raise ValueError('bundle changed during replay')
         release=root/('release-'+build)
         if release.exists() or release.is_symlink():
@@ -130,7 +177,8 @@ def promote(stage, root, original, wasm, required, scenes, replay):
             link=Path(tmp)/'current'
             link.symlink_to(release.name)
             manifest.write_text(json.dumps(dict(build=build,previous=prior.name if prior else None,
-                source_build=source_build,entries=sorted(inherited+entries),files=files,scenes=checked),sort_keys=True))
+                predecessor=predecessor,source_build=source_build,entries=sorted(inherited+entries),
+                files=files,scenes=checked,frames=frames),sort_keys=True))
             try:
                 stage.rename(release)
                 try:
@@ -173,3 +221,78 @@ def browser_runner(script, timeout=300):
                 raise subprocess.CalledProcessError(child.returncode,command)
             return json.loads(output)
     return run
+
+
+def _predecessor(folder,entries):
+    if folder is None:
+        return None
+    if entries:
+        return digest(folder/'verified.json')
+    # The original may have a loader and companion modules but no manifest.
+    return snapshot(folder)
+
+
+def switch_release(root, original, wasm, expected, *, restore=None):
+    """Move one verified edge back or forward under the publisher's lock."""
+    root=Path(root).resolve(strict=True)
+    original=Path(original).resolve(strict=True)
+    current=root/'current'
+    if (not wasm or Path(wasm).is_absolute() or '..' in Path(wasm).parts or
+            restore is not None and not re.fullmatch('[0-9a-f]{64}',restore)):
+        raise ValueError('invalid release selection')
+    with (root/'lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        active,entries=active_candidate(root,original,wasm)
+        if digest(active)!=expected:
+            raise ValueError('stale active build')
+        prior=current.resolve(strict=True) if current.is_symlink() else None
+        if restore is None:
+            if not entries:
+                raise ValueError('already at original build')
+            child=prior
+        else:
+            child=root/('release-'+restore)
+            if child.is_symlink() or not child.is_dir():
+                raise ValueError('invalid saved release')
+            _bundle(child,original,wasm)
+        record=json.loads((child/'verified.json').read_text())
+        candidate=json.loads((child/'candidate.json').read_text())
+        name=record['previous']
+        if name is None:
+            parent=None
+            base,inherited=original,[]
+        else:
+            if not name or Path(name).name!=name or name in ('.','..','current'):
+                raise ValueError('invalid predecessor')
+            parent=root/name
+            if parent==child or parent.is_symlink() or not parent.is_dir():
+                raise ValueError('invalid predecessor')
+            base,inherited=_bundle(parent,original,wasm)
+        if (candidate['original']!=digest(base) or candidate.get('inherited',[])!=inherited
+                or 'predecessor' not in record or record['predecessor']!=_predecessor(parent,inherited)
+                or restore is not None and prior!=parent):
+            raise ValueError('unverified predecessor')
+        target=parent if restore is None else child
+        if target is None:
+            # No current link means the consumer uses its external original.
+            current.unlink()
+            return original
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            link=Path(tmp)/'current'
+            link.symlink_to(target.name)
+            os.replace(link,current)
+        return target/wasm
+
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=switch_release.__doc__)
+    parser.add_argument('root',type=Path)
+    parser.add_argument('original',type=Path)
+    parser.add_argument('wasm',choices=['web/bf2fx.wasm','v083-startup.wasm'])
+    parser.add_argument('--expected',required=True,help='SHA-256 of the active Wasm')
+    mode=parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--rollback',action='store_true')
+    mode.add_argument('--restore',metavar='SHA256',help='verified direct successor')
+    args=parser.parse_args()
+    print(switch_release(args.root,args.original,args.wasm,args.expected,restore=args.restore))

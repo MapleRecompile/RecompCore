@@ -34,7 +34,8 @@ class Candidate(unittest.TestCase):
 
     def replay(self,stage,scene,seed,build):
         self.calls.append(scene)
-        return [dict(mode=mode,index=index,scene=scene,seed=seed,build=build,browser=True,passed=True)
+        return [dict(mode=mode,index=index,scene=scene,seed=seed,build=build,browser=True,passed=True,
+                     state='step'+str(index),hash=f'{index:064x}',sound=bool(index),log='private')
                 for mode in ('cold','warm') for index in range(2)]
 
     def promote(self,runner):
@@ -46,10 +47,13 @@ class Candidate(unittest.TestCase):
         self.assertEqual((self.root/'current').resolve(),result)
         self.assertEqual(json.loads((result/'verified.json').read_text())['entries'],['00001004'])
         self.assertEqual(self.base.read_bytes(),b'previous')
+        frames=json.loads((result/'verified.json').read_text())['frames']['play']
+        self.assertEqual(len(frames),4)
+        self.assertEqual(frames[3],dict(state='step1',hash=f'{1:064x}',sound=True))
 
     def test_reject(self):
         for field,bad in [('mode','cold'),('build','stale'),('passed',False),('seed',0),
-                          ('index',0),('scene','other'),('browser',False)]:
+                          ('index',0),('scene','other'),('browser',False),('state','other'),('hash','bad'),('sound',1)]:
             def broken(*args):
                 rows=self.replay(*args)
                 rows[-1][field]=bad
@@ -132,3 +136,96 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
         (second/'candidate.json').write_text('{}')
         with self.assertRaisesRegex(ValueError,'changed release'):
             active_candidate(self.root,self.base,'binary')
+
+    def switch(self,expected,restore=None):
+        from recompcore.candidate import switch_release
+        return switch_release(self.root,self.base,'binary',expected,restore=restore)
+
+    def test_roundtrip_chain(self):
+        first=self.promote(self.replay)
+        first_sha=digest(first/'binary')
+        self.stage.mkdir()
+        (self.stage/'binary').write_bytes(b'second')
+        second_sha=digest(self.stage/'binary')
+        self.record.update(original=first_sha,build=second_sha,entries=['0000100c'],inherited=['00001004'])
+        self.observation.update(build=first_sha,target=4108)
+        self.save()
+        second=self.promote(self.replay)
+        with self.assertRaisesRegex(ValueError,'stale'):
+            self.switch(first_sha)
+        backup=(first/'verified.json').read_bytes()
+        (first/'verified.json').write_bytes(backup+b' ')
+        with self.assertRaisesRegex(ValueError,'predecessor'):
+            self.switch(second_sha)
+        self.assertEqual((self.root/'current').resolve(),second)
+        (first/'verified.json').write_bytes(backup)
+        self.assertEqual(self.switch(second_sha),first/'binary')
+        self.assertEqual(self.switch(first_sha),self.base)
+        with self.assertRaisesRegex(ValueError,'predecessor'):
+            self.switch(digest(self.base),second_sha)
+        self.assertEqual(self.switch(digest(self.base),first_sha),first/'binary')
+        self.assertEqual(self.switch(first_sha,second_sha),second/'binary')
+        self.assertEqual(self.calls,['fault','menu','play']*2)
+
+    def test_original_companion_and_switch_failure(self):
+        from unittest.mock import patch
+        loader=self.old/'loader.js'
+        loader.write_bytes(b'original')
+        first=self.promote(self.replay)
+        expected=digest(first/'binary')
+        loader.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError,'predecessor'):
+            self.switch(expected)
+        loader.write_bytes(b'original')
+        before=set(self.root.iterdir())
+        with patch('recompcore.candidate.os.replace',side_effect=OSError('rename')):
+            with self.assertRaises(OSError):
+                self.switch(expected)
+        self.assertEqual((self.root/'current').resolve(),first)
+        self.assertEqual(set(self.root.iterdir()),before)
+
+    def test_concurrent_rollback(self):
+        from concurrent.futures import ThreadPoolExecutor
+        first=self.promote(self.replay)
+        expected=digest(first/'binary')
+        def attempt(_):
+            try:
+                return self.switch(expected)
+            except ValueError as error:
+                return str(error)
+        with ThreadPoolExecutor(2) as pool:
+            self.assertCountEqual(pool.map(attempt,range(2)),[self.base,'stale active build'])
+        self.assertEqual((self.root/'current').resolve(),self.old)
+
+    def test_project_cli(self):
+        import subprocess
+        import sys
+        for wasm in ['web/bf2fx.wasm','v083-startup.wasm']:
+            root=self.root/Path(wasm).stem
+            stage=root/'stage'
+            binary=stage/wasm
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b'updated')
+            (stage/'candidate.json').write_text(json.dumps(self.record))
+            saved=promote(stage,root,self.base,wasm,[wasm],['menu'],self.replay)
+            args=[sys.executable,'-B','-m','recompcore.candidate',root,self.base,wasm,'--expected']
+            sha=digest(saved/wasm)
+            self.assertEqual(subprocess.check_output([*args,sha,'--rollback'],text=True).strip(),str(self.base))
+            self.assertFalse((root/'current').is_symlink())
+            self.assertEqual(subprocess.check_output([*args,digest(self.base),'--restore',sha],
+                                                      text=True).strip(),str(saved/wasm))
+            self.assertEqual((root/'current').resolve(),saved)
+
+    def test_audio_required_in_both_sessions(self):
+        from recompcore.candidate import _frames
+        for wasm,scene,flag in [('web/bf2fx.wasm','battle','routeAudio'),
+                                ('v083-startup.wasm','audio','sound')]:
+            rows=self.replay(self.stage,scene,0,'fixture')
+            for row in rows:
+                row[flag]=True
+            _frames(rows,2,wasm,scene)
+            for position in (1,3):
+                rows[position][flag]=False
+                with self.assertRaisesRegex(ValueError,'audio'):
+                    _frames(rows,2,wasm,scene)
+                rows[position][flag]=True

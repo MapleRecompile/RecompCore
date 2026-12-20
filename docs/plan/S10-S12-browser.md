@@ -353,3 +353,22 @@ done
 MinGW i686 现有 1,063 个声明。Direct3D 8 与 9 分开编译。
 `tools/maple_com.py` 对照两端一致的 kit 源文件，检查 60 个 Direct3D 8、DirectInput 和 DirectSound 方法的接收者、槽位及栈字数。
 该核对仅覆盖静态注册表，未证明每个处理器的返回值、错误或线程行为。重放不切换正式版本。
+
+### S10.2–3 已验证版本的回退和恢复
+
+ReBF2 `8168874` 在 battle 和 return-menu 最后一个检查点附上整轮音频断言。
+新发布的 verified.json 保存每个场景按冷启动、重载顺序排列的状态、画面 SHA-256 和音频标记。
+两轮状态顺序必须一致。ReMaple 的 audio 每轮至少两次有声。原始画面、录音和日志不进入清单。
+
+以下命令只用于由 promote 管理的隔离目录。ORIGINAL 为固定的原始 Wasm 路径，WASM 为包内相对路径
+`web/bf2fx.wasm` 或 `v083-startup.wasm`。ACTIVE 和 PREVIOUS 为切换前、后各自的完整 Wasm SHA-256。
+
+```sh
+python3 -B -m recompcore.candidate "$ROOT" "$ORIGINAL" "$WASM" --expected "$ACTIVE" --rollback
+python3 -B -m recompcore.candidate "$ROOT" "$ORIGINAL" "$WASM" --expected "$PREVIOUS" --restore "$ACTIVE"
+```
+
+每次只移动一代。与发布共用目录锁，校验原始构建、当前哈希、父版本及继承入口。保留已验证目录。
+原先没有 current 链接时，退回原版会移除该链接。旧清单缺少前版证据时不能用新命令切换。
+`python3 -B -m unittest discover -s tests -p test_candidate.py` 使用临时文件和模拟回放测试两种目录结构、
+两次连续回退与恢复、过期请求、证据不全、伴随文件变化、竞争和替换失败。未安装或回退运行中的游戏。
