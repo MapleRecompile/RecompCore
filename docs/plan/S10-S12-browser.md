@@ -812,3 +812,28 @@ Core `3e46ff6`，ReMaple 本地 `48dadba`。Core 的 runtime/nls_datetime.hpp �
   只剩 29 次 ECX 差异。旧版自回放也有 29 次 ECX 差异，首处返回地址 00f38d18。
   每次调用内部均核对除 EAX 外的寄存器未改动。ECX 输入差异来源仍未确定，严格检查保留非零退出。
   未将跨启动状态一致性标为通过，生产配置保留原路径，可用 V083_CORE_TLS=OFF 关闭试验。
+
+### S11.6 TLS 输入来源与同调用对照
+
+Core `e35063e`。仅在临时目录插入观测代码，保留原始随机源。按以下命令分别复验。
+
+```sh
+M=../MapleStory_v083_Recompile
+export RECOMP_KIT_ROOT="$PWD/$M/tools/vendor/recomp-kit"
+python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-paired --reference-clear
+python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-clear
+```
+
+- 第一条在临时旧版成功读取时清除 LastError，比较两个 Worker 的调用来源及结果。
+  旧版 a3023ae5、新版 2ee5e0b6、旧版回放均到达预期离线错误。每轮 12,076,605 条指令，
+  fallback 为零，调用次数与 570 条查找一致。两组分别核对 1,688 次返回。
+  新版还在同一输入下运行旧逻辑，1,672 次读取、6 次分配、10 次写入。分配和写入使用位图副本、
+  捕获写入意图和实际写后回读，不重复修改客户内存。TlsFree 在这条路线无调用，仍由独立夹具验证。
+- 第二条保留逐位检查，仍失败。29 处 ECX 原始值不同，旧版自回放有相同现象。
+  在两侧分别验证 ECX 等于同一线程最近一次 EncodePointer 的返回值，序号一致，调用内保持不变。
+  27 次源于 00f3c0ad，另两次分别源于 00f38d7e、00f3f25c 的 POP ECX。
+  第一条仅在这一字段不同、调用为 TlsGetValue、返回点与来源指令均匹配、调用序号相同且非零时
+  按来源对照。此结果不能证明不同进程的原始寄存器值相同。去掉 --reference-clear 仍需考虑上节的错误码差异。
+- 实时时钟复跑另有偶发顺序差异，曾在零起始序号 73 观察到 date_now 和 get_now 交错。
+  试用固定步长也未消除差异，未保留该试验选项。时钟类型不一致继续判为失败，已提前报告异常以免被 C++ 终止信息覆盖。
+  未切换正式内核。Core 82 项单测通过，API 清单重建及 1,123 条声明复核通过。
