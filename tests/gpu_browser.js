@@ -236,15 +236,48 @@ const {pixels}=await import('./bf/replay.mjs')
 const canvas=document.createElement('canvas')
 const gpu=await initialize(canvas)
 const ex=gpu.executor,host=ex.host
+const answers=[]
+function surfaceRead(request){
+    const {C,F}=globalThis.D9WGProtocol
+    const view=new DataView(new ArrayBuffer(128))
+    const fields={device_handle:1,width:64,height:32,format:22,row_count:1,
+        destination_pitch:256,destination_bytes:256,
+        response_offset:C.D9WG_QUERY_REGION_BYTES,request_id:request}
+    for(const [name,value] of Object.entries(fields))view.setUint32(F.ReadbackSurface[name],value,true)
+    return ex.onReadbackSurface(null,view,0,128,{writeGuestMemory(_,data){
+        const result=new DataView(data.buffer,data.byteOffset,data.byteLength)
+        answers.push([result.getUint32(0,true),result.getUint32(12,true),data.byteLength].join('/'))
+    }})
+}
 try{
     for(let i=0;i<3;i++){
         if(i){
             const previous=host.device
             ex.pipelineCache.set('old',previous)
             ex.samplerCache.set('old',previous.createSampler())
-            previous.destroy()
-            await previous.lost
-            await Promise.all([host.recover(),host.recover()])
+            // Delay delivery of a completed map until its device has been
+            // replaced. Teardown must unblock the guest with a single failure.
+            let deliver,started
+            const mapped=new Promise(resolve=>started=resolve)
+            const gate=new Promise(resolve=>deliver=resolve)
+            GPUBuffer.prototype.mapAsync=async function(...args){
+                GPUBuffer.prototype.mapAsync=mapping
+                await mapping.apply(this,args)
+                started()
+                await gate
+            }
+            const read=surfaceRead(i)
+            try{
+                await Promise.race([mapped,read.then(()=>{throw Error('readback did not map')})])
+                previous.destroy()
+                await previous.lost
+                await Promise.all([host.recover(),host.recover()])
+                if(answers.at(-1)!==i+'/2/16')throw Error('missing cancellation '+answers)
+                await read
+            }finally{
+                GPUBuffer.prototype.mapAsync=mapping
+                deliver()
+            }
             if(host.device===previous||ex.device!==host.device||ex.pipelineCache.device!==host.device||
                ex.pipelineCache.size||ex.samplerCache.size||ex.devices.size||ex.backBufferTexture||
                ex.stats.deviceRecoveries!==i||host.generation!==i||host.deviceLostHandlers.size!==1)
@@ -260,6 +293,9 @@ try{
         await gpu.takePending()
         const data=await pixels(ex.device,ex.backBufferTexture)
         if(data.length!==64*32*4||data.some((x,j)=>x!==[18,52,86+i,255][j%4]))throw Error('D9WG clear '+data.slice(0,4))
+        const n=100+i
+        await surfaceRead(n)
+        if(answers.at(-1)!==n+'/1/272'||answers.length!==i*2+1)throw Error('surface responses '+answers)
         const report=await gpu.verify()
         if(report.errors.length)throw Error(report.errors.join(','))
     }
