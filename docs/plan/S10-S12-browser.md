@@ -849,3 +849,13 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - ReBF2 02e5d0e 在可写目录经调度器验证 MoveFileW 共 9 次，包含 Unicode 改名、
   共享冲突、目标存在、父目录缺失、目录目标、通配符、源和目标越界以及源已移走。
   Core 82 项单测、清单重建及 1,123 条声明核对通过。
+
+### S11.2 和 S11.5 OpenAL 声明与上下文
+
+- 用 `python3 -B tools/win32_signatures.py "$(em-config EMSCRIPTEN_ROOT)/system/include" --openal --verify`
+  复核独立的 openal-x86.json。Clang 按 i686 Windows 目标编译 Emscripten 的 AL 和 ALC 头文件，
+  校验 25 个 cdecl 原型及参数槽。注册表另核对返回类型。这些声明代表标准接口，无法证明原游戏私有 DLL 的内部行为。
+- ReBF2 c957aed 用内存音频接收器运行 25 个入口、77 次调度。拒绝错误上下文后再次提交非法设备，
+  首个 ALC 错误保留至读取。解绑后 alGetError 返回 0xa004，恢复时仍能读取原 AL 错误 0xa003。
+- 83 项单测、1,123 条 MinGW 声明、25 条 OpenAL 声明和双项目清单复核通过。
+  774 条实调记录中声明列空白从 66 降至 41。接口行为覆盖等级不变。

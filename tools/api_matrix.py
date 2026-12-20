@@ -176,6 +176,10 @@ def enrich(rows, bf, maple):
     shared[handler]=Contract('cdecl',4,binding.implementation,returns='EXCEPTION_DISPOSITION')
     game = bf_contracts()
     declarations=json.loads((root/'docs/baselines/win32-x86.json').read_text())
+    audio=json.loads((root/'docs/baselines/openal-x86.json').read_text())
+    if not audio or any(not key.startswith('bf2openal.dll!') or key in declarations for key in audio):
+        raise ValueError('invalid OpenAL declaration inventory')
+    declarations.update(audio)
     socket_cases=set(re.findall(r"case '([^']+)'",(bf/'web/offline.mjs').read_text()))
     cases = set(re.findall(r"case '([^']+)'", (bf/'web/boot.mjs').read_text()))
     for row in rows:

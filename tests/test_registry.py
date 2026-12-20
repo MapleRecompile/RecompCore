@@ -4,6 +4,29 @@ from tools.api_matrix import inventory
 
 
 class RegistryTests(unittest.TestCase):
+    def test_openal_guest_prototypes(self):
+        import json
+        from pathlib import Path
+        from recompcore.registry import annotate_declaration, bf_contracts, annotate
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/openal-x86.json').read_text())
+        contracts=bf_contracts()
+        for identity,(result,params,widths,cc) in declarations.items():
+            dll,api=identity.split('!')
+            row=dict(dll=dll,api=api)
+            annotate(row,contracts)
+            self.assertEqual(row['words'],len(params))
+            self.assertEqual(row['convention'],cc)
+            annotate_declaration(row,declarations)
+            self.assertEqual(row['declaration'],f'Emscripten OpenAL i686 cdecl/{len(params)}')
+            self.assertEqual(row['argument_bits'],widths)
+        base=dict(dll='bf2openal.dll',api='alcMakeContextCurrent')
+        for change in [dict(words=2),dict(returns='void'),dict(convention='stdcall')]:
+            row=dict(base,**change)
+            annotate_declaration(row,declarations)
+            self.assertEqual(row['status'],'conflict')
+        with self.assertRaisesRegex(ValueError,'missing OpenAL'):
+            annotate_declaration(base,{})
+
     def test_stack(self):
         r = Registry()
         c = Contract('stdcall', 2, 'wait')

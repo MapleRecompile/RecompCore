@@ -1,4 +1,4 @@
-"""Extract x86 stack slots from local MinGW declarations and verify their decorated names."""
+"""Extract x86 stack slots from local MinGW or OpenAL declarations and verify their decorated names."""
 from pathlib import Path
 import argparse
 import csv
@@ -68,6 +68,10 @@ def crt_signatures(compile_text,keys):
         'stdio stdlib string math time wchar float ctype wctype io direct process locale signal'.split())
     wanted={(dll,api) for dll,api in keys if dll in ('msvcrt.dll','msvcr71.dll')
             and not api.startswith(('_CI','__'))}
+    return fixed_cdecl(compile_text,headers,wanted)
+
+
+def fixed_cdecl(compile_text,headers,wanted):
     names={api for _,api in wanted}
     types={}
     ast=compile_text(headers,'-Xclang','-ast-dump','-fsyntax-only')
@@ -81,13 +85,13 @@ def crt_signatures(compile_text,keys):
         params=[] if match[3]=='void' else match[3].split(', ')
         signature=match[2].strip(),params
         if types.setdefault(api,signature)!=signature:
-            raise ValueError('ambiguous CRT prototype '+api)
+            raise ValueError('ambiguous cdecl prototype '+api)
     source=headers
     for api,(result,params) in sorted(types.items()):
         widths=['(sizeof('+param+')+3)/4*32' for param in params]
         source+=f'#undef {api}\nextern {result} __cdecl check_{api}({", ".join(params) or "void"});\n'
         source+=f'_Static_assert(__builtin_types_compatible_p(__typeof__(&check_{api}),'
-        source+=f'__typeof__(&{api})), "CRT signature mismatch");\n'
+        source+=f'__typeof__(&{api})), "cdecl signature mismatch");\n'
         source+=f'unsigned slots_{api}[]={{'+','.join(['1',*widths])+'};\n'
     ir=compile_text(source,'-S','-emit-llvm','-o','-')
     rows={}
@@ -98,7 +102,7 @@ def crt_signatures(compile_text,keys):
         slots=re.search(r'^@slots_'+api+r' = .*$',ir,re.M)
         widths=[int(n) for n in re.findall(r'i32 (\d+)',slots[0])][1:]
         if len(widths)!=len(params) or any(n not in (32,64) for n in widths):
-            raise ValueError('unverified CRT widths '+api)
+            raise ValueError('unverified cdecl widths '+api)
         rows[dll+'!'+api]=[result,params,widths,'cdecl']
     return rows
 
@@ -124,6 +128,19 @@ def variadic_signatures(compile_text,keys):
             source+=f'_Static_assert(sizeof({param})==4, "unexpected slot width");\n'
         rows[dll+'!'+api]=['int',params,[32]*len(params),'cdecl','...']
     compile_text(source,'-fsyntax-only')
+    return rows
+
+
+def openal_signatures(include,keys):
+    # Check standard AL/ALC prototypes for the guest ABI, without linking a host driver.
+    wanted={(dll,api) for dll,api in keys if dll=='bf2openal.dll'}
+    def compile_text(source,*flags):
+        return subprocess.check_output(['clang','-target','i686-w64-windows-gnu','-nostdinc',
+                                        '-I',str(include),'-x','c','-',*flags],input=source,text=True)
+    rows=fixed_cdecl(compile_text,'#include <AL/al.h>\n#include <AL/alc.h>\n',wanted)
+    missing={dll+'!'+api for dll,api in wanted}-rows.keys()
+    if not rows or missing:
+        raise ValueError('incomplete OpenAL declarations '+str(sorted(missing)))
     return rows
 
 
@@ -203,12 +220,17 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('include',type=Path)
     parser.add_argument('--verify',action='store_true')
+    parser.add_argument('--openal',action='store_true',help='use the Emscripten system/include directory for OpenAL only')
     args=parser.parse_args()
     with (ROOT/'docs/plan/api-ledger.csv').open() as stream:
         keys={(row['dll'],row['api']) for row in csv.DictReader(stream)}
-    data=extract(args.include,keys)
-    data.update(extract(args.include,keys,legacy=True))
-    output=ROOT/'docs/baselines/win32-x86.json'
+    if args.openal:
+        data=openal_signatures(args.include,keys)
+        output=ROOT/'docs/baselines/openal-x86.json'
+    else:
+        data=extract(args.include,keys)
+        data.update(extract(args.include,keys,legacy=True))
+        output=ROOT/'docs/baselines/win32-x86.json'
     if args.verify:
         if json.loads(output.read_text())!=data:
             raise ValueError('declaration evidence changed')

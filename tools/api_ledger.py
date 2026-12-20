@@ -185,7 +185,7 @@ CRT_SCOPE={
 AUDIO_SCOPE={
     'alcOpenDevice':'Single simulated device. Default name only.',
     'alcCreateContext':'Single context and invalid device. No attribute negotiation.',
-    'alcMakeContextCurrent':'Valid and invalid context selection.',
+    'alcMakeContextCurrent':'Selection, rejected switch, detach and restore with pending AL error.',
     'alcGetError':'ALC error and clearing independent of AL.',
     'alcGetString':'Default software device name.',
     'alGetError':'First error persists until consumed. No host exception.',

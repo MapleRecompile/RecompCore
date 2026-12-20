@@ -162,7 +162,10 @@ def annotate(row, contracts):
 def annotate_declaration(row, declarations):
     """Cross-check a candidate handler without overwriting conflicting evidence."""
     identity=row['dll']+'!'+row['api']
+    openal=row['dll']=='bf2openal.dll'
     if identity not in declarations:
+        if openal:
+            raise ValueError('missing OpenAL declaration '+identity)
         return
     result,params,widths,*offset=declarations[identity]
     if not result or len(params)!=len(widths) or any(n not in (32,64) for n in widths):
@@ -170,7 +173,16 @@ def annotate_declaration(row, declarations):
     words=sum(widths)//32
     convention='stdcall'
     variadic=offset==['cdecl','...']
-    if variadic:
+    if openal:
+        if offset!=['cdecl']:
+            raise ValueError('invalid OpenAL convention '+identity)
+        registered=row.get('returns','unknown')
+        if registered!='unknown' and registered.replace(' *','*')!=result.replace(' *','*'):
+            row['status']='conflict'
+            return
+        convention='cdecl'
+        offset=[]
+    elif variadic:
         if not params or row['dll'] not in ('msvcrt.dll','msvcr71.dll','user32.dll'):
             raise ValueError('invalid variadic declaration '+identity)
         convention='cdecl'
@@ -178,7 +190,8 @@ def annotate_declaration(row, declarations):
     elif offset==['cdecl'] and row['dll'] in ('msvcrt.dll','msvcr71.dll'):
         convention='cdecl'
         offset=[]
-    row['declaration']=f'MinGW i686 {convention}/{words}'
+    source='Emscripten OpenAL' if openal else 'MinGW'
+    row['declaration']=f'{source} i686 {convention}/{words}'
     if variadic:
         row['declaration']+='+...'
         words=None
