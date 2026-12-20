@@ -348,3 +348,22 @@ export function coreTime(view,api,a,b,c,error){
     const active=start<stop?utc>=start&&utc<stop:utc>=start||utc<stop
     return write(c,utc-(active?summer:winter)*60000)
 }
+
+// WIN32_FILE_ATTRIBUTE_DATA has three FILETIMEs and a high/low size pair.
+// Preserve unknown timestamps as zero, matching directory enumeration.
+export function coreFileAttributes(view,out,level,file,directory,error){
+    const fail=code=>{error(code);return 0}
+    if(level!==0||!out)return fail(87)
+    if(out<0||out+36>view.byteLength)return fail(998)
+    if(!directory&&!file)return fail(2)
+    const size=directory?0:file.size
+    if(!Number.isSafeInteger(size)||size<0)return fail(534)
+    const stamp=ms=>Number.isSafeInteger(ms)?coreFileTime(ms):0n
+    view.setUint32(out,directory?16:32,true)
+    view.setBigUint64(out+4,stamp(file?.created),true)
+    view.setBigUint64(out+12,stamp(file?.accessed),true)
+    view.setBigUint64(out+20,stamp(file?.modified),true)
+    view.setUint32(out+28,Math.floor(size/4294967296),true)
+    view.setUint32(out+32,size>>>0,true)
+    return 1
+}

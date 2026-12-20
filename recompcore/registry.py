@@ -152,7 +152,7 @@ def startup_contracts():
             table.register(dll,api,Contract(cc,words,'',returns,failure,blocking,browser=browser))
 
     k='kernel32.dll'
-    group(k,'BOOL','FALSE','CreateDirectoryW:2 CreateDirectoryA:2 FindClose:1 FindNextFileW:2 FindNextFileA:2',
+    group(k,'BOOL','FALSE','GetFileAttributesExA:3 GetFileAttributesExW:3 CreateDirectoryW:2 CreateDirectoryA:2 FindClose:1 FindNextFileW:2 FindNextFileA:2',
           browser='filesystem',blocking=None)
     group(k,'HANDLE','INVALID_HANDLE_VALUE','CreateFileW:7 CreateFileA:7 FindFirstFileW:2 FindFirstFileA:2',
           browser='filesystem',blocking=None)
