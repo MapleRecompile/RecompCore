@@ -276,3 +276,75 @@ export function coreCloseHandle(handles,id,api,flush){
     flush(object)
     return handles.delete(id)
 }
+
+// SYSTEMTIME stores eight WORDs. Decode the full input before writing any
+// output so overlapping guest buffers do not change a transition decision.
+export function coreTime(view,api,a,b,c,error){
+    const valid=(p,n)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength
+    const fail=()=>{error(87);return 0}
+    const fields=p=>Array.from({length:8},(_,i)=>view.getUint16(p+2*i,true))
+    const stamp=([year,month,,day,h,m,s,ms])=>{
+        if(year<1601||year>30827||month<1||month>12||!day||day>31||h>23||m>59||s>59||ms>999)
+            return NaN
+        const value=Date.UTC(year,month-1,day,h,m,s,ms)
+        return new Date(value).getUTCDate()===day?value:NaN
+    }
+    const write=(out,time,local=false)=>{
+        if(!valid(out,16)||!Number.isFinite(time))return fail()
+        const date=new Date(time)
+        const values=['FullYear','Month','Day','Date','Hours','Minutes','Seconds','Milliseconds']
+            .map(key=>date['get'+(local?'':'UTC')+key]())
+        if(!Number.isFinite(values[0])||values[0]<1601||values[0]>30827)return fail()
+        values[1]++
+        values.forEach((v,i)=>view.setUint16(out+i*2,v,true))
+        return 1
+    }
+    if(api==='GetSystemTime'||api==='GetLocalTime'){
+        write(a,Date.now(),api==='GetLocalTime')
+        return 0
+    }
+    if(api==='FileTimeToSystemTime'){
+        if(!valid(a,8))return fail()
+        const ticks=view.getBigUint64(a,true)
+        if(ticks>=1n<<63n)return fail()
+        return write(b,Number(ticks/10000n)-11644473600000)
+    }
+    if(api==='CompareFileTime'){
+        if(!valid(a,8)||!valid(b,8))return fail()
+        const x=view.getBigUint64(a,true),y=view.getBigUint64(b,true)
+        return x===y?0:x<y?-1:1
+    }
+    if(api==='SystemTimeToFileTime'){
+        if(!valid(a,16)||!valid(b,8))return fail()
+        const value=stamp(fields(a))
+        if(!Number.isFinite(value))return fail()
+        view.setBigUint64(b,coreFileTime(value),true)
+        return 1
+    }
+    if(api!=='SystemTimeToTzSpecificLocalTime'||!valid(b,16))return fail()
+    const utc=stamp(fields(b))
+    if(!Number.isFinite(utc))return fail()
+    if(!a)return write(c,utc,true)
+    if(!valid(a,172))return fail()
+    const bias=view.getInt32(a,true)
+    const standard=fields(a+68),daylight=fields(a+152)
+    if(!standard[1]&&!daylight[1])return write(c,utc-bias*60000)
+    const winter=bias+view.getInt32(a+84,true),summer=bias+view.getInt32(a+168,true)
+    const year=new Date(utc-winter*60000).getUTCFullYear()
+    function transition(rule,prior){
+        const [absolute,month,weekday,week]=rule
+        if(!absolute){
+            if(weekday>6||week<1||week>5)return NaN
+            const first=new Date(Date.UTC(year,month-1,1)).getUTCDay()
+            let day=1+(7+weekday-first)%7+7*(week-1)
+            if(day>new Date(Date.UTC(year,month,0)).getUTCDate())day-=7
+            rule[0]=year
+            rule[3]=day
+        }
+        return stamp(rule)+prior*60000
+    }
+    const start=transition(daylight,winter),stop=transition(standard,summer)
+    if(!Number.isFinite(start)||!Number.isFinite(stop)||start===stop)return fail()
+    const active=start<stop?utc>=start&&utc<stop:utc>=start||utc<stop
+    return write(c,utc-(active?summer:winter)*60000)
+}
