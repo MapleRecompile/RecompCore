@@ -448,6 +448,24 @@
       "novinthfx.dll!?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z": 1
     }
   },
+  "optional_exports": {
+    "bink": {
+      "runtime": "892a51c4056efcb22297a3b44a3491e3f5888f28b08ed1b17030f24acffedb44",
+      "words": {
+        "_BinkClose@4": 1,
+        "_BinkCopyToBuffer@28": 7,
+        "_BinkDoFrame@4": 1,
+        "_BinkGetSummary@8": 2,
+        "_BinkNextFrame@4": 1,
+        "_BinkOpen@8": 2,
+        "_BinkOpenDirectSound@4": 1,
+        "_BinkPause@8": 2,
+        "_BinkSetSoundSystem@8": 2,
+        "_BinkWait@4": 1
+      }
+    },
+    "delete": "??3@YAXPAX@Z"
+  },
   "system": {
     "counts": {
       "dbghelp.dll!EnumerateLoadedModules": 4,

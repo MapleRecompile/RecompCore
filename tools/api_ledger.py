@@ -389,6 +389,33 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                        scope=scopes.get(key if suite in ('system','optional') else api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
 
 
+def check_optional_exports(rows,evidence):
+    bink=evidence['bink']['words']
+    seen=set()
+    delete=False
+    for row in rows:
+        if row['project']!='ReBF2':
+            continue
+        key=row['dll'],row['api']
+        if key==('msvcrt.dll',evidence['delete']):
+            if (row['convention'],row['words'],row['returns'],row['argument_bits'])!=('cdecl',1,'void',[32]):
+                raise ValueError('operator delete ABI mismatch')
+            row['declaration']='Clang i686 MSVC operator delete cdecl/1'
+            delete=True
+        elif key[0]=='binkw32.dll':
+            name=key[1]
+            count=bink.get(name)
+            if (type(count) is not int or not name.endswith('@'+str(count*4))
+                    or row.get('words') not in (None,count)
+                    or row.get('convention','unknown') not in ('unknown','stdcall')):
+                raise ValueError('Bink export mismatch '+name)
+            seen.add(name)
+            # Decoration establishes stack size, not parameter types or implementation.
+            row.update(convention='stdcall',words=count,declaration=f'locked Bink export stdcall/{count} slots')
+    if seen!=bink.keys() or not delete:
+        raise ValueError('incomplete optional export inventory')
+
+
 def check_crt_exports(rows,evidence):
     expected={'??3@YAXPAX@Z','__p__commode','__set_app_type','__dllonexit','__getmainargs'}
     if evidence.keys()!=expected:
@@ -524,7 +551,7 @@ def check_called_shape(row):
     words=row.get('words')
     convention=row.get('convention')
     widths=row.get('argument_bits',[])
-    valid=(row.get('returns') not in (None,'','unknown')
+    valid=(bool(row.get('declaration')) and row.get('returns') not in (None,'','unknown')
            and convention in ('cdecl','stdcall','thiscall','x87') and row.get('status')!='conflict'
            and all(type(n) is int and n>0 and n%32==0 for n in widths))
     if words is None:
@@ -618,6 +645,7 @@ if __name__=='__main__':
     fixture=json.loads((baseline/'bf-import-parity.json').read_text())
     if fixture!=parity(args.bf):
         raise ValueError('changed ReBF2 parity result')
+    check_optional_exports(rows,fixture['optional_exports'])
     check_crt_exports(rows,fixture['crt_exports']['words'])
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     attach_contracts(rows,args.maple.resolve(),baseline)

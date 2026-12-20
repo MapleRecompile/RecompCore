@@ -192,14 +192,14 @@ def audio_route(project,build):
         print('audio',sha,len(frames),sum(f.get('sound',False) for f in frames),flush=True)
 
 
-def profile_compare(project,build,stepped=False,replay_clock=False,calendar=False,readonly_files=False):
+def profile_compare(project,build,stepped=False,replay_clock=False,calendar=False,readonly_files=False,exit_table=False):
     # Recompile the gated units for both configurations.
     # Neither side writes to Ninja's build or dependency database.
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     objects=[]
     sources=['backends/audio/miles.cpp','runtime/startup.cpp']
-    if calendar or readonly_files:
+    if calendar or readonly_files or exit_table:
         sources.append('runtime/nls.cpp')
     for source in sources:
         line,=[line for line in commands.splitlines() if line.endswith(' -c '+str(project/source))]
@@ -228,10 +228,25 @@ def profile_compare(project,build,stepped=False,replay_clock=False,calendar=Fals
                 if command[i]!=str(obj)+suffix:
                     raise ValueError('unexpected dependency output')
                 command[i]=str(folder/obj)+suffix
-            if calendar or readonly_files:
+            if calendar or readonly_files or exit_table:
                 command[1:1]=['-UV083_CORE_WINMM','-DV083_CORE_WINMM=1','-UV083_LEGACY_DATE']
                 command.insert(4,'-UV083_LEGACY_READONLY_FILES')
-                if not enabled:
+                if exit_table and source=='runtime/startup.cpp':
+                    text=(project/source).read_text()
+                    if not enabled:
+                        revision='206ae28b05cba000a7c44b15efcea4d9bb51d027'
+                        old=subprocess.check_output(['git','show',revision+':'+source],cwd=project,text=True)
+                        def handler(code):
+                            start=code.index('static void register_dll_exit_callback(')
+                            return code[start:code.index('\n}',start)+2]
+                        if handler(text)==handler(old):
+                            raise ValueError('unchanged exit table handler')
+                        text=text.replace(handler(text),handler(old))
+                    copy=folder/'startup.cpp'
+                    copy.write_text(text)
+                    command[-1]=str(copy)
+                    command[1:1]=['-iquote',str(project/'runtime')]
+                if not enabled and not exit_table:
                     command.insert(5,'-DV083_LEGACY_READONLY_FILES=1' if readonly_files else '-DV083_LEGACY_DATE=1')
             else:
                 command[1:1]=['-UV083_CORE_WINMM',f'-DV083_CORE_WINMM={enabled}']
@@ -248,6 +263,7 @@ if __name__=='__main__':
     parser.add_argument('project',type=Path)
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--winmm',action='store_true',help='compare offline startup after an isolated media relink')
+    group.add_argument('--exit-table',action='store_true',help='compare old and current DLL exit table handlers under clock replay')
     group.add_argument('--readonly-files',action='store_true',help='compare offline startup with and without read-only file handlers')
     group.add_argument('--calendar',action='store_true',help='compare legacy and active date/time shims with WinMM enabled and clock replay')
     group.add_argument('--binary',type=Path,help='directory with the paired startup JS and Wasm')
@@ -261,8 +277,9 @@ if __name__=='__main__':
     project=args.project.resolve()
     binary=(args.binary or project/'build/wasm/bin').resolve()
     with tempfile.TemporaryDirectory(prefix='core-maple-diagnostic-') as private:
-        if args.winmm or args.calendar or args.readonly_files:
-            profile_compare(project,Path(private),args.stepped,args.replay_clock or args.calendar or args.readonly_files,args.calendar,args.readonly_files)
+        if args.winmm or args.calendar or args.readonly_files or args.exit_table:
+            profile_compare(project,Path(private),args.stepped,args.replay_clock or args.calendar or args.readonly_files or args.exit_table,
+                            args.calendar,args.readonly_files,args.exit_table)
             if args.audio:audio_route(project,Path(private))
             raise SystemExit(0)
         result=launch(project,Path(private)/'client',binary)

@@ -87,6 +87,36 @@ def merge_signatures(row, signatures):
 RAW_NAME=('msvcrt.dll','?raw_name@type_info@@QBEPBDXZ')
 
 
+def maple_callback_declarations(bindings,startup,crt,lazy):
+    """Check the guest caller and adapter separately for internal thread entries."""
+    result={}
+    for dll in ('msvcr71.dll','msvcrt.dll'):
+        key=dll,'__dllonexit'
+        entries=bindings.get(key,[])
+        if (len(entries)!=1 or entries[0].get('arguments')!='ARGC_CDECL'
+                or entries[0].get('handler')!='register_dll_exit_callback'
+                or entries[0].get('source')!='runtime/startup.cpp'):
+            raise ValueError('unexpected CRT exit registration '+dll)
+        body=startup.split('static void register_dll_exit_callback(X86 *c)\n{',1)[1].split('\n}',1)[0]
+        if re.findall(r'\barg\(c, (\d+)\)',body)!=['0','1','2'] or 'set_eax(c, callback);' not in body:
+            raise ValueError('unexpected CRT exit arguments')
+        result[key]=('cdecl',3,'ReMaple exit handler cdecl/3')
+    thread=crt.split('void thread_entry(X86 *c) {',1)[1].split('\n}',1)[0]
+    begin=crt.split('void beginthread_(X86 *c) {',1)[1].split('\n}',1)[0]
+    if ('size, trampoline, desc, Ex ? arg(c, 4)' not in begin
+            or 'win32_call(c, "CreateThread", args, 6)' not in begin
+            or re.findall(r'\barg\(c, (\d+)\)',thread)!=['0']
+            or 'win32_call(c, "ExitThread", &code, 1)' not in thread):
+        raise ValueError('unexpected CRT thread arguments')
+    if ('const uint32_t args[]{0, 0, entry, 0, 0, 0};' not in lazy
+            or 'intro_handle = guest_call(cpu, create, args, 6);' not in lazy
+            or 'set_eax(cpu, 0);' not in lazy.split('void load_intro(X86 *cpu)',1)[1].split('\n}',1)[0]):
+        raise ValueError('unexpected intro thread arguments')
+    result['msvcr80.dll','__recomp_crt_thread']=('stdcall',1,'kit CreateThread trampoline stdcall/1')
+    result['v083.dll','IntroPreload']=('stdcall',1,'ReMaple CreateThread trampoline stdcall/1')
+    return result
+
+
 def maple_stack_binding(key,entry,startup):
     # The registration counts popped stack words. A C++ receiver in ECX
     # does not appear in this count, even when it is the only input.
@@ -181,6 +211,9 @@ def enrich(rows, bf, maple):
     winmm_enabled=winmm_default((maple/'runtime/CMakeLists.txt').read_text())
     overrides = maple_bindings(maple)
     check_ordinal_bindings(overrides)
+    callback_declarations=maple_callback_declarations(overrides,startup,
+        (root/'vendor/recomp-kit/runtime/crt_startup.cpp').read_text(),
+        (maple/'runtime/resources/lazy-wz.cpp').read_text())
     shared = startup_contracts()
     handler=('msvcr80.dll','__CxxFrameHandler3')
     seh=(root/'vendor/recomp-kit/runtime/seh.cpp').read_text()
@@ -241,6 +274,11 @@ def enrich(rows, bf, maple):
             merge_signatures(row,signatures)
         annotate(row, contracts)
         annotate_declaration(row,declarations)
+        if row['project']=='ReMaple' and key in callback_declarations:
+            cc,n,source=callback_declarations[key]
+            if (row.get('convention'),row.get('words'),row.get('argument_bits'))!=(cc,n,[32]*n):
+                raise ValueError('callback contract mismatch '+str(key))
+            row['declaration']=source
         if row['project']=='ReMaple' and (key==handler or any(
                 b.get('alias_of')=='!'.join(handler) for b in row.get('project_bindings',[]))):
             row['declaration']='kit seh.cpp call_handler cdecl/4 FuncInfo=EAX'

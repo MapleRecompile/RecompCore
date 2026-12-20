@@ -1,8 +1,8 @@
 {
   "compat": {
-    "bodies": "f89b2191d4cffe61b1983168479e8f65f4afd70d4edadffa8db0b6c8a257df17",
-    "inputs": "92fd26fbf0456410acae534b8933f3adb554262e9c6d2ea5cba1a201bea4e314",
-    "test": "31ea26ca21dad6cacc19a016b799ba1666a60a74b7166f76732a2004915439bd"
+    "bodies": "38c6c8d35a9d2821769723d5bc99d8dcd182ae212a721cd6a728e679b18f7628",
+    "inputs": "55b5cbd6f29a4c06e1f45b1dbe425bec114178943ee6fa3b0415bc1a823f1e3e",
+    "test": "b885cf9ae4b176a4ee553e4bea6e8d30cee8b511859832a21250b503d260d636"
   },
   "contracts": {
     "bodies": "ec0459a803451a0aecaedb80e83d303e566706fa9c556957d498bfffefad71f2",
@@ -41,9 +41,9 @@
   },
   "io": {
     "bodies": "c2e85521a55254fbf6a0ebd1ed552272266797ef3b3402cce24f9bac3e4c7fe6",
-    "inputs": "de5c95eb02acff73016001a4cfa5aa62b015c11b9b2927216c77761b3ac236b8",
+    "inputs": "7729c5a7a7e511020309f177b4a41dca3352640246232d7f251c464a19a35e92",
     "stack_bytes": 16777216,
-    "test": "5299c59004cd1a399759d3aa2c40c252b82b70577490eb482670b83992a63ad8"
+    "test": "a16ef51bb8ed6e8a5372434b48b6e7e9d59669d2fa3178a66c2636ec4ed56170"
   },
   "network": {
     "bodies": "af39df0cf6342ad3aec2aaf1c11e4045c8c0f8d697e2f0f8a871a66e5c7ccbdf",

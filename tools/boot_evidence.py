@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import re
 import sys
 from tempfile import TemporaryDirectory
 
@@ -10,10 +11,30 @@ ROOT=Path(__file__).resolve().parents[1]
 REFERENCE='bf6576619d77b249213669b7037bdde2cc0b6b5e'
 
 
+def optional_exports(project,locks):
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0,str(ROOT))
+    from tools.api_matrix import bf_imports
+    names=sorted({name for _,dll,name in bf_imports(project) if dll.lower()=='binkw32.dll'})
+    bink=json.loads(subprocess.check_output([sys.executable,'-B','tests/bink_abi.py',*names],cwd=project))
+    if bink['runtime']!=locks['binkw32.dll'] or set(names)!=bink['words'].keys():
+        raise ValueError('wrong Bink export inventory')
+    # Compile an explicit call so the compiler supplies the MSVC-decorated name.
+    source='static_assert(sizeof(void*)==4,"x86"); void release(void *p){::operator delete(p);}'
+    ir=subprocess.check_output(['clang++','-target','i686-pc-windows-msvc','-std=c++17','-x','c++',
+                                '-','-S','-emit-llvm','-o','-'],input=source,text=True)
+    symbols=re.findall(r'^declare (?:dso_local )?void @"([^"]+)"\(ptr[^,)]*\)',ir,re.M)
+    if symbols!=['??3@YAXPAX@Z']:
+        raise ValueError('unexpected MSVC operator delete ABI')
+    return dict(bink=bink,delete=symbols[0])
+
+
 def parity(project):
     result=json.loads(subprocess.check_output(['node','tests/import_parity.mjs'],cwd=project))
     locale=json.loads(subprocess.check_output([sys.executable,'-B','tests/locale_abi.py'],cwd=project))
-    locked=json.loads((project/'profiles/bf2-150/inputs.lock.json').read_text())['files']['msvcr71.dll']
+    locks=json.loads((project/'profiles/bf2-150/inputs.lock.json').read_text())['files']
+    result['optional_exports']=optional_exports(project,locks)
+    locked=locks['msvcr71.dll']
     if locale!={'runtime':locked,'stack_inputs':0}:
         raise ValueError('unexpected locale ABI')
     result['locale']=locale

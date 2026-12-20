@@ -120,6 +120,21 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'missing CRT'):
             check_crt_exports(rows[:-1],words)
 
+    def test_optional_decorated_symbols(self):
+        from tools.api_ledger import check_optional_exports
+        delete=dict(project='ReBF2',dll='msvcrt.dll',api='??3@YAXPAX@Z',words=1,
+                    returns='void',argument_bits=[32],convention='cdecl')
+        bink=dict(project='ReBF2',dll='binkw32.dll',api='_BinkOpen@8',words=2,convention='stdcall')
+        evidence=dict(bink=dict(words={'_BinkOpen@8':2}),delete=delete['api'])
+        check_optional_exports([delete,bink],evidence)
+        self.assertIn('stdcall/2',bink['declaration'])
+        self.assertIn('cdecl/1',delete['declaration'])
+        for patch in [dict(words=1),dict(convention='cdecl'),dict(api='_BinkOpen@4')]:
+            with self.assertRaisesRegex(ValueError,'Bink export mismatch'):
+                check_optional_exports([delete,dict(bink,**patch)],evidence)
+        with self.assertRaisesRegex(ValueError,'operator delete ABI'):
+            check_optional_exports([dict(delete,argument_bits=[64]),bink],evidence)
+
     def test_stack(self):
         r = Registry()
         c = Contract('stdcall', 2, 'wait')
@@ -204,13 +219,13 @@ class RegistryTests(unittest.TestCase):
 
     def test_called_widths(self):
         from tools.api_ledger import check_called_shape
-        row=dict(dll='fixture.dll',api='sample',calls={'cold':1},convention='cdecl',words=3,returns='int',
+        row=dict(dll='fixture.dll',api='sample',calls={'cold':1},convention='cdecl',words=3,returns='int',declaration='fixture',
                  argument_bits=[32,64])
         check_called_shape(row)
         check_called_shape(dict(row,words=None,declaration='MinGW i686 cdecl/3+...'))
         check_called_shape(dict(row,words=0,argument_bits=[]))
         check_called_shape(dict(row,calls={},words=None))
-        for patch in [dict(returns='unknown'),dict(words=None),dict(words=True),dict(status='conflict'),dict(convention='unknown'),
+        for patch in [dict(declaration=''),dict(returns='unknown'),dict(words=None),dict(words=True),dict(status='conflict'),dict(convention='unknown'),
                       dict(argument_bits=[]),dict(argument_bits=[16,80]),
                       dict(words=None,declaration='MinGW i686 cdecl/2+...')]:
             with self.assertRaisesRegex(ValueError,'incomplete called ABI'):
@@ -443,7 +458,7 @@ class Declarations(unittest.TestCase):
         row=dict(project='ReBF2',dll='user32.dll',api='GetCursorPos',calls={'cold':1},
                  owners=[],resolved={},absent={},status='unverified',convention='stdcall',
                  words=1,argument_bits=[32],returns='BOOL',thread='guest',browser='input',
-                 error='FALSE',blocking=False)
+                 error='FALSE',blocking=False,declaration='fixture')
         for candidate in [None,'unknown','user.cpp::nullptr']:
             with self.assertRaisesRegex(ValueError,'unknown called import'):
                 generate([dict(row,candidate=candidate)],{},StringIO())
