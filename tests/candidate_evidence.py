@@ -26,11 +26,14 @@ for root,tool,wasm,flag in (
         command=[sys.executable,tool,flag,raw,'--wasm-sha256',sha,'--diagnostics',journal,
                  '--out',out,'--step','7','--seed','91','--scenario','return']
         if root==bf:
-            record=dict(reason='guest fault 6',regs=[0]*8+[pc],steps=123,thread=5,build=sha)
+            record=dict(reason='guest fault 6',regs=[0]*8+[pc],steps=123,thread=5,build=sha,
+                        last=0x401010,callers=[[0,0],[2,pc]])
             raw.write_text(json.dumps(dict(records=[record])))
         else:
             raw.write_text(f'S3_STOP unknown_indirect_call {pc:08x} 00401010\n'
-                           'S3_THREAD 5\nS3_COUNTER instructions=123 fallback=0\n')
+                           f'S3_BUILD {sha}\nS3_THREAD 5\nS3_REG '+('00000000 '*8)+
+                           f'fs=0 flags=0\nS3_STACK 00000000 00000000 {pc:08x}\n'
+                           'S3_COUNTER instructions=123 fallback=0\n')
         result=subprocess.run(command,cwd=root,env=env,capture_output=True,text=True)
         if result.returncode or 'Already present' not in result.stdout:
             raise RuntimeError(result.stdout+result.stderr[-900:])
@@ -39,6 +42,16 @@ for root,tool,wasm,flag in (
         assert (fault['build'],fault['thread'],fault['instructions'],fault['target'])==(sha,5,123,pc)
         assert (fault['scenario'],fault['step'],fault['seed'])==('return',7,91)
         assert fault['module']==Path(config['image']).name and fault['category']=='candidate'
+        assert fault['caller']==0x401010 and fault['stack']==[[2,pc]]
+        assert fault['registers']==[0]*8+([pc] if root==bf else [0x401010])
+        assert fault['transfer']==('dispatch' if root==bf else 'indirect_call')
+        with (root/config['image']).open('rb') as stream:
+            assert fault['image']==hashlib.file_digest(stream,'sha256').hexdigest()
+        first=path.read_bytes()
+        repeat=command.copy()
+        repeat[repeat.index('--step')+1]='8'
+        subprocess.run(repeat,cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
+        assert list(journal.iterdir())==[path] and path.read_bytes()==first
         if root==bf:
             record['build']='0'*64
             raw.write_text(json.dumps(dict(records=[record])))

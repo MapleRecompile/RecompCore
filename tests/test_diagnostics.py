@@ -80,6 +80,14 @@ class Stops(unittest.TestCase):
         fault=decode(dict(function,transfer='vtable'),[image],'b'*64,'play',1)
         self.assertEqual((fault.caller,fault.target,fault.transfer),(4100,4104,'vtable'))
 
+    def test_truncated_or_extra_words(self):
+        from recompcore.diagnostics import last_stop
+        log='S3_STOP untranslated_pc 00001008 00001004\n'
+        for label in ('S3_REG ', 'S3_STACK '):
+            for words in (['00000000']*7+['123'], ['00000000']*9):
+                with self.subTest(label=label,words=words), self.assertRaises(ValueError):
+                    last_stop(log+label+' '.join(words))
+
     def test_worker_build(self):
         from recompcore.diagnostics import last_stop
         log='S3_STOP untranslated_pc 00001000\nS3_BUILD '+'b'*64+'\n'

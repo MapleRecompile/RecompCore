@@ -85,12 +85,17 @@ def last_stop(raw):
                 raise ValueError('invalid thread observation')
             raw['thread']=int(line.split()[1])
         if line.startswith('S3_REG '):
-            regs=line.split()[1:9]
-            if len(regs)!=8:
-                raise ValueError('incomplete registers')
+            fields=line.split()[1:]
+            regs=fields[:8]
+            if (len(regs)!=8 or any(not re.fullmatch('[0-9a-fA-F]{8}',v) for v in regs)
+                    or any(not re.fullmatch(r'(?:fs|flags)=[0-9a-fA-F]{1,8}',v) for v in fields[8:])):
+                raise ValueError('invalid register observation')
             raw['regs']=regs+([eip] if eip else [])
         if line.startswith('S3_STACK '):
-            raw['callers']=list(enumerate(line.split()[1:9]))
+            words=line.split()[1:]
+            if not 1<=len(words)<=8 or any(not re.fullmatch('[0-9a-fA-F]{8}',v) for v in words):
+                raise ValueError('invalid stack observation')
+            raw['callers']=list(enumerate(words))
     return raw
 
 
