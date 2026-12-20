@@ -53,7 +53,7 @@ class LegacyCrt(unittest.TestCase):
         def verify(data):
             attach_crt_aliases(data,runtime,runtime,dict(io=True,registration=True))
         verify(rows)
-        self.assertEqual(len(rows),34)
+        self.assertEqual(len(rows),35)
         self.assertTrue(all('isolated' in row for row in rows))
         by_name={r['api']:r for r in rows}
         self.assertEqual(by_name['fprintf']['browser'],'filesystem')

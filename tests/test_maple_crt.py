@@ -1,0 +1,46 @@
+import unittest
+
+from tools.api_ledger import check_called_shape,classify
+from tools.api_matrix import maple_stack_binding
+from tools.maple_crt import CASES,DTOR,attach
+
+
+class LegacyCRT(unittest.TestCase):
+    def setUp(self):
+        self.rows=[]
+        for (dll,name),(handler,n,result,_,_) in CASES.items():
+            method=name==DTOR
+            binding=dict(source='runtime/startup.cpp',handler='guest_crt::'+handler,
+                         arguments='0' if method else 'ARGC_CDECL')
+            self.rows.append(dict(project='ReMaple',dll=dll,api=name,owners=['test.dll'],calls={},absent={},
+                                  resolved={},project_bindings=[binding],status='unverified',declaration='i386',
+                                  convention='thiscall' if method else 'cdecl',words=n,argument_bits=[32]*n,
+                                  returns=None if name=='_purecall' else result))
+
+    def test_contract(self):
+        attach(self.rows,{'legacy':True})
+        self.assertEqual(len(self.rows),8)
+        for row in self.rows:
+            check_called_shape(row,partial=True)
+            self.assertEqual(classify(row,{})[0],'partial')
+            if row['api']==DTOR:
+                binding=row['project_bindings'][0]
+                key=row['dll'],DTOR
+                header='#include "guest_crt.hpp"'
+                self.assertEqual(maple_stack_binding(key,binding,header),('thiscall',0))
+                with self.assertRaises(ValueError):
+                    maple_stack_binding(key,dict(binding,arguments='1'),header)
+
+    def test_drift(self):
+        for patch in (dict(convention='stdcall'),dict(project_bindings=[]),dict(calls={'scene':1}),
+                      dict(argument_bits=[32]),dict(status='conflict'),dict(words=3),dict(duplicate=True)):
+            self.setUp()
+            self.rows[0].update(patch)
+            with self.assertRaises(ValueError):
+                attach(self.rows,{'legacy':True})
+
+    def test_evidence(self):
+        with self.assertRaises(ValueError):
+            attach(self.rows,{})
+        with self.assertRaises(ValueError):
+            attach(self.rows[:-1],{'legacy':True})

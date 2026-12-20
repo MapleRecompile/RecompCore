@@ -120,6 +120,11 @@ def maple_callback_declarations(bindings,startup,crt,lazy):
 def maple_stack_binding(key,entry,startup):
     # The registration counts popped stack words. A C++ receiver in ECX
     # does not appear in this count, even when it is the only input.
+    if key[0] in ('msvcrt.dll','msvcr71.dll') and key[1]=='??1type_info@@UAE@XZ':
+        if (entry['source']!='runtime/startup.cpp' or entry['handler']!='guest_crt::destroy_type'
+                or entry['arguments']!='0' or startup.count('#include "guest_crt.hpp"')!=1):
+            raise ValueError('unexpected type_info destructor')
+        return 'thiscall',0
     if key==RAW_NAME:
         if (entry['source']!='runtime/startup.cpp' or entry['handler']!='raw_type_name'
                 or entry['arguments']!='0' or startup.count('static void raw_type_name(X86 *c)')!=1):

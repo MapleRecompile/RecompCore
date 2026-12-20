@@ -1,0 +1,35 @@
+"""Bind the tested XP CRT extensions after the MSVC and C declarations."""
+DTOR='??1type_info@@UAE@XZ'
+BOTH={
+    DTOR:('destroy_type',0,'void','invalid descriptor rejected','ECX descriptor, cached name release and empty cache.'),
+    '?terminate@@YAXXZ':('fatal',0,'void','guest exit','Default termination only. Simulated guest ExitProcess(3).'),
+    '_purecall':('fatal',0,'int','guest exit','Default pure virtual failure only. Simulated guest ExitProcess(3).'),
+}
+CASES={(dll,key):case for dll in ('msvcrt.dll','msvcr71.dll') for key,case in BOTH.items()}
+CASES.update({
+    ('msvcrt.dll','div'):('divide',2,'div_t','invalid division rejected','Signed quotient in EAX and remainder in EDX, including negative operands.'),
+    ('msvcrt.dll','_mbsstr'):('find_bytes',2,'unsigned char *','NULL','Default C locale byte strings, empty, high bytes and missing matches.'),
+})
+
+
+def attach(rows,evidence):
+    if not evidence.get('legacy'):raise ValueError('missing CRT execution')
+    pending=set(CASES)
+    for row in rows:
+        key=row['dll'],row['api']
+        if row['project']!='ReMaple' or key not in CASES:continue
+        handler,n,result,error,scope=CASES[key]
+        handler='guest_crt::'+handler
+        bindings=row.get('project_bindings',[])
+        method=key[1]==DTOR
+        if (key not in pending or len(bindings)!=1 or bindings[0].get('source')!='runtime/startup.cpp'
+                or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=('0' if method else 'ARGC_CDECL')
+                or row.get('status') in ('conflict','stub') or not row.get('owners') or not row.get('declaration')
+                or row.get('convention')!=('thiscall' if method else 'cdecl') or row.get('words')!=n
+                or row.get('argument_bits')!=[32]*n or row.get('returns') not in ((None,result) if key[1]=='_purecall' else (result,))
+                or any(row.get(k) for k in ('calls','isolated','abi_only','duplicate','opt_in'))):
+            raise ValueError('unexpected legacy CRT binding '+str(key))
+        pending.remove(key)
+        row.update(returns=result,error=error,thread='guest',browser='none',blocking=False,
+                   isolated='legacy::'+handler,scope=scope,crt_location='runtime/guest_crt.hpp::'+handler)
+    if pending:raise ValueError('missing CRT extensions '+str(sorted(pending)))

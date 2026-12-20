@@ -1898,3 +1898,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - [Flash 基线](../baselines/maple-flash.json) 覆盖 5 个入口，原生和 Wasm 各 17 次。核对 Gr2D_DX8 的解析顺序与调用点。两个零参数入口以等效 cdecl/0 表示，无法从普通 RET 区分 stdcall/0。验证设备转交、空输入、影片或视图缺失、模拟加载、绘制范围、帧推进阈值、最后一帧的状态和释放。模拟影片对象，不验证 SWF 解码和像素。
 - [ZLZ 基线](../baselines/maple-filters.json) 覆盖 3 个导出。每个后端测试 10 次压缩流创建、8 次解压流创建、18 次关闭，核对等级截断、长度边界、虚析构、锁计数和对象池复用。使用预填充对象池、单处理器锁、模拟 zlib 初始化和结束，不验证数据压缩与解压。
 - 共用翻译代码读取器增加源文件前缀参数，原有三个基线只有测试代码哈希变化。239 项单测和双项目账本通过。ReMaple 部分验证 731 项、未验证 39 项、可选 FLS 缺失 4 项。ReBF2 部分验证 1192 项、未验证 32 项。未跑浏览器和性能测试。回退到 Core `baeb4ea`，ReMaple `54d892c` 和 ReBF2 `62b7bb0` 保持不变。
+
+### S11.2、S11.4–6 旧版 CRT 运行时
+
+- ReMaple `125a89e` 的继续启动路径新增 8 个直接注册和 VC71 exit 别名。[共享实现](../../runtime/guest_crt.hpp) 覆盖 i386 div_t 商和余数、默认 C 区域的 _mbsstr、两套 CRT 的 type_info 缓存释放、默认 terminate 与 _purecall。除零和有符号溢出拒绝执行，未模拟算术异常。未覆盖多字节代码页和自定义终止处理程序。
+- legacy 夹具使用实际注册表与白名单，检查参数、寄存器、边界和模拟 ExitProcess(3)。registration 与 io 核对 VC71 exit 绑定、退出回调逆序清空和退出码传递。未在游戏进程触发异常退出。
+- legacy、io、registration、policy、internet、compat、network 原生和 Wasm 测试、双端启动语法、242 项单测及双项目账本通过。ReMaple 部分验证 740 项、未验证 30 项、可选 FLS 缺失 4 项。ReBF2 部分验证 1192 项、未验证 32 项。未跑浏览器及性能测试。回退到 Core `60ead5a` 和 ReMaple `54d892c`，ReBF2 保持 `62b7bb0`。

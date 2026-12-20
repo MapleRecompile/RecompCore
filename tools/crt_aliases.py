@@ -4,12 +4,14 @@
 VARARGS={'sprintf':2,'fprintf':2,'sscanf':2,'_snprintf':3}
 LEGACY=('floor','sqrt','_finite','_onexit','sprintf')
 ERRORS={
+    'exit':'guest process exit',
     'sprintf':'invalid address rejected','_snprintf':'-1 on truncation','_vsnprintf':'-1 on truncation',
     'fprintf':'-1 on write failure','sscanf':'assignment count or EOF','getenv':'NULL if absent',
     '_onexit':'invalid address rejected','realloc':'NULL and errno on failure',
     '??3@YAXPAX@Z':'NULL ignored','??_V@YAXPAX@Z':'NULL ignored',
 }
 ENTRIES={
+    'exit':('startup','E','exit_<>',1,'void','LIFO _onexit cleanup and status forwarded to simulated ExitProcess.'),
     'sprintf':('stdio','E','string_print<false>',None,'int','Stack varargs, guest string, padded hex and negative decimal.'),
     '_snprintf':('stdio','E','string_print<false, false, 1>',None,'int','No NUL on exact fit, bounded truncation.'),
     '_vsnprintf':('stdio','E','string_print<false, true, 1>',4,'int','Guest va_list, NUL on fit and null length probe.'),
@@ -81,7 +83,7 @@ def attach_crt_aliases(rows,runtime,kit,exercised):
         suite='registration + io' if io or api in ERRORS else 'registration'
         row.update(isolated=suite+'::crt::'+handler,scope=scope,
                    crt_location='runtime/crt_'+src+'.cpp::'+handler,
-                   blocking=io and api not in ('clearerr','ftell'),
+                   blocking=None if api=='exit' else io and api not in ('clearerr','ftell'),
                    browser='filesystem' if io else 'none',thread='guest')
         pending.remove(key)
     if pending:

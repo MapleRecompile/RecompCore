@@ -102,6 +102,11 @@ def annotate(rows,table):
             if (row.get('convention'),row.get('argument_bits'),row.get('returns'))!=spec:
                 raise ValueError('mismatched VC71 delete alias '+name)
             row['declaration']=f'llvm-undname i686 {cc}/{words}'
+        if (row.get('project')=='ReMaple' and row.get('dll') in ('msvcrt.dll','msvcr71.dll') and
+                name=='??1type_info@@UAE@XZ' and row.get('convention')=='thiscall' and not row.get('declaration')):
+            if spec!=('thiscall',[],'void') or row['words']!=0:
+                raise ValueError('unexpected type_info destructor declaration')
+            row.update(argument_bits=[],returns=result,declaration='llvm-undname i686 thiscall/0')
         if not row.get('convention') and not row.get('declaration') and not row['calls']:
             row.update(convention=cc,words=words,argument_bits=widths,returns=result,
                        declaration=f'llvm-undname i686 {cc}/{words}')
