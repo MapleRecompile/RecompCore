@@ -93,3 +93,25 @@ class InputSites(unittest.TestCase):
             broken['trace']=[e for e in broken['trace'] if e[1]!='keyup']
             with self.assertRaisesRegex(ValueError,'join input order'):
                 join_order(broken)
+
+    def test_gdi_guest_round(self):
+        import json
+        from pathlib import Path
+        from tools.input_evidence import checked_walk,join_order
+        from tools.game_calls import round_differences
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        ref=json.loads((base/'bf-oman-api.json').read_text())
+        run=json.loads((base/'bf-oman-gdi.json').read_text())
+        self.assertFalse(run['sync_input'])
+        delta=round_differences(ref,run)
+        for mode,order in [('cold','released'),('warm','held')]:
+            sample=run['input'][mode]
+            counts=run['calls'][mode]
+            checked_walk(sample,counts)
+            self.assertEqual(join_order(sample),order)
+            self.assertEqual(sample['keyboard']['dropped'],0)
+            self.assertEqual({k:v for k,v in counts.items() if k.lower().startswith('gdi32.dll!')},
+                             {'GDI32.dll!CreateSolidBrush':1})
+            self.assertEqual(delta[mode]['added'],[])
+            self.assertEqual(delta[mode]['missing'],[] if order=='held' else [
+                'USER32.dll!'+k for k in ('GetKeyboardLayout','GetKeyboardState','MapVirtualKeyExA','ToAsciiEx')])

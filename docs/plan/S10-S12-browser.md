@@ -1366,3 +1366,27 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   另试过等读到首次 Escape 后再松开。冷启动返回菜单，热启动在加载阶段超过 8,400 帧未进入部署，
   已终止并撤销该实验，未取得完整双轮证据。保留短按和默认调度。尚未证明能稳定复现
   全部调用，sqrt 的频次变化也未解决。回退可恢复 ReBF2 `9dc16c9`、Core `e0c87b7` 对应文件。
+
+### S11.2、S11.3、S11.5–6 内存 DC 与 GDI 资源
+
+- ReBF2 `ade316f` 固定 Core `588e50c`。18 个 GDI 入口经实际客户导入表调用。
+  原画刷测试改用 DeleteObject，去掉手工删句柄。新增 17 个部分验证接口，ReBF2 合计
+  部分验证 517、未验证 707。系统分派组 59 项、241 次调用，启动仍通过 99 个接口、
+  86,756 次直接返回和 10 次恢复。正常游戏路线此前仅观察到 CreateSolidBrush。
+- 按 [SelectObject](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-selectobject)
+  和 [DeleteObject](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-deleteobject)
+  的选择与释放规则，位图不能同时选入两个内存 DC。画刷、字体可以共享，已选入的自有对象
+  拒绝删除。删除 DC 后仍需分别释放自有对象。ReMaple 当前套件会删除被选中的位图并解除选择，
+  本轮没有更改该路径。字体仅保存 LOGFONT，未实现字形绘制。映射模式仅存取状态。
+  不支持屏幕 DC、文件映射、调色板或压缩位图。
+- `python3 -B tests/gdi_parity.py ../MapleStory_v083_Recompile` 对照 96 组原生、Wasm、JS
+  内存布局。24/32 位、正负高度、6 种宽度和 4 种输出容量，分别检查像素指针与分配结果，
+  再归一化指针比较 BITMAP、DIBSECTION 和尾部保护字节。未涵盖删除选中对象和字体编码差异。
+  另测分配失败、无效尺寸、状态克隆、选择关系和重复释放。复跑 72 组代码页、69 组 VARIANT、
+  138 项单测、win32.mjs 和固定版本同步检查通过。
+- [GDI 版正常调度回放](../baselines/bf-oman-gdi.json) 冷暖 22 个检查点完成。只有
+  CreateSolidBrush 各调用一次。冷启动第 497 帧一起读到首次 Escape 的按下与释放，覆盖 430 项，
+  少前述四个键盘入口。热启动第 496、498 帧分别读到按下与释放，覆盖 434 项。
+  两轮均未丢弃队列输入，W 读取在 796、826 帧。共同接口调用频次不同 113、120 项。
+  对照原回放画面摘要，冷启动选图、加载、断开和热启动选图、加载相同。未通过完整双轮集合验收。
+  回退可恢复 ReBF2 `ad6b2ff` 相关文件并重装固定版本，Core 回到 `fb5f086` 的相关文件。
