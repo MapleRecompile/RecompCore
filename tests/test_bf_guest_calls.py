@@ -11,7 +11,7 @@ class GuestCalls(unittest.TestCase):
         self.fixture={'wasm':self.report['d3dx']['wasm'],'import_kinds':{}}
         self.tables={}
         self.rows={}
-        for suite in ('msvcp','d3dx'):
+        for suite in ('msvcp','d3dx','memory'):
             result=self.report[suite]
             dll=result['dll']
             self.fixture['import_kinds'][dll]={'data':[],'forwarded':[]}
@@ -28,7 +28,7 @@ class GuestCalls(unittest.TestCase):
 
     def test_actual_stack(self):
         self.apply_report()
-        self.assertEqual(len(self.rows),181)
+        self.assertEqual(len(self.rows),186)
         for api,row in self.rows.items():
             self.assertTrue(row['isolated'] and row['scope'] and not row['calls'])
             if api in HIDDEN:

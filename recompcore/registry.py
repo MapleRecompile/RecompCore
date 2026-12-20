@@ -644,6 +644,12 @@ def bf_contracts():
         add(dll,'??2@YAPAXI@Z','cdecl',1,'pointer','bad_alloc')
         for api in ('_fstat','_stat'):
             add(dll,api,'cdecl',2,'int','-1','filesystem',False)
+        if dll=='msvcrt.dll':
+            add(dll,'_setjmp3','cdecl',None,'int','none')
+            add(dll,'longjmp','cdecl',2,'void','nonlocal return')
+        else:
+            add(dll,'_aligned_malloc','cdecl',2,'void *','NULL and errno')
+            add(dll,'??_V@YAXPAX@Z','cdecl',1,'void','none')
         add(dll,'_snprintf','cdecl',None,'int','negative')
         add(dll,'sscanf','cdecl',None,'int','EOF or short count')
         add(dll,'__uncaught_exception','cdecl',0,'bool','none')

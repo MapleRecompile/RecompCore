@@ -1,6 +1,6 @@
 {
   "d3dx": {
-    "calls": 53,
+    "calls": 55,
     "dll": "d3dx9_25.dll",
     "entries": {
       "D3DXComputeBoundingBox": {
@@ -46,6 +46,15 @@
           "RendDX9.dll"
         ],
         "rva": 253720,
+        "words": 3
+      },
+      "D3DXGetImageInfoFromFileInMemory": {
+        "calls": 2,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 847643,
         "words": 3
       },
       "D3DXGetShaderConstantTable": {
@@ -220,7 +229,63 @@
         "words": 3
       }
     },
-    "trace": "814e12a536ddfa22d7c1f611d5f13492deb98b7b54f8744ca75ddddffafb49f4",
+    "trace": "5aa6935b35dd91ff9283c89abd53bfd442f6be38c1add9cb07d716e5d417ab3b",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
+  "memory": {
+    "calls": 18,
+    "dll": "memory.dll",
+    "entries": {
+      "?bf_free@memory@hfe@dice@@YAXPAX@Z": {
+        "calls": 4,
+        "cc": "cdecl",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 8288,
+        "words": 1
+      },
+      "?bf_malloc@memory@hfe@dice@@YAPAXIH@Z": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 7952,
+        "words": 2
+      },
+      "?reset_max_alloc_size@memory@hfe@dice@@YAXXZ": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8880,
+        "words": 0
+      },
+      "?set_max_alloc_size@memory@hfe@dice@@YAXI@Z": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8848,
+        "words": 1
+      }
+    },
+    "trace": "0f4cf4d6fa7a07b93efc0920a2082264765d1349f74eb8e2fb6b2608fc356f18",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "msvcp": {
@@ -1943,9 +2008,10 @@
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "sources": {
-    "tests/d3dx_exports.mjs": "f078c3e9b08ed2818200ffdf43892ef43bcf8e149755ee01a9c477559acfa8de",
+    "tests/d3dx_exports.mjs": "9ce9be98ff2e84c7d9ff09aee4df22d75447fce7b18520071075f74fae6101d5",
     "tests/guest_dispatch.mjs": "deb1059548b67210ab68304bda71117090698d606fa6fef2d6c3a5f03e6c8d13",
-    "tests/guest_exports.mjs": "991777a5fd59abbc981efb8f5f4db1ee52ae4ec6da181b214b47ccf63f582942",
+    "tests/guest_exports.mjs": "9917879d541633454f17712369bc02f448f76d40613fbefb6d9d7174a1bcffdb",
+    "tests/memory_exports.mjs": "02d4da86a885636dee26f9212f8afbbf239456416f678ff0d14b21b465225014",
     "tests/msvcp_exports.mjs": "c3b6c04f1fa9c3cb0a72544189da0ef003dc97c10dce2f2dc1dfb3c12deaae03",
     "web/strings.mjs": "ad34964fa197e6f00eff1708359ae40642ec739f9b0fb9339a852cd8b10b9cc2"
   }

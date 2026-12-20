@@ -745,6 +745,11 @@ CRT_SCOPE={
     '___unguarded_readlc_active_add_func':'Stable writable locale reader counter.',
     '__getmainargs':'Five command arguments, environment entries and null terminators.',
     '__set_app_type':'ABI only. No application type state.',
+    'malloc':'Allocate guest storage and verify the live allocation before array deletion.',
+    '??_V@YAXPAX@Z':'Release one live block and accept NULL.',
+    '_aligned_malloc':'Alignment, base pointer, writable range, invalid alignment and overflow.',
+    '_setjmp3':'Plain x86 frame without unwind parameters. Check saved nonvolatile registers and stack.',
+    'longjmp':'Restore a plain x86 frame, normalize zero to one. No cross-frame SEH unwind.',
     '_initterm':'Two simulated guest returns in array order, skipping a null entry.',
     '_onexit':'Two registrations and returned pointers. No exit invocation here.',
     '_wtoi':'Signed prefix and nonnumeric wide string.',
@@ -1125,7 +1130,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                    and any(row.get('calls',{}).get('oman-'+mode) for mode in ('cold','warm')))
         else:
             cc='x87' if api.startswith('_CI') else 'cdecl'
-            minimum={'_snprintf':3,'sprintf':2,'sscanf':2}.get(api)
+            minimum={'_setjmp3':2,'_snprintf':3,'sprintf':2,'sscanf':2}.get(api)
             width_ok=expected==words if minimum is None else expected is None and words>=minimum
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
         scope_key=key if suite in ('system','optional') else api

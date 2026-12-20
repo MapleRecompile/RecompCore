@@ -7,7 +7,8 @@ import re
 import subprocess
 
 BASELINE=Path(__file__).resolve().parents[1]/'docs/baselines/bf-guest-calls.json'
-SUITES={'d3dx':('d3dx9_25.dll',24,53),'msvcp':('msvcp71.dll',157,333)}
+SUITES={'d3dx':('d3dx9_25.dll',25,55),'msvcp':('msvcp71.dll',157,333),
+        'memory':('memory.dll',4,18)}
 # VC7 virtual base constructors take a trailing most-derived flag absent from the name.
 STREAM='??0?$basic_{}stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@'
 INITIAL='ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z'
@@ -31,7 +32,13 @@ def collect(project):
 
 
 def scope(api,suite):
+    if suite=='memory':
+        if 'max_alloc_size' in api:
+            return 'Read back changed and default allocation limits.', 'none'
+        return 'Allocate distinct blocks, check sizes and contents, release in reverse order.', 'allocation failure untested'
     if suite=='d3dx':
+        if api=='D3DXGetImageInfoFromFileInMemory':
+            return 'Uncompressed RGB BMP and ARGB DDS metadata only.', 'HRESULT'
         if api.startswith('D3DXCreate'):
             return 'COM object creation and vtable calls without a device.', 'HRESULT'
         if api=='D3DXGetShaderConstantTable':
