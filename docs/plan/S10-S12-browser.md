@@ -387,3 +387,15 @@ ReMaple 340 个有调用记录的接口均已关联至少一项隔离检查。�
 - 在 Core 下运行 `python3 -B tools/maple_contracts.py ../MapleStory_v083_Recompile --report docs/baselines/maple-contracts.json`。
   15 组 Native 及 Wasm 测试通过。清单重建时通过两种预处理器复查项目依赖，包括引用的头文件、实现片段和混音器，
   另行校验提取的实现及测试本身。需保留 ReMaple 本地构建生成的源码。上述结果不表示 L1/L2 已通过。
+
+### S12.2–4 翻译缓存和设备切换
+
+ReBF2 `b8a6b0f`。清空着色器时取消旧读取等待，按顺序提交持久化写入，清除关联管线、布局、绑定组和变体提示。
+创建中的着色器如果仍属于当前客户，会使用原始指令重新翻译。设备退出时终止旧编译 Worker，忽略其迟到的结果和错误。
+模块 Worker 没有 currentScript 时使用显式翻译版本。旧版本、重复键、损坏的映射或缺失反射字段会使整份快照失效。
+回退时撤销该提交，旧翻译器会根据版本选择重新生成。
+
+在 ReBF2 逐项运行 `node tests/shader_retirement.mjs`、`pipeline_cache.mjs`、`device_lifecycle.mjs`、
+`device_reset.mjs` 及 `gpu_draw_state.mjs`。存储和着色器 Worker 的延迟、失败及取消使用可控替身。
+再次运行双项目 Chrome WebGPU 夹具，三代设备、两次渲染 Worker 恢复、两次客户 Reset、两次重建、
+RGB565/BGRA 和计算绘制通过。尚未验证所有游戏材质和物理驱动故障，未执行性能或长时间压力测试。
