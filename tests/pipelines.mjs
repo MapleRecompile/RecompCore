@@ -116,3 +116,30 @@ for(const optionalFirst of [true,false])for(const outcome of ['loss','failure','
     assert.equal(cache.size,+(outcome==='success'))
     assert.equal(cache.stats.failed,+(outcome!=='success'))
 }
+
+{
+    let lose
+    const device={lost:new Promise(done=>lose=done)}
+    const cache=new CorePipelines().bind(device)
+    assert.equal(await cache.waitForDevice(device,()=>42),42)
+    await assert.rejects(cache.waitForDevice(device,()=>{throw Error('map failed')}),/map failed/)
+    assert.equal(cache.deviceWaiters.size,0)
+    const hang=()=>new Promise(()=>{})
+    const fence=cache.waitForDevice(device,hang)
+    const map=cache.waitForDevice(device,hang)
+    await Promise.resolve()
+    cache.clear()
+    assert.equal(cache.deviceWaiters.size,2)
+    lose()
+    await Promise.all([fence,map].map(p=>assert.rejects(p,/closed or lost/)))
+    assert.equal(cache.deviceWaiters.size,0)
+    const next={}
+    cache.bind(next)
+    let started=false
+    await assert.rejects(cache.waitForDevice(device,()=>started=true),/closed or lost/)
+    const pending=cache.waitForDevice(next,()=>started=true)
+    cache.bind(null).bind(next)
+    await assert.rejects(pending,/closed or lost/)
+    assert(!started)
+    assert.equal(cache.deviceWaiters.size,0)
+}

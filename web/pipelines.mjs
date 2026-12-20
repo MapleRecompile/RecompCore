@@ -4,11 +4,14 @@ export class CorePipelines {
         this.entries=new Map()
         this.pending=new Map()
         this.resources=new Map()
+        this.deviceWaiters=new Set()
         this.epoch=0
         this.stats={hits:0,misses:0,coalesced:0,created:0,failed:0}
     }
     bind(device){
         if(this.device===device)return this
+        for(const cancel of this.deviceWaiters)cancel()
+        this.deviceWaiters.clear()
         this.clear()
         this.device=device
         const token=this.binding={}
@@ -17,6 +20,25 @@ export class CorePipelines {
         }
         device?.lost?.then(retire,retire)
         return this
+    }
+    // A pending map or queue fence may never settle after device loss.
+    // Remove completed waiters immediately, even on a long-lived device.
+    async waitForDevice(device,start){
+        const token=this.binding
+        const check=()=>{
+            if(!device||device!==this.device||token!==this.binding)throw Error('GPU device closed or lost')
+        }
+        check()
+        let cancel
+        const retired=new Promise((_,reject)=>{
+            cancel=()=>reject(Error('GPU device closed or lost'))
+            this.deviceWaiters.add(cancel)
+        })
+        try{
+            const value=await Promise.race([retired,Promise.resolve().then(()=>{check();return start()})])
+            check()
+            return value
+        }finally{this.deviceWaiters.delete(cancel)}
     }
     bucket(kind){
         if(!this.resources.has(kind))this.resources.set(kind,new Map())

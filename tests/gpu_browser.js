@@ -218,6 +218,7 @@ try{
         GPUQueue.prototype.onSubmittedWorkDone=complete
         await complete.apply(this,args)
         await lose()
+        return new Promise(()=>{})
     }
     const draws=await Promise.all([interrupted.draw(data,true),interrupted.draw(data,true)])
     if(devices.length!==start+1||draws.join(',')!=='1,0')throw Error('in-flight frame recovery')
@@ -228,6 +229,7 @@ try{
                 GPUBuffer.prototype.mapAsync=mapping
                 await mapping.apply(this,args)
                 await lose()
+                return new Promise(()=>{})
             }
         }
         await interrupted.compute(batch)
@@ -373,7 +375,25 @@ try{
 }catch(e){if(e.message!=='D9WG executor closed')throw e}
 if(canvas.width!==64)throw Error('retired presenter resized canvas')
 const replacement=reopened.executor.device
-reopened.close()
+// The browser may leave a queue fence unresolved on shutdown.
+let entered
+const waiting=new Promise(done=>entered=done)
+try{
+    GPUQueue.prototype.onSubmittedWorkDone=function(){
+        entered()
+        return new Promise(()=>{})
+    }
+    const verify=reopened.verify()
+    await waiting
+    reopened.close()
+    await verify.then(()=>{throw Error('verification survived shutdown')},e=>{
+        if(!e.message.includes('closed or lost'))throw e
+    })
+    if(reopened.executor.pipelineCache.deviceWaiters.size)throw Error('retained queue waiter')
+}finally{
+    GPUQueue.prototype.onSubmittedWorkDone=complete
+    reopened.close()
+}
 await replacement.lost
 // Use the actual BF2 stdcall device shim, keeping the same managed guest
 // texture alive over two device replacements. Only the guest issues Reset.
