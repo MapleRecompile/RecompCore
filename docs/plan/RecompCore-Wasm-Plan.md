@@ -145,7 +145,7 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ### S10 · 入口修复、重链与场景复测
 
-功能复验已覆盖两端的主场景、实际 Wasm 摘要、失败注入及候选拒绝。游戏场景使用已有构建，入口删除及重链使用隔离夹具。新候选的完整游戏重链和发布验证仍独立保留。
+功能复验已覆盖两端的主场景、实际 Wasm 摘要、失败注入及候选拒绝。ReBF2 已从实际分发失败重链隔离候选，通过寄存器、首帧和阿曼湾双轮复验。ReMaple 已验证连续入口修复，仍需完整游戏重链。两项目均未切换正式发布版本。
 
 复用 Core 的 `recompcore/entries.py`、`sections.py` 和 `translate.py`。ReMaple 从 `runtime/startup.cpp` 和 `tools/s6/entry_codegen.py` 接入，替换修复流程对 Native 构建及其审计文件的依赖。ReBF2 从 `runtime/driver.cpp` 的分发失败处采集信息，通过 `tools/build_client.py` 使用对象缓存。浏览器只报告异常和运行测试，翻译、编译、重链由宿主工具完成。
 
@@ -165,7 +165,7 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ### S12 · WebGPU Pipeline Cache 统一
 
-三代真实设备的像素、自动布局、编译常量、图集恢复和旧实例退出已通过。运行中驱动故障与全材质覆盖仍未验证。按本轮范围跳过性能和压力测试。
+三代真实设备的像素、自动布局、编译常量、图集恢复和旧实例退出已通过。提交与读回期间的设备销毁、Worker 恢复及 JS 层 Reset 已通过。实际驱动故障与全材质覆盖仍未验证。按本轮范围跳过性能和压力测试。
 
 从 ReBF2 的 `web/gpu/d9wg_pipeline_state.js`、`d3d9_executor.js` 和 `webgpu_host.js` 提取公共逻辑。ReMaple 的 `web/gpu.mjs` 与 `web/tiles.mjs` 分别验证渲染和计算管线。复用现有上传与脏行处理，游戏的着色器翻译和特效规则留在各项目。
 
