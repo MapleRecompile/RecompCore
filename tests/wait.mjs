@@ -84,3 +84,29 @@ import {notifyObjectWaiters,pollObjectWait} from '../web/wait.mjs'
     assert.equal(pollObjectWait(young,()=>20),258)
     assert(event.signaled)
 }
+
+// The same guest object can appear under distinct handle numbers.
+import {coreOpenSync,coreCloseSync,coreReleaseSemaphore} from '../web/win32.mjs'
+{
+    const handles=new Map()
+    let serial=0
+    const open=(kind,initial,expected)=>coreOpenSync(handles,()=>++serial,kind,'shared',
+        ()=>initial,error=>assert.equal(error,expected))
+    const a=open('CreateSemaphoreA',{count:1,max:3},0)
+    const b=open('CreateSemaphoreA',{count:0,max:1},183)
+    const objects=[handles.get(a),handles.get(b)]
+    const task={id:1,wait:{objects,deadline:Infinity,test:id=>signalMany(objects,id,true)}}
+    assert.equal(pollObjectWait(task),undefined)
+    assert.equal(handles.get(b).count,1)
+    assert.equal(coreReleaseSemaphore(handles.get(b),1),0)
+    notifyObjectWaiters([task],handles.get(b))
+    assert.equal(task.wait.completed,0)
+    assert.equal(handles.get(a).count,0)
+    assert(coreCloseSync(handles,a) && !coreCloseSync(handles,a))
+    assert.equal(handles.get(b).refs,1)
+    assert(coreCloseSync(handles,b))
+    const e=open('CreateEventA',{manual:false,signaled:true},0)
+    const f=open('CreateEventA',{manual:true,signaled:false},183)
+    assert.equal(signalMany([handles.get(e),handles.get(f)],1,true),undefined)
+    assert.equal(signalMany([handles.get(f)],1,false),0)
+}

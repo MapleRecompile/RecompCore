@@ -5,15 +5,20 @@ from pathlib import Path
 
 def compare_wait(build,env,legacy,generated):
     for name,source in [('reference',legacy),('candidate',generated)]:
-        names=['handle_new','handle_get','handle_any','timer_fire','object_available',
+        names=['handle_new','handle_any','handle_get','reuse_named_object','win32_close_handle',
+               'k_CloseHandle','k_HeapDestroy','k_FindClose','create_event_named','create_mutex_named',
+               'k_CreateEventA','k_CreateMutexA','timer_fire','object_available',
                'object_take','release_mutexes_of_locked','sched_satisfy_locked',
                'sched_wait_objects','sched_wake_all']
         if name=='candidate':
+            names.insert(names.index('sched_satisfy_locked'),'core_wait_probe')
             names.append('core_signal_waiters')
         names+=['k_CreateSemaphoreA','k_ReleaseSemaphore','k_SetEvent','k_ResetEvent','k_ReleaseMutex']
+        objects,=re.findall(r'^enum HKind \{.*?^\};\s+struct HObj \{.*?^\};',source,re.M|re.S)
+        (build/'objects.inc').write_text(objects+'\n')
         bodies=[]
         for fn in names:
-            matches=re.findall(r'^(?:void |bool |uint32_t |HObj \*)'+fn+r'\([^;{}]*\) \{.*?^\}',source,re.M|re.S)
+            matches=re.findall(r'^(?:auto |void |bool |uint32_t |HObj \*)'+fn+r'\([^;{}]*\) \{.*?^\}',source,re.M|re.S)
             if len(matches)!=1:
                 raise ValueError(f'{name} scheduler function changed: {fn}')
             bodies.append(matches[0])

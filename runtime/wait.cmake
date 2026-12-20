@@ -20,12 +20,13 @@ function(core_wait_replace first last replacement)
 endfunction()
 core_wait_replace("        if (t->wait_all) {" "    } else if (t->wait_kind == W_CRITSEC) {"
 [=[        if (!core_try_wait(t->wait_h, t->wait_n, t->wait_all, t->id,
-                           object_available, object_take, t->wait_result))
+                           core_wait_probe(t->wait_h, t->wait_n, t->wait_all), object_take, t->wait_result))
             return false;
 ]=] "5fe2e870b60e480889c8e67334f17d2895d2a02e35a2f13672be7e7e6de57687")
 core_wait_replace("    bool ready = true, abandoned = false;" "    if (timeout_ms == 0) {\n        g_sched_m.unlock();"
 [=[    uint32_t result = 0;
-    if (core_try_wait(handles_, count, wait_all, me->id, object_available, object_take, result)) {
+    if (core_try_wait(handles_, count, wait_all, me->id,
+                      core_wait_probe(handles_, count, wait_all), object_take, result)) {
         g_sched_m.unlock();
         return result;
     }
@@ -40,7 +41,7 @@ snapshot_replace("void sched_wake_all() {" [=[void core_signal_waiters(uint32_t 
         for (GuestThread *t : threads()) {
             if (!t->blocked || t->wait_kind != W_OBJECTS) continue;
             for (uint32_t i = 0; i < t->wait_n; ++i) {
-                if (t->wait_h[i] != h) continue;
+                if (handle_any(t->wait_h[i]) != handle_any(h)) continue;
                 if (t->has_deadline && now >= t->deadline) {
                     t->wait_result = 0x102;
                     t->blocked = t->has_deadline = false;
@@ -67,7 +68,11 @@ void k_CreateSemaphoreA(X86 *c) {
         set_eax(c, 0);
         return;
     }
+    const std::string name = gm_str(arg(c, 3));
+    if (reuse_named_object(c, name, H_SEM)) return;
     uint32_t h = handle_new(H_SEM);
+    handles()[h].object_name = name;
+    set_last_error(ERROR_SUCCESS_);
     handles()[h].count = count;
     handles()[h].max_count = limit;
     set_eax(c, h);
@@ -131,3 +136,73 @@ core_wait_replace("void k_SetEvent(X86 *c) {" "void k_WaitForSingleObject(X86 *c
 }
 
 ]=] "442bdd0fbb894ef9e694b69fb2899045efe03138d4c2540f1b4c5330be0b5ddf")
+
+# The first map entry holds the shared state until the last close. Reopening
+# a named sync object creates a distinct handle, never another copy of it.
+snapshot_replace("    uint32_t references = 1;" [=[    uint32_t references = 1;
+    uint32_t core_target = 0;
+    bool core_closed = false;]=])
+snapshot_replace([=[HObj *handle_get(uint32_t h, HKind kind) {
+    auto it = handles().find(h);
+    if (it == handles().end() || it->second.kind != kind)
+        return nullptr;
+    return &it->second;
+}
+HObj *handle_any(uint32_t h) {
+    auto it = handles().find(h);
+    return it == handles().end() ? nullptr : &it->second;
+}]=] [=[HObj *handle_any(uint32_t h) {
+    auto it = handles().find(h);
+    if (it == handles().end() || it->second.core_closed) return nullptr;
+    if (it->second.core_target) it = handles().find(it->second.core_target);
+    return it == handles().end() ? nullptr : &it->second;
+}
+HObj *handle_get(uint32_t h, HKind kind) {
+    HObj *o = handle_any(h);
+    return o && o->kind == kind ? o : nullptr;
+}]=])
+snapshot_replace("        set_eax(c, entry.first);" [=[        if (kind == H_EVENT || kind == H_MUTEX || kind == H_SEM) {
+            uint32_t alias = handle_new(kind);
+            handles()[alias].core_target = entry.first;
+            set_eax(c, alias);
+        } else {
+            set_eax(c, entry.first);
+        }]=])
+snapshot_replace("    if (--o->references)" [=[    if (o->kind == H_EVENT || o->kind == H_MUTEX || o->kind == H_SEM) {
+        const uint32_t target = handles().at(handle).core_target;
+        if (target) handles().erase(handle);
+        else o->core_closed = true;
+        if (!--o->references) handles().erase(target ? target : handle);
+        return true;
+    }
+    if (--o->references)]=])
+foreach(pair IN ITEMS "HeapDestroy,H_HEAP" "FindClose,H_FIND")
+    string(REPLACE "," ";" parts "${pair}")
+    list(GET parts 0 api)
+    list(GET parts 1 kind)
+    set(prefix "void k_${api}(X86 *c) {\n    handles().erase(arg(c, 0));")
+    snapshot_replace("${prefix}" "void k_${api}(X86 *c) {
+    if (!handle_get(arg(c, 0), ${kind})) {
+        set_last_error(ERROR_INVALID_HANDLE_);
+        set_eax(c, 0);
+        return;
+    }
+    handles().erase(arg(c, 0));")
+endforeach()
+
+# Different handles may share a consumable object. Reserve enough units for
+# every alias before the first take, including on a deferred retry.
+snapshot_replace("bool sched_satisfy_locked(GuestThread *t) {" [=[auto core_wait_probe(const uint32_t *ids, uint32_t n, bool all) {
+    return [=](uint32_t h, uint32_t tid) {
+        if (!object_available(h, tid)) return false;
+        HObj *o = handle_any(h);
+        if (!all || o->references == 1) return true;
+        if (o->kind != H_SEM && (o->kind != H_EVENT || o->manual_reset)) return true;
+        int32_t units = o->kind == H_SEM ? o->count : 1;
+        for (uint32_t i = 0; i < n; ++i)
+            if (handle_any(ids[i]) == o && --units < 0) return false;
+        return true;
+    };
+}
+
+bool sched_satisfy_locked(GuestThread *t) {]=])

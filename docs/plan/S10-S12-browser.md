@@ -973,3 +973,16 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - Chrome 两组均开启 Core TLS，仅切换 WAIT。旧版 `b2116785`、新版 `527d65e5`、旧版回放
   的调用计数、动态解析和里程碑一致，均到达离线连接错误，12,076,685 条指令，fallback=0。
   本次没有重跑音频或四转路线，默认配置和覆盖表保持原状。关闭 V083_CORE_WAIT 即可回退。
+
+### S11.3、S11.6 命名对象与浏览器回归
+
+- ReMaple `e9cfab6` 的可选 WAIT 路径让同名事件、互斥量和信号量返回独立句柄，保留共享状态到最后一次关闭。
+  错用 HeapDestroy 或 FindClose 不再删除同步对象。等待多个别名时先确认可消费的信号数，
+  经不同句柄置位也会唤醒相关线程。命名映射仍沿用旧路径。回退本次改动可恢复 Core `15f46cf` 的 wait.cmake。
+- `tests/maple_kernel.py ../MapleStory_v083_Recompile --wait` 抽取两侧真实 HObj 和调度函数，
+  原生及 Wasm 复现旧句柄在关闭后仍可置位，验证新路径跨类型冲突、先关原句柄、重新打开、
+  重复关闭、别名等待和最后释放。JS 的 `tests/wait.mjs` 和 `tests/win32.mjs` 及 88 项单测通过。
+- 在 ReMaple 执行 `RECOMP_CORE_ROOT="$PWD/../RecompCore" RECOMP_KIT_ROOT="$PWD/tools/vendor/recomp-kit" python3 -B tests/entry_relink.py --browser --core-kernel`。
+  私有模块 `ce3c31643d6a9807d943a677874b725b54e13d7ccbd5083c2f9e3e3575fb2ea8` 开启 TLS 和 WAIT，
+  沿用构建缓存的 WINMM=OFF。音频冷、热各 6 步，四转各 5 步全部通过，含双向换图和技能 1121000。
+  输入文件哈希复核通过。场景只验证行为检查点，尚未逐调用比较寄存器和客户内存。默认开关未改。

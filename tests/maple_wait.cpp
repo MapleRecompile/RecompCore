@@ -4,19 +4,13 @@
 #include <atomic>
 #include <cstdint>
 #include <map>
+#include <string>
 #include <mutex>
 #include <vector>
 #include <cstdio>
 #include "../runtime/wait.hpp"
 
-enum HKind { H_EVENT, H_SEM, H_MUTEX, H_THREAD };
-struct HObj {
-    HKind kind;
-    bool signalled{}, manual_reset{}, abandoned{}, timer{}, timer_armed{};
-    double timer_due{}, timer_period{};
-    int32_t count{}, max_count{};
-    uint32_t owner_tid{}, owner_recursion{}, exit_code{};
-};
+#include "objects.inc"
 enum Kind { W_NONE, W_OBJECTS, W_CRITSEC };
 struct GuestThread {
     uint32_t id;
@@ -25,7 +19,10 @@ struct GuestThread {
     uint32_t wait_h[64]{}, wait_n{}, wait_result{}, wait_cs{};
     double deadline{};
 };
-struct X86 { uint32_t args[3], eax; };
+struct X86 { uint32_t args[4], eax; };
+constexpr unsigned ERROR_ALREADY_EXISTS_=183, ERROR_SUCCESS_=0;
+void os_fd_close(int){ assert(false); }
+std::string gm_str(unsigned p){ return p ? std::to_string(p) : ""; }
 constexpr unsigned ERROR_INVALID_HANDLE_=6, MAXIMUM_WAIT_OBJECTS_=64;
 std::map<uint32_t,HObj> table;
 auto &handles(){ return table; }
@@ -59,8 +56,8 @@ void wr32(unsigned p,unsigned n){ assert(gm_valid(p,4)); output=n; }
 #include "reference.inc"
 #endif
 
-unsigned call(void (*fn)(X86*),unsigned a,unsigned b=0,unsigned c=0){
-    X86 cpu{{a,b,c},777};
+unsigned call(void (*fn)(X86*),unsigned a,unsigned b=0,unsigned c=0,unsigned d=0){
+    X86 cpu{{a,b,c,d},777};
     last_error=123;
     fn(&cpu);
     return cpu.eax;
@@ -130,4 +127,45 @@ int main(){
     assert(output==0 && last_error==123);
 #endif
     assert(notifications);
+    auto original=call(k_CreateEventA,0,0,0,42);
+    auto alias=call(k_CreateEventA,0,1,1,42);
+    assert(last_error==183 && wait(owner,alias)==258);
+#ifdef CANDIDATE
+    const auto size=table.size();
+    assert(original!=alias && handle_any(original)==handle_any(alias));
+    assert(!call(k_CreateSemaphoreA,0,1,2,42) && last_error==6);
+    assert(wait(first,alias,0,false,20)==999);
+    assert(call(k_SetEvent,original) && !first.blocked && wait(owner,original)==258);
+    assert(call(k_SetEvent,alias) && wait(owner,original,alias,true)==258);
+    assert(wait(owner,original)==0);
+    assert(call(k_CloseHandle,original) && !call(k_CloseHandle,original) && last_error==6);
+    assert(!call(k_SetEvent,original) && last_error==6);
+    assert(!call(k_HeapDestroy,alias) && last_error==6);
+    assert(!call(k_FindClose,alias) && last_error==6);
+    auto heap=handle_new(H_HEAP), find=handle_new(H_FIND);
+    assert(!call(k_HeapDestroy,find) && !call(k_FindClose,heap));
+    assert(call(k_HeapDestroy,heap) && !call(k_HeapDestroy,heap) && last_error==6);
+    assert(call(k_FindClose,find) && !call(k_FindClose,find) && last_error==6);
+    auto third=call(k_CreateEventA,0,1,1,42);
+    assert(last_error==183 && third!=original && third!=alias);
+    assert(call(k_SetEvent,alias) && wait(owner,third)==0);
+    assert(call(k_CloseHandle,alias) && call(k_CloseHandle,third) && table.size()==size-2);
+    auto sem=call(k_CreateSemaphoreA,0,1,3,42);
+    assert(sem && !last_error);
+    auto other=call(k_CreateSemaphoreA,0,0,1,42);
+    assert(last_error==183 && other!=sem);
+    assert(wait(first,sem,other,true,20)==999 && table[sem].count==1);
+    assert(call(k_ReleaseSemaphore,other,1,16) && output==1);
+    assert(!first.blocked && !first.wait_result && !table[sem].count);
+    assert(call(k_CloseHandle,other) && call(k_CloseHandle,sem));
+    auto lock=call(k_CreateMutexA,0,1,42);
+    auto peer=call(k_CreateMutexA,0,0,42);
+    assert(peer!=lock && wait(second,peer)==258);
+    assert(call(k_CloseHandle,lock) && call(k_ReleaseMutex,peer));
+    assert(wait(second,peer)==0 && call(k_CloseHandle,peer));
+    assert(table.size()==size-2);
+#else
+    assert(original==alias && call(k_CloseHandle,original) && call(k_SetEvent,original));
+    assert(call(k_CloseHandle,alias));
+#endif
 }
