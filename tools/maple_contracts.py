@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout nls resources intro wait heap environment vm unwind seh'.split()
+SUITES='contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
 
 
 def environment_bodies(project,env):
@@ -120,7 +120,27 @@ def run(project,suite,verify=False):
         extractor=suite+'_sources.py'
         flags=[]
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',BINARYEN_CORES='1')
-    if suite=='waveout':
+    if suite=='ole':
+        core=Path(__file__).resolve().parents[1]
+        src=core/'tests/ole_guest.cpp'
+        header=(core/'runtime/guest_ole.hpp').read_bytes()
+        if header!=(project/'runtime/guest_ole.hpp').read_bytes():
+            raise ValueError('OLE handlers differ from Core')
+        startup=(project/'runtime/startup.cpp').read_text()
+        gate=startup.index('if (dll == "ole32.dll")')
+        policy=startup[gate:startup.index(';',gate)+1]
+        if (startup.count('        s6_register_ole();')!=1 or 'continue_startup &&' not in policy or
+                'api.starts_with("HGlobalStream_")' not in policy or
+                any('api == "'+api+'"' not in policy for api in
+                    'OleInitialize OleUninitialize OleRun CoTaskMemAlloc CoTaskMemFree CoTaskMemRealloc CreateStreamOnHGlobal GetHGlobalFromStream'.split())):
+            raise ValueError('unexpected OLE startup policy')
+        code=next(line for line in startup.splitlines() if line.startswith('static thread_local uint32_t sta_references;'))
+        code+=startup[startup.index('static void initialize_sta('):startup.index('static void is_wow64_process(')]
+        code+='const ImportShim sta_entries[]={'
+        for api in ('OleInitialize','OleUninitialize','CoInitialize','CoUninitialize'):
+            code+=next(line.strip() for line in startup.splitlines() if '{"ole32.dll", "'+api+'",' in line)
+        files={'guest_ole.hpp':header,'ole-sta.inc':(code+'};').encode(),'policy':policy.encode()}
+    elif suite=='waveout':
         src=Path(__file__).resolve().parents[1]/'tests/waveout.cpp'
         kit=project/'tools/vendor/recomp-kit'
         files={Path(name).name:(kit/name).read_bytes() for name in (
@@ -260,7 +280,7 @@ def run(project,suite,verify=False):
         if suite=='waveout':
             options.extend(['-I',kit/'dx'])
         options.append(src)
-        if suite in ('compat','io','nls','resources'):
+        if suite in ('compat','io','nls','resources','ole'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])
         if suite=='sound':
             options.extend([project/'tools/bin/s7/build/generated/s7_mixer.cpp',

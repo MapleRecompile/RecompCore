@@ -1734,3 +1734,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - UI 夹具验证 25 个入口，包括窗口枚举期间销毁后续窗口、提前终止、父窗口隐藏、焦点变更、同步文本转换、异步指针拒绝、消息筛选和退出。修正 GetActiveWindow、GetForegroundWindow 和 SetFocus 的位置，采用后注册的 VCL 实现。计入新增部分验证的有 22 项。模拟窗口过程、输入泵和时钟，未验证浏览器的真实异步等待。
 - 新建 Wasm 配置启用 V083_CORE_WINMM 时，通过 `runtime/wave-device.cmake` 为现有 PCM 句柄表接入 waveOutGetID。检查唯一设备、输出边界和关闭后查询。9 个混音器、辅助设备及 MCI 入口只检验栈、固定返回和输出保护，仍列为未验证。关闭选项可恢复原 waveOut 注册表。
 - ui、waveout、compat、network 的原生和 Wasm 夹具通过，Core 192 项单测、ReMaple 4 项边界测试和启动单元 Wasm 语法检查通过。未改历史 S8 报告，未跑完整浏览器或性能测试。ReMaple 部分验证 568 项、未验证 202 项、XP 可选缺失 4 项。ReBF2 保持 `aeca1b2`。回退时同步还原 ReMaple `1d247a1` 和 Core `3ac983b` 对应文件。
+
+### S11.3–6 客户 OLE 内存与流
+
+- ReMaple `296f59a` 在 continue_startup 下接入 9 个导入。OleInitialize 和 OleUninitialize 与 COM 共用 STA 计数。任务内存使用客户堆，覆盖 [CoTaskMemRealloc](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-cotaskmemrealloc) 失败保留、空指针和零长度释放。[OleRun](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-olerun) 经客户虚表查询 IRunnableObject，验证接口缺失以及 Run 返回失败后释放。
+- [CreateStreamOnHGlobal](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-createstreamonhglobal)、GetHGlobalFromStream 和 GlobalSize 复用剪贴板内存表。仅支持新建或可移动块，每块一个根流，克隆共享内容且独立定位。位置与大小限 32 位，CopyTo 仅支持本地流，区域锁返回失败，直接模式没有事务。验证 14 个虚表槽的参数字数、短读、越界、锁定期间扩容失败和最后一次释放。
+- ole 原生与 Wasm 测试使用模拟堆、回调和跳板。registration、io、compat、network 双端复测通过。Core 194 项单测、ReMaple 4 项边界测试、启动和剪贴板单元 Wasm 语法检查通过。未跑完整浏览器和性能测试。ReMaple 577 项部分验证、193 项未验证、4 项可选缺失。ReBF2 保持 `aeca1b2`。回退时同步还原到 ReMaple `e6e674d` 和 Core `a40f164` 对应文件。

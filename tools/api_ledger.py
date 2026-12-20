@@ -260,6 +260,42 @@ def clipboard_key(api):
     return ('kernel32.dll!' if api.startswith('Global') else 'user32.dll!')+api
 
 
+OLE_ROUTES={
+    'GlobalSize':('global_size',1,'zero, invalid handle sets 6','Fixed and movable guest blocks.'),
+    'OleInitialize':('initialize_sta',1,'E_INVALIDARG','Shared STA count with CoInitialize, nested S_FALSE.'),
+    'OleUninitialize':('uninitialize_sta',0,'unbalanced call rejected','Shared STA count with CoUninitialize.'),
+    'CoTaskMemAlloc':('guest_ole::task_alloc',1,'NULL','Guest heap only.'),
+    'CoTaskMemFree':('guest_ole::task_free',1,'NULL ignored','Guest heap only.'),
+    'CoTaskMemRealloc':('guest_ole::task_resize',2,'NULL, old allocation preserved on OOM','Guest heap, zero frees non-null.'),
+    'CreateStreamOnHGlobal':('guest_ole::create',3,'HRESULT','Movable or new block, low 32-bit sizes, internal CopyTo, no region locks.'),
+    'GetHGlobalFromStream':('guest_ole::global_handle',2,'HRESULT','Live local streams and clones.'),
+    'OleRun':('guest_ole::run',1,'HRESULT','IRunnableObject Run(NULL), Release, absent interface succeeds.'),
+}
+
+
+def attach_ole_routes(rows):
+    pending=set(OLE_ROUTES)
+    for row in rows:
+        api=row['api']
+        dll='kernel32.dll' if api=='GlobalSize' else 'ole32.dll'
+        if row['project']!='ReMaple' or api not in OLE_ROUTES or row['dll']!=dll:
+            continue
+        handler,n,error,scope=OLE_ROUTES[api]
+        source='runtime/startup.cpp' if handler.endswith('_sta') else 'runtime/clipboard.cpp'
+        entries=row.get('project_bindings',[])
+        if (api not in pending or row.get('duplicate') or len(entries)!=1
+                or entries[0].get('source')!=source or entries[0].get('handler')!=handler
+                or entries[0].get('arguments')!=str(n) or row.get('words')!=n
+                or row.get('convention')!='stdcall' or row.get('argument_bits')!=[32]*n
+                or row.get('status')=='conflict'):
+            raise ValueError('unexpected OLE binding '+api)
+        pending.remove(api)
+        row.update(isolated='ole::'+handler,thread='guest',blocking=None if api=='OleRun' else False,
+                   browser='none',error=error,scope='Guest continue_startup. '+scope)
+    if pending:
+        raise ValueError(('missing OLE bindings',sorted(pending)))
+
+
 def attach_clipboard_contracts(rows):
     pending=set(CLIPBOARD)
     for row in rows:
@@ -786,6 +822,9 @@ def attach_contracts(rows,project,baseline,fixture):
     if not {'io','registration'}<=exercised.keys():
         raise ValueError('missing clipboard evidence')
     attach_clipboard_contracts(rows)
+    if 'ole' not in exercised:
+        raise ValueError('missing OLE evidence')
+    attach_ole_routes(rows)
     attach_media_entries(rows)
     if 'input' not in exercised:
         raise ValueError('missing guest input evidence')
@@ -1559,6 +1598,7 @@ _CALLBACKS={
         'user32.dll':{'DispatchMessageA':'window procedure'},
     },
     'ReMaple':{
+        'ole32.dll':{'OleRun':'IRunnableObject'},
         'winmm.dll':{'midiOutLongMsg':'MOM_DONE'},
         'dsound.dll':{'DirectSoundEnumerateA':'output device enumerator'},
         'msacm32.dll':{'acmDriverAddA':'driver procedure','acmDriverEnum':'driver enumerator',
