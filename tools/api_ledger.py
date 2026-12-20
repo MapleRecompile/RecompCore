@@ -2114,6 +2114,11 @@ if __name__=='__main__':
     if evidence!=json.loads((baseline/'maple-exports.json').read_text()):
         raise ValueError('changed translated Maple exports')
     attach_exports(rows,evidence)
+    from tools import maple_miles
+    miles=maple_miles.run(args.maple.resolve())
+    if miles!=json.loads((baseline/'maple-miles.json').read_text()):
+        raise ValueError('changed translated Miles exports')
+    maple_miles.attach(rows,miles)
     annotate_data(rows,fixture['import_kinds'])
     from tools.haptic import attach_devices
     attach_devices(rows,fixture['haptic_devices'],fixture['wasm'])

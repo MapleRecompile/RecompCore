@@ -62,16 +62,10 @@ def check_callers(project,meta):
             raise ValueError('unmatched PCOM cleanup '+api)
 
 
-def extract(project):
-    import pefile
-    root=project/'tools/bin/s3'
-    meta=json.loads((root/'dll-inputs-media.json').read_text())
-    check_callers(project,meta)
+def block_reader(project):
     src=project/'generated/v083/src'
     dispatch=(src/'dispatch.cpp').read_bytes()
-    images={}
     blocks={}
-    entries=[]
     units={}
     def block(pc):
         label=f'{pc:08x}'
@@ -89,6 +83,17 @@ def extract(project):
             else:
                 blocks[pc]=text[start:text.index('\n}',start)+2]
         return blocks[pc]
+    return blocks,block
+
+
+def extract(project):
+    import pefile
+    root=project/'tools/bin/s3'
+    meta=json.loads((root/'dll-inputs-media.json').read_text())
+    check_callers(project,meta)
+    images={}
+    entries=[]
+    blocks,block=block_reader(project)
     for dll,extra in EXTRA.items():
         record=meta[dll]
         data=(root/'client'/dll).read_bytes()
@@ -136,13 +141,18 @@ def extract(project):
 
 def run(project):
     images,generated=extract(project)
+    return run_fixture(project,images,generated,'maple_exports',EXTRA,
+                       ('classes','comparisons','queries','instructions'))
+
+
+def run_fixture(project,images,generated,name,labels,fields,sources=()):
     kit=project/'tools/vendor/recomp-kit/runtime'
-    driver=ROOT/'tests/maple_exports.cpp'
-    inputs=[driver,Path(__file__),project/'runtime/startup.hpp',kit/'imports.h',kit/'guest.h',kit/'x86.h']
+    driver=ROOT/'tests'/(name+'.cpp')
+    inputs=[driver,*sources,Path(__file__),project/'runtime/startup.hpp',kit/'imports.h',kit/'guest.h',kit/'x86.h']
     report={'images':{k:hashlib.sha256(v).hexdigest() for k,v in images.items()},
             'code':hashlib.sha256(generated).hexdigest(),
             'test':hashlib.sha256(b'\0'.join(p.read_bytes() for p in inputs)).hexdigest()}
-    with TemporaryDirectory(prefix='maple-com-') as tmp:
+    with TemporaryDirectory(prefix=name+'-') as tmp:
         folder=Path(tmp)
         (folder/'guest.inc').write_bytes(generated)
         with (folder/'images.bin').open('wb') as f:
@@ -155,13 +165,13 @@ def run(project):
         native=check('./native')
         check('em++',*flags,'-sALLOW_MEMORY_GROWTH','-sNODERAWFS','-sENVIRONMENT=node','-o','guest.js')
         wasm=check('node','guest.js')
-        if native!=wasm or len(native.splitlines())!=len(EXTRA):
+        if native!=wasm or len(native.splitlines())!=len(labels):
             raise ValueError('divergent guest exports')
         report['results']={}
-        for dll,line in zip(EXTRA,native.decode().splitlines(),strict=True):
+        for dll,line in zip(labels,native.decode().splitlines(),strict=True):
             label,*values=line.split()
-            if label!=dll or len(values)!=4:raise ValueError('unexpected export summary')
-            report['results'][dll]=dict(zip(('classes','comparisons','queries','instructions'),map(int,values)))
+            if label!=dll or len(values)!=len(fields):raise ValueError('unexpected export summary')
+            report['results'][dll]=dict(zip(fields,map(int,values)))
     return report
 
 

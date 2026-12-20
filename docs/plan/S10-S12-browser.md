@@ -1879,3 +1879,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - [导出测试基线](../baselines/maple-exports.json) 覆盖 7 个 DLL 的 DllCanUnloadNow 和 DllGetClassObject。原生和 Wasm 运行已翻译入口，逐条对照重定位后的指令字节，核对栈、寄存器和输出边界。覆盖 15 个类、32 次模拟 QueryInterface、未知类、空输出和三种模块锁计数。使用模拟工厂、时钟和预设模块状态，未验证完整初始化。
 - 从调用方核对 4 个 PCOM 入口的参数数目和 cdecl 清栈。PcRootNameSpace 验证设置、重复设置、读取、清空和引用计数。PcCreateObject、PcSerializeObject、PcSerializeString 仅验证失败路径。
 - 226 项单测和双项目账本通过。ReMaple 新增 18 项部分验证，累计 699 项，剩 71 项未验证、4 项可选 FLS 缺失。ReBF2 保持 1192 项部分验证、32 项未验证。未跑浏览器和性能测试。回退到 Core `1cc3cac`，项目保持 ReMaple `54d892c`、ReBF2 `62b7bb0`。
+
+### S11.2、S11.5–6 Miles Quick 音频接口
+
+- [Miles 基线](../baselines/maple-miles.json) 记录原生和 Wasm 各 48 次调用，覆盖 12 个 mss32.dll 导出。复用 WZ 测试的翻译代码提取和临时编译流程。执行时核对重定位后的指令字节、返回地址、栈平衡、非易失寄存器、嵌套计数与锁计数。
+- 模拟底层设备、文件类型和分配器。验证禁止启动、驱动失败、重复启动、内存不足、调用方缓冲区所有权、状态转换、音量、播放前和播放中定位、时长、停止、手动卸载、关机时自动卸载和短路径规范化。只验证隔离路径，不涉及真实 PCM、设备等待、异步播放结束回调或浏览器音频。
+- 229 项单测和双项目账本通过。ReMaple 711 项部分验证、59 项未验证、4 项可选 FLS 缺失。ReBF2 1192 项部分验证、32 项未验证。未跑性能测试。回退到 Core `5759849`，项目保持 ReMaple `54d892c`、ReBF2 `62b7bb0`。

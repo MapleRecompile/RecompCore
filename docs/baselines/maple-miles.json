@@ -1,0 +1,57 @@
+{
+  "code": "a6bd35b826ecc8316c957e02ba552e4bddbe998336eb5872b3d39e9e116a21a2",
+  "images": {
+    "mss32.dll": "e434b399e0e91ad15f6d19245e75125ffb46e92aaf5d4b910e92e89f07c3d875"
+  },
+  "results": {
+    "quick_halt": {
+      "calls": 3,
+      "instructions": 63
+    },
+    "quick_load_mem": {
+      "calls": 4,
+      "instructions": 323
+    },
+    "quick_ms_length": {
+      "calls": 3,
+      "instructions": 109
+    },
+    "quick_ms_position": {
+      "calls": 5,
+      "instructions": 179
+    },
+    "quick_play": {
+      "calls": 4,
+      "instructions": 226
+    },
+    "quick_set_ms_position": {
+      "calls": 5,
+      "instructions": 196
+    },
+    "quick_set_volume": {
+      "calls": 3,
+      "instructions": 141
+    },
+    "quick_shutdown": {
+      "calls": 2,
+      "instructions": 123
+    },
+    "quick_startup": {
+      "calls": 4,
+      "instructions": 227
+    },
+    "quick_status": {
+      "calls": 7,
+      "instructions": 99
+    },
+    "quick_unload": {
+      "calls": 2,
+      "instructions": 74
+    },
+    "set_redist_directory": {
+      "calls": 6,
+      "instructions": 226
+    }
+  },
+  "test": "9cb9c3835e6786242992332eb51d76dbbbe3485434b6cc6780ce7bd6ea2680c9"
+}
