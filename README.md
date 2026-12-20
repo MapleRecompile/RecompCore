@@ -53,3 +53,13 @@ python3 tests/consumers.py ../Battlefield2_Recompile ../MapleStory_v083_Recompil
 ## Source and limitations
 
 Upstream [recomp-kit](https://github.com/veritr1x/recomp-kit) is an external dependency. See its LICENSE and NOTICE. The adapters derive from the two local projects listed in docs/baselines. This repository does not redistribute game content, translation snapshots, user data or test captures. See docs/plan/RecompCore-Wasm-Plan.md for open acceptance work.
+
+## License
+
+Copyright © 2026 RecompCore contributors.
+
+RecompCore is free software licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`), without warranty.
+
+If you modify RecompCore and users interact with your modified version remotely over a network, offer those users access to its corresponding source as required by section 13. When distributing binaries, provide corresponding source in accordance with section 6.
+
+Third-party components retain their own notices and license terms. See [Third-party notices](THIRD_PARTY_NOTICES.md). This license grants no rights to third-party applications, games or assets supplied as inputs.
