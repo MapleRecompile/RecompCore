@@ -21,7 +21,7 @@ def compare_wait(build,env,project,generated,verify=False):
     outputs=[]
     for name,source in [('reference',legacy),('candidate',generated)]:
         names=['handle_new','handle_any','handle_get','reuse_named_object','win32_close_handle',
-               'k_CloseHandle','k_HeapDestroy','k_FindClose','create_event_named','create_mutex_named',
+               'k_CloseHandle','k_GetProcessHeap','k_HeapCreate','k_HeapDestroy','k_FindClose','create_event_named','create_mutex_named',
                'k_CreateEventA','k_CreateMutexA','timer_fire','object_available',
                'object_take','release_mutexes_of_locked','sched_satisfy_locked',
                'sched_wait_objects','sched_wake_all','wait_multiple_objects',

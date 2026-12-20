@@ -28,7 +28,7 @@ std::string gm_wstr(unsigned p){ return gm_str(p); }
 constexpr unsigned ERROR_INVALID_HANDLE_=6, MAXIMUM_WAIT_OBJECTS_=64;
 std::map<uint32_t,HObj> table;
 auto &handles(){ return table; }
-uint32_t g_next_handle=4, last_error, output, notifications;
+uint32_t g_process_heap, g_next_handle=4, last_error, output, notifications;
 GuestThread first{1}, second{2}, owner{3};
 auto threads(){ return std::vector<GuestThread*>{&first,&second,&owner}; }
 std::mutex g_sched_m;
@@ -156,6 +156,32 @@ int main(){
     assert(output==0 && last_error==123);
 #endif
     assert(notifications);
+    g_process_heap=handle_new(H_HEAP);
+    const auto private_heap=call(k_HeapCreate,0,4096,0);
+    const auto search=handle_new(H_FIND), mapping=handle_new(H_MAPPING);
+    assert(private_heap!=g_process_heap && call(k_GetProcessHeap,0)==g_process_heap);
+#ifdef CANDIDATE
+    assert(!call(k_HeapDestroy,g_process_heap) && last_error==6);
+    assert(call(k_GetProcessHeap,0)==g_process_heap && handle_get(g_process_heap,H_HEAP));
+    auto signal=call(k_CreateEventA,0,0,1,0);
+    for(auto h:{g_process_heap,private_heap,search,mapping}){
+        if(h!=mapping) assert(!call(k_CloseHandle,h) && last_error==6 && handle_any(h));
+        assert(call(k_WaitForSingleObject,h,0)==UINT32_MAX && last_error==6);
+        ids[0]=signal;
+        ids[1]=h;
+        for(unsigned all:{0u,1u}){
+            assert(call(k_WaitForMultipleObjects,2,32,all,0)==UINT32_MAX && last_error==6);
+            assert(handle_get(signal,H_EVENT)->signalled);
+        }
+    }
+    assert(!call(k_FindClose,private_heap) && !call(k_HeapDestroy,search));
+    assert(call(k_CloseHandle,signal) && call(k_FindClose,search));
+    assert(call(k_HeapDestroy,private_heap) && !call(k_HeapDestroy,private_heap));
+#else
+    assert(call(k_CloseHandle,private_heap) && call(k_CloseHandle,search));
+    assert(call(k_HeapDestroy,g_process_heap) && !handle_any(g_process_heap));
+#endif
+    assert(call(k_CloseHandle,mapping) && !call(k_CloseHandle,mapping));
     auto original=call(k_CreateEventA,0,0,0,42);
     auto alias=call(k_CreateEventW,0,1,1,42);
     assert(last_error==183 && wait(owner,alias)==258);

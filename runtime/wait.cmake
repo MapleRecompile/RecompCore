@@ -176,13 +176,26 @@ snapshot_replace("    if (--o->references)" [=[    if (o->kind == H_EVENT || o->
         return true;
     }
     if (--o->references)]=])
+# CloseHandle must not erase an object managed by another release API.
+# Check the whole array before wait-any can consume an earlier signal.
+snapshot_replace("    if (!win32_close_handle(arg(c, 0))) {" [=[    const uint32_t h = arg(c, 0);
+    HObj *o = handle_any(h);
+    if (!o || o->kind == H_HEAP || o->kind == H_FIND || o->kind == H_MODULE ||
+        !win32_close_handle(h)) {]=])
+snapshot_replace("        if (!handle_any(handles_[i])) {" [=[        HObj *o = handle_any(handles_[i]);
+        if (!o || o->kind == H_HEAP || o->kind == H_FIND || o->kind == H_MODULE ||
+            o->kind == H_MAPPING) {]=])
 foreach(pair IN ITEMS "HeapDestroy,H_HEAP" "FindClose,H_FIND")
     string(REPLACE "," ";" parts "${pair}")
     list(GET parts 0 api)
     list(GET parts 1 kind)
+    set(invalid "!handle_get(arg(c, 0), ${kind})")
+    if(kind STREQUAL "H_HEAP")
+        string(APPEND invalid " || arg(c, 0) == g_process_heap")
+    endif()
     set(prefix "void k_${api}(X86 *c) {\n    handles().erase(arg(c, 0));")
     snapshot_replace("${prefix}" "void k_${api}(X86 *c) {
-    if (!handle_get(arg(c, 0), ${kind})) {
+    if (${invalid}) {
         set_last_error(ERROR_INVALID_HANDLE_);
         set_eax(c, 0);
         return;
