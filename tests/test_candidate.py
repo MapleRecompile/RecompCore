@@ -226,6 +226,47 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
             self.assertCountEqual(pool.map(attempt,range(2)),[self.base,'stale active build'])
         self.assertEqual((self.root/'current').resolve(),self.old)
 
+    def test_project_checkpoints(self):
+        from recompcore.candidate import active_candidate
+        routes={scene:['step0','step1'] for scene in ('menu','fault','play')}
+        self.record['routes']=routes
+        self.save()
+        for bad in (['step0'],['step1','step0'],['step0','step0']):
+            def broken(*args):
+                rows=self.replay(*args)
+                if args[1]!='play':
+                    return rows
+                return [dict(row,state=bad[row['index']]) for row in rows if row['index']<len(bad)]
+            with self.assertRaisesRegex(ValueError,'project checkpoints'):
+                self.promote(broken)
+            self.assertEqual((self.root/'current').resolve(),self.old)
+        saved=self.promote(self.replay)
+        manifest=saved/'verified.json'
+        original=json.loads(manifest.read_text())
+        for change in ('omit','truncate','order','predecessor'):
+            record=json.loads(json.dumps(original))
+            if change=='omit':
+                del record['scenes']['menu'],record['frames']['menu']
+            elif change=='truncate':
+                record['scenes']['menu']=1
+                record['frames']['menu']=record['frames']['menu'][::2]
+            elif change=='order':
+                record['frames']['menu'].reverse()
+            else:
+                del record['predecessor']
+            manifest.write_text(json.dumps(record))
+            with self.assertRaises(ValueError):
+                active_candidate(self.root,self.base,'binary')
+
+    def test_invalid_routes_before_replay(self):
+        for bad in (None,{},['menu'],{'menu':['one'],'play':[],'fault':['a','b']},
+                    {'menu':['one'],'play':['two'],'fault':['a']}):
+            self.record['routes']=bad
+            self.save()
+            with self.assertRaisesRegex(ValueError,'project routes'):
+                self.promote(self.replay)
+        self.assertFalse(self.calls)
+
     def test_project_cli(self):
         import subprocess
         import sys
@@ -236,7 +277,12 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
             binary.parent.mkdir(parents=True)
             binary.write_bytes(b'updated')
             (stage/'candidate.json').write_text(json.dumps(self.record))
-            saved=promote(stage,root,self.base,wasm,[wasm],['menu'],self.replay)
+            with self.assertRaisesRegex(ValueError,'missing project routes'):
+                promote(stage,root,self.base,wasm,[wasm],['menu','fault'],self.replay)
+            self.assertFalse((root/'current').is_symlink())
+            record=dict(self.record,routes={'menu':['step0','step1'],'fault':['step0','step1']})
+            (stage/'candidate.json').write_text(json.dumps(record))
+            saved=promote(stage,root,self.base,wasm,[wasm],['menu','fault'],self.replay)
             args=[sys.executable,'-B','-m','recompcore.candidate',root,self.base,wasm,'--expected']
             sha=digest(saved/wasm)
             self.assertEqual(subprocess.check_output([*args,sha,'--rollback'],text=True).strip(),str(self.base))

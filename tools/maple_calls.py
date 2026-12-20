@@ -83,6 +83,8 @@ if __name__=='__main__':
     args=parser.parse_args()
     sys.path.insert(0,str(args.project.resolve()/'tools/s6'))
     from core_scene import run
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from recompcore.candidate import replay_frames
     build=args.build.resolve()
     wasm=build/'v083-startup.wasm'
     sha=digest(wasm)
@@ -93,12 +95,11 @@ if __name__=='__main__':
         reports[mode]=summarize(lines)
         print(mode,len(reports[mode]['calls']),'interfaces',flush=True)
     rows=run(build,args.scene,0,sha,observe_calls=capture)
+    replay_frames(rows,args.scene,0,sha,'v083-startup.wasm',ROUTES[args.scene].split())
     if sha!=digest(wasm) or set(reports)!={'cold','warm'}:
         raise ValueError('stale or incomplete replay')
     for mode,report in reports.items():
         checks=[row for row in rows if row['mode']==mode]
-        if [row['state'] for row in checks]!=ROUTES[args.scene].split():
-            raise ValueError('unexpected route')
         report['frames']={row['state']:row['hash'] for row in checks}
     data=dict(wasm=sha,scene=args.scene,reports=reports)
     list(events(data))

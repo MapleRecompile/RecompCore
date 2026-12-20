@@ -35,7 +35,27 @@ def check_replay(rows, scene, seed, last_step, build):
     return length
 
 
-def _frames(rows,length,wasm,scene):
+def _routes(candidate,scenes,wasm,*,publishing=False):
+    """Validate the consumer's ordered checkpoint contract, bound to candidate.json."""
+    if 'routes' not in candidate:
+        # Older bundles can still be rolled back. New game releases must
+        # specify what both sessions need to reach before publication.
+        if publishing and wasm in ('web/bf2fx.wasm','v083-startup.wasm'):
+            raise ValueError('missing project routes')
+        return {}
+    routes=candidate['routes']
+    if (not isinstance(routes,dict) or set(routes)!=set(scenes)
+            or any(not isinstance(states,list) or not states or
+                   any(not isinstance(s,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,96}',s)
+                       for s in states) for states in routes.values())):
+        raise ValueError('invalid project routes')
+    fault=candidate['observation']
+    if fault['scenario'] not in routes or fault['step']>=len(routes[fault['scenario']]):
+        raise ValueError('fault outside project routes')
+    return routes
+
+
+def _frames(rows,length,wasm,scene,expected=None):
     """Keep only ordered frame digests and measured audio flags, never browser logs."""
     if not isinstance(rows,list) or len(rows)!=2*length:
         raise ValueError('incomplete replay evidence')
@@ -53,12 +73,20 @@ def _frames(rows,length,wasm,scene):
                     raise ValueError('invalid audio flag')
                 frame[field]=row[field]
         frames.append(frame)
+    if expected is not None and [r['state'] for r in frames]!=expected*2:
+        raise ValueError('unexpected project checkpoints')
     for run in (frames[:length],frames[length:]):
         if wasm=='web/bf2fx.wasm' and scene in ('battle','return-menu') and not run[-1].get('routeAudio'):
             raise ValueError('missing route audio')
         if wasm=='v083-startup.wasm' and scene=='audio' and sum(r.get('sound',False) for r in run)<2:
             raise ValueError('missing field audio')
     return frames
+
+
+def replay_frames(rows, scene, seed, build, wasm, expected, *, last_step=0):
+    """Validate ordered evidence before publishing or reducing rows to per-state maps."""
+    length=check_replay(rows,scene,seed,last_step,build)
+    return _frames(rows,length,wasm,scene,expected)
 
 
 def active_candidate(root, original, wasm):
@@ -106,13 +134,16 @@ def _bundle(prior,original,wasm):
             or type(fault.get('step')) is not int or fault['step']<0
             or scenes.get(fault.get('scenario'),0)<=fault['step']):
         raise ValueError('missing verified fault replay')
+    if 'routes' in candidate and 'predecessor' not in record:
+        raise ValueError('missing predecessor evidence')
     if 'predecessor' in record:
         # Reopening a verified bundle must not bypass the admission checks
         # for the original stop, even when the stored file hashes match.
         _linked_candidate(candidate,files[wasm])
+        routes=_routes(candidate,scenes,wasm)
         frames=record.get('frames')
         if (not isinstance(frames,dict) or frames.keys()!=scenes.keys()
-                or any(_frames(frames[k],n,wasm,k)!=frames[k] for k,n in scenes.items())):
+                or any(_frames(frames[k],n,wasm,k,routes.get(k))!=frames[k] for k,n in scenes.items())):
             raise ValueError('invalid saved replay evidence')
     return base,entries
 
@@ -181,6 +212,8 @@ def promote(stage, root, original, wasm, required, scenes, replay):
     if not set(required)<=files.keys() or 'verified.json' in files:
         raise ValueError('invalid linked candidate')
     fault,entries=_linked_candidate(candidate,build)
+    scenes=list(scenes)
+    routes=_routes(candidate,scenes,wasm,publishing=True)
     root.mkdir(parents=True,exist_ok=True)
     current=root/'current'
     with (root/'lock').open('a') as lock:
@@ -201,8 +234,8 @@ def promote(stage, root, original, wasm, required, scenes, replay):
         for scene in dict.fromkeys([fault['scenario'],*scenes]):
             step=fault['step'] if scene==fault['scenario'] else 0
             rows=replay(stage,scene,fault['seed'],build)
-            checked[scene]=check_replay(rows,scene,fault['seed'],step,build)
-            frames[scene]=_frames(rows,checked[scene],wasm,scene)
+            frames[scene]=replay_frames(rows,scene,fault['seed'],build,wasm,routes.get(scene),last_step=step)
+            checked[scene]=len(frames[scene])//2
         active=current.resolve(strict=True) if current.is_symlink() else None
         if (active!=prior or snapshot(stage)!=files or digest(base)!=candidate['original']
                 or digest(original)!=source_build or _predecessor(prior,inherited)!=predecessor

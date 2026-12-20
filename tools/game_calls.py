@@ -36,11 +36,14 @@ def events(data):
 if __name__=='__main__':
     bf=Path(sys.argv[1]).resolve()
     sys.path.insert(0,str(bf/'tools'))
-    from core_scene import digest,run
+    from core_scene import digest,run,ROUTES
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from recompcore.candidate import replay_frames
     web=bf/'build/web'
     build=digest(web/'bf2fx.wasm')
     calls={}
     rows=run(web,'return-menu',1,build,observe_calls=calls.update)
+    replay_frames(rows,'return-menu',1,build,'web/bf2fx.wasm',ROUTES['return-menu'])
     data=dict(scene='return-menu',wasm=build,calls=calls,
               frames={row['mode']+'/'+row['state']:row['hash'] for row in rows})
     print(len(list(events(data))),'observations')
