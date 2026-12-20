@@ -1151,3 +1151,43 @@ import {waitable,signalMany} from '../web/wait.mjs'
     assert.equal(watches.reset(key,false),0)
     assert.equal(err,6)
 }
+
+import {coreProcessToken,coreShellFile} from '../web/win32.mjs'
+for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
+    const view=new DataView(new Memory(512),16,256)
+    const put=(p,x)=>view.setUint32(p,x,true),get=p=>view.getUint32(p,true)
+    const table=new Map([[1,{process:1,access:1}]])
+    let last,next=2
+    const token=coreProcessToken(table,()=>next++,view,p=>p===64?'SeBackupPrivilege':'remote',code=>last=code)
+    assert.equal(token.open(1,40,4),0)
+    assert.equal(last,5)
+    assert.equal(token.open(0xffffffff,32,4),1)
+    const h=get(4)
+    assert.equal(token.lookup(8,64,12),0)
+    assert.equal(last,1722)
+    assert.equal(token.lookup(0,64,12),1)
+    assert.deepEqual([get(12),get(16)],[17,0])
+    put(8,0xffffffff)
+    assert.equal(token.adjust(h,0,8,0,0,0),0)
+    assert.equal(last,998)
+    put(8,1)
+    assert.equal(token.adjust(h,0,8,4,32,36),0)
+    assert.equal(last,5)
+    assert.equal(token.adjust(h,0,8,0,0,0),1)
+    assert.equal(last,1300)
+    assert.equal(coreCloseHandle(table,h,'CloseHandle',assert.fail),true)
+    assert.equal(coreCloseHandle(table,h,'CloseHandle',assert.fail),false)
+    const base=128
+    put(base+4,2);put(base+8,64);put(base+12,96)
+    put(base+22,0x12345678)
+    const parse=(p,change)=>coreShellFile(view,p,a=>a===64?'abc':'def',change)
+    assert.equal(parse(227,assert.fail),87)
+    put(104,1)
+    assert.equal(parse(base,assert.fail),87)
+    put(104,0)
+    assert.equal(parse(base,(...args)=>{
+        assert.deepEqual(args,['copy','abc','def',1])
+        return 32
+    }),32)
+    assert.equal(get(base+22),0x12345678)
+}

@@ -7,7 +7,7 @@ import re
 import subprocess
 
 BASELINE=Path(__file__).resolve().parents[1]/'docs/baselines/bf-guest-calls.json'
-SUITES={'d3dx':('d3dx9_25.dll',49,100),'msvcp':('msvcp71.dll',195,464),
+SUITES={'d3dx':('d3dx9_25.dll',51,102),'msvcp':('msvcp71.dll',195,464),
         'memory':('memory.dll',14,36),'pcregexp':('pcregexp.dll',7,38),
         'python':('dice_py.dll',38,147)}
 # VC7 virtual base constructors take a trailing most-derived flag absent from the name.
@@ -166,7 +166,7 @@ MEMORY_ABI={'addMemoryName','get_total_bytes_allocated','get_total_allocation_ca
             'get_accumulated_bytes_allocated','get_accumulated_allocation_call_count',
             'register_err_callback','memory_update_modules','nextPhysicFrame','nextVisualFrame'}
 D3DX_FAILURE={'D3DX'+name for name in (
-    'ComputeNormals ConvertMeshSubsetToSingleStrip CreateBox CreateCylinder CreateFontA '
+    'CreateEffect LoadSurfaceFromSurface ComputeNormals ConvertMeshSubsetToSingleStrip CreateBox CreateCylinder CreateFontA '
     'CreateLine CreateMesh CreateMeshFVF CreatePolygon CreateRenderToSurface CreateSphere CreateTexture '
     'CreateTextureFromFileExA CreateTextureFromFileInMemory CreateTorus DisassembleEffect FillTexture '
     'FilterTexture GetImageInfoFromFileA LoadSurfaceFromMemory SaveSurfaceToFileA '
@@ -186,6 +186,10 @@ def scope(api,suite):
         return 'Allocate distinct blocks, check sizes and contents, release in reverse order.', 'allocation failure untested'
     if suite=='d3dx':
         if api in D3DX_FAILURE:
+            if api=='D3DXCreateEffect':
+                return 'Linked FX DLL, null device clears effect and diagnostics. Failure only.', 'D3DERR_INVALIDCALL'
+            if api=='D3DXLoadSurfaceFromSurface':
+                return 'Linked FX DLL, null surfaces, both owner slots checked. Failure only.', 'D3DERR_INVALIDCALL'
             if api=='D3DXCreateTextureFromFileExA':
                 return 'Missing virtual file, output untouched. Failure only.', 'D3DXERR_INVALIDDATA'
             return 'Null input, output slots checked. Failure only, no rendering.', 'D3DERR_INVALIDCALL'
@@ -247,14 +251,22 @@ def attach(rows,report,tables,fixture):
         kinds=fixture['import_kinds'][dll]
         for api,e in entries.items():
             row=index.get((dll,api))
-            if (not row or row.get('guest_export')!='guest export '+dll+'!'+api
+            # The linked FX build resolves these IAT slots to the guest DLL.
+            # A same-named case in boot.mjs only applies to a missing export.
+            fallback=(suite=='d3dx' and api in ('D3DXCreateEffect','D3DXLoadSurfaceFromSurface')
+                      and row and row.get('candidate')=='web/boot.mjs' and not row.get('guest_export')
+                      and not row.get('implementation') and not row.get('project_bindings'))
+            if (not row or (not fallback and (row.get('candidate') or row.get('guest_export')!='guest export '+dll+'!'+api))
                     or row.get('status') in ('stub','conflict') or row.get('calls')
-                    or row.get('candidate') or row.get('isolated') or row.get('abi_only')
+                    or row.get('isolated') or row.get('abi_only')
                     or api in kinds['data'] or api in kinds['forwarded']
                     or tables[dll].get(api)!=e['rva'] or not e['owners']
                     or sorted(row['owners'])!=e['owners'] or row['convention']!=e['cc']
                     or type(e['calls']) is not int or e['calls']<=0 or type(e['words']) is not int):
                 raise ValueError('invalid guest export '+api)
+            if fallback:
+                del row['candidate']
+                row['guest_export']='guest export '+dll+'!'+api
             if suite=='msvcp' and api in HIDDEN:
                 n=HIDDEN[api]
                 if (row['convention']!='thiscall' or row['returns']!='this' or row['words']!=n

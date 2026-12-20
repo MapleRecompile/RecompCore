@@ -600,7 +600,7 @@ export function coreCloseHandle(handles,id,api,flush){
     if(api==='FindClose')return Array.isArray(object)&&handles.delete(id)
     if(api==='CloseHandle'){
         if(coreCloseSync(handles,id))return true
-        if(object.kind==='thread'||object.kind==='fileMapping'||object.kind==='console'||object.process===1)return handles.delete(id)
+        if(object.kind==='thread'||object.kind==='fileMapping'||object.kind==='console'||object.kind==='processToken'||object.process===1)return handles.delete(id)
         if(!object.f||object.stream)return false
     }else if(api!=='fclose'||!object.f||!object.stream)return false
     flush(object)
@@ -826,6 +826,29 @@ export function coreMixerUnavailable(api,guest,object,output,flags){
     }
     if(handle)return 5
     return object===0&&api==='mixerOpen'?6:2
+}
+
+// Packed Win32 SHFILEOPSTRUCTW. Only a single explicit file per side.
+// Parse both MULTI_SZ strings before touching the virtual filesystem.
+export function coreShellFile(view,p,read,change){
+    if(!coreGuestRange(view,p,30))return 87
+    const get=i=>view.getUint32(p+i,true)
+    const op=get(4),flags=view.getUint16(p+16,true)
+    view.setUint32(p+18,0,true)
+    if(op<1||op>4)return 87
+    if(flags&~0x614)return 50
+    function single(ptr){
+        if(!ptr)return ''
+        const path=read(ptr)
+        return view.getUint16(ptr+path.length*2+2,true)===0?path:''
+    }
+    let source,target
+    try{
+        source=single(get(8))
+        if(op!==3)target=single(get(12))
+    }catch{return 998}
+    if(!source||op!==3&&!target)return 87
+    return change(op===3?'delete':op===2?'copy':'move',source,target,1)
 }
 
 // Operate on a guest volume only. The adapter commits after every path,
@@ -1221,6 +1244,13 @@ export function coreGdi(guest,handles,next,alloc,release){
             guest.copyWithin(item.bits,p,p+size)
             return size
         },
+        // This raster font has neither shaping tables nor scalable outlines.
+        language:h=>dc(h)?0:0xffffffff,
+        outlineMetrics(h,size,out,error){
+            if(!dc(h))error(6)
+            else if(out&&size&&!span(out,size))error(998)
+            return 0
+        },
         section,createFont,describe,select,remove,change,metrics,placement,outline,drawText
     }
 }
@@ -1388,6 +1418,61 @@ export function coreProcessError(handles,id,required){
     const item=handles.get(id)
     if(item?.process!==1)return 6
     return item.access===undefined||(item.access&required)===required?0:5
+}
+
+// A guest token never carries host privileges. A known LUID can be looked
+// up even though the empty token cannot enable it.
+export function coreProcessToken(handles,next,view,read,error){
+    const valid=(p,n)=>coreGuestRange(view,p,n)
+    const fail=code=>{error(code);return 0}
+    const put=(p,x)=>view.setUint32(p,x,true)
+    const ids=new Map([['sedebugprivilege',20],['seincreasequotaprivilege',5],
+        ['sebackupprivilege',17],['serestoreprivilege',18],['seshutdownprivilege',19],
+        ['sesystemtimeprivilege',12],['seincreasebasepriorityprivilege',14]])
+    return {
+        open(id,access,out){
+            const code=coreProcessError(handles,id,0x400)
+            if(code)return fail(code)
+            if(!valid(out,4))return fail(998)
+            if(access&~0x28)return fail(5)
+            const token=next()
+            handles.set(token,{kind:'processToken',access})
+            put(out,token)
+            return 1
+        },
+        lookup(system,name,out){
+            if(!valid(name,1)||!valid(out,8))return fail(998)
+            let id
+            try{
+                if(system&&read(system))return fail(1722)
+                id=ids.get(read(name).toLowerCase())
+            }catch{return fail(998)}
+            if(!id)return fail(1313)
+            put(out,id);put(out+4,0)
+            return 1
+        },
+        adjust(id,disable,state,size,previous,needed){
+            const token=handles.get(id)
+            if(token?.kind!=='processToken')return fail(6)
+            const required=previous?0x28:0x20
+            if((token.access&required)!==required)return fail(5)
+            let count=0
+            if(!disable){
+                if(!valid(state,4))return fail(998)
+                count=view.getUint32(state,true)
+                if(!valid(state,4+12*count))return fail(998)
+            }
+            if(previous){
+                if(!valid(needed,4))return fail(998)
+                put(needed,4)
+                if(size<4)return fail(122)
+                if(!valid(previous,4))return fail(998)
+                put(previous,0)
+            }
+            error(count?1300:0)
+            return 1
+        }
+    }
 }
 
 export function coreProcessStatus(handles,view,id,out,error){

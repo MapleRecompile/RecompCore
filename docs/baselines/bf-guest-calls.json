@@ -1,6 +1,6 @@
 {
   "d3dx": {
-    "calls": 100,
+    "calls": 102,
     "dll": "d3dx9_25.dll",
     "entries": {
       "D3DXAssembleShader": {
@@ -74,6 +74,15 @@
         ],
         "rva": 835619,
         "words": 8
+      },
+      "D3DXCreateEffect": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 1023522,
+        "words": 9
       },
       "D3DXCreateEffectCompiler": {
         "calls": 2,
@@ -274,6 +283,16 @@
         "rva": 847706,
         "words": 10
       },
+      "D3DXLoadSurfaceFromSurface": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 857050,
+        "words": 8
+      },
       "D3DXMatrixInverse": {
         "calls": 2,
         "cc": "stdcall",
@@ -447,7 +466,7 @@
         "words": 3
       }
     },
-    "trace": "f27482c564f6c3804c7a805045fef97e25fc9ea7e946b676d2a09db02eda6a30",
+    "trace": "033d7d1feefb3aab502e2ad104b1e6048bab73014ec60e8fdc1ecd46ad323e9c",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "memory": {
@@ -3317,7 +3336,7 @@
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "sources": {
-    "tests/d3dx_exports.mjs": "cf5fa9c214f9fbe83adb80c27f5a90c3c7eeb2c697dbe86d60c72813d2edce15",
+    "tests/d3dx_exports.mjs": "f01dd654bc317aee94324afaa6f5f318c5bc6202444fb2ce84c511b864405a26",
     "tests/guest_dispatch.mjs": "972f568832985d97ffd2d9f855be2e8c36b25c20521d6867785c3b4a3eccff0b",
     "tests/guest_exports.mjs": "6f4fd141b436afafa7b85d3f5da8b11c12f3652be92122653fa5a1d962d66217",
     "tests/memory_exports.mjs": "e19333d73a6d87548a0401c68e6a4e9791b40aed4159921f23a0f1da20d1eb2c",

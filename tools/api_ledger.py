@@ -1401,6 +1401,15 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    'advapi32.dll!OpenProcessToken':'Single guest process, query and adjust rights only. Invalid process, access, output and close.',
+    'advapi32.dll!LookupPrivilegeValueA':'Local guest LUID for SeDebugPrivilege, unknown name and invalid output.',
+    'advapi32.dll!AdjustTokenPrivileges':'Empty guest token, disable all, previous state size, unassigned privilege, closed and query-only handles.',
+    'shell32.dll!SHFileOperationW':'Single explicit UTF-16 file, copy, move, rename, delete, sharing, collision and invalid lists. No UI or directory operations.',
+    'shell32.dll!ShellExecuteA':'Failure only. Missing target and denied external launch.',
+    'shell32.dll!ShellExecuteExA':'Failure only. Structure size and denied external launch, hInstApp and hProcess outputs.',
+    'kernel32.dll!CreateProcessA':'Failure only. Invalid STARTUPINFO and denied child launch, PROCESS_INFORMATION bounds.',
+    'gdi32.dll!GetFontLanguageInfo':'ASCII bitmap font without shaping support, invalid DC.',
+    'gdi32.dll!GetOutlineTextMetricsA':'Failure only. Bitmap font has no outlines, preserved output and invalid DC.',
     **{clipboard_key(api):'Guest clipboard only. '+fields[-1]
        for api,fields in CLIPBOARD.items() if api!='GlobalFree'},
     'shell32.dll!SHGetFolderPathW':'Synthetic personal folder, UTF-16 terminator and trailing guard.',

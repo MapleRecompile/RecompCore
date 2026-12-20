@@ -57,7 +57,7 @@ class GuestCalls(unittest.TestCase):
 
     def test_actual_stack(self):
         self.apply_report()
-        self.assertEqual(len(self.rows),323)
+        self.assertEqual(len(self.rows),325)
         for api,row in self.rows.items():
             self.assertTrue((row.get('isolated') or row.get('abi_only')) and row['scope'] and not row['calls'])
             if api in HIDDEN:
@@ -138,7 +138,7 @@ class GuestCalls(unittest.TestCase):
         self.assertEqual(len(hooks),9)
         self.assertTrue(all(r['dll']=='memory.dll' and 'isolated' not in r for r in hooks))
         failures=[r for r in self.rows.values() if 'failure only' in r['scope'].lower()]
-        self.assertEqual(len(failures),22)
+        self.assertEqual(len(failures),24)
         self.assertTrue(all(r['dll']=='d3dx9_25.dll' for r in failures))
         self.assertEqual(self.rows['D3DXCreateBox']['error'],'D3DERR_INVALIDCALL')
         self.assertEqual(self.rows['D3DXCreateEffectCompiler']['error'],'E_FAIL')
@@ -157,3 +157,23 @@ class GuestCalls(unittest.TestCase):
                 next(iter(self.report['msvcp'][group].values()))[key]=value
                 with self.assertRaises(ValueError):
                     self.apply_report()
+
+    def test_linked_fx_precedes_host_fallback(self):
+        for api in ('D3DXCreateEffect','D3DXLoadSurfaceFromSurface'):
+            row=self.rows[api]
+            del row['guest_export']
+            row['candidate']='web/boot.mjs'
+        self.apply_report()
+        for api in ('D3DXCreateEffect','D3DXLoadSurfaceFromSurface'):
+            self.assertNotIn('candidate',self.rows[api])
+            self.assertEqual(self.rows[api]['guest_export'],'guest export d3dx9_25.dll!'+api)
+
+    def test_reject_unconfirmed_host_override(self):
+        for change in (dict(candidate='other'),dict(candidate='web/boot.mjs',owners=[]),
+                       dict(candidate='web/boot.mjs',implementation='host')):
+            self.setUp()
+            row=self.rows['D3DXCreateEffect']
+            del row['guest_export']
+            row.update(change)
+            with self.assertRaises(ValueError):
+                self.apply_report()

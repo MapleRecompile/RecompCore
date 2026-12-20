@@ -646,6 +646,14 @@ def bf_contracts():
         add('user32.dll',api,'stdcall',words,'HANDLE','NULL')
     for api in ('GetTempFileNameA','GetTempFileNameW'):
         add('kernel32.dll',api,'stdcall',4,'UINT','zero','filesystem')
+    for name,n in [('OpenProcessToken',3),('LookupPrivilegeValueA',3),('AdjustTokenPrivileges',6)]:
+        add('advapi32.dll',name,'stdcall',n,'WINBOOL','FALSE or ERROR_NOT_ALL_ASSIGNED' if n==6 else 'FALSE')
+    add('kernel32.dll','CreateProcessA','stdcall',10,'WINBOOL','FALSE')
+    add('shell32.dll','ShellExecuteA','stdcall',6,'HINSTANCE','<=32')
+    add('shell32.dll','ShellExecuteExA','stdcall',1,'WINBOOL','FALSE')
+    add('shell32.dll','SHFileOperationW','stdcall',1,'int','nonzero','filesystem')
+    add('gdi32.dll','GetFontLanguageInfo','stdcall',1,'DWORD','GDI_ERROR')
+    add('gdi32.dll','GetOutlineTextMetricsA','stdcall',3,'UINT','zero')
     add('kernel32.dll','GetTempPathA','stdcall',2,'DWORD','zero or required length','filesystem')
     add('kernel32.dll','ExpandEnvironmentStringsA','stdcall',3,'DWORD','zero or required length')
     add('kernel32.dll','GetComputerNameA','stdcall',2,'BOOL','FALSE')
