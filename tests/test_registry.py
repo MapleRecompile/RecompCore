@@ -59,6 +59,29 @@ class RegistryTests(unittest.TestCase):
         annotate_declaration(unrelated,declarations)
         self.assertNotIn('declaration',unrelated)
 
+    def test_interlocked_stack(self):
+        from types import SimpleNamespace
+        from tools.win32_signatures import interlocked_stack
+        from recompcore.registry import annotate_declaration
+        def ins(op,args):
+            return SimpleNamespace(address=16,mnemonic=op,op_str=args)
+        arg=ins('mov','ecx, dword ptr [esp + 4]')
+        op=ins('lock xadd','dword ptr [ecx], eax')
+        end=ins('ret','4')
+        self.assertEqual(interlocked_stack([arg,op,end]),1)
+        for seq in ([arg,end],[arg,op],[arg,arg,op,end],[arg,op,ins('ret','8')],
+                    [arg,op,ins('jne','0x18'),end],[arg,op,ins('ret','')]):
+            with self.assertRaises(ValueError):
+                interlocked_stack(seq)
+        row=dict(dll='kernel32.dll',api='InterlockedIncrement',words=1,convention='stdcall')
+        key='kernel32.dll!InterlockedIncrement'
+        with self.assertRaisesRegex(ValueError,'missing XP'):
+            annotate_declaration(row,{})
+        for shape in (['LONG',['LONG'],[32]],['LONG',['volatile LONG *'],[32],'cdecl']):
+            bad=row.copy()
+            annotate_declaration(bad,{key:shape})
+            self.assertEqual(bad['status'],'conflict')
+
     def test_stack(self):
         r = Registry()
         c = Contract('stdcall', 2, 'wait')

@@ -221,6 +221,61 @@ def extract(include,keys,*,legacy=False):
     return rows
 
 
+def interlocked_stack(instructions):
+    """Validate leaf wrappers in the XP fixture. Allow a retry to the same atomic operation."""
+    slots=[]
+    atomic=None
+    for ins in instructions:
+        if ins.mnemonic=='ret':
+            if not ins.op_str or atomic is None or slots!=list(range(4,4*len(slots)+1,4)):
+                break
+            if not 1<=len(slots)<=3 or len(slots)*4!=int(ins.op_str,0):
+                break
+            return len(slots)
+        if ins.mnemonic=='mov':
+            if match:=re.fullmatch(r'e[acd]x, dword ptr \[esp \+ (\w+)\]',ins.op_str):
+                slots.append(int(match[1],0))
+            elif not re.fullmatch(r'e[acd]x, (?:dword ptr \[ecx\]|0x[0-9a-f]+|1)',ins.op_str):
+                break
+        elif ins.mnemonic in ('lock xadd','lock cmpxchg') and atomic is None:
+            atomic=ins.address
+        elif ins.mnemonic=='jne' and int(ins.op_str,0)==atomic:
+            continue
+        elif ins.mnemonic not in ('inc','dec') or ins.op_str!='eax':
+            break
+    raise ValueError('unverified XP interlocked stack')
+
+
+def interlocked_signatures(include,folder):
+    # Header intrinsics supply types only. The DLL, not the intrinsic, pops guest arguments.
+    import capstone
+    import pefile
+    names={'Interlocked'+op for op in ('Increment','Decrement','Exchange','ExchangeAdd','CompareExchange')}
+    decoder=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32)
+    source='#include <windows.h>\n_Static_assert(sizeof(LONG)==4 && sizeof(void*)==4, "guest ABI");\n'
+    rows={}
+    with pefile.PE(str(folder/'kernel32.dll'),fast_load=True) as pe:
+        if pe.FILE_HEADER.Machine!=0x14c:
+            raise ValueError('expected i386 kernel32')
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_EXPORT']])
+        for export in pe.DIRECTORY_ENTRY_EXPORT.symbols:
+            name=(export.name or b'').decode('ascii')
+            if name not in names:
+                continue
+            if export.forwarder or name in rows:
+                raise ValueError('unexpected XP export '+name)
+            n=interlocked_stack(decoder.disasm(pe.get_data(export.address,64),export.address))
+            params=['volatile LONG *']+['LONG']*(n-1)
+            source+=f'_Static_assert(__builtin_types_compatible_p(__typeof__(&{name}),'
+            source+=f'LONG (*)({", ".join(params)})), "{name} type mismatch");\n'
+            rows[name]=['LONG',params,[32]*n]
+    if rows.keys()!=names:
+        raise ValueError('missing XP interlocked exports')
+    subprocess.run(['clang','-target','i686-w64-windows-gnu','-isystem',str(include),
+                    '-x','c','-','-Werror','-fsyntax-only'],text=True,input=source,check=True)
+    return {'kernel32.dll!'+name:rows[name] for name in sorted(rows)}
+
+
 def verify_ordinals(folder):
     import pefile
     for dll in ('oleaut32.dll','ws2_32.dll'):
@@ -236,14 +291,21 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('include',type=Path)
     parser.add_argument('--verify',action='store_true')
-    parser.add_argument('--openal',action='store_true',help='use the Emscripten system/include directory for OpenAL only')
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--interlocked',action='store_true',help='check XP export stacks against MinGW intrinsic types')
+    group.add_argument('--openal',action='store_true',help='use the Emscripten system/include directory for OpenAL only')
     parser.add_argument('--xp-exports',type=Path,help='verify OLE Automation and Winsock export ordinals in local XP fixtures')
     args=parser.parse_args()
     if args.xp_exports:
         verify_ordinals(args.xp_exports)
     with (ROOT/'docs/plan/api-ledger.csv').open() as stream:
         keys={(row['dll'],row['api']) for row in csv.DictReader(stream)}
-    if args.openal:
+    if args.interlocked:
+        if not args.xp_exports:
+            parser.error('--interlocked requires --xp-exports')
+        data=interlocked_signatures(args.include,args.xp_exports)
+        output=ROOT/'docs/baselines/interlocked-x86.json'
+    elif args.openal:
         data=openal_signatures(args.include,keys)
         output=ROOT/'docs/baselines/openal-x86.json'
     else:

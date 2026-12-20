@@ -872,3 +872,15 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   设备为模拟端点，回调由测试宿主代答。启动对照的两次调用单独保留。
 - 声明提取支持 noreturn 与 stdcall 并存，补入 ExitProcess 和 ExitThread。
   实调 774 条中声明空白由 41 降至 29，接口行为等级不变。
+
+### S11.2、S11.3 和 S11.6 原子操作
+
+- ReBF2 b37f220 将四个已导入的 Interlocked 接口接到 Core 的 Atomics 实现。
+  只接受客户内存范围内非零、按四字节对齐的地址，非法地址抛 RangeError，未模拟 Windows 异常分发。
+  五组边界值覆盖 25 次实际调度，检查返回、比较失败保留原值、回绕、相邻字、栈和 LastError。
+  启动对照通过。Core 在普通及共享数组另测 ExchangeAdd、子视图偏移和地址拒绝。
+  ReMaple hot 原生与 Wasm 夹具复跑通过。没有验证多线程竞争下的唤醒顺序。
+- 在 MinGW 复核命令后加 `--xp-exports ../MapleStory_v083_Recompile/tools/bin/s3/xp --interlocked`，
+  使用 ReBF2 tools/vendor 的 pefile 和 capstone。五个内置函数仅用于编译核对参数与返回类型。
+  栈参数读取位置和返回清理由本地 XP i386 导出函数独立核对，证据记录在 interlocked-x86.json。
+  774 条实调记录中声明空白从 29 降至 20。85 项单测、1,128 条 MinGW 和 25 条 OpenAL 声明复核通过。

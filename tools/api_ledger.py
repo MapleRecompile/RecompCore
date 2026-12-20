@@ -117,6 +117,10 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
+    'InterlockedIncrement':'New LONG, wraparound, adjacent words and LastError.',
+    'InterlockedDecrement':'New LONG, wraparound, adjacent words and LastError.',
+    'InterlockedExchange':'Old LONG, bitwise complement stored, adjacent words and LastError.',
+    'InterlockedCompareExchange':'Match and mismatch, prior LONG, adjacent words and LastError.',
     'MoveFileA':'Guest overlay rename, open handle denial and existing destination.',
     'MoveFileW':'Case insensitive source, Unicode rename, sharing, collision, missing source or parent, directory, wildcard and invalid pointers.',
     'CopyFileW':'Guest copy, collision, overwrite, self-copy, missing parent and invalid pointer.',
@@ -365,6 +369,8 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
+        elif suite=='kernel' and (dll,api) in audited and api.startswith('Interlocked'):
+            row.update(scope=f'kernel_dispatch.mjs ({n}) '+scopes[api])
         elif suite=='system' and (dll,api) in audited:
             row.update(scope=f'system_dispatch.mjs ({n}) '+scopes[key])
         elif (dll,api) not in audited:

@@ -512,3 +512,31 @@ import {coreMixerUnavailable} from '../web/win32.mjs'
     assert.equal(change('delete'),0)
     assert.deepEqual(commits,[['copy',a,c],['move',a,c],['delete',a,undefined]])
 }
+
+import {coreInterlocked} from '../web/win32.mjs'
+for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
+    const storage=new BufferType(32),guest=new Uint8Array(storage,8,12)
+    const view=new DataView(storage)
+    const op=(name,...args)=>coreInterlocked(guest,'Interlocked'+name,8,...args)
+    new Uint8Array(storage).fill(0xcc)
+    for(const x of [0,1,0x7fffffff,0x80000000,0xffffffff]){
+        view.setUint32(16,x,true)
+        const check=(result,expected,after)=>{
+            assert.equal(result,expected>>>0)
+            assert.equal(view.getUint32(16,true),after>>>0)
+            assert.equal(view.getUint32(12,true),0xcccccccc)
+            assert.equal(view.getUint32(20,true),0xcccccccc)
+        }
+        check(op('Increment'),x+1,x+1)
+        check(op('Decrement'),x,x)
+        check(op('Exchange',~x),x,~x)
+        check(op('CompareExchange',7,x),~x,~x)
+        check(op('CompareExchange',7,~x),~x,7)
+        check(op('ExchangeAdd',x),7,7+x)
+    }
+    const before=Array.from(new Uint8Array(storage))
+    for(const p of [-4,0,1,6,9,12,0xffffffff])
+        assert.throws(()=>coreInterlocked(guest,'InterlockedIncrement',p),RangeError)
+    assert.throws(()=>op('Unknown'),TypeError)
+    assert.deepEqual(Array.from(new Uint8Array(storage)),before)
+}

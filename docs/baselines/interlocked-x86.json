@@ -1,0 +1,7 @@
+{
+  "kernel32.dll!InterlockedCompareExchange": ["LONG", ["volatile LONG *", "LONG", "LONG"], [32, 32, 32]],
+  "kernel32.dll!InterlockedDecrement": ["LONG", ["volatile LONG *"], [32]],
+  "kernel32.dll!InterlockedExchange": ["LONG", ["volatile LONG *", "LONG"], [32, 32]],
+  "kernel32.dll!InterlockedExchangeAdd": ["LONG", ["volatile LONG *", "LONG"], [32, 32]],
+  "kernel32.dll!InterlockedIncrement": ["LONG", ["volatile LONG *"], [32]]
+}

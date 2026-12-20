@@ -170,12 +170,18 @@ ORDINAL_NAMES={
 }
 
 
+INTERLOCKED={'kernel32.dll!Interlocked'+op for op in
+             ('Increment','Decrement','Exchange','ExchangeAdd','CompareExchange')}
+
+
 def annotate_declaration(row, declarations):
     """Cross-check a candidate handler without overwriting conflicting evidence."""
     target=ORDINAL_NAMES.get((row['dll'],row['api']))
     identity=row['dll']+'!'+(target or row['api'])
     if target and identity not in declarations:
         raise ValueError('missing ordinal prototype '+identity)
+    if identity in INTERLOCKED and identity not in declarations:
+        raise ValueError('missing XP interlocked declaration '+identity)
     openal=row['dll']=='bf2openal.dll'
     if identity not in declarations:
         if openal:
@@ -205,6 +211,12 @@ def annotate_declaration(row, declarations):
         convention='cdecl'
         offset=[]
     source='Emscripten OpenAL' if openal else 'MinGW'
+    if identity in INTERLOCKED:
+        if (offset or result!='LONG' or params!=['volatile LONG *']+['LONG']*(len(params)-1)
+                or widths!=[32]*len(params) or row.get('returns','unknown') not in ('LONG','unknown')):
+            row['status']='conflict'
+            return
+        source='XP export + MinGW intrinsic'
     row['declaration']=f'{source} i686 {convention}/{words}'
     if target:
         row['declaration']+=' via '+target

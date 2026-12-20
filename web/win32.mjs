@@ -584,3 +584,18 @@ export function coreFileChange(op,source,target,exclusive,{stat,dir,locked,commi
     }
     return commit(op,source,target)
 }
+
+// One aligned little-endian x86 LONG within the guest's slice of Wasm memory.
+// The JS host uses native little-endian typed arrays for the guest registers too.
+export function coreInterlocked(guest,api,p,value,comparand){
+    if(!coreGuestRange(guest,p,4)||p%4)throw new RangeError(api+' invalid LONG')
+    const word=new Uint32Array(guest.buffer,guest.byteOffset+p,1)
+    switch(api){
+        case 'InterlockedIncrement':return (Atomics.add(word,0,1)+1)>>>0
+        case 'InterlockedDecrement':return (Atomics.sub(word,0,1)-1)>>>0
+        case 'InterlockedCompareExchange':return Atomics.compareExchange(word,0,comparand,value)
+        case 'InterlockedExchange':return Atomics.exchange(word,0,value)
+        case 'InterlockedExchangeAdd':return Atomics.add(word,0,value)
+        default:throw new TypeError('unknown interlocked operation '+api)
+    }
+}

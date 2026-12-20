@@ -197,6 +197,11 @@ def enrich(rows, bf, maple):
     if not audio or any(not key.startswith('bf2openal.dll!') or key in declarations for key in audio):
         raise ValueError('invalid OpenAL declaration inventory')
     declarations.update(audio)
+    from recompcore.registry import INTERLOCKED
+    interlocked=json.loads((root/'docs/baselines/interlocked-x86.json').read_text())
+    if interlocked.keys()!=INTERLOCKED or INTERLOCKED.intersection(declarations):
+        raise ValueError('invalid XP interlocked declaration inventory')
+    declarations.update(interlocked)
     socket_cases=set(re.findall(r"case '([^']+)'",(bf/'web/offline.mjs').read_text()))
     cases = set(re.findall(r"case '([^']+)'", (bf/'web/boot.mjs').read_text()))
     for row in rows:
