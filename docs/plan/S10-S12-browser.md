@@ -636,3 +636,20 @@ Core `39ad042`、`15b53a1`，ReBF2 `81c6fc8`，ReMaple 本地 `4163a83`。
   实调的 _snprintf、sprintf、sscanf、wsprintfA 属于此类。剩余 ___setlc_active_func、
   ___unguarded_readlc_active_add_func 和 __CxxFrameHandler3 仍不推定参数数目。
 - 回退时同步恢复线程实现、内嵌副本、测试和派发摘要。声明提取、注册表与清单需一同回退。
+
+### S11.2、S11.5–6 实调参数与返回类型
+
+Core `4af011f`、ReBF2 `2ceed70`、ReMaple 本地 `3f0bb5a`。
+
+- ReBF2 tests/locale_abi.py 读取本地锁定的 msvcr71.dll，验证两个区域设置访问器均不读栈参数。
+  一个返回标志值，另一个返回读者计数地址。结论仅对应该映像的实际输入，不推断其他 CRT 版本。
+  tests/crt_dispatch.mjs 验证地址稳定且修改计数不影响标志。CRT 组 59 项 148 次。
+- ReMaple Native 和 Wasm 的 ui 夹具直接使用套件 seh.cpp 的 call_handler，经过模拟 guest_call
+  传递异常记录、注册帧、上下文及零值，检查普通异常与展开分支、EAX 中的 FuncInfo。
+  未验证完整异常展开。另修正 raw_name 的 ECX 接收者，补录退出函数、原子加法、两个内部
+  线程入口及 Winsock 序号 115 的参数宽度。
+- tools/api_ledger.py 对实调项检查调用约定、栈参数位宽和返回类型，拒绝未知或冲突记录。
+  774 项中固定输入 770 项，另 4 项按 MinGW 声明核对可变参数前缀。仍有 224 项错误语义、
+  294 项阻塞属性、124 项线程上下文和 221 项浏览器依赖未明确，缺项有重叠。
+  64 项单测、1,072 项声明复核及固定启动对照通过。本轮未修改游戏运行时代码。
+- 回退时一起恢复两端夹具、Core 提取与验收逻辑、两份基线和清单。
