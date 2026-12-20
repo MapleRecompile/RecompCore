@@ -317,4 +317,109 @@ if(canvas.width!==64)throw Error('retired presenter resized canvas')
 const replacement=reopened.executor.device
 reopened.close()
 await replacement.lost
-return {generations,rebuilt:ex.stats.deviceRecoveries,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}
+// Use the actual BF2 stdcall device shim, keeping the same managed guest
+// texture alive over two device replacements. Only the guest issues Reset.
+const {graphics}=await import('./bf/d3d9.mjs')
+const notices=[]
+const resumed=await initialize(canvas,null,status=>notices.push([status.generation,status.lost]))
+try{
+    const guest=new Uint8Array(128*1024)
+    const view=new DataView(guest.buffer),get=a=>view.getUint32(a,true),put=(a,n)=>view.setUint32(a,n,true)
+    let heap=4096
+    const video=graphics({imports:new Map(),alloc:size=>{heap+=size;return heap-size},
+        release:()=>{},guest,view,get,put,gpu:resumed,handles:new Map([[1,{width:64,height:32}]])})
+    const call=(ptr,index,...args)=>video.invoke(get(get(ptr)+4*index),i=>i?args[i-1]:ptr).value
+    const ok=(...args)=>{const hr=call(...args);if(hr!==0)throw Error('D3D9 method '+args[1]+' hr '+hr)}
+    const pp=256
+    ;[64,32,22,1,0,0,1,1,1,1,75,2,0,0].forEach((v,i)=>put(pp+4*i,v))
+    ok(video.create(32),16,0,1,1,80,pp,32)
+    const device=get(32)
+    ok(device,23,64,64,1,0,21,1,36,0)
+    const texture=get(36)
+    ok(texture,19,0,40,0,0)
+    const addr=get(44)
+    for(let j=0;j<4096;j++)put(addr+4*j,0xff123456)
+    ok(texture,20,0)
+    guest.fill(0,addr,addr+16384)
+    let prior
+    for(let i=0;i<3;i++){
+        const executor=resumed.executor
+        if(i){
+            const old=executor.device
+            old.destroy()
+            await old.lost
+            if(call(device,3)!==0x88760868||call(device,16,pp)!==0x88760868)
+                throw Error('lost device was usable')
+            await executor.host.recover()
+            if(call(device,3)!==0x88760869||call(device,17,0,0,0,0)!==0x88760868)
+                throw Error('missing D3D9 reset notification')
+            ok(device,16,pp)
+        }
+        ok(device,3)
+        ok(device,41)
+        ok(device,43,0,0,3,0xff123456,0x3f800000,0)
+        ok(device,42)
+        ok(device,17,0,0,0,0)
+        await resumed.takePending()
+        const live=executor.resources.get(texture)?.gpuTexture
+        if(!live||live===prior)throw Error('missing fresh managed texture')
+        prior=live
+        const bytes=await pixels(executor.device,live)
+        if(bytes.length!==16384||bytes.some((v,j)=>v!==[18,52,86,255][j%4]))
+            throw Error('managed texture contents changed '+bytes.slice(0,4))
+        const report=await resumed.verify()
+        if(report.errors.length)throw Error(report.errors.join(','))
+    }
+    if(JSON.stringify(notices)!=='[[0,true],[1,false],[1,true],[2,false]]')throw Error('unexpected device notifications')
+}finally{resumed.close()}
+if(errors.length)throw Error(errors.join(','))
+const {threaded}=await import('./bf/render_queue.mjs')
+const WorkerImpl=globalThis.Worker
+let renderer,thread
+try{
+    globalThis.Worker=class extends WorkerImpl{
+        constructor(...args){super(...args);renderer=this}
+    }
+    thread=await threaded(new OffscreenCanvas(64,32),null,'data:application/wasm;base64,AGFzbQEAAAA=')
+    for(let i=0;i<3;i++){
+        if(i){
+            const states=[]
+            await new Promise((resolve,reject)=>{
+                function notify({data}){
+                    if(data.error)reject(Error(data.error))
+                    if(!data.deviceState)return
+                    states.push([thread.generation,thread.lost])
+                    if(!thread.lost){
+                        renderer.removeEventListener('message',notify)
+                        resolve()
+                    }
+                }
+                renderer.addEventListener('message',notify)
+                renderer.postMessage({op:'test-loss'})
+            })
+            if(JSON.stringify(states)!==JSON.stringify([[i-1,true],[i,false]]))
+                throw Error('render worker lost notification '+JSON.stringify(states))
+        }
+        const id={device_handle:1},size={width:64,height:32}
+        thread.create({...id,...size,hwnd:1,backbuffer_format:22,windowed:1,behavior_flags:80})
+        thread.command('BeginScene',id)
+        thread.command('Clear',{...id,clear_flags:1,color:0xff123456+i,rect_count:0})
+        thread.command('EndScene',id)
+        thread.command('Present',{...id,...size,hwnd:1,x:0,y:0})
+        await thread.takePending()
+        await thread.drain()
+        const data=await thread.pixels()
+        if(data.length!==8192||data.some((v,j)=>v!==[18,52,86+i,255][j%4]))throw Error('worker pixel mismatch')
+        const result=await thread.verify()
+        if(result.errors.length)throw Error(result.errors.join(','))
+    }
+}finally{
+    globalThis.Worker=WorkerImpl
+    if(thread){thread.close();thread.close()}
+    else renderer?.terminate()
+}
+try{
+    thread.create({})
+    throw Error('closed render worker accepted device')
+}catch(e){if(e.message!=='D9WG executor closed')throw e}
+return {generations,workerRecoveries:2,guestResets:2,rebuilt:ex.stats.deviceRecoveries,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}
