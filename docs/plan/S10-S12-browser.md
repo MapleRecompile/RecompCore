@@ -1406,3 +1406,33 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   热启动 434 项齐全。共同接口频次变化 113、120 项。选图和加载两处画面摘要均与原基线一致。
   保留原验收基线，双轮集合尚未稳定。回退可恢复 ReBF2 `ade316f` 对应文件并重装固定版本，
   Core 对应文件回到 `28f06a4`，ReMaple 测试回到 `0ec101c`。
+
+### S11.2–6 逐页提交、环境快照、回调和异常展开
+
+- Core `32dedb5`、ReBF2 `91fee1d`、本地 ReMaple `fc6f9ef`。
+  ReMaple 的 `-DV083_CORE_VM=ON` 在 Wasm 配置中替换 VirtualAlloc 和 VirtualFree，
+  使用 64 KiB 对齐的保留区域和 4 KiB 页。支持 PAGE_READWRITE，首次提交清零、重复提交保留、
+  部分撤销、整块释放。不能模拟页访问异常。VirtualQuery 仍按映像和内存区间回答，
+  VirtualProtect 只返回固定旧保护值，所以 VM 保持默认关闭。缓存、单独启用和关闭回退均已测试。
+- 运行 `python3 -B tools/maple_contracts.py ../MapleStory_v083_Recompile --suite vm`
+  和 `node tests/vm_parity.mjs | node ../Battlefield2_Recompile/tests/vm_dispatch.mjs`。
+  共用 130 次分配或提交和 126 次释放或撤销，包含跨页、越界、整数溢出和重复释放。
+  核对相对地址、返回值、LastError、页位图及逐字节内容。ReBF2 另核对栈、寄存器和线程。
+  ReMaple 原生和 Wasm 夹具均从配置生成的处理器及私有堆提取，清单要求两端输入摘要相同。
+- 更正上一轮环境证据。旧 kit 夹具验证缓存地址，实际构建的公开入口按次分配独立快照。
+  environment 组从新建配置核对注册及实现，验证 A/W 生命周期、错误宽度、内部地址、重复释放、
+  耗尽和恢复。io 组增加宽字符查找、文件尾短读、私有副本截断、嵌套挂起、自挂起和退出。
+  模拟让出执行权时关闭线程句柄后，GetExitCodeThread 拒绝继续写入。未放开启动限制。
+- i686 头文件核对 1,150 项声明，补齐两个 qsort 原型。registration 组经 VC71 别名调用
+  实际 qsort，比较器在排序过程中再次排序独立数组。seh 组从嵌套异常进入 RtlUnwind，
+  验证调用方记录和新建记录、目标检查点、longjmp 及记录释放。unwind 组在两个 VC8 帧间插入
+  两个普通 SEH 清理帧，检查上下文、析构和落点。回调和调度使用测试替身，未证明跨线程展开。
+- 默认配置重跑 `tests/maple_stack.py`，两份 Wasm 哈希及 136 个槽位、36,308 次正常返回不变。
+  离线新旧 VM 配置都先保留 1 MiB，再提交 32 KiB。实测两次返回均为 0x01020000。
+  回退可关闭 VM，或恢复 ReMaple `84bed5a` 对应文件并重装固定版本，ReBF2 测试恢复到
+  `cbb2811`，Core 相关文件恢复到 `39b3f14`。
+- `python3 -B tests/maple_vm_browser.py ../MapleStory_v083_Recompile <新报告路径>`
+  生成[双版本回放记录](../baselines/maple-vm.json)。音频和四转各跑默认、候选的冷暖场景，
+  每个版本通过 22 个检查点。各组 VirtualAlloc 记录及调用、解析和缺失接口集合一致。
+  音频冷暖分别有 82、78 项调用次数不同，四转为 94、94 项。22 对画面哈希均不同，
+  暂不能确认画面等价。场景中未观察到 VirtualFree。保留默认路径与原验收基线。

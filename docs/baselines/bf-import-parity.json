@@ -1064,6 +1064,12 @@
       "user32.dll!UpdateWindow": 1
     }
   },
+  "vm": {
+    "allocs": 130,
+    "frees": 126,
+    "vectors": "cc164933c685f19624d5f869211eb6e3f5cdb618688def408b4e33c99d5f610b",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
   "winsock": {
     "counts": {

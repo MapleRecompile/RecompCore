@@ -1,0 +1,99 @@
+// Actual i386 SEH dispatcher and kernel entry, with simulated guest callbacks.
+#define GUEST_SIZE 65536u
+#include "guest.h"
+#include "imports.h"
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <setjmp.h>
+#include <vector>
+
+alignas(16) static uint8_t arena[GUEST_SIZE];
+uint8_t *g_mem=arena;
+uint32_t g_watch_len,g_watch_base,g_dirty_count;
+RecompDirty g_dirty[RECOMP_DIRTY_SLOTS];
+void recomp_watch_hit(uint32_t,uint32_t,uint64_t){assert(false);}
+static X86 cpu{};
+constexpr unsigned inner=6144,outer=8192,teb=128,sp=5500,storage=16000;
+static unsigned live,depth,hooks,passes;
+static bool supplied;
+static unsigned heap_alloc(unsigned n,bool clear){
+    assert(clear && n==80+0x2cc && live<2);
+    const auto p=storage+1024*live++;
+    std::memset(g_mem+p,0,n);
+    return p;
+}
+static void heap_free(unsigned p){assert(live && p==storage+1024*(live-1));--live;}
+static unsigned recomp_profile_depth(){return 4;}
+unsigned recomp_callback_depth(){return depth;}
+void recomp_callback_truncate(unsigned n){assert(n==0);depth=n;hooks|=1;}
+static void recomp_profile_truncate(unsigned n){assert(n==4);hooks|=2;}
+static void mods_hooks_unwind_to_esp(unsigned p){assert(p==outer);hooks|=4;}
+static void sched_atomic_unwind_to_esp(unsigned p){assert(p==outer);hooks|=8;}
+static void recomp_msvc_unwind_to_esp(X86 *c,unsigned p){assert(c==&cpu && p==outer);hooks|=16;}
+static void recomp_msvc_seh_enter(X86*){++depth;}
+static void recomp_msvc_seh_leave(X86*){assert(depth);--depth;}
+static unsigned sched_free_run_leave(){return 0;}
+void recomp_call(X86*,unsigned);
+#undef LOGV
+#undef LOGW
+#define LOGV(...) ((void)0)
+#define LOGW(...) ((void)0)
+#define log_level() 2
+#include "seh.inc"
+
+void recomp_call(X86 *c,unsigned target){
+    assert(c==&cpu && target==3400 && c->eip==target && !recomp_seh_pending_target());
+    assert(c->r[R_EAX]==42 && rd32(teb)==outer && live==1 && depth==1);
+    assert(rd32(storage+16)==15 && rd32(storage+76)==114);
+    wr32(teb,END_CHAIN);
+    recomp_seh_frame_leave(c);
+    ++passes;
+}
+
+uint32_t guest_call(X86 *c,uint32_t fn,const uint32_t *args,int n){
+    assert(c==&cpu && n==4 && !args[3] && rd32(teb)==inner);
+    const auto record=args[0],reg=args[1],context=args[2];
+    assert(rd32(context)==0x10003 && rd32(context+0xc4)==sp);
+    if(rd32(record+4)&2){
+        assert(live==2 && depth==2 && reg==inner && fn==3100);
+        assert(record==(supplied?storage:storage+1024) && context==storage+1024+80);
+        assert(rd32(record)==(supplied?0xe0000011u:0xc0000027u));
+        assert(rd32(record+4)==(supplied?3u:2u) && rd32(record+12)==3200);
+        ++passes;
+        return 1;
+    }
+    assert(depth==1 && live==1 && record==storage && context==storage+80);
+    assert(rd32(record)==0xe0000011u && rd32(record+4)==1 && rd32(record+16)==15);
+    if(reg==inner){assert(fn==3100 && !passes);++passes;return 1;}
+    assert(reg==outer && fn==3104 && passes==1);
+    wr32(sp+4,outer);wr32(sp+8,3300);wr32(sp+12,supplied?record:0);wr32(sp+16,42);
+    k_RtlUnwind(c);
+    assert(recomp_seh_pending_target()==outer && rd32(teb)==outer && live==1);
+    recomp_seh_intercept(c,3400);
+    std::abort();
+}
+
+static void exercise(){
+    hooks=passes=0;
+    cpu.fs_base=teb;cpu.r[R_ESP]=sp;cpu.r[R_EBX]=123;
+    wr32(teb,outer);wr32(teb+4,12000);wr32(teb+8,4096);
+    wr32(outer,END_CHAIN);wr32(outer+4,3104);
+    wr32(inner,outer);wr32(inner+4,3100);
+    wr32(sp,3200);
+    for(unsigned i=0;i<16;i++)wr32(2048+i*4,100+i);
+    if(!setjmp(*recomp_seh_frame_enter(&cpu))){
+        wr32(teb,inner);
+        recomp_seh_raise(&cpu,0xe0000011,1,16,2048);
+        std::abort();
+    }
+    recomp_seh_land(&cpu);
+    assert(hooks==31 && passes==3 && !depth && !live && rd32(teb)==END_CHAIN);
+    assert(cpu.r[R_ESP]==sp && cpu.r[R_EBX]==123 && cpu.r[R_EAX]==42);
+    assert(state.dispatches.empty() && state.frames.empty() && !state.landing);
+}
+int main(){
+    exercise();supplied=true;exercise();
+}

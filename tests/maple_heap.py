@@ -147,7 +147,7 @@ def compare_heap(old,new):
     print(len(a),'heap calls matched, HeapCreate initial/maximum',sizes,flush=True)
 
 
-def contract(project,verify=False):
+def contract(project,verify=False,virtual=False):
     """Recreate both heap variants without reading the consumer build cache."""
     import hashlib
     import os
@@ -155,7 +155,9 @@ def contract(project,verify=False):
     import tempfile
     root=Path(__file__).resolve().parents[1]
     pin=(project/'tools/recompcore.rev').read_text().strip()
-    for name in ('heap-region.inc','heap-kernel.cmake','heap-owner.cmake','wait.cmake'):
+    sources=['heap-region.inc','heap-kernel.cmake','heap-owner.cmake','wait.cmake']
+    if virtual: sources.extend(['virtual-memory.inc','virtual-memory.cmake'])
+    for name in sources:
         if not re.fullmatch('[0-9a-f]{40}',pin) or subprocess.check_output(
                 ['git','show',pin+':runtime/'+name],cwd=root)!=(root/'runtime'/name).read_bytes():
             raise ValueError('heap source differs from ReMaple pin: '+name)
@@ -174,14 +176,18 @@ add_custom_target(recomp_runtime_testing SOURCES kernel32.cpp memory.cpp)
 include("${PROJECT_RUNTIME}/heap-index.cmake")
 include("${PROJECT_RUNTIME}/scheduler.cmake")
 ''')
-        for owned in (True,False):
+        for owned in ((True,) if virtual else (True,False)):
             build=folder/('default' if owned else 'rollback')
             subprocess.run(['cmake','-S',folder,'-B',build,
                 '-DPROJECT_RUNTIME='+str(project/'runtime'),
                 '-DPOP_ROOT='+str(project/'tools/vendor/recomp-kit'),
                 '-DPython3_EXECUTABLE='+sys.executable,
+                *(['-DV083_CORE_VM=ON'] if virtual else []),
                 *([] if owned else ['-DV083_CORE_HEAP=OFF'])],env=env,check=True,stdout=subprocess.DEVNULL)
-            if not verify:
+            if virtual:
+                extract(build,owned)
+                hashes.update(virtual_contract(build,env,verify))
+            elif not verify:
                 result=exercise(build,env,owned)
                 if owned:
                     reference=result
@@ -192,6 +198,37 @@ include("${PROJECT_RUNTIME}/scheduler.cmake")
             hashes[build.name]=hashlib.sha256((build/'arena.inc').read_bytes()).hexdigest()
     for path in (Path(__file__),Path(__file__).with_suffix('.cpp')):
         hashes[path.name]=hashlib.sha256(path.read_bytes()).hexdigest()
-    if not verify and hashes!=contract(project,True):
+    if not verify and hashes!=contract(project,True,virtual):
         raise ValueError('heap fixture changed during test')
+    return hashes
+
+def virtual_contract(build,env,verify):
+    import hashlib
+    driver=Path(__file__).with_name('maple_vm.cpp')
+    root=driver.parents[1]
+    kernel=(build/'generated/s4_kernel32.cpp').read_text()
+    definition=kernel[kernel.index('struct VmRegion {'):kernel.index('// Pseudo module handles.')]
+    handlers=kernel[kernel.index('std::map<uint32_t, VmRegion>::iterator vm_find('):]
+    handlers=handlers[:handlers.index('// ---------------------------------')]
+    if (root/'runtime/virtual-memory.inc').read_text() not in handlers:
+        raise ValueError('unexpected virtual memory selection')
+    for op,n in [('VirtualAlloc',4),('VirtualFree',3)]:
+        if kernel.count(f'"{op}", {n}, k_{op}}}')!=1:
+            raise ValueError('unexpected binding '+op)
+    (build/'vm.inc').write_text(definition+handlers)
+    steps=subprocess.check_output(['node',root/'tests/vm_parity.mjs'],env=env,cwd=build)
+    import json
+    vectors=json.loads(steps)
+    if len(vectors)!=256:
+        raise ValueError('missing VM cases')
+    (build/'vm-steps.inc').write_text(''.join('{'+','.join(str(n)+'u' for n in row)+'},\n' for row in vectors))
+    if not verify:
+        for compiler,options,cmd in [('c++',[],[build/'vm']),
+                  ('em++',['-sENVIRONMENT=node'],['node',build/'vm.js'])]:
+            subprocess.run([compiler,'-std=c++20','-UNDEBUG','-DOWNED','-I',build,driver,
+                            *options,'-o',cmd[-1]],env=env,cwd=build,check=True)
+            subprocess.run(cmd,cwd=build,env=env,check=True,timeout=30)
+    hashes={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in
+            (driver,build/'vm.inc',root/'tests/vm_parity.mjs')}
+    hashes['vectors']=hashlib.sha256(steps).hexdigest()
     return hashes

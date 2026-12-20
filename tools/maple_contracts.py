@@ -10,7 +10,28 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout nls intro wait heap'.split()
+SUITES='contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout nls intro wait heap environment vm unwind seh'.split()
+
+
+def environment_bodies(project,env):
+    """Extract the current public snapshot registrations, never a cached kit shim."""
+    with TemporaryDirectory(prefix='core-env-') as tmp:
+        folder=Path(tmp).resolve()
+        env=dict(env,TMPDIR=str(folder),RECOMP_CORE_ROOT=str(Path(__file__).resolve().parents[1]))
+        (folder/'kernel32.cpp').touch()
+        (folder/'CMakeLists.txt').write_text("""cmake_minimum_required(VERSION 3.24)
+project(EnvironmentContract NONE)
+set(EMSCRIPTEN ON)
+add_custom_target(recomp_runtime SOURCES kernel32.cpp)
+add_custom_target(recomp_runtime_testing SOURCES kernel32.cpp)
+include("${PROJECT_RUNTIME}/scheduler.cmake")
+""")
+        build=folder/'build'
+        subprocess.run(['cmake','-S',folder,'-B',build,
+            '-DPROJECT_RUNTIME='+str(project/'runtime'),'-DPOP_ROOT='+str(project/'tools/vendor/recomp-kit'),
+            '-DPython3_EXECUTABLE='+sys.executable],env=env,check=True,stdout=subprocess.DEVNULL)
+        return subprocess.check_output([sys.executable,'-B',project/'tools/s8/environment_sources.py',build],
+                                       env=env,cwd=project)
 
 
 def winmm_registration(project,kit):
@@ -48,10 +69,10 @@ def winmm_registration(project,kit):
 
 
 def run(project,suite,verify=False):
-    if suite=='heap':
+    if suite in ('heap','vm'):
         import runpy
         driver=Path(__file__).resolve().parents[1]/'tests/maple_heap.py'
-        return runpy.run_path(str(driver))['contract'](project,verify)
+        return runpy.run_path(str(driver))['contract'](project,verify,suite=='vm')
     if suite=='wait':
         if __package__:
             from .maple_wait import run as wait_contract
@@ -71,6 +92,29 @@ def run(project,suite,verify=False):
         kit=project/'tools/vendor/recomp-kit'
         files={Path(name).name:(kit/name).read_bytes() for name in (
             'dx/waveout.cpp','runtime/imports.h','runtime/guest.h','runtime/x86.h','dx/host_api.h')}
+    elif suite in ('unwind','seh'):
+        import runpy
+        core=Path(__file__).resolve().parents[1]
+        kit=project/'tools/vendor/recomp-kit/runtime'
+        src=core/'tests'/(suite+'.cpp')
+        if suite=='unwind':
+            extract=runpy.run_path(str(core/'tests/unwind.py'))['bodies']
+            code=extract(kit)
+            if code!=extract(core/'vendor/recomp-kit/runtime'):
+                raise ValueError('different VC8 unwind implementations')
+        else:
+            source=(kit/'seh.cpp').read_text()
+            kernel=(kit/'kernel32.cpp').read_text()
+            if kernel.count('"RtlUnwind", 4, k_RtlUnwind}')!=1:
+                raise ValueError('unexpected RtlUnwind registration')
+            code=source[source.index('constexpr uint32_t END_CHAIN'):source.index('} // namespace')]
+            code+=source[source.index('void recomp_seh_validate_chain('):source.index('void recomp_seh_callback_leave(')]
+            code+=source[source.index('int recomp_seh_raise('):source.index('#ifdef POPM_TESTING',source.index('void recomp_seh_unwind('))]
+            start=kernel.index('void k_RtlUnwind(')
+            code+=kernel[start:kernel.index('\n}',start)+2]
+        files={suite+'.inc':code.encode()}
+    elif suite=='environment':
+        files={'environment-bodies.inc':environment_bodies(project,env)}
     elif suite=='nls':
         core=Path(__file__).resolve().parents[1]
         src=core/'tests/nls_guest.cpp'
@@ -127,6 +171,8 @@ def run(project,suite,verify=False):
         dependencies={}
         core=Path(__file__).resolve().parents[1]
         wasm=['-fwasm-exceptions','-sALLOW_MEMORY_GROWTH','-sENVIRONMENT=node','-sNODERAWFS']
+        if suite in ('unwind','seh'):
+            wasm+=['-sSUPPORT_LONGJMP=wasm','-sSTACK_SIZE=1048576']
         if suite=='io':
             # copy_file_named has a 64 KiB local buffer. Use the consumer stack.
             stack='-sSTACK_SIZE=16777216'

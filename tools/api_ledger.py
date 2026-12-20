@@ -111,7 +111,63 @@ def attach_heap_contracts(rows):
         raise ValueError(('missing heap registrations',sorted(HEAP_SCOPE.keys()-seen)))
 
 
-def attach_contracts(rows,project,baseline):
+def attach_environment_contracts(rows):
+    expected={'GetEnvironmentStrings':0,'GetEnvironmentStringsW':0,
+              'FreeEnvironmentStringsA':1,'FreeEnvironmentStringsW':1,
+              'GetEnvironmentVariableA':3,'SetEnvironmentVariableA':2}
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or api not in expected:
+            continue
+        release=api.startswith('Free')
+        kit='k_FreeEnvironmentStrings' if release else 'k_'+api
+        if (row.get('implementation')!='kernel32.cpp::'+kit or row.get('project_bindings')
+                or row.get('duplicate') or row.get('status') in ('stub','conflict')
+                or row.get('convention')!='stdcall' or row.get('words')!=expected[api]):
+            raise ValueError('unexpected environment registration '+api)
+        expected.pop(api)
+        if api.endswith('VariableA'):
+            row.update(abi_only='environment::'+kit,blocking=False,thread='guest',browser='none',
+                       error='FALSE' if api.startswith('Set') else 'zero or required length',
+                       scope='Generated handler only. Case-insensitive lookup, short buffer, invalid key and deletion. Startup gate unchanged.')
+            continue
+        wide=api.endswith('W')
+        handler=('release_' if release else '')+'environment_snapshot<'+str(wide).lower()+'>'
+        row.update(isolated='environment::'+handler,blocking=False,thread='guest',browser='none',
+                   environment_location='generated/s4_kernel32.cpp::'+handler+' via runtime/environment-snapshots.inc',
+                   error='FALSE' if release else 'NULL',
+                   scope=('Independent snapshot release, width mismatch, interior pointer and double free.'
+                          if release else 'Independent guest blocks, double terminator, mutation isolation and allocation failure.'))
+    if expected:
+        raise ValueError(('missing environment registrations',sorted(expected)))
+
+
+def attach_vm_contracts(rows,vm,fixture):
+    if (not re.fullmatch('[0-9a-f]{64}',vm.get('vectors','')) or
+            vm['vectors']!=fixture.get('vectors') or (fixture.get('allocs'),fixture.get('frees'))!=(130,126)):
+        raise ValueError('VM traces differ')
+    expected={(project,api) for project in ('ReBF2','ReMaple') for api in ('VirtualAlloc','VirtualFree')}
+    for row in rows:
+        key=row['project'],row['api']
+        if row['dll']!='kernel32.dll' or key not in expected:
+            continue
+        alloc=row['api']=='VirtualAlloc'
+        if (row.get('convention')!='stdcall' or row.get('words')!=(4 if alloc else 3)
+                or not row.get('isolated') or row.get('duplicate') or row.get('status')=='conflict'):
+            raise ValueError('VM handler drift '+row['api'])
+        expected.remove(key)
+        if row['project']=='ReMaple':
+            row['vm_location']='opt-in generated/s4_kernel32.cpp via runtime/virtual-memory.cmake'
+            if alloc:
+                row['scope']+=' Paired VM option replays match reserve and commit records in audio and fourth-job scenes.'
+            row['scope']+=' V083_CORE_VM=ON only for the following comparison.'
+        row['scope']+=' PAGE_READWRITE trace against JS, linked ReBF2 and ReMaple native/Wasm, including page bytes and LastError.'
+        row['isolated']+=' + vm parity ('+str(fixture['allocs' if alloc else 'frees'])+')'
+    if expected:
+        raise ValueError('missing VM handlers '+str(sorted(expected)))
+
+
+def attach_contracts(rows,project,baseline,fixture):
     import subprocess
     from tools.maple_contracts import run,SUITES
     exercised=json.loads((baseline/'maple-contracts.json').read_text())
@@ -126,7 +182,8 @@ def attach_contracts(rows,project,baseline):
     mapping['load_intro']=['intro','Guest loader order, teardown cancellation, no self-join, poll and close once with simulated waits, registers and LastError.']
     mapping['date_format_ansi']=['nls','English Gregorian dates, leap day, weekday, local defaults, ANSI picture, length and guest error paths.']
     mapping['time_format_ansi']=['nls','English time, clock failure, field suppression, AM/PM, ANSI picture, length and guest error paths.']
-    mapping['throw_exception']=['throw','Entry checks and dispatch choice only. No guest unwinding.']
+    mapping['throw_exception']=['throw','Entry checks, throw and rethrow dispatch selection.']
+    mapping['k_RtlUnwind']=['seh','Nested raise, synthetic and caller records, unwind callback, pending target, intercept and checkpoint landing. Simulated guest handlers and scheduler.']
     for row in rows:
         if row['project']!='ReMaple' or row['status']=='conflict':
             continue
@@ -148,6 +205,15 @@ def attach_contracts(rows,project,baseline):
                 handlers.add(target.partition('::')[2])
             else:
                 handlers.add(binding['handler'])
+        if (row['dll'],row['api'])==('msvcr71.dll','qsort'):
+            if ('registration' not in exercised or len(bindings)!=1
+                    or bindings[0].get('alias_of')!='msvcr80.dll!qsort'
+                    or handlers!={'qsort_'} or row.get('words')!=4 or row.get('returns')!='void'
+                    or row.get('convention')!='cdecl' or row.get('argument_bits')!=[32]*4):
+                raise ValueError('unexpected comparator alias')
+            row.update(isolated='registration::crt::qsort_',error='none',thread='guest',browser='none',
+                       blocking=None,scope='VC71 alias, integer duplicates, nested sorts and invalid range rejection with simulated comparator.')
+            continue
         if row.get('checked_handler'):
             handlers.discard('')
             handlers.add(row['checked_handler'])
@@ -182,6 +248,20 @@ def attach_contracts(rows,project,baseline):
                             # The generated implementation can invoke guest IUnknown even
                             # when the underlying kit declaration is synchronous.
                             row.update(blocking=None,automation_callback='IUnknown reference counting')
+                    if suite=='seh':
+                        if (row['dll']!='kernel32.dll' or row['api']!='RtlUnwind' or row.get('words')!=4
+                                or row.get('convention')!='stdcall' or row.get('returns')!='void'):
+                            raise ValueError('unexpected RtlUnwind binding')
+                        row.update(error='invalid chain aborts',blocking=None,thread='guest',browser='none')
+                    if suite=='throw' and 'unwind' in exercised:
+                        if (row['dll']!='msvcrt.dll' or row['api']!='_CxxThrowException' or len(bindings)!=1
+                                or bindings[0].get('alias_of')!='msvcr80.dll!_CxxThrowException'
+                                or row.get('words')!=2 or row.get('convention')!='stdcall'):
+                            raise ValueError('unexpected C++ exception alias')
+                        scope+=' VC8 value and reference catches across C++ and two SEH cleanup frames, context, destructor and landing. Simulated callbacks.'
+                        row.update(returns='void',argument_bits=[32,32],error='unhandled throw aborts',
+                                   blocking=None,thread='guest',browser='none',
+                                   declaration='ReMaple VC8 throw_exception alias stdcall/2')
                     kit_only=False
                     if suite=='compat' and row['dll']=='kernel32.dll':
                         failure={'k_IsBadWritePtr':'none','k_LocalAlloc':'NULL','k_LocalFree':'input handle',
@@ -191,12 +271,36 @@ def attach_contracts(rows,project,baseline):
                         if handler in failure:
                             row.update(error=failure[handler],blocking=False,thread='guest',browser='none')
                         kit_only=handler in ('k_lstrlenW','k_GetTempPathW')
+                    if suite=='io' and row['dll']=='kernel32.dll':
+                        file_errors={'k_GetFileAttributesW':'INVALID_FILE_ATTRIBUTES','k_CreateFileW':'INVALID_HANDLE_VALUE',
+                                     'k_FindFirstFileW':'INVALID_HANDLE_VALUE','k_FindNextFileW':'FALSE',
+                                     'k_GetVolumeInformationW':'none (always TRUE)','k_ReadFile':'FALSE',
+                                     'k_WriteFile':'FALSE','k_SetEndOfFile':'FALSE','k_FlushFileBuffers':'none (always TRUE)'}
+                        if handler in file_errors:
+                            row.update(error=file_errors[handler],thread='guest',browser='filesystem',
+                                       blocking=True if handler=='k_ReadFile' else None)
+                        if handler in ('k_VirtualQuery','k_VirtualProtect'):
+                            row.update(error='zero' if handler=='k_VirtualQuery' else 'none (always TRUE)',
+                                       thread='guest',browser='none',blocking=False)
+                        if handler in ('k_SuspendThread','k_GetExitCodeThread'):
+                            row.update(error='DWORD(-1)' if handler=='k_SuspendThread' else 'FALSE',
+                                       thread='guest',browser='none',blocking=True)
+                        kit_only=handler in ('k_GetExitCodeThread','k_WriteFile','k_FlushFileBuffers','k_SetEndOfFile',
+                                             'k_GetVolumeInformationW','k_VirtualProtect')
                     if kit_only or 'replaced_words' in row:
                         row['abi_only']=suite+'::'+handler
                     else:
                         row['isolated']=suite+'::'+handler
+                        if suite=='throw' and 'unwind' in exercised:
+                            row['isolated']+=' + unwind::throw_exception'
                     row['scope']=scope
 
+    from tools.vm_evidence import validate as validate_vm
+    validate_vm(json.loads((baseline/'maple-vm.json').read_text()))
+    attach_vm_contracts(rows,exercised['vm'],fixture['vm'])
+    if 'environment' not in exercised:
+        raise ValueError('missing generated environment evidence')
+    attach_environment_contracts(rows)
     if 'wait' in exercised:
         attach_wait_contracts(rows)
     if 'heap' in exercised:
@@ -826,9 +930,10 @@ _CALLBACKS={
     },
     'ReMaple':{
         'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
-                        'RaiseException':'SEH handler'},
+                        'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
+        'msvcr71.dll':{'qsort':'comparator'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
-        'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode'},
+        'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler'},
         'user32.dll':{'CallNextHookEx':'keyboard hook','PeekMessageA':'timer or input pump',
                       **dict.fromkeys(('CreateWindowExA','DefWindowProcA','DestroyWindow',
                                        'DispatchMessageA','SetWindowPos','UpdateWindow'),'window procedure')},
@@ -843,6 +948,9 @@ def checked_blocking(row):
                        or not row.get('automation_location') or wait is not None):
         raise ValueError('invalid generated automation callback')
     if not row.get('calls'):
+        if row.get('isolated') in ('registration::crt::qsort_','seh::k_RtlUnwind',
+                                   'throw::throw_exception + unwind::throw_exception'):
+            return 'callback: '+_CALLBACKS[row['project']][row['dll']][row['api']]
         return 'callback: '+automation if automation else wait
     key=row['dll']+'!'+row['api']
     for field in ('error','thread','browser'):
@@ -895,7 +1003,7 @@ def generate(rows, audited, out):
         check_called_shape(row)
         status,evidence=classify(row,audited)
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('heap_location','wait_location','automation_location') if k in row]
+        locations=[row[k] for k in ('heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])
@@ -970,7 +1078,7 @@ if __name__=='__main__':
     check_optional_exports(rows,fixture['optional_exports'])
     check_crt_exports(rows,fixture['crt_exports']['words'])
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
-    attach_contracts(rows,args.maple.resolve(),baseline)
+    attach_contracts(rows,args.maple.resolve(),baseline,fixture)
     from recompcore.registry import annotate_maple_isolated
     for row in rows:
         annotate_maple_isolated(row)

@@ -34,6 +34,7 @@ unsigned call(void (*fn)(X86*),unsigned h=0,unsigned flags=0,unsigned p=0,unsign
     fn(&cpu);
     return cpu.eax;
 }
+#ifndef VM_FIXTURE
 int main(){
     heap_reset();
     std::memset(g_mem+HEAP_BASE,0xab,HEAP_ARENA_BYTES);
@@ -144,3 +145,4 @@ int main(){
     assert(call(k_HeapDestroy,b) && heap_owns(q));
 #endif
 }
+#endif

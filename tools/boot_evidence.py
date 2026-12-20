@@ -46,6 +46,11 @@ def parity(project):
     if crt['runtime']!=locked:
         raise ValueError('wrong CRT export fixture')
     result['crt_exports']=crt
+    vectors=subprocess.check_output(['node',ROOT/'tests/vm_parity.mjs'])
+    vm=json.loads(subprocess.check_output(['node','tests/vm_dispatch.mjs'],input=vectors,cwd=project))
+    if vm['wasm']!=result['wasm'] or (vm['allocs'],vm['frees'])!=(130,126):
+        raise ValueError('invalid virtual memory trace')
+    result['vm']=vm
     for suite in ('exit_tables','threads'):
         subprocess.run(['node',f'tests/{suite}.mjs'],cwd=project,check=True)
     print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')

@@ -29,9 +29,19 @@ static void recomp_profile_truncate(uint32_t d){assert(d==7);hooks|=2;}
 static void mods_hooks_unwind_to_esp(uint32_t p){assert(p==stack);hooks|=4;}
 static void sched_atomic_unwind_to_esp(uint32_t p){assert(p==stack);hooks|=8;}
 static void recomp_seh_callback_leave(X86 *c,uint32_t d){assert(c==&cpu&&d==1);hooks|=16;}
-static void recomp_seh_capture_context(X86*,uint32_t){assert(false);}
-static uint32_t heap_alloc(uint32_t,bool){std::abort();}
-static void heap_free(uint32_t){std::abort();}
+static bool mixed,record_live;
+constexpr uint32_t record=16000,foreign=7000;
+[[noreturn]] static void invalid_chain(X86*,uint32_t,uint32_t,const char*){std::abort();}
+static uint32_t heap_alloc(uint32_t size,bool clear){
+    assert(mixed && !record_live && size==80+0x2cc && clear);
+    std::memset(g_mem+record,0,size);
+    record_live=true;
+    return record;
+}
+static void heap_free(uint32_t ptr){
+    assert(mixed && record_live && ptr==record);
+    record_live=false;
+}
 static void recomp_msvc_unwind_to_esp(X86*,uint32_t);
 [[noreturn]] static void fail(const char *why,uint32_t address=0){
     std::fprintf(stderr,"%s at %x\n",why,address);
@@ -40,8 +50,21 @@ static void recomp_msvc_unwind_to_esp(X86*,uint32_t);
 #include "unwind.inc"
 
 static bool reference;
-uint32_t guest_call(X86 *c,uint32_t fn,const uint32_t *,int n){
-    assert(!n && c==&cpu);
+uint32_t guest_call(X86 *c,uint32_t fn,const uint32_t *args,int n){
+    assert(c==&cpu);
+    if(fn==3200 || fn==3204){
+        assert(mixed && record_live && state.unwinding==1 && n==4);
+        assert(args[0]==record && args[1]==(fn==3200?foreign:foreign+16));
+        assert(rd32(teb)==args[1] && args[2]==record+80 && !args[3]);
+        assert(rd32(record)==0xe06d7363 && rd32(record+4)==2 && rd32(record+12)==0x405000);
+        assert(rd32(record+16)==3 && rd32(record+20)==0x19930520);
+        assert(rd32(record+24)==object && rd32(record+28)==1300);
+        assert(rd32(args[2])==0x10003 && rd32(args[2]+0xc4)==6000);
+        assert(rd32(args[2]+0xb8)==0x405005 && rd32(args[2]+0xb4)==inner+12);
+        actions.push_back(fn);
+        return 1;
+    }
+    assert(!n);
     actions.push_back(fn);
     ++depth;
     if(fn==3100||fn==3104){
@@ -74,6 +97,10 @@ static void exercise(){
         wr32(map,END);wr32(map+4,top?0:3104);
         wr32(map+8,0);wr32(map+12,top?3108:3100);
     }
+    if(mixed){
+        wr32(inner,foreign);wr32(foreign,foreign+16);wr32(foreign+4,3200);
+        wr32(foreign+16,outer);wr32(foreign+20,3204);
+    }
     // One typed outer handler, with a four-byte by-value or reference catch.
     wr32(612,1);wr32(616,1000);wr32(1004,1);wr32(1012,1);wr32(1016,1100);
     wr32(1100,reference?8:0);wr32(1104,1200);wr32(1108,16);wr32(1112,3112);
@@ -88,6 +115,7 @@ static void exercise(){
         wr32(teb,inner);
         cpu.r[R_EBP]=inner+12;cpu.r[R_ESP]=6000;
         cpu.r[R_EBX]=cpu.r[R_ESI]=cpu.r[R_EDI]=0;
+        cpu.eip=0x405000;wr32(6000,0x405005);
         wr32(6004,object);wr32(6008,1300);
         throw_exception(&cpu);
         std::abort();
@@ -95,14 +123,19 @@ static void exercise(){
     assert(recomp_msvc_frame_land(&cpu)==4096 && cpu.eip==4096 && cpu.r[R_EAX]==4096);
     assert(cpu.r[R_EBP]==outer+12 && cpu.r[R_ESP]==stack && rd32(teb)==outer);
     assert(cpu.r[R_EBX]==11 && cpu.r[R_ESI]==12 && cpu.r[R_EDI]==13);
-    assert(hooks==31 && (actions==std::vector<uint32_t>{3100,3104,3108,3112,3116}));
+    assert(hooks==31 && !record_live);
+    std::vector<uint32_t> expected{3100,3104,3108,3112,3116};
+    if(mixed)expected.insert(expected.begin()+2,{3200,3204});
+    assert(actions==expected);
     wr32(teb,END);
     recomp_msvc_frame_leave(&cpu);
     assert(state.frames.empty() && state.catches.empty() && !state.unwinding && !state.landing);
 }
 int main(){
-    exercise();
-    reference=true;
-    exercise();
-    std::puts("VC8 two frames: value, reference, cleanup order and landing OK");
+    for(bool with_seh:{false,true}){
+        mixed=with_seh;
+        reference=false;exercise();
+        reference=true;exercise();
+    }
+    std::puts("VC8 and mixed SEH: value, reference, cleanup order and landing OK");
 }

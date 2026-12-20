@@ -78,6 +78,10 @@ def crt_signatures(compile_text,keys):
     # these headers, so also check the i386 record layout before accepting it.
     compile_text(headers+'''
 #undef __setusermatherr
+typedef int (__cdecl *compare_callback)(const void *,const void *);
+extern void __cdecl check_qsort(void *,size_t,size_t,compare_callback);
+_Static_assert(__builtin_types_compatible_p(__typeof__(&check_qsort),__typeof__(&qsort)) &&
+    sizeof(void *)==4 && sizeof(size_t)==4 && sizeof(compare_callback)==4, "qsort callback");
 typedef int (__cdecl *math_callback)(struct _exception *);
 extern void __cdecl check_math_callback(math_callback);
 extern void __cdecl check_ftime(struct __timeb32 *);
@@ -90,6 +94,8 @@ _Static_assert(sizeof(struct __timeb32)==12 && __builtin_offsetof(struct __timeb
     && __builtin_offsetof(struct __timeb32,dstflag)==8, "timeb layout");
 ''','-fsyntax-only')
     for dll,api in wanted:
+        if api=='qsort':
+            rows[dll+'!'+api]=['void',['void *','size_t','size_t','int (__cdecl *)(const void *, const void *)'],[32]*4,'cdecl']
         if api in ('__setusermatherr','_ftime'):
             arg='struct __timeb32 *' if api=='_ftime' else 'int (__cdecl *)(struct _exception *)'
             rows[dll+'!'+api]=['void',[arg],[32],'cdecl']
