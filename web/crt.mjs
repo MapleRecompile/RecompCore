@@ -72,3 +72,24 @@ export function coreLocalCalendar(seconds,west){
         new Date(year,6,1).getTimezoneOffset())
     return [field('Seconds'),field('Minutes'),field('Hours'),day,month,year-1900,field('Day'),yday,+dst]
 }
+
+// Append only after the old span and both guest pointer cells have been checked.
+// On failure the caller retains the table and may retry with the original cells.
+export function coreDllOnExit(guest,callback,first,last,{get,put,alloc,retire,live}){
+    const cell=p=>Number.isInteger(p)&&p>0&&p<=guest.length-4
+    if(!callback||!cell(first)||!cell(last)||Math.abs(first-last)<4)return 0
+    const old=get(first),end=get(last),used=end-old
+    const capacity=old?live.get(old):0
+    if(old&&(!capacity||old+capacity>guest.length))return 0
+    if(used<0||used%4||used>capacity||used>guest.length-4)return 0
+    const overlaps=p=>p<old+capacity&&p+4>old
+    if(overlaps(first)||overlaps(last))return 0
+    const next=alloc(used+4)
+    if(!next)return 0
+    if(used)guest.copyWithin(next,old,end)
+    put(next+used,callback)
+    put(first,next)
+    put(last,next+used+4)
+    if(old)retire(old)
+    return callback
+}

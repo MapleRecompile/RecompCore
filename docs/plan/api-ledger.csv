@@ -689,7 +689,7 @@ ReBF2,msvcr71.dll,??0exception@@QAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll
 ReBF2,msvcr71.dll,??1bad_cast@@UAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,??1exception@@UAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,??1type_info@@UAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,??3@YAXPAX@Z,Memory.dll|msvcp71.dll,node-startup=228786|oman-cold=7827825|oman-warm=7842857,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,
+ReBF2,msvcr71.dll,??3@YAXPAX@Z,Memory.dll|msvcp71.dll,node-startup=228786|oman-cold=7827825|oman-warm=7842857,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,locked MSVCR71 export cdecl/1 stack inputs
 ReBF2,msvcr71.dll,??_V@YAXPAX@Z,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,?terminate@@YAXXZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -719,14 +719,14 @@ ReBF2,msvcr71.dll,__crtCompareStringW,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__crtGetStringTypeW,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__crtLCMapStringA,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__crtLCMapStringW,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,__dllonexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=621|oman-cold=1131|oman-warm=1130,,,partial,compare_boot.py@bf65766 (621),web/boot.mjs,cdecl,3,32|32|32,pointer,NULL,False,guest,none,,,621,,
-ReBF2,msvcr71.dll,__getmainargs,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,5,32|32|32|32|32,int,nonzero,False,guest,none,,,1,,
+ReBF2,msvcr71.dll,__dllonexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=621|oman-cold=1131|oman-warm=1130,,,partial,compare_boot.py@bf65766 (621),web/boot.mjs,cdecl,3,32|32|32,pointer,NULL,False,guest,none,,"crt_dispatch.mjs (12) Append and relocate, preserve order, reject overlapping cells, malformed lengths, stale pointers and null callback.",621,,locked MSVCR71 export cdecl/3 stack inputs
+ReBF2,msvcr71.dll,__getmainargs,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,5,32|32|32|32|32,int,nonzero,False,guest,none,,,1,,locked MSVCR71 export cdecl/5 stack inputs
 ReBF2,msvcr71.dll,__iob_func,msvcp71.dll,node-startup=12|oman-cold=12|oman-warm=12,,,partial,compare_boot.py@bf65766 (12),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,crt_dispatch.mjs (2) Stable guest stream table address and room for three 32-byte FILE objects.,12,,MinGW i686 cdecl/0
-ReBF2,msvcr71.dll,__p__commode,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,crt_dispatch.mjs (2) Separate from the file mode word.,1,,
+ReBF2,msvcr71.dll,__p__commode,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,crt_dispatch.mjs (2) Separate from the file mode word.,1,,locked MSVCR71 export cdecl/0 stack inputs
 ReBF2,msvcr71.dll,__p__fmode,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,crt_dispatch.mjs (2) Guest mode word survives a second lookup.,1,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,__pctype_func,msvcp71.dll,node-startup=4|oman-cold=6|oman-warm=6,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,crt_dispatch.mjs (2) Stable character table and five C locale classifications.,4,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,__security_error_handler,BF2.exe|BF2Audio.dll|PCRegExp.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,__set_app_type,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,1,,
+ReBF2,msvcr71.dll,__set_app_type,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,1,,locked MSVCR71 export cdecl/1 stack inputs
 ReBF2,msvcr71.dll,__setusermatherr,BF2.exe,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__uncaught_exception,msvcp71.dll,node-startup=268|oman-cold=498685|oman-warm=498691,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,0,,bool,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,_acmdln,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
@@ -870,7 +870,7 @@ ReBF2,msvcr71.dll,printf,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,,,,unv
 ReBF2,msvcr71.dll,putc,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,qsort,BF2.exe|BF2Audio.dll|Memory.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=1829|oman-warm=1871,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,4,32|32|32|32,void,none,callback: comparator,guest,none,,Guest cdecl callback and return stack with simulated integer comparator. Four elements with duplicates.,,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,rand,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll,oman-cold=54680|oman-warm=54902,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,0,,int,none,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/0
-ReBF2,msvcr71.dll,realloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=15326|oman-warm=15330,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,"Growth, release and original allocation preserved on exhaustion.",,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,realloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=15326|oman-warm=15330,,,partial,isolated crt_dispatch.mjs (4),web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,"Growth, release and original allocation preserved on exhaustion.",,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,remove,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,rename,BF2.exe,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,rewind,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1

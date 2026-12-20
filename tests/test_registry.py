@@ -105,6 +105,21 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'missing zlib'):
             annotate_declaration(init,{})
 
+    def test_locked_crt_export_slots(self):
+        from tools.api_ledger import check_crt_exports
+        words={'??3@YAXPAX@Z':1,'__p__commode':0,'__set_app_type':1,'__dllonexit':3,'__getmainargs':5}
+        rows=[dict(project='ReBF2',dll='msvcr71.dll',api=api,convention='cdecl',words=n,
+                   argument_bits=[32]*n) for api,n in words.items()]
+        maple=dict(rows[-2],project='ReMaple')
+        check_crt_exports([*rows,maple],words)
+        self.assertNotIn('declaration',maple)
+        self.assertIn('cdecl/3',rows[-2]['declaration'])
+        for change in [dict(convention='stdcall'),dict(words=4),dict(argument_bits=[32,64])]:
+            with self.assertRaisesRegex(ValueError,'stack mismatch'):
+                check_crt_exports([*rows[:-1],dict(rows[-1],**change)],words)
+        with self.assertRaisesRegex(ValueError,'missing CRT'):
+            check_crt_exports(rows[:-1],words)
+
     def test_stack(self):
         r = Registry()
         c = Contract('stdcall', 2, 'wait')

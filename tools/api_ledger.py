@@ -161,6 +161,7 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    '__dllonexit':'Append and relocate, preserve order, reject overlapping cells, malformed lengths, stale pointers and null callback.',
     '__iob_func':'Stable guest stream table address and room for three 32-byte FILE objects.',
     '__pctype_func':'Stable character table and five C locale classifications.',
     '__p__fmode':'Guest mode word survives a second lookup.',
@@ -388,6 +389,25 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                        scope=scopes.get(key if suite in ('system','optional') else api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
 
 
+def check_crt_exports(rows,evidence):
+    expected={'??3@YAXPAX@Z','__p__commode','__set_app_type','__dllonexit','__getmainargs'}
+    if evidence.keys()!=expected:
+        raise ValueError('incomplete CRT export evidence')
+    seen=set()
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReBF2' or row['dll']!='msvcr71.dll' or api not in expected:
+            continue
+        n=evidence[api]
+        if (type(n) is not int or row.get('convention')!='cdecl' or row.get('words')!=n
+                or row.get('argument_bits')!=[32]*n or row.get('status')=='conflict'):
+            raise ValueError('CRT export stack mismatch '+api)
+        row['declaration']=f'locked MSVCR71 export cdecl/{n} stack inputs'
+        seen.add(api)
+    if seen!=expected:
+        raise ValueError('missing CRT inventory entry')
+
+
 def attach_parity(rows,probe,fixture,checks,methods):
     if (fixture['wasm']!=probe['wasm'] or not fixture['counts']
             or not re.fullmatch('[0-9a-f]{64}',fixture['trace'])):
@@ -598,6 +618,7 @@ if __name__=='__main__':
     fixture=json.loads((baseline/'bf-import-parity.json').read_text())
     if fixture!=parity(args.bf):
         raise ValueError('changed ReBF2 parity result')
+    check_crt_exports(rows,fixture['crt_exports']['words'])
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     attach_contracts(rows,args.maple.resolve(),baseline)
     from recompcore.registry import annotate_maple_isolated

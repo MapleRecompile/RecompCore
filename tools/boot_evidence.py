@@ -17,6 +17,11 @@ def parity(project):
     if locale!={'runtime':locked,'stack_inputs':0}:
         raise ValueError('unexpected locale ABI')
     result['locale']=locale
+    crt=json.loads(subprocess.check_output([sys.executable,'-B','tests/crt_abi.py'],cwd=project))
+    if crt['runtime']!=locked:
+        raise ValueError('wrong CRT export fixture')
+    result['crt_exports']=crt
+    subprocess.run(['node','tests/exit_tables.mjs'],cwd=project,check=True)
     print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')
     for suite in ('kernel','crt','audio','user','winsock','codec','system','optional'):
         evidence=json.loads(subprocess.check_output(['node',f'tests/{suite}_dispatch.mjs'],cwd=project))

@@ -148,6 +148,7 @@
       "msvcr71.dll!___mb_cur_max_func": 1,
       "msvcr71.dll!___setlc_active_func": 1,
       "msvcr71.dll!___unguarded_readlc_active_add_func": 3,
+      "msvcr71.dll!__dllonexit": 12,
       "msvcr71.dll!__getmainargs": 1,
       "msvcr71.dll!__iob_func": 2,
       "msvcr71.dll!__p__commode": 2,
@@ -187,7 +188,7 @@
       "msvcr71.dll!modf": 4,
       "msvcr71.dll!qsort": 1,
       "msvcr71.dll!rand": 3,
-      "msvcr71.dll!realloc": 3,
+      "msvcr71.dll!realloc": 4,
       "msvcr71.dll!signal": 3,
       "msvcr71.dll!sprintf": 1,
       "msvcr71.dll!sqrt": 4,
@@ -210,7 +211,7 @@
       "msvcrt.dll!qsort": 1,
       "msvcrt.dll!setlocale": 2
     },
-    "trace": "feae6b5449d917c42431caebbc8c916f89e9e88dd384274ae9386fa98cca9413",
+    "trace": "3fb244ca149cf04a13f78824e276bfcd28b4f267ed6d0d5582280f5cb685646f",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "msvcr71.dll!_CIfmod": 0,
@@ -219,6 +220,7 @@
       "msvcr71.dll!___mb_cur_max_func": 0,
       "msvcr71.dll!___setlc_active_func": 0,
       "msvcr71.dll!___unguarded_readlc_active_add_func": 0,
+      "msvcr71.dll!__dllonexit": 3,
       "msvcr71.dll!__getmainargs": 5,
       "msvcr71.dll!__iob_func": 0,
       "msvcr71.dll!__p__commode": 0,
@@ -280,6 +282,16 @@
       "msvcrt.dll!atoi": 1,
       "msvcrt.dll!qsort": 4,
       "msvcrt.dll!setlocale": 2
+    }
+  },
+  "crt_exports": {
+    "runtime": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe",
+    "words": {
+      "??3@YAXPAX@Z": 1,
+      "__dllonexit": 3,
+      "__getmainargs": 5,
+      "__p__commode": 0,
+      "__set_app_type": 1
     }
   },
   "kernel": {
