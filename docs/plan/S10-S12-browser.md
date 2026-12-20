@@ -1860,3 +1860,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - `node tests/system_dispatch.mjs --avi` 的客户文件直接通过管道交给 FFmpeg。两帧 2×2 BGR24 像素逐字节匹配，行填充正确。Core 另验 32 位帧、写入失败后重试、容量边界和引用释放。未复跑实际游戏录制场景。
 - VC71 增加 16 次 CRT 调用。_Gettnames 提供独立英文 C 时间快照，_Strftime 校验快照存活和内容。未实现任意区域数据。__setusermatherr 登记和清除客户 cdecl 回调，模拟 sqrt、pow、log、exp 异常响应，检查参数、返回值、errno 和 x87 栈。Core 另验嵌套记录。未覆盖内联数学指令或下溢。
 - 218 项单测、Core JS、同步和双项目账本通过。ReBF2 剩 32 项未验证，ReMaple 剩 134 项未验证及 4 项可选 FLS 缺失。未跑浏览器或性能测试。回退到 Core `0c0e8f4`、ReBF2 `ba8c925`，ReMaple 保持 `5a27034`。
+
+### S11.2–6 ReMaple 离线 WinINet
+
+- ReMaple 本地 `9e76143` 在继续启动模式注册 24 个入口，与 Core 的 `runtime/offline_internet.hpp` 逐字节对照。默认资源表为空，未登记的请求失败。仅显式注入内存响应，未接入真实 HTTP、FTP、DNS、登录或持久化。
+- 原生与 Wasm 测试使用项目实际启动白名单、注册表、x86 栈和访存函数。覆盖 ANSI 和宽字符入口的 ASCII 子集、会话和子句柄关闭、二进制短读、EOF、定位、状态和长度查询、分段提交与字节核对。回调只交换指针，限制零上下文。Cookie 存储和 FTP 下载到只读卷只验失败。没有在游戏中观测到这些入口，均为隔离部分证据。
+- 兼容性与网络测试因白名单变化重跑，原生及 Wasm 均通过。两套 Wasm 配置的 startup.cpp 语法检查、220 项单测及双项目账本通过。ReMaple 未验证 110 项，另有 4 项可选 FLS 缺失。ReBF2 保持 `62b7bb0`，未验证 32 项。未跑浏览器或性能测试。回退到 Core `5495f7f`、ReMaple `5a27034`。

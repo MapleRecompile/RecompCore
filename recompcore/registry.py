@@ -755,6 +755,12 @@ def _maple_isolated_contracts():
             if key in table:
                 raise ValueError('duplicate isolated contract '+name)
             table[key]=(error,browser,wait)
+    group('wininet','InternetOpenA InternetOpenW InternetConnectA InternetConnectW InternetOpenUrlW '
+          'HttpOpenRequestA HttpOpenRequestW FtpOpenFileA','NULL')
+    group('wininet','FtpGetFileSize InternetSetFilePointer InternetSetStatusCallbackA','0xffffffff')
+    group('wininet','InternetReadFile InternetWriteFile InternetQueryDataAvailable InternetCloseHandle '
+          'InternetGetLastResponseInfoW InternetSetCookieW HttpAddRequestHeadersA HttpEndRequestW '
+          'HttpSendRequestA HttpSendRequestW HttpSendRequestExW HttpQueryInfoW FtpGetFileA','FALSE')
     group('advapi32','RegCreateKeyExA RegSetValueExA RegCreateKeyExW RegSetValueExW RegOpenKeyExW RegQueryValueExW RegQueryValueA','nonzero LSTATUS')
     group('gdi32','CreateCompatibleDC SelectObject','NULL','graphics')
     group('gdi32','DeleteDC DeleteObject GetTextMetricsA TextOutA','FALSE','graphics')

@@ -650,6 +650,54 @@ def attach_readonly_contracts(rows):
         raise ValueError('missing read-only bindings '+str(sorted(expected)))
 
 
+INTERNET_SCOPE={
+    **{f'InternetOpen{suffix}':(5,'Direct synchronous session, reject asynchronous mode.') for suffix in 'AW'},
+    **{f'InternetConnect{suffix}':(8,'HTTP connection descriptor without network I/O.') for suffix in 'AW'},
+    **{f'HttpOpenRequest{suffix}':(8,'Default GET request and inherited parent lifetime.') for suffix in 'AW'},
+    **{f'HttpSendRequest{suffix}':(5,'Missing resource then exact local GET response.') for suffix in 'AW'},
+    'InternetSetStatusCallbackA':(2,'Exchange only. Zero context, no callback delivery.'),
+    'InternetCloseHandle':(1,'Parent invalidation, explicit child release and repeated close.'),
+    'InternetOpenUrlW':(6,'Exact in-memory HTTP URL and absent resource.'),
+    'InternetReadFile':(4,'Binary short reads, EOF, invalid output and pre-send rejection.'),
+    'InternetQueryDataAvailable':(4,'Remaining bytes and closed parent.'),
+    'InternetSetFilePointer':(5,'Relative to end, read after seek and negative offset rejection.'),
+    'HttpQueryInfoW':(5,'Status text and numeric content length, short buffer and index.'),
+    'HttpAddRequestHeadersA':(4,'Bounded header append and oversize rejection. No transport.'),
+    'HttpSendRequestExW':(5,'Begin POST with initial byte in INTERNET_BUFFERSW.'),
+    'InternetWriteFile':(4,'Bounded POST body, reject excess and write after end.'),
+    'HttpEndRequestW':(4,'Reject incomplete upload, exact POST body and local reply.'),
+    'InternetGetLastResponseInfoW':(3,'Empty extended response only, size probe and UTF-16 terminator.'),
+    'InternetSetCookieW':(3,'Failure only. Decline storage and reject invalid URL.'),
+    'FtpGetFileA':(7,'Failure only. Read-only destination and missing name.'),
+    'FtpOpenFileA':(5,'Binary read of explicit in-memory entry, missing resource.'),
+    'FtpGetFileSize':(2,'High and low words, stale handle.'),
+}
+
+
+def attach_internet(rows,evidence):
+    if not evidence.get('internet'):
+        raise ValueError('missing offline internet suite')
+    expected=INTERNET_SCOPE.copy()
+    for row in rows:
+        if row['project']!='ReMaple' or row['dll']!='wininet.dll':
+            continue
+        api=row['api']
+        words,scope=expected.pop(api,(None,None))
+        handler='offline_internet::'+api
+        bindings=row.get('project_bindings',[])
+        if (not words or len(bindings)!=1 or bindings[0].get('source')!='runtime/startup.cpp'
+                or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=str(words)
+                or row.get('status') in ('stub','conflict') or row.get('duplicate') or row.get('opt_in')
+                or row.get('calls') or row.get('isolated') or row.get('abi_only') or not row.get('owners')
+                or row.get('convention')!='stdcall' or row.get('words')!=words
+                or row.get('argument_bits')!=[32]*words or not row.get('returns')):
+            raise ValueError('invalid WinINet binding '+api)
+        row.update(isolated='internet::'+api,scope='Offline ASCII only. '+scope,
+                   socket_location='runtime/offline_internet.hpp::'+handler)
+    if expected:
+        raise ValueError('missing WinINet bindings '+str(sorted(expected)))
+
+
 def attach_process_contracts(rows):
     expected={('user32.dll' if api.startswith('MessageBox') else 'kernel32.dll',api):entry
               for api,entry in PROCESS_BINDINGS.items()}
@@ -929,6 +977,7 @@ def attach_contracts(rows,project,baseline,fixture):
     from tools.crt_aliases import attach_crt_aliases
     attach_crt_aliases(rows,project/'tools/vendor/recomp-kit/runtime',
                        ROOT/'vendor/recomp-kit/runtime',exercised)
+    attach_internet(rows,exercised)
     attach_process_contracts(rows)
     attach_readonly_contracts(rows)
     attach_legacy_files(rows)
