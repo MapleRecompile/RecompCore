@@ -231,6 +231,64 @@ def attach_page_attributes(rows,vm):
         raise ValueError('missing wide VM bindings')
 
 
+INPUT_WINDOWS={
+    'GetDC':(1,'NULL','Acquire a simulated guest window DC.'),
+    'ReleaseDC':(2,'zero','Forward owner and handle. Wrong owner rejected by simulated DC backend.'),
+    'BeginPaint':(2,'NULL','Validate update and initialize 64 bytes with guest client dimensions. Simulated DC.'),
+    'EndPaint':(2,'FALSE','Short structure, wrong owner and duplicate release with simulated DC.'),
+    'ClientToScreen':(2,'always TRUE','Nested origin with negative coordinates, round trip through ScreenToClient.'),
+    'GetSystemMetrics':(1,'zero or unknown index','Two simulated display sizes, 19-pixel caption, monitor count and unknown index.'),
+    'LoadCursorA':(2,'synthetic handle','Stable distinct stock cursor handles, no host rendering.'),
+    'SetCursor':(1,'previous cursor','Switch and clear guest cursor handles.'),
+    'SetCursorPos':(2,'always TRUE','Signed coordinates read back through GetCursorPos.'),
+    'GetActiveWindow':(0,'NULL','Single-main-window model with two fixture main handles.'),
+    'GetForegroundWindow':(0,'NULL','Single-main-window model with two fixture main handles.'),
+    'SetFocus':(1,'NULL','Valid handle returns main window. Invalid handle returns zero. No focus transition.'),
+}
+INPUT_IME={
+    'ImmGetOpenStatus':('get_open',1,'FALSE or closed'),
+    'ImmGetConversionStatus':('get_conversion',3,'FALSE'),
+    'ImmGetCompositionStringA':('get_string',4,'-1 or -2'),
+    'ImmSetCompositionWindow':('set_composition_window',2,'FALSE'),
+    'ImmSetCandidateWindow':('set_candidate',2,'FALSE'),
+    'ImmGetCandidateWindow':('get_candidate',3,'FALSE'),
+    'ImmGetCandidateListA':('candidate_list',4,'always zero'),
+}
+
+
+def attach_input_contracts(rows):
+    pending={('user32.dll',api) for api in INPUT_WINDOWS}|{('imm32.dll',api) for api in INPUT_IME}
+    for row in rows:
+        api=row['api']
+        key=(row['dll'],api)
+        if row['project']!='ReMaple' or key not in pending:
+            continue
+        pending.remove(key)
+        entries=row.get('project_bindings',[])
+        if key[0]=='imm32.dll':
+            handler,words,error=INPUT_IME[api]
+            entry=entries[0] if len(entries)==1 else {}
+            evidence=entry.get('isolated',{})
+            if (entry.get('source')!='backends/input/ime.cpp' or entry.get('handler')!=handler
+                    or entry.get('arguments')!=str(words) or evidence.get('test')!='tools/s8/input.test.cpp'
+                    or evidence.get('suite')!='input' or not evidence.get('scope')):
+                raise ValueError('changed IME registration '+api)
+            scope='Browser IME registration with simulated host. '+evidence['scope']
+        else:
+            words,error,scope=INPUT_WINDOWS[api]
+            handler='u_'+api
+            if entries or row.get('implementation')!='user32.cpp::'+handler:
+                raise ValueError('changed User32 registration '+api)
+        if (row.get('status')=='conflict' or row.get('duplicate') or row.get('convention')!='stdcall'
+                or row.get('words')!=words or row.get('argument_bits')!=[32]*words):
+            raise ValueError('changed input ABI '+api)
+        row.update(error=error,blocking=False,thread='guest',browser='input' if api.startswith('Imm') else 'window',
+                   scope=scope)
+        row['abi_only' if handler=='candidate_list' else 'isolated']='input::'+handler
+    if pending:
+        raise ValueError(('missing input bindings',sorted(pending)))
+
+
 def attach_contracts(rows,project,baseline,fixture):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -366,6 +424,12 @@ def attach_contracts(rows,project,baseline,fixture):
     if not {'io','registration'}<=exercised.keys():
         raise ValueError('missing clipboard evidence')
     attach_clipboard_contracts(rows)
+    if 'input' not in exercised:
+        raise ValueError('missing guest input evidence')
+    user_source=Path('runtime/user32.cpp')
+    if (project/'tools/vendor/recomp-kit'/user_source).read_bytes()!=(ROOT/'vendor/recomp-kit'/user_source).read_bytes():
+        raise ValueError('different guest User32 implementation')
+    attach_input_contracts(rows)
     if 'environment' not in exercised:
         raise ValueError('missing generated environment evidence')
     attach_environment_contracts(rows)

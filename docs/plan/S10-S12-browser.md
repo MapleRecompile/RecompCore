@@ -1507,3 +1507,18 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   冷启动首次 Escape 先释放再读取，缺 GetKeyboardLayout、GetKeyboardState、MapVirtualKeyExA、
   ToAsciiEx。暖启动先读取，接口集合完整。两轮各收发 8 条按键记录，无丢弃。频次不同分别
   112 和 116 项，两轮仅选图和加载画面哈希一致。保留完整回放验收门槛。
+
+### S11.2、S11.5–6 ReMaple 输入注册与窗口行为
+
+- ReMaple 本地 `3aab06d` 保留现有运行时和固定版本。在 Core 运行
+  `python3 -B -c "from pathlib import Path; from tools.maple_contracts import run; print(run(Path('../MapleStory_v083_Recompile').resolve(),'input'))"`。
+  Native 和 Wasm 均通过。检查套件 User32 源码一致性、参数槽位、注册来源和栈指针。
+  12 个窗口接口覆盖父子窗口坐标、动态显示尺寸、主窗口句柄、光标和绘制结构。
+  DC 后端与显示模式由夹具模拟，不验证真实绘制。SetFocus 仅查询已存在窗口并返回主窗口。
+- 测试提取浏览器输入法注册表，捕获 16 个条目，经函数指针验证开关状态、转换状态、
+  结果字符串、候选窗口和组合窗口。未测试 SDL 输入框定位。ImmGetCandidateListA 固定返回零，
+  仍未验证。ReMaple 新增 18 项部分验证，共 435 项，未验证 331 项，缺失 8 项。
+  不将动态解析视为实际调用。回退可恢复 ReMaple `72ea848` 和 Core `43b9dd6` 的对应文件。
+- ReMaple 的 test_boundary、test_bindings 共 6 项通过。额外检查的历史 S8 test_contract_matrix
+  因 module-closure.json 的注册输入与当前版本不符而未通过。隔离提取改动前 `72ea848`
+  同样出现 8 项失败、1 项错误，报告对应的 `ef0e074` 全部 9 项通过。未改写历史报告。
