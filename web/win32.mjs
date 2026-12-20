@@ -35,10 +35,14 @@ export class CoreTLS {
     exit(id){for(const slot of this.slots.values())slot.delete(id)}
 }
 
-export function coreReleaseSemaphore(h,n){
+export function coreReleaseSemaphore(h,n,previous=0,view){
     if(h?.kind!=='CreateSemaphoreA')return 6
     if((n|0)<=0)return 87
     if(h.count+n>h.max)return 298
+    if(previous){
+        if(!view||!coreGuestRange(view,previous,4))return 998
+        view.setUint32(previous,h.count,true)
+    }
     h.count+=n
     return 0
 }
@@ -83,12 +87,13 @@ export function coreSetFilePointer(file,low,highPtr,origin,view,error){
 
 export function coreRegString(bytes,type,data,size,{get,put,guest}){
     if(data&&!size)return 87
+    if(type&&!coreGuestRange(guest,type,4)||size&&!coreGuestRange(guest,size,4))return 998
     const required=bytes.length+1,capacity=size&&get(size)
+    if(data&&capacity>=required&&!coreGuestRange(guest,data,required))return 998
     if(type)put(type,1)
     if(size)put(size,required)
     if(data){
         if(capacity<required)return 234
-        if(data+required>guest.length)return 998
         guest.set(bytes,data)
         guest[data+bytes.length]=0
     }
@@ -295,12 +300,17 @@ export function coreTransfer(file,buffer,count,out,overlapped,write,{fs,guest,vi
     }
     if(!file?.f)return fail(6)
     if(overlapped)return fail(50)
+    if(file.access!==undefined&&!(file.access&(write?0x50000006:0x90000001)))return fail(5)
     if(count&&(!buffer||buffer<0||buffer+count>guest.byteLength))return fail(998)
     if(!count)return 1
     let transferred
     try{
         if(write){
-            fs.write(file,guest.subarray(buffer,buffer+count))
+            const appendOnly=file.access!==undefined&&!(file.access&0x50000002)&&(file.access&4)
+            const prior=file.pos
+            if(appendOnly)file.pos=file.f.size
+            try{fs.write(file,guest.subarray(buffer,buffer+count))}
+            catch(e){file.pos=prior;throw e}
             transferred=count
         }else transferred=fs.readInto(file,count,guest,buffer)
     }catch(e){
@@ -467,7 +477,7 @@ export function coreCopyVariant(guest,dst,src,indirect,{alloc,release,interfaces
 }
 
 export function coreGuestRange(guest,p,size){
-    return Number.isInteger(p)&&p>0&&Number.isInteger(size)&&size>=0&&p<=guest.length-size
+    return Number.isInteger(p)&&p>0&&Number.isInteger(size)&&size>=0&&p<=guest.byteLength-size
 }
 
 // StringFromGUID2 counts UTF-16 units including the terminator.
@@ -481,4 +491,46 @@ export function coreGuidString(guest,src,out,capacity){
         guest[out+2*i+1]=0
     }
     return id.length
+}
+
+// WIN32_FIND_DATAA/W on x86. Do not consume an entry on a failed copy.
+export function coreFindData(view,out,wide,{name,attr,size,modified}){
+    const length=wide?592:320
+    if(!coreGuestRange(view,out,length))return 998
+    const encoded=wide?null:new TextEncoder().encode(name)
+    if((wide?name.length:encoded.length)>=260)return 206
+    if(!Number.isSafeInteger(size)||size<0)return 87
+    const record=new Uint8Array(view.buffer,view.byteOffset+out,length)
+    record.fill(0)
+    view.setUint32(out,attr,true)
+    if(Number.isSafeInteger(modified))view.setBigUint64(out+20,coreFileTime(modified),true)
+    view.setUint32(out+28,Math.floor(size/4294967296),true)
+    view.setUint32(out+32,size,true)
+    if(wide){
+        for(let i=0;i<name.length;i++)view.setUint16(out+44+i*2,name.charCodeAt(i),true)
+    }else record.set(encoded,44)
+    return 0
+}
+
+// Directory and full path queries count bytes (A) or UTF-16 units (W).
+export function corePathResult(view,path,out,capacity,wide,part,error){
+    const encoded=wide?null:new TextEncoder().encode(path)
+    const n=wide?path.length:encoded.length,unit=wide?2:1
+    if(capacity<=n)return n+1
+    if(!coreGuestRange(view,out,(n+1)*unit)||part&&!coreGuestRange(view,part,4)){
+        error(998);return 0
+    }
+    if(wide){
+        for(let i=0;i<n;i++)view.setUint16(out+2*i,path.charCodeAt(i),true)
+        view.setUint16(out+2*n,0,true)
+    }else{
+        new Uint8Array(view.buffer,view.byteOffset+out,n).set(encoded)
+        view.setUint8(out+n,0)
+    }
+    if(part){
+        const start=wide?Math.max(path.lastIndexOf('/'),path.lastIndexOf('\\'))+1:
+            Math.max(encoded.lastIndexOf(47),encoded.lastIndexOf(92))+1
+        view.setUint32(part,start===n?0:out+start*unit,true)
+    }
+    return n
 }

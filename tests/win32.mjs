@@ -386,3 +386,43 @@ assert.throws(()=>coreAllocBstr(heap,()=>{throw Error('unexpected backend failur
     assert.equal(coreGuidString(memory,1,22,39),39)
     assert.equal(Buffer.from(memory.subarray(22)).toString('utf16le'),'{03020100-0504-0706-0809-0A0B0C0D0E0F}\0')
 }
+
+import {coreFindData,corePathResult} from '../web/win32.mjs'
+{
+    const raw=new Uint8Array(640).fill(0xcc),v=new DataView(raw.buffer,8,608)
+    const item={name:'Archive.bin',attr:32,size:2**32+15,modified:0}
+    for(const wide of [false,true]){
+        raw.fill(0xcc)
+        const n=wide?592:320
+        assert.equal(coreFindData(v,609-n,wide,item),998)
+        assert.equal(coreFindData(v,4,wide,{...item,name:'a'.repeat(260)}),206)
+        assert(raw.every(x=>x===0xcc))
+        assert.equal(coreFindData(v,4,wide,item),0)
+        assert.equal(v.getUint32(32,true),1)
+        assert.equal(v.getUint32(36,true),15)
+        assert.equal(v.getBigUint64(24,true),coreFileTime(0))
+        assert.equal(v.getUint8(4+n),0xcc)
+        assert.equal(v.getUint8(48),65)
+        assert.equal(v.getUint8(48+(wide?2:1)*11),0)
+        raw.fill(0xcc)
+        const path='D:/é/a',len=wide?6:7,fail=code=>error=code
+        assert.equal(corePathResult(v,path,20,len,wide,4,fail),len+1)
+        assert.equal(corePathResult(v,path,20,len+1,wide,605,fail),0)
+        assert.equal(error,998)
+        assert(raw.every(x=>x===0xcc))
+        assert.equal(corePathResult(v,path,20,len+1,wide,4,fail),len)
+        assert.equal(v.getUint32(4,true),wide?30:26)
+        assert.equal(v.getUint8(v.getUint32(4,true)),97)
+    }
+    const semaphore={kind:'CreateSemaphoreA',count:1,max:3}
+    assert.equal(coreReleaseSemaphore(semaphore,1,605,v),998)
+    assert.equal(semaphore.count,1)
+    assert.equal(coreReleaseSemaphore(semaphore,2,604,v),0)
+    assert.equal(v.getUint32(604,true),1)
+    assert.equal(semaphore.count,3)
+    guest.fill(0xee)
+    for(const args of [[30,8,4],[4,8,30],[4,31,8]]){
+        assert.equal(coreRegString(bytes,...args,io),998)
+        assert(guest.every(x=>x===0xee))
+    }
+}
