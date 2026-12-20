@@ -4,7 +4,8 @@ canvas.width=canvas.height=1
 document.body.append(canvas)
 const ctx=canvas.getContext('2d')
 let compiled
-const results=await replay({name:inputs.scene,seed:inputs.seed,timeoutMs:inputs.injection==='timeout'?100:10000,steps:[{
+const results=await replay({name:inputs.scene,seed:inputs.seed,closeTimeoutMs:inputs.injection==='close'?100:5000,
+    timeoutMs:inputs.injection==='timeout'?100:10000,steps:[{
     input:[{type:'keydown',key:'Enter'},{type:'mousedown',button:0}],
     check:s=>s.value===inputs.expected && s.pixel===(inputs.expected+(inputs.injection==='pixel'?1:0))%256 && s.audio
 }]},async(mode,signal,fault)=>{
@@ -14,7 +15,7 @@ const results=await replay({name:inputs.scene,seed:inputs.seed,timeoutMs:inputs.
     const oscillator=audio.createOscillator()
     oscillator.connect(audio.destination)
     oscillator.start()
-    let key=false,value
+    let key=false,value,worker,url
     canvas.addEventListener('keydown',e=>key=e.key==='Enter',{signal})
     canvas.addEventListener('mousedown',e=>{
         if(!key||e.button!==0)return
@@ -25,6 +26,12 @@ const results=await replay({name:inputs.scene,seed:inputs.seed,timeoutMs:inputs.
     window.addEventListener('error',fault,{signal})
     return {
         loadedBytes:bytes,ready(){
+            if(inputs.injection==='worker'){
+                url=URL.createObjectURL(new Blob(["throw Error('injected worker failure')"],{type:'text/javascript'}))
+                worker=new Worker(url)
+                worker.onerror=event=>{event.preventDefault();fault(event)}
+                return new Promise(()=>{})
+            }
             if(inputs.injection==='timeout')return new Promise(()=>{})
             ctx.clearRect(0,0,1,1)
         },
@@ -36,7 +43,12 @@ const results=await replay({name:inputs.scene,seed:inputs.seed,timeoutMs:inputs.
             const pcm=await audio.startRendering()
             return {value,pixel:ctx.getImageData(0,0,1,1).data[0],audio:pcm.getChannelData(0).some(x=>x!==0)}
         },
-        close(){oscillator.disconnect()}
+        close(){
+            oscillator.disconnect()
+            worker?.terminate()
+            if(url)URL.revokeObjectURL(url)
+            if(inputs.injection==='close'&&mode==='warm')return new Promise(()=>{})
+        }
     }
 },inputs.sha)
 return results

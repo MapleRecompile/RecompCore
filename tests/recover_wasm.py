@@ -100,14 +100,15 @@ def run(project):
             return recover_scenario(base,mod,observe,lambda addr:addr==pc,rebuild,verify,fixture=not use_browser)
         if failures:
             before=[digest(original/name) for name in ('app.wasm','manifest.json')]
-            for injection in ('compile','link','timeout','pixel'):
+            for injection in ('compile','link','timeout','pixel','worker','close'):
                 try:
                     repair()
                 except subprocess.CalledProcessError as err:
                     if err.cmd[0]!='em++' or injection!=('compile' if '-c' in err.cmd else 'link'):
                         raise
                 except RuntimeError as err:
-                    reason={'timeout':'Error: timeout','pixel':'Error: assertion failed at step 0'}
+                    reason={'timeout':'Error: timeout','pixel':'Error: assertion failed at step 0',
+                            'worker':'injected worker failure','close':'warm close timeout'}
                     if injection not in reason or reason[injection] not in str(err):
                         raise
                 else:
@@ -116,7 +117,7 @@ def run(project):
                 assert [digest(original/name) for name in ('app.wasm','manifest.json')]==before
                 assert not list(base.glob('release-*'))
             injection=None
-            print(project.name,'compile/link/timeout/pixel rollback OK')
+            print(project.name,'compile/link/timeout/pixel/worker/close rollback OK')
         first=repair()
         objects=list(cache.glob('*.o'))
         assert first==repair() and len(objects)==2 and set(cache.glob('*.o'))==set(objects)

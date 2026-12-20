@@ -16,3 +16,26 @@ await assert.rejects(replay({...scenario,timeoutMs:20},()=>new Promise(done=>fin
 finishLaunch({close(){closed=true}})
 await new Promise(done=>setImmediate(done))
 assert(closed)
+
+let opened=0,stopped=0
+await assert.rejects(replay({...scenario,closeTimeoutMs:20},(mode,signal)=>{
+    opened++
+    return {...launch(mode),close(){
+        assert(signal.aborted)
+        stopped++
+        return new Promise(()=>{})
+    }}
+},sha),/cold close timeout/)
+assert.equal(opened,1)
+assert.equal(stopped,1)
+await assert.rejects(replay(scenario,(mode,signal,fail)=>({...launch(mode),
+    ready(){fail('worker died')},close(){throw Error('shutdown failed')}
+}),sha),error=>{
+    assert(error instanceof AggregateError)
+    assert.match(error.cause.message,/worker died/)
+    assert.match(error.errors[1].message,/shutdown failed/)
+    return true
+})
+for(const ms of [0,-1,NaN,Infinity,2**31]){
+    await assert.rejects(replay({...scenario,closeTimeoutMs:ms},launch,sha),/invalid scenario timeout/)
+}
