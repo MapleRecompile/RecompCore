@@ -1,0 +1,66 @@
+# S10、S12、S11 功能复验（2026-12-20）
+
+两端开发锁均为 Core `a5b861a`。本轮不采集性能基线。ReBF2 主构建保持原样，ReMaple 两份候选仅用于离线对照，未替换发布产物。没有连接游戏服务器。
+
+## S10 入口恢复
+
+Core `4198238`、`3665713`、`b2eb753`、`7c5202c`。两个项目各选一个由本地映像锁、原指令和导出符号共同确认的 MOV/RET 入口。初始 Wasm 分发器缺少此入口，执行后从 Wasm 读取实际未命中地址，再按项目格式构造诊断。完整 ReMaple 日志可读取最后一次停止的 EIP、寄存器和映像内返回地址。两端均通过以下步骤。
+
+- 重新翻译、编译和链接，核对加载字节的 SHA-256。Chrome 同一隔离页面首次编译和复用模块各实例化一次。模拟键鼠输入、数字结果、单像素及合成音频检查通过。
+- 分别注入 C++ 编译错误、未定义导出、浏览器等待超时和错误期望像素。每次均保留原指针及原清单和 Wasm 哈希，并移除失败目录。
+- 修复成功后重新观察，无新增入口，无重复编译。整个版本目录只在临时夹具内持久化。退出时清理。
+
+ReBF2 `1372a92` 使用完整 `bf2fx.wasm`。两次独立启动均在三个 DLL 返回后达到首帧，800×600 RGBA 回读摘要一致。浏览器实际加载的 Wasm 摘要为 `c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2`，图像摘要为 `09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981`。首帧未与原生参考图比较。
+
+真实游戏中缺失入口的自动发布仍未开放。两端完整游戏的场景脚本、输入与音频回放、菜单至实战及返回、登录至切图及技能仍待验证。夹具的复用不代表浏览器跨页面缓存验收。
+
+## S12 图形
+
+Core `45253fa`、`0a4bb71`，ReBF2 `25f143e`。Chrome WebGPU 使用三个设备代次，ReMaple RGB565 与 BGRA 交替切换、尺寸变化、三角形覆盖和独立回读缓冲通过。设备主动销毁后拒绝不完整图集，完整上传后可继续计算。ReBF2 实际 D9WG 构造器配合测试着色器，写掩码 15、1、15 的回读分别为红、品红、红。另用 ReBF2 的 WebGPU 主机显式触发两次重建，核对并发恢复、画布提交及旧缓存失效。关闭过程中迟到的设备会被销毁。
+
+尚未覆盖运行中驱动故障、全部游戏材质和长期稳定性。没有执行预热调优、性能测量或压力测试。
+
+## S11 兼容层
+
+Core `9dabaf3`、`ae27927`、`d2cbcbd`、`11664a3`、`8b4218a`、`5a1f277`、`a5b861a`。ReBF2 `bf65766`、`3766186`，ReMaple `7d7a772`、`3a904be`、`c5346a5`、`6903c78`。
+
+| 场景 | 可复核结果 |
+|---|---|
+| ReBF2 固定时钟启动至 CreateDevice | 128 个调用键，7,883,625 次调用。逐调用核对其中 13 个同步接口的 225 次调用。返回值、ESP、寄存器、线程 ID、LastError 和所选输出缓冲区摘要相同。成功动态查找 4 次。 |
+| ReMaple Chrome 离线启动 | 17 个 WZ，进入 WinMain，按预期出现离线连接错误，退出码 0。136 个调用键，36,315 次调用。570 次动态查找，271 个不同成功目标和 4 个不同缺失目标。FlsAlloc、FlsFree、FlsGetValue、FlsSetValue 各缺失 3 次。 |
+| ReMaple 普通及并发 TLS | Wasm 单元分别覆盖已分配槽、无效槽、跨线程读取和 LastError。保留原有 64 槽布局。新路径仅在配置 V083_CORE_TLS=ON 时启用。 |
+
+ReMaple 在既有构建对象上隔离重链。两端使用相同的带诊断启动对象，旧内核产物为 `055d163b119067272011e7bcb1fd14f8bfb2f71f70e7ada93ddf603616aa7fbf`，新内核产物为 `c999f8c4d05fa4f1664b45068be8bda9d2e04f908b2e4130cd2d6e298e3ba04a`。**严格对照未通过**。第一轮指令数为 12,076,697 和 12,076,670。复验旧、新、旧分别为 12,076,649、12,076,647、12,076,647，均为零回退。复验三次各 API 次数及动态查找结果多重集相同。相同旧产物也有波动，尚不能确定原因。保留严格比较失败和默认旧内核。
+
+[覆盖矩阵](api-coverage.csv) 中 static 为不同静态键数。resolved 和 absent 统计不同查找目标，不当作实调。project_bindings 为 ReMaple 项目注册或别名候选。abi_conflicts 只覆盖已解析的签名。名称匹配、占位实现和成功解析不等于行为验证。两端 44 行具有显式参数槽宽度。尚未完成 L1/L2 全量签名、逐调用对照、异常展开、页面保护、CRT、User32、GDI、网络及音频的双端统一。
+
+## 复现与回退
+
+从 Core 目录执行。浏览器对照需要已有构建和项目锁定的本地资源。失败注入会打印预期的编译与链接错误。Maple 对照若指令数有变化则以非零退出，保留诊断结论。
+
+```sh
+B=../Battlefield2_Recompile
+M=../MapleStory_v083_Recompile
+export PYTHONPATH="$B/tools/vendor" PYTHONDONTWRITEBYTECODE=1
+python3 tests/recover_wasm.py --failures "$B" "$M"
+python3 tests/gpu_browser.py "$B" "$M"
+python3 "$B/tests/core_browser.py"
+python3 tests/maple_kernel.py "$M"
+python3 tests/maple_kernel.py "$M" --browser
+```
+
+复算矩阵使用[已采集的离线计数](../baselines/maple-offline-api.json)。可设置 MAPLE_EVENTS 保存本地对照的原始计数，聚合文件以完整日志行为键、重复次数为值。
+
+```sh
+(
+  set -e
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  python3 tools/compare_boot.py "$B" bf65766 "$tmp/boot.json" --audit
+  python3 tools/scene_calls.py "$tmp/boot.json" docs/baselines/maple-offline-api.json > "$tmp/events"
+  python3 tools/api_matrix.py "$B" "$M" "$tmp/events" > "$tmp/api"
+  python3 tools/api_summary.py < "$tmp/api" | diff - docs/plan/api-coverage.csv
+)
+```
+
+临时编译、页面、截图和 Chrome 配置随测试退出释放。回退时按相反顺序仅撤销上文两个消费项目的对应提交，保留其他会话的独立提交。恢复之前的 Core 锁 `317865c` 后用 tools/install.py 分别安装。已配置过 TLS 试验的构建目录需重新配置为 OFF。

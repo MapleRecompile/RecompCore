@@ -1,6 +1,6 @@
 # S10–S12 离线复验（2026-12-20）
 
-当前是开发版本。保留主计划中的未验收框，浏览器、完整入口修复和 Win32 L1/L2 尚未放行。
+本页记录早期离线版本。后续结果见[浏览器功能复验](S10-S12-browser.md)，当前覆盖矩阵已改用新采集的 Chrome 数据。保留主计划中的未验收框，浏览器、完整入口修复和 Win32 L1/L2 尚未放行。
 
 | 步骤 | Core 提交 | 已验证与边界 |
 |---|---|---|
@@ -29,7 +29,7 @@ sh tests/check.sh
 python3 tests/consumers.py "$B" "$M" --staged
 python3 tests/recover_wasm.py "$B" "$M"
 python3 tools/compare_boot.py "$B" b6225cc build/boot.json
-python3 tools/scene_calls.py build/boot.json "$M/tools/bin/s8/release-offline.log" >build/events.jsonl
+python3 tools/scene_calls.py build/boot.json docs/baselines/maple-offline-api.json >build/events.jsonl
 python3 tools/api_matrix.py "$B" "$M" build/events.jsonl >build/api.jsonl
 python3 tools/api_summary.py <build/api.jsonl | diff - docs/plan/api-coverage.csv
 ```
