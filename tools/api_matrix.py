@@ -182,6 +182,35 @@ def check_ordinal_bindings(bindings):
             raise ValueError('ordinal binding mismatch '+dll+'!'+ordinal)
 
 
+def automation_bindings(kit,generated,source,startup):
+    dll='oleaut32.dll'
+    original={key:value for key,value in kit.items() if key[0]==dll}
+    added={(dll,'SysAllocString'),(dll,'SafeArrayDestroy')}
+    if set(generated)!=original.keys()|added or any(generated[k]!=v for k,v in original.items()):
+        raise ValueError('changed generated OLE table')
+    for key in added:
+        entry=generated[key]
+        name=key[1]
+        if (entry.words!=1 or entry.convention!='stdcall' or entry.implementation!='oleaut32.cpp::o_'+name
+                or source.count('void o_'+name+'(X86 *c) {')!=1
+                or 'api == "'+name+'"' not in startup):
+            raise ValueError('invalid generated OLE binding '+name)
+    for key in sorted(added):
+        kit.register(*key,generated[key])
+
+
+def bind_automation(kit,project,startup):
+    import subprocess
+    import tempfile
+    from recompcore.registry import kit_registry
+    with tempfile.TemporaryDirectory(prefix='core-ole-table-') as folder:
+        root=Path(folder)
+        subprocess.run(['cmake','-DPOP_ROOT='+str((project/'tools/vendor/recomp-kit').resolve()),
+                        '-P',(project/'runtime/resources/automation.cmake').resolve()],cwd=root,check=True)
+        path=root/'generated/oleaut32.cpp'
+        automation_bindings(kit,kit_registry(path.parent),path.read_text(),startup)
+
+
 def enrich(rows, bf, maple):
     import sys
     from dataclasses import asdict
@@ -213,6 +242,7 @@ def enrich(rows, bf, maple):
         kit.register('msvcr80.dll','_CI'+op.lower(),Contract('x87',0,
             f'crt_math.cpp::{kind.lower()}<{kind}::{op},true>',returns='ST(0)',
             error='errno and x87 status',blocking=False,browser='none'))
+    bind_automation(kit,maple,startup)
     bind_dx_shims(kit,root/'vendor/recomp-kit')
     from tools.maple_contracts import winmm_registration
     winmm_registration(maple, maple/'tools/vendor/recomp-kit')

@@ -1,5 +1,5 @@
 {
-  "reference": "ee808b83eaebee86a6a13e91106e364dd86aecb56cda12f1e8ddf06af00beac4",
+  "reference": "957adbbbe1d9ac4aa82584ee197880744fd784389ee27d4333d6403d70d31e3a",
   "slots": {
     "KERNEL32.dll!CreateEventW": [
       4,
@@ -819,6 +819,8 @@
     ]
   },
   "sources": {
+    "automation.cmake": "a98c46df30e90955649b301c93a86692ecbc922f8ff54d3695d3a1144458bb0d",
+    "automation.hpp": "df92fdbde1e1ffecb3781c3f956e336b7ff585aea294c379c9f549b76ed487c4",
     "heap-index.cmake": "8c6ca5ee624e32b27624179e982df0841cffeeecf544db993f865e02eb4bdf14",
     "heap-kernel.cmake": "acbc53e7f52897b4d60bebfafe64033a82fd73b1c3dabc12b6b77b539f461f64",
     "heap-owner.cmake": "3641078e834cae27f165636676ec42f90f5c6e89b0723023139a2b871a9168da",
@@ -828,8 +830,9 @@
     "maple_browser.py": "cee2115705cef81129c6ec112a0609a0787c4ed1ccc930aac5f2f0989752a579",
     "maple_config.py": "615a2f59877ad260a73e1ff642365471c7dcbc23c76538222b2814f3b8fd96b0",
     "maple_stack.inc": "ce3b78e398c46ac519d79e57b1323e503bb4ea5b365a898f2b9e7ea03e419d92",
-    "maple_stack.py": "5ec8b5c5909675e7d79812172f25940e0f85e30d627b391f5e499a3f8c643bc5",
+    "maple_stack.py": "5d39d772078e32dcf2f0c6079328fe42d6c97eb77445b4e84b384fd3162590d3",
+    "oleaut32.cpp": "0f1de65d58c39bb68bb1aa0d4e670f3ae3b2553cc7cdb21dbf728f044df8be56",
     "scheduler.cmake": "d4747f84316d6bc575f45fd4c48747e7da52b5b276b7ed5e86a063f79431072f"
   },
-  "wasm": "18d7a3512079fa950e55a2f31ec0dbd711828f660bd0e562b07af3026b3d81af"
+  "wasm": "212d8cfed6c9bbdc33337c79ecd447d43850b725f28b7d7c7f318cb444ab950d"
 }

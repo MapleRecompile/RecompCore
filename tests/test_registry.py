@@ -680,3 +680,28 @@ class Declarations(unittest.TestCase):
             attach_stacks([row],probe,evidence)
         with self.assertRaisesRegex(ValueError,'invalid parity'):
             attach_parity([row],probe,fixture,{},{})
+
+
+class GeneratedAutomation(unittest.TestCase):
+    def test_table(self):
+        from tools.api_matrix import automation_bindings
+        from dataclasses import replace
+        dll='oleaut32.dll'
+        def entry(name):
+            return Contract('stdcall',1,'oleaut32.cpp::o_'+name)
+        base={(dll,'VariantClear'):entry('VariantClear')}
+        names=('SysAllocString','SafeArrayDestroy')
+        table={**base,**{(dll,n):entry(n) for n in names}}
+        source=''.join('void o_'+n+'(X86 *c) {}' for n in names)
+        startup=' || '.join('api == "'+n+'"' for n in names)
+        kit=Registry(base)
+        automation_bindings(kit,table,source,startup)
+        self.assertEqual(kit,table)
+        for key in table:
+            changed=dict(table)
+            changed[key]=replace(changed[key],words=2)
+            with self.assertRaises(ValueError):
+                automation_bindings(Registry(base),changed,source,startup)
+        for text,policy in [(source+source,startup),('',startup),(source,'')]:
+            with self.assertRaises(ValueError):
+                automation_bindings(Registry(base),table,text,policy)

@@ -79,7 +79,8 @@ with tempfile.TemporaryDirectory() as folder:
     objects=[]
     suffixes=['recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o']
     if '--browser' in sys.argv:
-        suffixes+=['v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o']
+        suffixes+=['v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o',
+                   'recomp_runtime.dir/__/generated/oleaut32.cpp.o']
     if heap:
         suffixes.append('recomp_runtime.dir/__/generated/memory.cpp.o')
     for suffix in suffixes:

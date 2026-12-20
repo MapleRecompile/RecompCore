@@ -170,9 +170,12 @@ def attach_contracts(rows,project,baseline):
                             scope='Fresh Wasm default only. Cached OFF builds retain the null shim. '+scope
                         else:
                             scope=('Opt-in only. ' if 'opt_in' in row else 'Kit registration replaced. ')+scope
-                    if suite=='hot' and handler in ('o_SysFreeString','o_SafeArrayCreate','o_GetErrorInfo'):
-                        failure={'o_SysFreeString':'none','o_SafeArrayCreate':'NULL','o_GetErrorInfo':'S_FALSE only'}
-                        row.update(error=failure[handler],blocking=False,thread='guest',browser='none')
+                    if suite=='hot' and row['dll']=='oleaut32.dll':
+                        row['automation_location']='generated/oleaut32.cpp via runtime/resources/automation.cmake'
+                        failure={'o_SysFreeString':'none','o_SafeArrayCreate':'NULL','o_GetErrorInfo':'S_FALSE only',
+                                 'o_SysAllocString':'NULL','o_SafeArrayDestroy':'FAILED(hr)'}
+                        if handler in failure:
+                            row.update(error=failure[handler],blocking=False,thread='guest',browser='none')
                     if 'replaced_words' in row or handler=='o_GetErrorInfo':
                         row['abi_only']=suite+'::'+handler
                     else:
@@ -717,7 +720,7 @@ def generate(rows, audited, out):
         check_called_shape(row)
         status,evidence=classify(row,audited)
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('heap_location','wait_location') if k in row]
+        locations=[row[k] for k in ('heap_location','wait_location','automation_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])
@@ -726,7 +729,9 @@ def generate(rows, audited, out):
         if row.get('guest_export'):
             locations.append(row['guest_export'])
         if row.get('implementation') or row.get('candidate'):
-            locations.append(row.get('implementation') or row['candidate'])
+            entry=row.get('implementation') or row['candidate']
+            if 'automation_location' not in row or not entry.startswith('oleaut32.cpp::'):
+                locations.append(entry)
         if row['calls'] and not any(location and location!='unknown' and not location.endswith('::nullptr')
                                     for location in locations):
             raise ValueError('unknown called import '+row['dll']+'!'+row['api'])

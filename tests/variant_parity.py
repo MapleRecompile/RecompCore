@@ -16,8 +16,10 @@ cases=[]
 for vt in (2,3,4,5,6,7,10,11,16,17,18,19,20,21,22,23):
     cases.extend([(vt,0x12345678,0xabcdef12,False),(vt|0x4000,200,0,False),
                   (vt|0x4000,200,0,True)])
+for vt in (9,13):
+    cases.extend([(vt,0,0,False),(vt,800,0,False),(vt|0x4000,200,0,False),(vt|0x4000,200,0,True)])
 cases.extend([(0,0,0,False),(1,0,0,True),(0x4003,152,0,True),(0x4003,8191,0,True),
-              (0x400c,128,0,True),(0x400c,200,0,True),(8,0,0,False),(8,304,0,False),(8,404,0,False),(8,504,0,False),
+              (0x400c,128,0,True),(0x400c,200,0,True),(8,0,0,False),(8,304,0,False),(8,404,0,False),(8,504,0,False),(8,604,0,False),
               (0x4008,200,0,True),(8,8191,0,False)])
 
 driver=r"""
@@ -32,18 +34,20 @@ int main(){
         wr32(200,0x10203040);wr32(204,0x90807060);
         if(r[0]==0x400c){wr16(200,3);wr32(208,77);}
         if(r[0]==0x4008)wr32(200,304);
-        live[300]=12;live[500]=6;wr32(500,4);
+        refs=1;wr32(800,820);wr32(824,1);wr32(828,2);
+        if(r[0]==0x4009 || r[0]==0x400d)wr32(200,800);
+        live[300]=12;live[500]=6;live[600]=8;wr32(600,2);wr16(606,1);wr32(500,4);
         wr32(300,6);wr16(304,65);wr16(308,66);
         X86 c{};c.r[R_ESP]=64;wr32(64,0x402000);wr32(68,144);wr32(72,128);
         for(int i:{3,5,6,7})c.r[i]=i+100;
         (r[3]?o_VariantCopyInd:o_VariantCopy)(&c);
         assert(c.r[R_ESP]==64 && rd32(64)==0x402000);
         for(int i:{3,5,6,7})assert(c.r[i]==i+100);
-        printf("%u %u",c.r[R_EAX],unsigned(live.size()));
+        printf("%u %u %u",c.r[R_EAX],unsigned(live.size()),refs);
         for(int p:{128,144,1024})for(int j=0;j<16;++j)printf(" %u",unsigned(arena[p+j]));
         puts("");
-        assert(!call(o_VariantClear,{144}));
-        assert(live.erase(300)==1 && live.erase(500)==1 && live.empty());
+        assert(!call(o_VariantClear,{144}) && refs==1);
+        assert(live.erase(300)==1 && live.erase(500)==1 && live.erase(600)==1 && live.empty());
     }
 }
 """

@@ -1255,3 +1255,26 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   描述符已清空、BYREF 不转移所有权及非法输入不改写。启动 99 项对照及 Core 129 项单测通过。
   ReMaple 部分验证 387 项、未验证 379 项、缺失 8 项。整组回退可恢复 Core `6d4c2c8`、
   ReBF2 `513754e` 和本地 ReMaple `488048e` 对应文件。
+
+### S11.2、S11.5–6 生成版 OLE、回调重入和字符串边界
+
+- 本地 ReMaple `4c8e14d` 注册 SysAllocString 和 SafeArrayDestroy。Core 直接核对生成的
+  OLE 注册表、入口策略、参数数目和固定版套件原有绑定。hot 夹具改为编译实际生成代码，
+  上节的基础库夹具未覆盖项目添加的接口引用回调。VARIANT 持有接口时，先验证方法再清空描述符，
+  然后调用 Release，保留重入期间写入的新值。AddRef 后续失败使用保存的对象地址回滚。
+  夹具模拟客户回调，不证明真实客户代码可跨线程展开。
+- 借用 WZ 字符串可以读取但不得由套件释放。对自有 BSTR 同时检查分配大小、字节长度和终止符。
+  Core `be8eefd` 和 ReBF2 `9bf8f1b` 拒绝不完整的 UTF-16 终止符，保留描述符及其所有权。
+  运行 `python3 -B tests/variant_parity.py ../MapleStory_v083_Recompile`，
+  69 组原生、Wasm、JS 对照通过。JS 单独验证严格分配策略，再为借用样本提供显式范围。
+  同宽有符号和无符号转换保留位模式，负 I2 转 UI4 验证溢出，参照
+  [Wine VariantChangeType 转换分支](https://github.com/wine-mirror/wine/blob/master/dlls/oleaut32/variant.c#L206-L216)。
+- `tests/maple_game_stack.py` 增加生成的 oleaut32.cpp 和来源摘要。修复后的对照 957adbbb、
+  检测版 212d8cfe 离线调用与查找一致。音频及四转冷暖 22 个检查点、338 个接口，
+  541,528,413 次进入和 541,528,365 次正常返回通过校验。新增两个入口仅有独立证据，
+  ReMaple 部分验证 389 项、未验证 377 项、缺失 8 项。CreateErrorInfo 和 SetErrorInfo
+  仍未验证，GetErrorInfo 只测空槽。130 项单测、win32.mjs 和 ReBF2 启动对照通过。
+- `tools/game_calls.py` 阿曼湾冷暖两轮各 11 步、434 个接口，与原版集合一致，
+  每轮均有 29 次 VariantClear 和 28 次 VariantInit。冷、热各有 113 和 120 项频次不同，
+  仅选图及加载的 4 张画面摘要与原记录相同，不保证逐帧一致。回退可恢复 Core `6dd536e`、
+  ReBF2 `a1fb31c` 与本地 ReMaple `82bb414` 的相关文件。

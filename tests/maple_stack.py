@@ -57,13 +57,14 @@ def run(project,after=None):
         objects=[]
         for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
                        'v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o',
-                       'recomp_runtime.dir/__/generated/memory.cpp.o','import-policy.cpp.o'):
+                       'recomp_runtime.dir/__/generated/memory.cpp.o',
+                       'recomp_runtime.dir/__/generated/oleaut32.cpp.o','import-policy.cpp.o'):
             entry,=[x for x in commands if x['output'].endswith(suffix)]
             obj=entry['output']
             objects.append(obj)
             args=shlex.split(entry['command'])
             subprocess.run(args,cwd=entry['directory'],check=True,env=env)
-        # Only the dispatcher differs between links. The remaining five units
+        # Only the dispatcher differs between links. The remaining six units
         # supply the current startup counter protocol and its dependencies.
         control=build/'control'
         for item in objects:

@@ -782,7 +782,7 @@
       "dsound.dll!#9": 4,
       "kernel32.dll!OpenProcess": 2,
       "ole32.dll!StringFromGUID2": 5,
-      "oleaut32.dll!VariantClear": 10,
+      "oleaut32.dll!VariantClear": 11,
       "oleaut32.dll!VariantInit": 1,
       "psapi.dll!EnumProcesses": 3,
       "psapi.dll!GetPerformanceInfo": 2,
@@ -795,7 +795,7 @@
       "winmm.dll!mixerOpen": 5,
       "winmm.dll!mixerSetControlDetails": 4
     },
-    "trace": "2b1b509626498ec9d1d60e0001df7d985d58ba4dd1f385759ebc07f458c7afc1",
+    "trace": "8f95db3aefc8464059f9030be7baa5980fcd59f22ed1321d682a20d1c04a79fc",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "dbghelp.dll!EnumerateLoadedModules": 3,
