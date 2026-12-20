@@ -1199,3 +1199,27 @@ export function coreKeyBatch(view,count,ptr,size,resolve,deliver,error){
     for(let i=0;i<count;i++)deliver(record(ptr+i*size))
     return count
 }
+
+// The pseudo handle denotes the current guest only. Older checkpoints
+// predate access masks and contain the current-process marker alone.
+export function coreProcessError(handles,id,required){
+    if(id===0xffffffff)return 0
+    const item=handles.get(id)
+    if(item?.process!==1)return 6
+    return item.access===undefined||(item.access&required)===required?0:5
+}
+
+export function coreProcessStatus(handles,view,id,out,error){
+    const code=coreProcessError(handles,id,0x400)
+    if(code||!coreGuestRange(view,out,4)){error(code||998);return 0}
+    view.setUint32(out,259,true)
+    return 1
+}
+
+// Offline dialogs choose the default button. No browser modal or nested
+// message loop is entered. The caller remains responsible for diagnostics.
+export function coreMessageChoice(style){
+    const sets=[[1],[1,2],[3,4,5],[6,7,2],[6,7],[4,2],[2,10,11]]
+    const row=sets[style&15]??sets[0]
+    return row[style>>>8&15]??row[0]
+}

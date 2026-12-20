@@ -941,3 +941,27 @@ import {coreLocaleInfo} from '../web/locale.mjs'
         }
     }
 }
+
+import {coreProcessError,coreProcessStatus,coreMessageChoice} from '../web/win32.mjs'
+{
+    const table=new Map([[2,{process:1}],[3,{kind:'thread'}],[4,{process:1,access:1}]])
+    const bytes=new Uint8Array(24).fill(0xcc),view=new DataView(bytes.buffer,8,8)
+    let last
+    const query=(id,p)=>coreProcessStatus(table,view,id,p,code=>last=code)
+    assert.equal(query(3,4),0)
+    assert.equal(last,6)
+    assert.equal(query(4,4),0)
+    assert.equal(last,5)
+    assert.equal(query(2,5),0)
+    assert.equal(last,998)
+    assert(bytes.every(x=>x===0xcc))
+    assert.equal(query(2,4),1)
+    assert.equal(view.getUint32(4,true),259)
+    assert(bytes.slice(16).every(x=>x===0xcc))
+    assert.equal(coreProcessError(table,4,1),0)
+    assert.equal(coreProcessError(table,0xffffffff,1),0)
+    assert.equal(coreMessageChoice(0x102),4)
+    assert.equal(coreMessageChoice(0x206),11)
+    assert.equal(coreMessageChoice(0x304),6)
+    assert.equal(coreMessageChoice(15),1)
+}

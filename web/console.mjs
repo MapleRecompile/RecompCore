@@ -21,6 +21,19 @@ export function coreConsole(guest,handles,next,error,block){
         handles.delete('console')
         return 1
     }
+    function control(callback,add){
+        const state=attached()
+        if(!state)return fail(6)
+        const handlers=state.handlers??=[]
+        if(!callback)state.ignoreCtrlC=!!add
+        else if(add)handlers.push(callback)
+        else{
+            const index=handlers.lastIndexOf(callback)
+            if(index<0)return fail(87)
+            handlers.splice(index,1)
+        }
+        return 1
+    }
     function standard(which){
         const index=-10-(which|0)
         if(index<0||index>2){error(6);return 0xffffffff}
@@ -151,5 +164,5 @@ export function coreConsole(guest,handles,next,error,block){
         block(poll,0xffffffff,0,true)
         return 0
     }
-    return {attach,detach,standard,title,mode,screen,write,key,read,codePage:()=>attached()?1252:fail(6)}
+    return {attach,detach,control,standard,title,mode,screen,write,key,read,codePage:()=>attached()?1252:fail(6)}
 }

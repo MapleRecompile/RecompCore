@@ -557,6 +557,7 @@ def bf_contracts():
                                ('getservbyport',2,'struct servent *')]:
         table.register('wsock32.dll',name,Contract('stdcall',words,'web/offline.mjs',returns,
                        'SOCKET_ERROR' if name=='getpeername' else 'NULL',False,browser='network'))
+    waits('kernel32','ExitProcess',False)
     waits('dsound','#1 #6 #7 #9',False)
     waits('kernel32','CreateDirectoryA CreateFileA FindNextFileA',False)
     # A profile mutation may schedule a persistent write awaited by execute().
@@ -570,6 +571,9 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    add('kernel32.dll','GetExitCodeProcess','stdcall',2,'BOOL','FALSE')
+    add('kernel32.dll','TerminateProcess','stdcall',2,'BOOL','FALSE or nonlocal exit')
+    add('user32.dll','MessageBoxA','stdcall',4,'int','zero','window')
     add('kernel32.dll','CompareStringA','stdcall',6,'int','zero')
     add('kernel32.dll','GetLocaleInfoA','stdcall',4,'int','zero')
     for api,words in [('AllocConsole',0),('FreeConsole',0),('SetConsoleMode',2),
@@ -697,7 +701,11 @@ def _maple_isolated_contracts():
     group('kernel32','GetStringTypeW GetVersionExW','FALSE')
     group('kernel32','GetACP GetCommandLineA GetProcessHeap GetVersion SetHandleCount','none')
     group('kernel32','SetErrorMode SetUnhandledExceptionFilter','previous value')
-    group('kernel32','ExitProcess ExitThread','nonlocal exit')
+    group('kernel32','ExitProcess ExitThread FatalAppExitA','nonlocal exit')
+    group('kernel32','OpenProcess','NULL')
+    group('kernel32','GetExitCodeProcess SetConsoleCtrlHandler','FALSE')
+    group('kernel32','TerminateProcess TerminateThread','FALSE or nonlocal exit')
+    group('user32','MessageBoxA MessageBoxW','zero','window')
     group('kernel32','GlobalFree','original handle')
     group('kernel32','HeapSize ResumeThread','0xffffffff')
     group('kernel32','IsBadReadPtr IsValidCodePage','predicate')
