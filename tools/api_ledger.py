@@ -123,6 +123,56 @@ KERNEL_SCOPE={
 }
 
 
+CRT_SCOPE={
+    'qsort':'Guest cdecl callback and return stack with simulated integer comparator. Four elements with duplicates.',
+    'fflush':'In-memory overlay, all streams, one stream and invalid handle. No persistent storage.',
+    'ungetc':'Same byte and EOF only.',
+    'clearerr':'Clear both stream indicators after overlay failure.',
+    'fwrite':'In-memory overlay, full volume and invalid source span.',
+    'realloc':'Growth, release and original allocation preserved on exhaustion.',
+    'calloc':'Zero initialization and multiplication exceeding guest capacity.',
+    'frexp':'Signed zero, normal, minimum subnormal and maximum finite.',
+    'ldexp':'Exact round trips, overflow and underflow errno.',
+    'modf':'Signed zero, negative integer and fraction, infinity.',
+    '_controlfp':'Read, change rounding mode and restore x87 control word.',
+    'signal':'Handler replacement and invalid code. No delivery.',
+    'setlocale':'C locale and unsupported locale only.',
+    '_snprintf':'Single hex conversion. Short, exact and terminated output.',
+    '_vsnprintf':'Single hex conversion. Short, exact and terminated output.',
+    'sprintf':'Single hex conversion.',
+    'sscanf':'Signed decimal and hexadecimal assignments.',
+}
+
+
+def attach_dispatch(index,probe,fixture,suite,scopes):
+    sample=fixture[suite]
+    if (sample['wasm']!=probe['wasm'] or not sample['counts']
+            or sample['counts'].keys()!=sample['words'].keys()
+            or not re.fullmatch('[0-9a-f]{64}',sample['trace'])):
+        raise ValueError(f'invalid {suite} evidence')
+    audited={(dll.lower(),api) for dll,api in (k.split('!',1) for k in probe['audited'])}
+    for key,n in sample['counts'].items():
+        row=index.get(key)
+        words=sample['words'][key]
+        if (not row or not row.get('candidate') or 'isolated' in row
+                or type(n) is not int or n<=0 or type(words) is not int or words<0):
+            raise ValueError(f'invalid {suite} case '+key)
+        dll,api=row['dll'],row['api']
+        expected=row.get('words')
+        if suite=='kernel':
+            valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
+        else:
+            cc='x87' if api=='_CIfmod' else 'cdecl'
+            minimum={'_snprintf':3,'sprintf':2,'sscanf':2}.get(api)
+            width_ok=expected==words if minimum is None else expected is None and words>=minimum
+            valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
+        if not valid:
+            raise ValueError(f'invalid {suite} case '+key)
+        if (dll,api) not in audited:
+            row.update(isolated=f'{suite}_dispatch.mjs ({n})',
+                       scope=scopes.get(api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
+
+
 def attach_parity(rows,probe,fixture,checks,methods):
     if (fixture['wasm']!=probe['wasm'] or not fixture['counts']
             or not re.fullmatch('[0-9a-f]{64}',fixture['trace'])):
@@ -131,27 +181,14 @@ def attach_parity(rows,probe,fixture,checks,methods):
     for key,n in fixture['counts'].items():
         dll,name=key.split('!',1)
         row=index[dll.lower()+'!'+name]
-        if (type(n) is not int or n<=0 or key in probe['audited'] or key not in probe['calls']
+        played=any(row.get('calls',{}).get('oman-'+mode) for mode in ('cold','warm'))
+        if (type(n) is not int or n<=0 or key in probe['audited'] or (key not in probe['calls'] and not played)
                 or not row.get('candidate') or 'isolated' in row):
             raise ValueError('invalid parity case '+key)
         row.update(isolated=f'import_parity.mjs ({n})',
                    scope='Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.')
-    kernel=fixture['kernel']
-    if (kernel['wasm']!=probe['wasm'] or not kernel['counts']
-            or kernel['counts'].keys()!=kernel['words'].keys()
-            or not re.fullmatch('[0-9a-f]{64}',kernel['trace'])):
-        raise ValueError('invalid kernel evidence')
-    audited={(dll.lower(),api) for dll,api in (k.split('!',1) for k in probe['audited'])}
-    for key,n in kernel['counts'].items():
-        row=index.get(key)
-        words=kernel['words'][key]
-        if (not row or row['dll']!='kernel32.dll' or not row.get('candidate')
-                or type(n) is not int or n<=0 or type(words) is not int
-                or row.get('convention')!='stdcall' or row.get('words')!=words or 'isolated' in row):
-            raise ValueError('invalid kernel case '+key)
-        if (row['dll'],row['api']) not in audited:
-            row.update(isolated=f'kernel_dispatch.mjs ({n})',
-                       scope=KERNEL_SCOPE.get(row['api'],'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
+    attach_dispatch(index,probe,fixture,'kernel',KERNEL_SCOPE)
+    attach_dispatch(index,probe,fixture,'crt',CRT_SCOPE)
     for (key,suite),n in sorted(checks.items()):
         if key not in methods:
             continue

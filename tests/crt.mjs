@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import {coreLdexp,coreFrexp,coreModf,coreStreamWrite} from '../web/crt.mjs'
+
+for(const x of [0,-0,1,-1,Number.MIN_VALUE,-Number.MIN_VALUE,Number.MAX_VALUE,
+    2**-1022,2**-1022-Number.MIN_VALUE,1-Number.EPSILON/2,Infinity,-Infinity,NaN]){
+    const [mantissa,exponent]=coreFrexp(x)
+    if(x&&Number.isFinite(x))assert(Math.abs(mantissa)>=0.5&&Math.abs(mantissa)<1)
+    assert.equal(coreLdexp(mantissa,exponent),x)
+}
+assert.equal(coreLdexp(Number.MIN_VALUE,1074),1)
+assert.equal(coreLdexp(Number.MAX_VALUE,-2046),2**-1022)
+assert.equal(coreLdexp(2**1023,-2098),0)
+assert.equal(coreLdexp(1.5*2**1023,-2098),Number.MIN_VALUE)
+assert.equal(coreLdexp(-1,-2147483648),-0)
+assert.equal(coreLdexp(-Number.MIN_VALUE,2147483647),-Infinity)
+assert.equal(coreLdexp(-0,2147483647),-0)
+assert.equal(coreLdexp(Infinity,-2147483648),Infinity)
+for(const [x,i,f] of [[-0,-0,-0],[-2,-2,-0],[-0.5,-0,-0.5],[2.75,2,0.75],
+    [Infinity,Infinity,0],[-Infinity,-Infinity,-0],[NaN,NaN,NaN]])
+    assert.deepEqual(coreModf(x),[i,f])
+
+let errno=0
+const error=n=>{errno=n}
+const bytes=Uint8Array.of(1,2,3)
+const stream={stream:true,f:{}}
+assert.equal(coreStreamWrite({},null,bytes,error),false)
+assert.equal(errno,9)
+for(const [win32Error,expected] of [[5,13],[6,9],[8,12],[112,28],[123,5]]){
+    stream.error=false
+    const fs={write(){throw Object.assign(Error('file error'),{win32Error})}}
+    assert.equal(coreStreamWrite(fs,stream,bytes,error),false)
+    assert.equal(errno,expected)
+    assert(stream.error)
+}
+assert.throws(()=>coreStreamWrite({write(){throw Error('unexpected')}},stream,bytes,error),/unexpected/)
+assert(coreStreamWrite({write(h,data){assert.equal(h,stream);assert.equal(data,bytes)}},stream,bytes,error))
+assert(stream.error)

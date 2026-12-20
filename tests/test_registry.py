@@ -268,7 +268,14 @@ class Declarations(unittest.TestCase):
         fixture['kernel']=dict(wasm=probe['wasm'],trace='d'*64,counts={sleep:2},words={sleep:1})
         with self.assertRaisesRegex(ValueError,'invalid kernel case'):
             attach_parity([dict(row),dict(kernel,words=2)],probe,fixture,{},{})
-        attach_parity([row,kernel],probe,fixture,{},{})
+        name='msvcr71.dll!ldexp'
+        crt=dict(row,api='ldexp',convention='cdecl',words=3)
+        fixture['crt']=dict(wasm=probe['wasm'],trace='c'*64,counts={name:2},words={name:3})
+        for change in (dict(words=2),dict(convention='stdcall')):
+            with self.assertRaisesRegex(ValueError,'invalid crt case'):
+                attach_parity([dict(row),dict(kernel),dict(crt,**change)],probe,fixture,{},{})
+        attach_parity([row,kernel,crt],probe,fixture,{},{})
+        self.assertIn('crt_dispatch.mjs',crt['isolated'])
         self.assertIn('kernel_dispatch.mjs',kernel['isolated'])
         self.assertIn('import_parity.mjs',row['isolated'])
         probe['audited']={key:4}
