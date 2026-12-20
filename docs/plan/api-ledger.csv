@@ -437,7 +437,7 @@ ReBF2,kernel32.dll,SetConsoleMode,BF2.exe,,,,unverified,,,stdcall,2,32|32,WINBOO
 ReBF2,kernel32.dll,SetConsoleScreenBufferSize,BF2.exe,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,SetConsoleTitleA,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,SetConsoleWindowInfo,BF2.exe,,,,unverified,,,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
-ReBF2,kernel32.dll,SetEndOfFile,d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,SetEndOfFile,d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,True,guest,filesystem,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,SetEvent,Memory.dll|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,none,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,SetFilePointer,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=2|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (2),web/boot.mjs,stdcall,4,32|32|32|32,DWORD,INVALID_SET_FILE_POINTER/check LastError,False,guest,filesystem,,,2,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,SetPriorityClass,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
@@ -1466,7 +1466,7 @@ ReMaple,kernel32.dll,ResetEvent,,,chrome-offline=2,,unverified,,kernel32.cpp::k_
 ReMaple,kernel32.dll,ResumeThread,mss32.dll|nmconew.dll,,chrome-offline=2,,partial,isolated io::k_ResumeThread,kernel32.cpp::k_ResumeThread,stdcall,1,32,DWORD,unknown,,guest,unknown,False,"Release suspension, signal scheduler and reject invalid handle.",,,MinGW i686 stdcall/1
 ReMaple,kernel32.dll,RtlUnwind,MapleStory.exe|ijl15.dll|mss32.dll|nmcogame.dll|nmconew.dll,,,,unverified,,kernel32.cpp::k_RtlUnwind,stdcall,4,32|32|32|32,void,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/4
 ReMaple,kernel32.dll,SetConsoleCtrlHandler,MapleStory.exe|nmconew.dll,,,,missing,null-shim,kernel32.cpp::nullptr,stdcall,2,32|32,WINBOOL,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/2
-ReMaple,kernel32.dll,SetEndOfFile,MapleStory.exe|mss32.dll|nmcogame.dll|nmconew.dll,,chrome-offline=2,,unverified,,kernel32.cpp::k_SetEndOfFile,stdcall,1,32,WINBOOL,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/1
+ReMaple,kernel32.dll,SetEndOfFile,MapleStory.exe|mss32.dll|nmcogame.dll|nmconew.dll,,chrome-offline=2,,unverified,,kernel32.cpp::k_SetEndOfFile,stdcall,1,32,BOOL,FALSE,True,guest,filesystem,False,,,,MinGW i686 stdcall/1
 ReMaple,kernel32.dll,SetEnvironmentVariableA,MapleStory.exe|mss32.dll|nmconew.dll,,,,unverified,,kernel32.cpp::k_SetEnvironmentVariableA,stdcall,2,32|32,WINBOOL,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/2
 ReMaple,kernel32.dll,SetErrorMode,mss32.dll,,,,partial,isolated compat::k_SetErrorMode,kernel32.cpp::k_SetErrorMode,stdcall,1,32,UINT,unknown,,guest,unknown,False,Previous and replacement mode.,,,MinGW i686 stdcall/1
 ReMaple,kernel32.dll,SetEvent,MapleStory.exe|mss32.dll|nmcogame.dll|nmconew.dll,,chrome-offline=2,,partial,isolated system::k_SetEvent,kernel32.cpp::k_SetEvent,stdcall,1,32,BOOL,FALSE,False,guest,none,False,"Wrong handle type, signal transition and wake callback.",,,MinGW i686 stdcall/1

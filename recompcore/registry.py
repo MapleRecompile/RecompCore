@@ -122,13 +122,14 @@ def kernel_contracts():
         ('CloseHandle',1,'BOOL','FALSE'), ('DuplicateHandle',7,'BOOL','FALSE'),
         ('GetFileSize',2,'DWORD','INVALID_FILE_SIZE/check LastError'), ('GetFileSizeEx',2,'BOOL','FALSE'),
         ('SetFilePointer',4,'DWORD','INVALID_SET_FILE_POINTER/check LastError'),
+        ('SetEndOfFile',1,'BOOL','FALSE'),
         ('ReadFile',5,'BOOL','FALSE'), ('WriteFile',5,'BOOL','FALSE'),
         ('GetProcAddress',2,'pointer','NULL'), ('GetSystemTimeAsFileTime',1,'void','none'),
         ('HeapAlloc',3,'pointer','NULL'), ('HeapFree',3,'BOOL','FALSE'),
         ('VirtualAlloc',4,'pointer','NULL'), ('VirtualFree',3,'BOOL','FALSE')]:
-        io = name in ('ReadFile','WriteFile','GetFileSize','GetFileSizeEx','SetFilePointer')
+        io = name in ('ReadFile','WriteFile','GetFileSize','GetFileSizeEx','SetFilePointer','SetEndOfFile')
         result.register('kernel32.dll',name,Contract('stdcall',words,'',returns,error,
-                        name.startswith('WaitFor') or name in ('ReadFile','WriteFile'),
+                        name.startswith('WaitFor') or name in ('ReadFile','WriteFile','SetEndOfFile'),
                         browser='filesystem' if io else 'none'))
     for dll, name, words, returns in [
         ('ole32.dll','CoInitialize',1,'HRESULT'),('ole32.dll','CoInitializeEx',2,'HRESULT'),

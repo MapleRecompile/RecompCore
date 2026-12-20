@@ -237,3 +237,24 @@ import {coreSetFilePointer} from '../web/win32.mjs'
     assert.equal(seek(-1,0,1),0xffffffff)
     assert.deepEqual([last,file.pos],[0,0xffffffff])
 }
+
+import {coreSetEndOfFile} from '../web/win32.mjs'
+{
+    const end=(h,fs)=>coreSetEndOfFile(h,fs,n=>error=n)
+    const handle={access:0x40000000,f:{},pos:42}
+    assert.equal(end(null),0);assert.equal(error,6)
+    for(const [access,pos,code] of [[0x80000000,0,5],[4,1,5],[2,-1,131],[2,2**53,87]]){
+        assert.equal(end({...handle,access,pos}),0)
+        assert.equal(error,code)
+    }
+    for(const access of [0x40000000,0x10000000,2]){
+        const h={...handle,access}
+        error=121
+        assert.equal(end(h,{truncate:file=>assert.equal(file,h)}),1)
+        assert.equal(error,121)
+        assert.equal(h.pos,42)
+    }
+    assert.equal(end(handle,{truncate(){throw {win32Error:112}}}),0)
+    assert.equal(error,112)
+    assert.throws(()=>end(handle,{truncate(){throw Error('backend')}}),/backend/)
+}

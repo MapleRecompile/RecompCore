@@ -250,6 +250,23 @@ export function coreFileSize(file,out,extended,view,error){
     return low
 }
 
+// SetEndOfFile uses the current offset and never moves the file pointer.
+// GENERIC_WRITE, GENERIC_ALL and FILE_WRITE_DATA grant resize access.
+export function coreSetEndOfFile(file,fs,error){
+    const fail=code=>{error(code);return 0}
+    if(!file?.f)return fail(6)
+    if(!(file.access&0x50000002))return fail(5)
+    if(!Number.isSafeInteger(file.pos))return fail(87)
+    if(file.pos<0)return fail(131)
+    try{
+        fs.truncate(file)
+    }catch(e){
+        if(!Number.isInteger(e?.win32Error)||e.win32Error<=0)throw e
+        return fail(e.win32Error)
+    }
+    return 1
+}
+
 // Synchronous guest I/O. The mount owns the file position and storage limits.
 // Map only explicit host errors. Unexpected backend failures must stay visible.
 export function coreTransfer(file,buffer,count,out,overlapped,write,{fs,guest,view,error}){
