@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import tempfile
 from .release import digest
-from .diagnostics import MISSING
+from .diagnostics import MISSING, transfer_kind
 
 
 def snapshot(folder):
@@ -114,6 +114,30 @@ def _bundle(prior,original,wasm):
     return base,entries
 
 
+def _check_observation(fault):
+    # A stop can be useful for diagnostics even when incomplete. Only admit
+    # a full guest context to the release transaction.
+    def word(x):
+        return type(x) is int and 0<=x<2**32
+    target,rva=fault.get('target'),fault.get('rva')
+    registers,stack=fault.get('registers'),fault.get('stack')
+    reason,transfer=fault.get('reason'),fault.get('transfer')
+    if (not word(target) or not target or not word(rva) or rva>target
+            or not word(fault.get('thread'))
+            or not isinstance(registers,list) or len(registers)!=9 or not all(map(word,registers))
+            or not isinstance(stack,list) or len(stack)>16
+            or any(not isinstance(item,list) or len(item)!=2 or not all(map(word,item))
+                   or item[0]>=64 for item in stack)
+            or [item[0] for item in stack]!=sorted({item[0] for item in stack})
+            or fault.get('caller') is not None and not word(fault['caller'])
+            or reason=='guest fault 6' and registers[8]!=target
+            or reason!='guest fault 6' and registers[8]!=target and fault.get('caller')!=registers[8]):
+        raise ValueError('invalid fault context')
+    if transfer is None:
+        raise ValueError('missing transfer evidence')
+    transfer_kind(reason,transfer)
+
+
 def promote(stage, root, original, wasm, required, scenes, replay):
     """Consume a private sibling stage. Project replay must launch a real browser.
 
@@ -128,6 +152,7 @@ def promote(stage, root, original, wasm, required, scenes, replay):
     files=snapshot(stage)
     candidate=json.loads((stage/'candidate.json').read_text())
     fault=candidate['observation']
+    _check_observation(fault)
     entries=candidate['entries']
     build=files.get(wasm)
     if (type(fault['step']) is not int or fault['step']<0 or type(fault['seed']) is not int

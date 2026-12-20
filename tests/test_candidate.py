@@ -23,7 +23,8 @@ class Candidate(unittest.TestCase):
         binary.write_bytes(b'updated')
         self.observation=dict(scenario='fault',step=1,seed=4,reason='untranslated_pc',
                               category='candidate',module='test',image='a'*64,target=4100,
-                              build=digest(self.base))
+                              thread=1,rva=4,registers=[0]*8+[4100],stack=[[0,4128]],
+                              transfer='dispatch',build=digest(self.base))
         self.record=dict(entries=['00001004'],observation=self.observation,
                          build=digest(binary),fixture=False,original=digest(self.base),status='pending-browser')
         self.calls=[]
@@ -68,6 +69,18 @@ class Candidate(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.promote(self.replay)
             self.record=saved
+
+    def test_incomplete_stop_never_runs_browser(self):
+        for patch in [dict(thread=None),dict(registers=[0]*8),dict(rva=4101),dict(transfer=None),
+                      dict(stack=[[0,4100],[0,4104]]),dict(stack=[[64,4104]]),
+                      dict(reason='guest fault 6',registers=[0]*8+[4104]),
+                      dict(caller=4108,registers=[0]*8+[4104])]:
+            self.record['observation']={**self.observation,**patch}
+            self.save()
+            with self.assertRaises(ValueError):
+                self.promote(self.replay)
+        self.assertFalse(self.calls)
+        self.assertEqual((self.root/'current').resolve(),self.old)
 
     def test_unavailable_and_timeout(self):
         with self.assertRaises(ValueError):
@@ -116,7 +129,7 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
         self.stage.mkdir()
         (self.stage/'binary').write_bytes(b'second')
         self.record.update(original=digest(first/'binary'),build=digest(self.stage/'binary'))
-        self.observation.update(build=self.record['original'],target=4108)
+        self.observation.update(build=self.record['original'],target=4108,rva=12,registers=[0]*8+[4108])
         self.record['entries']=['0000100c']
         for inherited in ([],['00001004','0000100c']):
             self.record['inherited']=inherited
@@ -148,7 +161,7 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
         (self.stage/'binary').write_bytes(b'second')
         second_sha=digest(self.stage/'binary')
         self.record.update(original=first_sha,build=second_sha,entries=['0000100c'],inherited=['00001004'])
-        self.observation.update(build=first_sha,target=4108)
+        self.observation.update(build=first_sha,target=4108,rva=12,registers=[0]*8+[4108])
         self.save()
         second=self.promote(self.replay)
         with self.assertRaisesRegex(ValueError,'stale'):

@@ -64,7 +64,13 @@ def last_stop(raw):
     eip = match[3]
     if eip and word(eip)!=word(match[2]):
         raw['last']=eip
+    seen=set()
     for line in block.splitlines()[1:]:
+        label=line.partition(' ')[0]
+        if label in ('S3_THREAD','S3_REG','S3_STACK'):
+            if label in seen:
+                raise ValueError('ambiguous stop field '+label)
+            seen.add(label)
         if line.startswith('S3_COUNTER '):
             count=re.match(r'S3_COUNTER instructions=(\d+)\b', line)
             if count:
@@ -75,6 +81,8 @@ def last_stop(raw):
                 raise ValueError('invalid build observation')
             raw['build']=line.split()[1]
         if line.startswith('S3_THREAD '):
+            if not re.fullmatch(r'S3_THREAD [0-9]+',line):
+                raise ValueError('invalid thread observation')
             raw['thread']=int(line.split()[1])
         if line.startswith('S3_REG '):
             regs=line.split()[1:9]
@@ -84,6 +92,21 @@ def last_stop(raw):
         if line.startswith('S3_STACK '):
             raw['callers']=list(enumerate(line.split()[1:9]))
     return raw
+
+
+def transfer_kind(reason,provided=None):
+    kind={'unknown_indirect_call':'indirect_call','unknown_indirect_jump':'indirect_jump',
+          'untranslated_dll_entry':'dll_entry'}.get(reason,'dispatch' if reason in MISSING else 'stop')
+    if provided is None:
+        return kind
+    if provided not in ('direct_call','direct_jump','callback','vtable','jump_table',
+                        'indirect_call','indirect_jump','dll_entry','dispatch'):
+        raise ValueError('unknown transfer evidence')
+    if ((kind=='indirect_call' and provided not in ('indirect_call','callback','vtable'))
+            or (kind=='indirect_jump' and provided not in ('indirect_jump','jump_table','vtable'))
+            or (kind=='dll_entry' and provided!='dll_entry')):
+        raise ValueError('contradictory transfer evidence')
+    return provided
 
 
 def decode(raw, modules, build, scenario, step, seed=0):
@@ -128,13 +151,7 @@ def decode(raw, modules, build, scenario, step, seed=0):
         category = 'candidate' if m and target else 'memory'
     stack = tuple((word(i),word(pc)) for i,pc in raw.get('callers',[])[:16]
                   if any(mod.base<=word(pc)<mod.base+mod.size for mod in modules))
-    transfer={'unknown_indirect_call':'indirect_call','unknown_indirect_jump':'indirect_jump',
-              'untranslated_dll_entry':'dll_entry'}.get(reason,'dispatch' if reason in MISSING else 'stop')
-    if 'transfer' in raw:
-        if raw['transfer'] not in {'direct_call','direct_jump','callback','vtable','jump_table',
-                                   'indirect_call','indirect_jump','dll_entry','dispatch'}:
-            raise ValueError('unknown transfer evidence')
-        transfer=raw['transfer']
+    transfer=transfer_kind(reason,raw.get('transfer'))
     thread=raw.get('thread')
     instructions=raw.get('instructions',raw.get('steps'))
     if instructions is not None and (type(instructions) is not int or instructions<0):

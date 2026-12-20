@@ -57,6 +57,19 @@ class Stops(unittest.TestCase):
             with self.assertRaises(ValueError):
                 decode(dict(raw,**patch),[],'b'*64,'test',1)
 
+    def test_stop_context_cannot_mix_threads_or_transfers(self):
+        from recompcore.diagnostics import last_stop
+        log='S3_STOP unknown_indirect_call 00001008 00001004\n'
+        for field in ['S3_THREAD 1','S3_STACK 00001008','S3_REG '+' '.join(['00000000']*8)]:
+            with self.assertRaisesRegex(ValueError,'ambiguous'):
+                last_stop(log+field+'\n'+field)
+        function=last_stop(log)
+        image=Module('game','a'*64,4096,1024)
+        with self.assertRaisesRegex(ValueError,'contradictory transfer'):
+            decode(dict(function,transfer='direct_jump'),[image],'b'*64,'play',1)
+        fault=decode(dict(function,transfer='vtable'),[image],'b'*64,'play',1)
+        self.assertEqual((fault.caller,fault.target,fault.transfer),(4100,4104,'vtable'))
+
     def test_worker_build(self):
         from recompcore.diagnostics import last_stop
         log='S3_STOP untranslated_pc 00001000\nS3_BUILD '+'b'*64+'\n'
