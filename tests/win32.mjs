@@ -450,3 +450,29 @@ import {coreMixerUnavailable} from '../web/win32.mjs'
     }
     assert(data.every(v=>v===77))
 }
+
+{
+    const {coreFileChange}=await import('../web/win32.mjs')
+    const a='D:/guest/a',b='D:/guest/b',c='D:/guest/c'
+    const files=new Map([[a,{}],[b,{}]])
+    const commits=[]
+    const volume={stat:path=>files.get(path),dir:path=>path==='D:/guest/',
+        locked:()=>false,commit(...args){commits.push(args);return 0}}
+    const change=(op,to,exclusive=false)=>coreFileChange(op,a,to,exclusive,volume)
+    assert.equal(change('move',b),183)
+    assert.equal(change('copy',b,true),80)
+    assert.equal(change('copy',a),32)
+    assert.equal(change('move','D:/missing/c'),3)
+    assert.equal(change('copy','D:/guest/*.bin'),123)
+    assert.equal(change('move',''),2)
+    assert.equal(change('invalid',b),87)
+    volume.locked=(_,reading)=>!reading
+    assert.equal(change('delete'),32)
+    assert.equal(change('copy',b),32)
+    assert.deepEqual(commits,[])
+    assert.equal(change('copy',c),0)
+    volume.locked=()=>false
+    assert.equal(change('move',c),0)
+    assert.equal(change('delete'),0)
+    assert.deepEqual(commits,[['copy',a,c],['move',a,c],['delete',a,undefined]])
+}

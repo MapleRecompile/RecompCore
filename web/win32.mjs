@@ -558,3 +558,29 @@ export function coreMixerUnavailable(api,guest,object,output,flags){
     if(handle)return 5
     return object===0&&api==='mixerOpen'?6:2
 }
+
+// Operate on a guest volume only. The adapter commits after every path,
+// sharing and destination check has succeeded.
+export function coreFileChange(op,source,target,exclusive,{stat,dir,locked,commit}){
+    if(!['delete','move','copy'].includes(op))return 87
+    const remove=op==='delete',copy=op==='copy'
+    for(const path of remove?[source]:[source,target]){
+        if(!path)return 2
+        if(/[<>:"|?*\x00-\x1f]/.test(path.replace(/^[a-z]:/i,'')))return 123
+        if(dir(path))return 5
+        if(path.endsWith('/')||!dir(path.slice(0,path.lastIndexOf('/'))+'/'))return 3
+    }
+    const file=stat(source)
+    if(!file)return 2
+    if(locked(file,copy))return 32
+    if(!remove){
+        const existing=stat(target)
+        if(existing){
+            if(copy&&exclusive)return 80
+            if(!copy&&existing!==file)return 183
+            if(copy&&existing===file)return 32
+            if(locked(existing,false))return 32
+        }
+    }
+    return commit(op,source,target)
+}

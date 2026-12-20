@@ -232,6 +232,8 @@ def startup_contracts():
     group(k,'DWORD','zero','GetModuleFileNameA:3')
     group(k,'void','none','GetSystemInfo:1')
     group(k,'HANDLE','INVALID_HANDLE_VALUE','FindFirstChangeNotificationA:3',browser='filesystem',blocking=None)
+    group(k,'BOOL','FALSE','CopyFileW:3 MoveFileA:2 MoveFileW:2 DeleteFileA:1 DeleteFileW:1',
+          browser='filesystem',blocking=None)
     group(k,'BOOL','FALSE','GetFileAttributesExA:3 GetFileAttributesExW:3 CreateDirectoryW:2 CreateDirectoryA:2 FindClose:1 FindNextFileW:2 FindNextFileA:2',
           browser='filesystem',blocking=None)
     group(k,'HANDLE','INVALID_HANDLE_VALUE','CreateFileW:7 CreateFileA:7 FindFirstFileW:2 FindFirstFileA:2',
