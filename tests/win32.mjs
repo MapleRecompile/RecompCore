@@ -90,3 +90,23 @@ const snap=deserialize(serialize({slots:tls.slots,apartments:com.threads,blocks:
 assert.equal(snap.slots.get(slot).get(tid),9)
 assert.equal(snap.apartments.get(1).refs,1)
 assert(snap.blocks instanceof Set && snap.regions instanceof Map)
+import {coreOpenSync,coreCloseSync} from '../web/win32.mjs'
+const handles=new Map()
+let serial=0
+const open=(name,kind='CreateEventA')=>coreOpenSync(handles,()=>++serial,kind,name,
+    ()=>({manual:false,signaled:true}),code=>error=code)
+const h1=open('test'),h2=open('test')
+assert.equal(error,183)
+assert.equal(handles.get(h1),handles.get(h2))
+assert.equal(handles.get(h2).refs,2)
+assert.equal(signal(handles.get(h1),1),0)
+assert.equal(signal(handles.get(h2),2),undefined)
+assert.equal(open('test','CreateMutexA'),0)
+assert.equal(error,6)
+const restored=deserialize(serialize(handles))
+assert.equal(restored.get(h1),restored.get(h2))
+assert(coreCloseSync(handles,h1))
+assert(!coreCloseSync(handles,h1))
+assert.equal(handles.get(h2).refs,1)
+assert(coreCloseSync(handles,h2))
+assert.notEqual(handles.get(open('')),handles.get(open('')))

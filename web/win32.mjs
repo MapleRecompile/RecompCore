@@ -181,3 +181,32 @@ export function coreMemory(guest,{alloc,release},error){
         }
     }
 }
+
+// The handles Map is also serialized by the diagnostic checkpoint. Keep all
+// object references in that graph so aliases survive a V8 round trip.
+export function coreOpenSync(handles,next,kind,name,create,error){
+    if(name){
+        for(const value of handles.values()){
+            if(value?.syncName!==name)continue
+            if(value.kind!==kind){error(6);return 0}
+            const id=next()
+            value.refs++
+            handles.set(id,value)
+            error(183)
+            return id
+        }
+    }
+    const object=create()
+    if(!object){error(87);return 0}
+    const id=next()
+    handles.set(id,{...object,kind,syncName:name,refs:1})
+    error(0)
+    return id
+}
+
+export function coreCloseSync(handles,id){
+    const object=handles.get(id)
+    if(!object || object.syncName===undefined)return false
+    object.refs--
+    return handles.delete(id)
+}
