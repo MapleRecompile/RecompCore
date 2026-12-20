@@ -39,3 +39,10 @@ class Transaction(unittest.TestCase):
             self.assertEqual(digest(self.base/'manifest.json'),initial)
             self.assertEqual(digest(self.base/'app.wasm'),self.fault.build)
             self.assertFalse(list(self.root.glob('release-*')))
+
+    def test_stalled(self):
+        from recompcore.release import recover_scenario
+        fault = decode('S3_STOP untranslated_pc 00001000',[self.mod],
+                       digest(self.base/'app.wasm'),'sample',0)
+        with self.assertRaisesRegex(RuntimeError,'unchanged'):
+            recover_scenario(self.root,self.mod,lambda _:fault,lambda _:True,None,None)

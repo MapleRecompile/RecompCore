@@ -80,3 +80,21 @@ def publish(root, module, fault, validate, build, replay, *, fixture=False):
         finally:
             if link.is_symlink():
                 link.unlink()
+
+
+def recover_scenario(root, module, observe, validate, build, replay, *, limit=4, fixture=False):
+    """Observe one failure per run. Only independently verified bundles can advance."""
+    if limit < 1:
+        raise ValueError('invalid repair limit')
+    previous = None
+    for attempt in range(limit+1):
+        active = (root/'current').resolve(strict=True)
+        fault = observe(active)
+        if fault is None:
+            return active
+        if fault.key == previous:
+            raise RuntimeError('unchanged entry after retry')
+        if attempt == limit:
+            raise RuntimeError('repair budget exhausted')
+        previous = fault.key
+        publish(root,module,fault,validate,build,replay,fixture=fixture)

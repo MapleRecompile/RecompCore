@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-from recompcore.release import compile_units, digest, publish
+from recompcore.release import compile_units, digest, recover_scenario
 from recompcore.diagnostics import decode
 from recompcore.dependencies import checked_kit
 from recompcore.pe import load_image
@@ -61,7 +61,6 @@ def run(project):
         (original/'manifest.json').write_text(json.dumps(dict(module=mod.name,image=value,entries=[],fixture=True)))
         record=(dict(reason='guest fault 6',regs=[0]*8+[pc]) if config['kind']=='bf'
                 else f'S3_STOP untranslated_pc {pc:08x}')
-        fault=decode(record,[mod],digest(original/'app.wasm'),'return',0)
         def rebuild(old,dest,event):
             engine=translate.Translator(image,set(),SimpleNamespace(eager_flags=True,x87_direct=True))
             code=translate_block(translate,engine,[(rva,5),(rva+5,1)])
@@ -70,8 +69,12 @@ def run(project):
         def verify(dest,event):
             assert read(dest)==read(dest)==expected
             return 'fixture'
+        def observe(active):
+            if read(active)==expected:
+                return None
+            return decode(record,[mod],digest(active/'app.wasm'),'return',0)
         def repair():
-            return publish(base,mod,fault,lambda addr:addr==pc,rebuild,verify,fixture=True)
+            return recover_scenario(base,mod,observe,lambda addr:addr==pc,rebuild,verify,fixture=True)
         first=repair()
         objects=list(cache.glob('*.o'))
         assert first==repair() and len(objects)==2 and set(cache.glob('*.o'))==set(objects)
