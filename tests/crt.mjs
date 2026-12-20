@@ -131,3 +131,24 @@ for(const [name,x,expected,code] of [
     assert.equal(coreUnaryMath(name,x,n=>error=n),expected)
     assert.equal(error,code)
 }
+
+import {coreCrtClock} from '../web/crt.mjs'
+{
+    const buf=new Uint8Array(16).fill(0xcc)
+    const view=new DataView(buf.buffer)
+    let err=0
+    const clock=(api,ms,west,ptr=4)=>coreCrtClock(view,api,ptr,ms,west,n=>err=n)
+    clock('_ftime',2147483647999,-19800)
+    assert.deepEqual([...buf.slice(4)],[255,255,255,127,231,3,182,254,0,0,204,204])
+    assert.equal(err,0)
+    const saved=buf.slice()
+    clock('_ftime',2147483648000,0)
+    assert.equal(err,34)
+    clock('_ftime',1000,0,5)
+    assert.equal(err,22)
+    assert.deepEqual(buf,saved)
+    clock('_strdate',Date.UTC(2024,2,1),3600)
+    assert.equal(Buffer.from(buf.slice(4,13)).toString(),'02/29/24\0')
+    clock('_strtime',0,-19800)
+    assert.equal(Buffer.from(buf.slice(4,13)).toString(),'05:30:00\0')
+}

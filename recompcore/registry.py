@@ -467,6 +467,8 @@ def startup_contracts():
         crt('unsigned long','errno','strtoul:3')
         crt('double','errno','strtod:2')
         crt('time_t','-1','time:1',browser='clock')
+        crt('void','errno','_ftime:1',browser='clock')
+        crt('pointer','NULL','_strdate:1 _strtime:1',browser='clock')
         crt('struct tm *','NULL','localtime:1',browser='clock')
         crt('int','none','isdigit:1 isxdigit:1 isupper:1 islower:1 strcmp:2 strncmp:3 wcscmp:2 _strcmpi:2')
         crt('pointer','NULL if absent','strchr:2 strtok:2 getenv:1')
@@ -528,6 +530,9 @@ def bf_contracts():
         for api in ('_CIacos','_CIasin','_CIsinh','_CIpow','_CIfmod'):
             error={'_CIsinh':'infinity on overflow','_CIpow':'NaN or infinity'}.get(api,'NaN on domain error')
             add(dll,api,'x87',0,'ST(0)',error)
+        if dll=='msvcrt.dll':
+            for api in ('_CIcosh','_CIexp','_CIsqrt','_CItanh'):
+                add(dll,api,'x87',0,'ST(0)','none' if api=='_CItanh' else 'errno')
         add(dll,'qsort','cdecl',4,'void','none',blocking=None)
         add(dll,'??2@YAPAXI@Z','cdecl',1,'pointer','bad_alloc')
         for api in ('_fstat','_stat'):

@@ -16,6 +16,7 @@ D3D9="""#include <d3d9.h>
 #include <d3dx9.h>"""
 HEADERS="""#include <winsock2.h>
 #include <windows.h>
+#include <aclapi.h>
 #include <mmsystem.h>
 #include <oleauto.h>
 #include <shellapi.h>
@@ -69,23 +70,46 @@ def crt_signatures(compile_text,keys):
     """Check fixed C prototypes against the 32-bit legacy CRT headers."""
     headers='#define _USE_32BIT_TIME_T 1\n'+''.join(
         f'#include <{name}.h>\n' for name in
-        'stdio stdlib string math time wchar float ctype wctype mbctype mbstring io direct process locale signal'.split())
+        'stdio stdlib string math time wchar float ctype wctype mbctype mbstring io direct process locale signal assert excpt setjmp sys/timeb'.split())
     wanted={(dll,api) for dll,api in keys if dll in ('msvcrt.dll','msvcr71.dll')
             and not api.startswith('_CI')}
-    return fixed_cdecl(compile_text,headers,wanted)
+    rows=fixed_cdecl(compile_text,headers,wanted)
+    # A callback occupies one pointer slot. _ftime is a time-width macro in
+    # these headers, so also check the i386 record layout before accepting it.
+    compile_text(headers+'''
+#undef __setusermatherr
+typedef int (__cdecl *math_callback)(struct _exception *);
+extern void __cdecl check_math_callback(math_callback);
+extern void __cdecl check_ftime(struct __timeb32 *);
+_Static_assert(__builtin_types_compatible_p(__typeof__(&check_math_callback),
+    __typeof__(&__setusermatherr)) && sizeof(math_callback)==4, "math callback");
+_Static_assert(__builtin_types_compatible_p(__typeof__(&check_ftime), __typeof__(&_ftime)),
+    "32-bit _ftime");
+_Static_assert(sizeof(struct __timeb32)==12 && __builtin_offsetof(struct __timeb32,millitm)==4
+    && __builtin_offsetof(struct __timeb32,timezone)==6
+    && __builtin_offsetof(struct __timeb32,dstflag)==8, "timeb layout");
+''','-fsyntax-only')
+    for dll,api in wanted:
+        if api in ('__setusermatherr','_ftime'):
+            arg='struct __timeb32 *' if api=='_ftime' else 'int (__cdecl *)(struct _exception *)'
+            rows[dll+'!'+api]=['void',[arg],[32],'cdecl']
+    return rows
 
 
 def fixed_cdecl(compile_text,headers,wanted):
     names={api for _,api in wanted}
+    noreturn=set()
     types={}
     ast=compile_text(headers,'-Xclang','-ast-dump','-fsyntax-only')
     for line in ast.splitlines():
         if 'FunctionDecl ' not in line or ' implicit ' in line:
             continue
-        match=re.search(r" (\w+) '([^'()]+)\(([^'()]*)\)(?: __attribute__\(\(cdecl\)\))?'",line)
+        match=re.search(r" (\w+) '([^'()]+)\(([^'()]*)\)(?: __attribute__\(\((cdecl|noreturn)\)\))?'",line)
         if not match or match[1] not in names or not match[3] or '...' in match[3]:
             continue
         api=match[1]
+        if match[4]=='noreturn':
+            noreturn.add(api)
         params=[] if match[3]=='void' else match[3].split(', ')
         signature=match[2].strip(),params
         if types.setdefault(api,signature)!=signature:
@@ -93,7 +117,8 @@ def fixed_cdecl(compile_text,headers,wanted):
     source=headers
     for api,(result,params) in sorted(types.items()):
         widths=['(sizeof('+param+')+3)/4*32' for param in params]
-        source+=f'#undef {api}\nextern {result} __cdecl check_{api}({", ".join(params) or "void"});\n'
+        attr='__attribute__((noreturn)) ' if api in noreturn else ''
+        source+=f'#undef {api}\nextern {attr}{result} __cdecl check_{api}({", ".join(params) or "void"});\n'
         source+=f'_Static_assert(__builtin_types_compatible_p(__typeof__(&check_{api}),'
         source+=f'__typeof__(&{api})), "cdecl signature mismatch");\n'
         source+=f'unsigned slots_{api}[]={{'+','.join(['1',*widths])+'};\n'
@@ -116,8 +141,9 @@ def variadic_signatures(compile_text,keys):
     crt={'printf':['const char *'], 'fprintf':['FILE *','const char *'],
          'fscanf':['FILE *','const char *'], 'sscanf':['const char *','const char *'],
          'sprintf':['char *','const char *'], '_snprintf':['char *','size_t','const char *']}
+    crt['_setjmp3']=['int *','int']
     user={'wsprintfA':['LPSTR','LPCSTR'],'wsprintfW':['LPWSTR','LPCWSTR']}
-    source='#include <stdio.h>\n#include <windows.h>\n'
+    source='#include <stdio.h>\n#include <windows.h>\n#include <setjmp.h>\n'
     rows={}
     for dll,api in sorted(keys):
         types=crt if dll in ('msvcr71.dll','msvcrt.dll') else user if dll=='user32.dll' else {}

@@ -44,7 +44,7 @@ def parameters(args):
 
 def width(name):
     # Count four-byte stack slots, not the in-memory size of char or bool.
-    if name.endswith((' *',' &',' *const')) or name in ('bool','char','wchar_t','float'):
+    if name.endswith((' *',' **',' &',' *const')) or name in ('bool','char','wchar_t','float'):
         return 32
     if re.fullmatch(r'(?:(?:unsigned|signed) )?(?:char|short|int|long)',name):
         return 32
@@ -54,9 +54,17 @@ def width(name):
 
 
 def signature(name,text):
-    # Leave function pointers, data, register arguments, variadic calls and
-    # by-value aggregates to declarations with independently established ABI.
+    # The only nested declarator accepted here is a single non-member
+    # callback argument. Member pointers and aggregate returns need layout
+    # information beyond what is encoded in a decorated name.
     text=re.sub(r'^(?:public|protected|private): (?:static |virtual )?','',text)
+    callback=re.fullmatch(r'([^()]+)__(thiscall|cdecl|stdcall) ([^()]+)\('
+                          r'([^()]+) \(__cdecl \*\)\([^()]*\)\)(?: const)?',text)
+    if callback:
+        result=callback[1].strip()
+        if (callback[4]=='void' or len(parameters(callback[4]))==1) and (result=='void' or width(result)):
+            return callback[2],[32],result
+        return None
     m=re.fullmatch(r'([^()]*)__(thiscall|cdecl|stdcall) ([^()]+)\(([^()]*)\)(?: const)?',text)
     if not m or text.count('__thiscall')+text.count('__cdecl')+text.count('__stdcall')!=1:
         return None

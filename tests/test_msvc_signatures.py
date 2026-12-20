@@ -11,9 +11,16 @@ class MsvcImports(unittest.TestCase):
         self.assertEqual(signature('?f','void * __cdecl f(class A<B, C<D, E>> const &, short)'),
                          ('cdecl',[32,32],'void *'))
 
+    def test_outer_pointer_width(self):
+        self.assertEqual(signature('?f','bool __thiscall X::f(class Y **, int)'),('thiscall',[32,32],'bool'))
+        self.assertEqual(signature('?f','void __cdecl f(void (__cdecl *)(bool, char const *))'),
+                         ('cdecl',[32],'void'))
+        self.assertIsNone(signature('?f','class T __cdecl f(void (__cdecl *)(int))'))
+        self.assertIsNone(signature('?f','void __cdecl f(int, void (__cdecl *)(int))'))
+
     def test_uncertain(self):
         for text in ('int x','int __fastcall f(int)','int __cdecl f(int, ...)',
-                     'void __cdecl f(void (__cdecl *)(int))','void __cdecl f(class X)',
+                     'void __cdecl f(void (__thiscall X::*)(int))','void __cdecl f(class X)',
                      'struct X __thiscall Y::f(void)','void __cdecl f(enum Flag)'):
             self.assertIsNone(signature('?f',text))
         with self.assertRaises(ValueError):

@@ -224,3 +224,28 @@ export function coreUnaryMath(name,x,errno){
     else if(!Number.isFinite(result)&&Number.isFinite(x))errno(34)
     return result
 }
+
+// Legacy i386 _timeb has a 32-bit time_t and two bytes of trailing padding.
+// The timezone field is standard time in minutes west, independent of DST.
+export function coreCrtClock(view,name,out,ms,west,errno){
+    const binary=name==='_ftime'
+    if(!binary&&name!=='_strdate'&&name!=='_strtime')throw Error('unexpected clock API')
+    if(!out||out>view.byteLength-(binary?12:9)){errno(22);return 0}
+    const seconds=Math.floor(ms/1000)
+    const [sec,min,hour,day,month,year,,,dst]=coreLocalCalendar(seconds,west)
+    if(binary){
+        if(seconds<0||seconds>0x7fffffff){errno(34);return 0}
+        const minutes=west==null?Math.max(new Date(year+1900,0,1).getTimezoneOffset(),
+            new Date(year+1900,6,1).getTimezoneOffset()):Math.trunc(west/60)
+        view.setInt32(out,seconds,true)
+        view.setUint16(out+4,ms-seconds*1000,true)
+        view.setInt16(out+6,minutes,true)
+        view.setInt16(out+8,dst,true)
+        return 0
+    }
+    const date=name==='_strdate'
+    const text=(date?[month+1,day,year%100]:[hour,min,sec]).map(x=>String(x).padStart(2,'0')).join(date?'/':':')
+    for(let i=0;i<8;i++)view.setUint8(out+i,text.charCodeAt(i))
+    view.setUint8(out+8,0)
+    return out
+}
