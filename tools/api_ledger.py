@@ -152,6 +152,7 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    '_CIfmod':'x87 signed remainder, negative zero, zero divisor and infinities. Guest errno unchanged.',
     'getenv':'Explicit guest environment, case-insensitive lookup, pointer shared with envp, absent and null name.',
     '_getpid':'Configured guest PID only. No host process data.',
     '_tzset':'Reload a fixed offset after changing the guest TZ string. No DST rule syntax.',
@@ -392,6 +393,11 @@ def attach_parity(rows,probe,fixture,checks,methods):
         if suite not in ('d3d9','input') or type(n) is not int or n<=0:
             raise ValueError('invalid COM check '+key)
         evidence=f'{suite}.mjs ({n})'
+        if row['api']=='PreLoad':
+            if suite!='d3d9' or row['returns']!='void' or row['words']!=1:
+                raise ValueError('unexpected PreLoad signature '+key)
+            row.update(abi_only=evidence,scope='Void resource hint. Slot, receiver, stable reference count and no queued command only. Residency unverified.')
+            continue
         row['isolated']=' + '.join(filter(None,[row.get('isolated'),evidence]))
         if key=='idirectinput8a!EnumDevices':
             row['scope']='Simulated mouse and keyboard enumeration callbacks and rejection of null callback.'
@@ -426,6 +432,46 @@ def classify(row, audited):
     if suites:
         return 'unverified','listed: '+'|'.join(suites)
     return 'unverified',''
+
+
+# A synchronous return can depend on arbitrary guest code. Keep this distinct
+# from host-side waits and from an unreviewed blocking field.
+_CALLBACKS={
+    'ReBF2':{
+        'dbghelp.dll':{'EnumerateLoadedModules':'module enumerator'},
+        'dsound.dll':{'#2':'device enumerator'},
+        'idirectinput8a':{'EnumDevices':'device enumerator'},
+        'kernel32.dll':dict.fromkeys(('LoadLibraryA','LoadLibraryExA','FreeLibrary'),'DLL entry'),
+        'msvcr71.dll':{'qsort':'comparator'},
+        'msvcrt.dll':{'qsort':'comparator'},
+        'user32.dll':{'DispatchMessageA':'window procedure'},
+    },
+    'ReMaple':{
+        'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
+                        'RaiseException':'SEH handler'},
+        'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
+        'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode'},
+        'user32.dll':{'CallNextHookEx':'keyboard hook','PeekMessageA':'timer or input pump',
+                      **dict.fromkeys(('CreateWindowExA','DefWindowProcA','DestroyWindow',
+                                       'DispatchMessageA','SetWindowPos','UpdateWindow'),'window procedure')},
+    },
+}
+
+
+def checked_blocking(row):
+    wait=row.get('blocking')
+    if not row.get('calls'):
+        return wait
+    key=row['dll']+'!'+row['api']
+    for field in ('error','thread','browser'):
+        if row.get(field) in (None,'','unknown'):
+            raise ValueError('missing '+field+' '+key)
+    callback=_CALLBACKS.get(row['project'],{}).get(row['dll'],{}).get(row['api'])
+    if callback and wait is None:
+        return 'callback: '+callback
+    if callback or type(wait) is not bool:
+        raise ValueError('ambiguous blocking behavior '+key)
+    return wait
 
 
 def check_called_shape(row):
@@ -469,11 +515,15 @@ def generate(rows, audited, out):
                 locations.append(entry['source']+'::'+entry['handler'])
         if row.get('implementation') or row.get('candidate'):
             locations.append(row.get('implementation') or row['candidate'])
+        if row['calls'] and not any(location and location!='unknown' and not location.endswith('::nullptr')
+                                    for location in locations):
+            raise ValueError('unknown called import '+row['dll']+'!'+row['api'])
         activity=['|'.join(f'{scene}={n}' for scene,n in sorted(row[field].items()))
                   for field in ('calls','resolved','absent')]
         writer.writerow([*key,'|'.join(row['owners']),*activity,status,evidence,'|'.join(locations),
                          row.get('convention'),row.get('words'),'|'.join(map(str,row.get('argument_bits',[]))),
-                         *(row.get(k) for k in ('returns','error','blocking','thread','browser','duplicate')),row.get('scope'),row.get('checked'),row.get('deferred'),row.get('declaration')])
+                         row.get('returns'),row.get('error'),checked_blocking(row),
+                         *(row.get(k) for k in ('thread','browser','duplicate')),row.get('scope'),row.get('checked'),row.get('deferred'),row.get('declaration')])
     if audited.keys()-seen:
         raise ValueError('audit outside inventory')
     return counts
@@ -528,8 +578,6 @@ if __name__=='__main__':
     from recompcore.registry import annotate_maple_isolated
     for row in rows:
         annotate_maple_isolated(row)
-        if row['calls'] and row.get('thread') in (None,'','unknown'):
-            raise ValueError('missing calling thread '+row['dll']+'!'+row['api'])
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from io import StringIO
     ledger,summary=StringIO(),StringIO()

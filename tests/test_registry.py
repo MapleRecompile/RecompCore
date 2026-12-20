@@ -302,6 +302,61 @@ class Declarations(unittest.TestCase):
         annotate_maple_method(row,src)
         self.assertEqual((row['error'],row['browser'],row['blocking']),('FAILED(hr)','audio',False))
 
+    def test_called_location_required(self):
+        from io import StringIO
+        from tools.api_ledger import generate
+        row=dict(project='ReBF2',dll='user32.dll',api='GetCursorPos',calls={'cold':1},
+                 owners=[],resolved={},absent={},status='unverified',convention='stdcall',
+                 words=1,argument_bits=[32],returns='BOOL',thread='guest',browser='input',
+                 error='FALSE',blocking=False)
+        for candidate in [None,'unknown','user.cpp::nullptr']:
+            with self.assertRaisesRegex(ValueError,'unknown called import'):
+                generate([dict(row,candidate=candidate)],{},StringIO())
+        self.assertEqual(generate([dict(row,candidate='web/boot.mjs')],{},StringIO())[('ReBF2','unverified')],1)
+
+    def test_checked_blocking(self):
+        from tools.api_ledger import checked_blocking
+        row=dict(project='ReBF2',dll='msvcrt.dll',api='qsort',calls={'cold':1},
+                 thread='guest',browser='none',error='none',blocking=None)
+        self.assertEqual(checked_blocking(row),'callback: comparator')
+        for patch in [dict(blocking=False),dict(api='other'),dict(project='ReMaple'),
+                      dict(error='unknown'),dict(thread=''),dict(browser=None)]:
+            with self.assertRaises(ValueError):
+                checked_blocking(dict(row,**patch))
+        self.assertIsNone(checked_blocking(dict(row,calls={})))
+        for flag in [True,False]:
+            self.assertIs(checked_blocking(dict(row,api='other',blocking=flag)),flag)
+        with self.assertRaises(ValueError):
+            checked_blocking(dict(row,api='other',blocking=0))
+
+    def test_project_wait_boundaries(self):
+        from recompcore.registry import bf_contracts, startup_contracts, annotate_bf_method
+        bf=bf_contracts()
+        self.assertIsNone(startup_contracts().resolve('user32.dll','UpdateWindow').blocking)
+        self.assertIs(bf.resolve('user32.dll','UpdateWindow').blocking,False)
+        self.assertIs(bf.resolve('msvcr71.dll','fflush').blocking,True)
+        self.assertIs(bf.resolve('msvcr71.dll','fputs').blocking,False)
+        for dll,api,flag in [('idirect3dtexture9','LockRect',True),
+                             ('idirect3dvertexbuffer9','Lock',False),
+                             ('idirect3ddevice9','Reset',False)]:
+            row=dict(project='ReBF2',dll=dll,api=api,returns='HRESULT',
+                     convention='stdcall',declaration='MinGW i686 stdcall/5 slot 11')
+            annotate_bf_method(row,'web/d3d9.mjs')
+            self.assertIs(row['blocking'],flag)
+
+    def test_project_null_override(self):
+        from recompcore.registry import annotate_maple_isolated
+        row=dict(project='ReMaple',dll='kernel32.dll',api='CreateProcessA',calls={'cold':1},
+                 status='stub',isolated='io::create_child_process')
+        entry=dict(source='runtime/startup.cpp',handler='create_child_process')
+        for bindings in [[],[entry,entry],[dict(entry,handler='other')],[dict(entry,source='other')]]:
+            with self.assertRaises(ValueError):
+                annotate_maple_isolated(dict(row,project_bindings=bindings))
+        row['project_bindings']=[entry]
+        annotate_maple_isolated(row)
+        self.assertEqual(row['browser'],'filesystem')
+        self.assertEqual(row['status'],'stub')
+
     def test_maple_isolated_metadata(self):
         from recompcore.registry import annotate_maple_isolated
         row=dict(project='ReMaple',dll='user32.dll',api='DialogBoxParamA',calls={'cold':1})

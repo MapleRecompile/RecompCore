@@ -1,5 +1,5 @@
 """x86 import contracts. A registered shim does not prove API semantics."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import re
 
@@ -263,8 +263,8 @@ def annotate_bf_method(row,source):
         raise ValueError('wrong COM handler '+source)
     # The guest can be suspended on readback, presentation, or a query.
     # Callback duration depends on the guest enumerator.
-    wait=api in ('GetData','GetRenderTargetData','Present')
-    if api in ('EnumDevices','Lock','LockRect','Reset','CreateDevice'):
+    wait=api in ('GetData','GetRenderTargetData','Present','LockRect')
+    if api=='EnumDevices':
         wait=None
     row.update(candidate=source,thread='guest',browser=browser,blocking=wait,
                error='FAILED(hr)' if row['returns']=='HRESULT' else 'none')
@@ -448,21 +448,45 @@ def startup_contracts():
 def bf_contracts():
     """ReBF2 dispatcher contracts. Stack words exclude ECX and x87 operands."""
     table=startup_contracts()
+    # ReBF2 keeps handle metadata and window state in memory. The profile
+    # writer sets saving, awaited by the dispatch loop. Asset byte reads
+    # can wait on the archive worker. Do not apply these to ReMaple.
+    def waits(dll,names,value):
+        for name in names.split():
+            key=dll+'.dll',name
+            table[key]=replace(table[key],blocking=value)
+    waits('kernel32','CreateDirectoryW CreateFileW FindClose FindFirstChangeNotificationA '
+          'FindFirstFileA FindFirstFileW FindNextFileW',False)
+    # The offline factory only allocates an IDxDiagProvider. Apartment
+    # state, variant storage and the diagnostic object map are local.
+    for lib,names in [('ole32.dll','CoCreateInstance CoInitialize CoUninitialize'),
+                      ('oleaut32.dll','VariantInit VariantClear')]:
+        for name in names.split():
+            table[lib,name]=replace(table[lib,name],blocking=False,browser='none')
+    waits('user32','CreateWindowExA DefWindowProcA EnumDisplaySettingsA LoadCursorA LoadCursorFromFileA '
+          'LoadIconA LoadImageA PeekMessageA SetForegroundWindow SetWindowPos ShowWindow '
+          'SystemParametersInfoA UpdateWindow',False)
+    waits('ws2_32','WSAStartup WSACleanup',False)
+    waits('dsound','#1 #7 #9',False)
+    waits('binkw32','_BinkOpen@8 _BinkSetSoundSystem@8',False)
+    waits('msvcr71','fclose fflush getc ungetc',True)
+    waits('msvcr71','fputs',False)
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
     for dll in ('msvcr71.dll','msvcrt.dll'):
         for api in ('_CIacos','_CIasin','_CIsinh','_CIpow','_CIfmod'):
-            add(dll,api,'x87',0,'ST(0)')
+            error={'_CIsinh':'infinity on overflow','_CIpow':'NaN or infinity'}.get(api,'NaN on domain error')
+            add(dll,api,'x87',0,'ST(0)',error)
         add(dll,'qsort','cdecl',4,'void','none',blocking=None)
         add(dll,'??2@YAPAXI@Z','cdecl',1,'pointer','bad_alloc')
         for api in ('_fstat','_stat'):
-            add(dll,api,'cdecl',2,'int','-1','filesystem',None)
+            add(dll,api,'cdecl',2,'int','-1','filesystem',False)
         add(dll,'_snprintf','cdecl',None,'int','negative')
         add(dll,'sscanf','cdecl',None,'int','EOF or short count')
-        add(dll,'__uncaught_exception','cdecl',0,'bool')
-        add(dll,'___lc_codepage_func','cdecl',0,'unsigned')
-        add(dll,'___lc_handle_func','cdecl',0,'pointer')
+        add(dll,'__uncaught_exception','cdecl',0,'bool','none')
+        add(dll,'___lc_codepage_func','cdecl',0,'unsigned','none')
+        add(dll,'___lc_handle_func','cdecl',0,'pointer','none')
         if dll=='msvcr71.dll':
             # Zero stack inputs in the locked DLL, checked by tests/locale_abi.py.
             add(dll,'___setlc_active_func','cdecl',0,'int','none')
@@ -475,7 +499,8 @@ def bf_contracts():
         ('??0Vect3@NovintHFX@@QAE@ABN00@Z',3,'this'),
         ('??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ',0,'this'),
         ('?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z',1,'bool')]:
-        add('novinthfx.dll',api,'thiscall',n,result,browser='input')
+        error='FALSE offline' if result=='bool' else 'trap on invalid range'
+        add('novinthfx.dll',api,'thiscall',n,result,error,browser='input')
     for api,n,result in [
         ('??0CBF2VoipServer@BF2VoipServer@@QAE@XZ',0,'this'),
         ('??1CBF2VoipServer@BF2VoipServer@@QAE@XZ',0,'void'),
@@ -483,7 +508,10 @@ def bf_contracts():
         ('?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ',0,'VRESULT'),
         ('?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z',1,'VRESULT'),
         ('?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z',9,'VRESULT')]:
-        add('bf2voipserver.dll',api,'thiscall',n,result,browser='audio',blocking=None)
+        error=('trap on invalid object' if result!='VRESULT' else
+               'zero offline or trap on invalid object' if api.startswith('?Shutdown@') else
+               '-1 offline or trap on invalid output' if api.startswith('?CreateInstance@') else '-1 offline')
+        add('bf2voipserver.dll',api,'thiscall',n,result,error,browser='audio')
     return table
 
 
@@ -495,6 +523,62 @@ def _maple_isolated_contracts():
             if key in table:
                 raise ValueError('duplicate isolated contract '+name)
             table[key]=(error,browser,wait)
+    group('advapi32','RegCreateKeyExA RegSetValueExA','nonzero LSTATUS')
+    group('gdi32','CreateCompatibleDC SelectObject','NULL','graphics')
+    group('gdi32','DeleteDC DeleteObject GetTextMetricsA TextOutA','FALSE','graphics')
+    group('gdi32','GetObjectA SetBkMode','zero','graphics')
+    group('gdi32','SetTextColor','CLR_INVALID','graphics')
+    group('imm32','ImmGetContext','NULL','input')
+    group('imm32','ImmReleaseContext','FALSE','input')
+    group('kernel32','CreateEventW GetEnvironmentStringsW GlobalAlloc HeapCreate HeapReAlloc lstrcatA lstrcpyA','NULL')
+    group('kernel32','CreateFileMappingA MapViewOfFile','NULL','filesystem')
+    group('kernel32','CreateFileA FindFirstFileA','INVALID_HANDLE_VALUE','filesystem')
+    group('kernel32','CreateProcessA','FALSE or unsupported arguments','filesystem')
+    group('kernel32','GetFileAttributesA','INVALID_FILE_ATTRIBUTES','filesystem')
+    group('kernel32','GetFileType','FILE_TYPE_UNKNOWN','filesystem')
+    group('kernel32','GetTempPathA','zero or required length','filesystem')
+    group('kernel32','DeleteFileA FindNextFileA UnmapViewOfFile','FALSE','filesystem')
+    group('kernel32','GetVolumeInformationA GetCPInfo FreeEnvironmentStringsW','none (always TRUE)')
+    group('kernel32','GetModuleFileNameW','zero or truncated path')
+    group('kernel32','CreateToolhelp32Snapshot GetStdHandle','INVALID_HANDLE_VALUE')
+    group('kernel32','GetStringTypeW GetVersionExW','FALSE')
+    group('kernel32','GetACP GetCommandLineA GetProcessHeap GetVersion SetHandleCount','none')
+    group('kernel32','SetErrorMode SetUnhandledExceptionFilter','previous value')
+    group('kernel32','ExitProcess ExitThread','nonlocal exit')
+    group('kernel32','GlobalFree','original handle')
+    group('kernel32','HeapSize ResumeThread','0xffffffff')
+    group('kernel32','IsBadReadPtr IsValidCodePage','predicate')
+    group('kernel32','LCMapStringW','zero')
+    group('kernel32','RaiseException','SEH dispatch or unhandled exception','none',None)
+    group('msvcr80','__CxxFrameHandler3','exception disposition or fatal unwind error','none',None)
+    group('msvcrt','_ftol','integer indefinite and x87 invalid flag')
+    group('msvcrt','fclose','EOF','filesystem')
+    group('netapi32','Netbios','NRC_BRIDGE')
+    group('ole32','CoInitialize','FAILED(hr)')
+    group('ole32','CoUninitialize','none')
+    group('ole32','CoCreateInstance','FAILED(hr)')
+    group('oleaut32','#8 VariantInit','none')
+    group('oleaut32','#9 #10 #11 #12 VariantChangeType VariantClear VariantCopy','FAILED(hr)')
+    group('shell32','SHGetSpecialFolderPathA','FALSE','filesystem')
+    group('user32','DestroyWindow','FALSE','window',None)
+    group('user32','FindWindowA LoadIconA','NULL','window')
+    group('user32','GetClientRect GetWindowRect ScreenToClient UnregisterClassA ValidateRect','FALSE','window')
+    group('user32','GetDesktopWindow PostQuitMessage','none','window')
+    group('user32','GetWindowLongA SetWindowLongA','zero or valid zero field','window')
+    group('user32','MapVirtualKeyA','zero','input')
+    group('user32','SetRect','none (always TRUE)')
+    group('user32','GetCursorPos','none (always TRUE)','input')
+    group('user32','SetWindowPos','none (always TRUE)','window',None)
+    group('user32','ShowWindow','previous visibility','window')
+    group('user32','wsprintfA','trap on unsupported format or invalid output')
+    group('version','GetFileVersionInfoA VerQueryValueA','FALSE','filesystem')
+    group('version','GetFileVersionInfoSizeA','zero','filesystem')
+    group('winmm','midiOutClose midiOutOpen midiOutPrepareHeader midiOutReset midiOutShortMsg '
+          'midiOutUnprepareHeader','nonzero MMRESULT','audio')
+    group('winmm','timeBeginPeriod timeEndPeriod','nonzero MMRESULT','clock')
+    group('winmm','timeGetTime','none','clock')
+    group('ws2_32','WSAStartup #115','nonzero','network')
+    group('ws2_32','WSACleanup getpeername','SOCKET_ERROR','network')
     group('advapi32','OpenProcessToken','FALSE')
     group('advapi32','RegDeleteValueA RegEnumValueA','nonzero LSTATUS')
     group('gdi32','CreateDIBSection CreateFontIndirectA CreateFontIndirectW','NULL','graphics')
@@ -539,7 +623,14 @@ def annotate_maple_isolated(row):
     contract=_MAPLE_ISOLATED.get((row['dll'],row['api']))
     if not contract or row['project']!='ReMaple' or not row.get('calls'):
         return
-    if not row.get('isolated') or row.get('status') in ('stub','conflict'):
+    if not row.get('isolated') or row.get('status')=='conflict':
         raise ValueError('missing isolated handler '+row['api'])
+    if row.get('status')=='stub':
+        # The kit null entry remains in the ledger alongside the active project override.
+        bindings=row.get('project_bindings',[])
+        handler=row['isolated'].partition('::')[2]
+        if (row.get('opt_in') or len(bindings)!=1 or not handler or handler=='nullptr'
+                or bindings[0].get('handler')!=handler or bindings[0].get('source')!='runtime/startup.cpp'):
+            raise ValueError('unverified null shim override '+row['api'])
     error,browser,wait=contract
     row.update(error=error,browser=browser,blocking=wait,thread='guest')

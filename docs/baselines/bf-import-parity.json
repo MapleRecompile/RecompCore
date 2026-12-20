@@ -92,10 +92,10 @@
     "KERNEL32.dll!QueryPerformanceCounter": 1,
     "KERNEL32.dll!QueryPerformanceFrequency": 1,
     "MSVCR71.dll!??3@YAXPAX@Z": 4,
-    "MSVCR71.dll!_CIacos": 4,
-    "MSVCR71.dll!_CIasin": 4,
-    "MSVCR71.dll!_CIpow": 4,
-    "MSVCR71.dll!_CIsinh": 3,
+    "MSVCR71.dll!_CIacos": 6,
+    "MSVCR71.dll!_CIasin": 6,
+    "MSVCR71.dll!_CIpow": 7,
+    "MSVCR71.dll!_CIsinh": 5,
     "MSVCR71.dll!__uncaught_exception": 1,
     "MSVCR71.dll!_errno": 1,
     "MSVCR71.dll!_finite": 7,
@@ -127,8 +127,8 @@
     "MSVCR71.dll!toupper": 10,
     "msvcrt.dll!??2@YAPAXI@Z": 2,
     "msvcrt.dll!??3@YAXPAX@Z": 1,
-    "msvcrt.dll!_CIacos": 4,
-    "msvcrt.dll!_CIpow": 4,
+    "msvcrt.dll!_CIacos": 6,
+    "msvcrt.dll!_CIpow": 7,
     "msvcrt.dll!_finite": 7,
     "msvcrt.dll!_stricmp": 1,
     "msvcrt.dll!free": 1,
@@ -142,9 +142,11 @@
   },
   "crt": {
     "counts": {
-      "msvcr71.dll!_CIfmod": 1,
+      "msvcr71.dll!_CIfmod": 5,
+      "msvcr71.dll!___lc_codepage_func": 1,
+      "msvcr71.dll!___lc_handle_func": 2,
       "msvcr71.dll!___setlc_active_func": 1,
-      "msvcr71.dll!___unguarded_readlc_active_add_func": 2,
+      "msvcr71.dll!___unguarded_readlc_active_add_func": 3,
       "msvcr71.dll!__getmainargs": 1,
       "msvcr71.dll!_fileno": 2,
       "msvcr71.dll!_fstat": 2,
@@ -202,10 +204,12 @@
       "msvcrt.dll!qsort": 1,
       "msvcrt.dll!setlocale": 2
     },
-    "trace": "ed6813491f790bf08e4cd307ed159e49b13392d01fea9a0d5317461e204598e8",
+    "trace": "a5b797750f54f736d759abebe43498c84541838048ee10eb8f753abdc6b9c52d",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "msvcr71.dll!_CIfmod": 0,
+      "msvcr71.dll!___lc_codepage_func": 0,
+      "msvcr71.dll!___lc_handle_func": 0,
       "msvcr71.dll!___setlc_active_func": 0,
       "msvcr71.dll!___unguarded_readlc_active_add_func": 0,
       "msvcr71.dll!__getmainargs": 5,
@@ -460,7 +464,7 @@
       "winmm.dll!mixerSetControlDetails": 3
     }
   },
-  "trace": "b4a235ccb9d2e596fd1c8adbbd76c8a5ac5b9e1a7b3857c25844d571117abd08",
+  "trace": "e7262fddf81a725f9b0df5664fe2124f4968dfac36e398c6cc675bcf9ae0773b",
   "user": {
     "counts": {
       "user32.dll!CreateWindowExA": 1,
