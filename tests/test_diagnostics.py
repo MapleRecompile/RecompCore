@@ -56,3 +56,14 @@ class Stops(unittest.TestCase):
         for patch in ({'target':4100},{'build':'a'*64},{'thread':-1},{'transfer':'guessed'}):
             with self.assertRaises(ValueError):
                 decode(dict(raw,**patch),[],'b'*64,'test',1)
+
+    def test_worker_build(self):
+        from recompcore.diagnostics import last_stop
+        log='S3_STOP untranslated_pc 00001000\nS3_BUILD '+'b'*64+'\n'
+        image=Module('a','a'*64,4096,1024)
+        self.assertEqual(decode(log,[image],'b'*64,'startup',0).target,4096)
+        with self.assertRaisesRegex(ValueError,'stale observation'):
+            decode(log,[image],'c'*64,'startup',0)
+        with self.assertRaises(ValueError):
+            last_stop(log+'S3_BUILD '+'c'*64)
+        self.assertNotIn('build',last_stop(log+'S3_STOP untranslated_pc 00001004'))

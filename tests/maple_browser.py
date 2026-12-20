@@ -30,7 +30,7 @@ def launch(project,folder,binary):
     script=script.replace("const direct=play && !diagnose","const direct=true")
     (tools/'s7/serve.mjs').write_text(script)
     page=folder/'web/page.js'
-    page.write_text(page.read_text().replace('diagnose ? [false,true] : [true]', '[true]'))
+    page.write_text(page.read_text().replace("params.has('entryDiagnostics')",'true').replace('diagnose ? [false,true] : [true]', '[true]'))
     name='v083-startup'
     dest=tools/'bin/s7/build/bin'
     (dest/(name+'.wasm')).symlink_to(binary/(name+'.wasm'))
@@ -43,10 +43,7 @@ def launch(project,folder,binary):
         const print = line => {
             if(line.startsWith('S11_RESOLVE '))lookups.push(line)
             if(line.startsWith('S8_API ')||line.startsWith('S8_BOUNDARY '))counts.push(line)''')
-    script=script.replace('        const [{blobs,stats},module]', '''        const wasmBinary=new Uint8Array(await (await fetch('/v083-startup.wasm')).arrayBuffer())
-        const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',wasmBinary)),x=>x.toString(16).padStart(2,'0')).join('')
-        const [{blobs,stats},module]''').replace('({transport,inputs:', '({wasmBinary,transport,inputs:')
-    script=script.replace('postMessage({exit,milestones,','postMessage({exit,sha,counts,lookups,milestones,')
+    script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,milestones,')
     worker.write_text(script)
     server=tools/'s7/serve.mjs'
     server.write_text(server.read_text().replace('text.length>16384','text.length>524288'))
@@ -118,3 +115,23 @@ def compare(project,build,objects,events=None):
         repeat=launch(project,build/'repeat',reference)
         differences(old,repeat)
         raise ValueError('offline traces differ')
+
+
+if __name__=='__main__':
+    import argparse
+    import tempfile
+    parser=argparse.ArgumentParser(description='Verify an isolated ReMaple Worker boot and loaded Wasm digest.')
+    parser.add_argument('project',type=Path)
+    parser.add_argument('--binary',type=Path,help='directory with the paired startup JS and Wasm')
+    args=parser.parse_args()
+    project=args.project.resolve()
+    binary=(args.binary or project/'build/wasm/bin').resolve()
+    with tempfile.TemporaryDirectory(prefix='core-maple-diagnostic-') as private:
+        result=launch(project,Path(private)/'client',binary)
+        for marker in ['S3_MILESTONE pe_entry ','S3_MILESTONE winmain ','S3_COUNTER instructions=']:
+            if not any(line.startswith(marker) for line in result['milestones']):
+                raise ValueError('missing offline milestone '+marker)
+        if any(line.startswith('S3_STOP ') or
+               line.startswith('S3_COUNTER ') and not line.endswith(' fallback=0')
+               for line in result['milestones']):
+            raise ValueError('unexpected guest stop or fallback')

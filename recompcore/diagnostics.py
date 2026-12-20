@@ -62,6 +62,10 @@ def last_stop(raw):
             if count:
                 raw['instructions']=int(count[1])
             break
+        if line.startswith('S3_BUILD '):
+            if 'build' in raw or not re.fullmatch(r'S3_BUILD [a-f0-9]{64}',line):
+                raise ValueError('invalid build observation')
+            raw['build']=line.split()[1]
         if line.startswith('S3_THREAD '):
             raw['thread']=int(line.split()[1])
         if line.startswith('S3_REG '):
