@@ -1256,6 +1256,52 @@
     },
     "delete": "??3@YAXPAX@Z"
   },
+  "seh": {
+    "methods": {
+      "kernel32.dll!SetUnhandledExceptionFilter": {
+        "count": 2,
+        "words": 1
+      },
+      "kernel32.dll!UnhandledExceptionFilter": {
+        "count": 2,
+        "words": 1
+      },
+      "msvcr71.dll!_CxxThrowException": {
+        "count": 2,
+        "words": 2
+      },
+      "msvcr71.dll!_XcptFilter": {
+        "count": 2,
+        "words": 2
+      },
+      "msvcr71.dll!__CppXcptFilter": {
+        "count": 2,
+        "words": 2
+      },
+      "msvcr71.dll!__CxxFrameHandler": {
+        "count": 2,
+        "words": 4
+      },
+      "msvcr71.dll!_except_handler3": {
+        "count": 3,
+        "words": 4
+      },
+      "msvcr71.dll!_local_unwind2": {
+        "count": 1,
+        "words": 2
+      },
+      "msvcrt.dll!__CxxFrameHandler": {
+        "count": 2,
+        "words": 4
+      },
+      "msvcrt.dll!_except_handler3": {
+        "count": 3,
+        "words": 4
+      }
+    },
+    "trace": "4358381dac987455a68de26036dafe30771ccaa0cc7e6db337e6da9274c43d92",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "system": {
     "counts": {
       "advapi32.dll!RegCloseKey": 7,

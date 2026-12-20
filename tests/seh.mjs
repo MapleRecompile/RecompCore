@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import {coreSeh} from '../web/seh.mjs'
+
+for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
+    const guest=new Uint8Array(new BufferType(65536)),view=new DataView(guest.buffer)
+    const get=p=>view.getUint32(p,true),put=(p,x)=>view.setUint32(p,x,true)
+    const r=new Uint32Array(9),teb=256,frame=0x9000,record=0x2000,table=0x3000,info=0x4000
+    const end=0xffffffff
+    const words=(p,...a)=>a.forEach((x,i)=>put(p+4*i,x))
+    const continuations=[]
+    function callback(pc,args,done,cdecl){continuations.push({pc,args,done,cdecl,saved:r.slice()})}
+    function resume(result){
+        const next=continuations.pop()
+        r.set(next.saved)
+        next.done(result)
+    }
+    const seh=coreSeh({guest,r,get,put,teb,callback,continuations,terminate:assert.fail})
+    words(teb,end,0xa000,0x7000)
+    r[4]=0x8000
+    words(frame,end,123,table,2)
+    words(table,end,0,111,0,0,222,1,0,333)
+    assert.throws(()=>seh.local(frame,3,0,assert.fail),/unreachable/)
+    assert.equal(get(frame+12),2)
+    put(table+12,1)
+    assert.throws(()=>seh.local(frame,end,0,assert.fail),/cyclic/)
+    assert.equal(get(frame+12),2)
+    assert.equal(continuations.length,0)
+    put(table+12,0)
+    let result
+    seh.local(frame,end,88,value=>result=value)
+    for(const [pc,level] of [[333,1],[222,0],[111,end]]){
+        assert.equal(r[5],88)
+        assert.equal(get(frame+12),level)
+        assert.equal(continuations.at(-1).pc,pc)
+        resume()
+    }
+    assert.equal(result,1)
+    words(record,0xe06d7363,2)
+    words(info,0x19930520,1,table,0,0)
+    put(frame+8,0);put(table,0)
+    assert.throws(()=>seh.cppFrame(record,frame,info,assert.fail),/invalid C\+\+ unwind/)
+    put(record+4,0);put(info+12,1)
+    assert.throws(()=>seh.cppFrame(record,frame,info,assert.fail),/unsupported C\+\+ catch/)
+    assert.throws(()=>seh.cppFrame(record,frame,0,assert.fail),/invalid exception address/)
+    assert.throws(()=>seh.handler(record,0,0,assert.fail),/invalid exception stack/)
+    put(teb+0x204,123)
+    seh.restore(undefined)
+    assert.equal(seh.snapshot(),123)
+    seh.restore(0)
+    assert.equal(seh.exchange(100),0)
+    const state=seh.snapshot()
+    seh.exchange(0);seh.restore(state)
+    assert.equal(seh.snapshot(),100)
+    seh.unhandled(record,x=>result=x)
+    assert.equal(continuations[0].cdecl,false)
+    assert.deepEqual(continuations[0].args,[record])
+    seh.unhandled(record,x=>assert.equal(x,1))
+    resume(end)
+    assert.equal(result,end)
+    assert.equal(seh.exchange(0),100)
+    put(teb,frame);put(frame,frame)
+    assert.throws(()=>seh.raise(1024,2048),/cyclic exception registration/)
+}

@@ -52,6 +52,7 @@ def parity(project):
     if data['errors']!=crt['errors']:
         raise ValueError('guest error table differs from VC71')
     result['crt_data']=data['sites']
+    result['seh']=json.loads(subprocess.check_output(['node','tests/seh_dispatch.mjs'],cwd=project))
     result['crt_objects']=json.loads(subprocess.check_output(['node','tests/crt_objects.mjs'],cwd=project))
     vectors=subprocess.check_output(['node',ROOT/'tests/vm_parity.mjs'])
     vm=json.loads(subprocess.check_output(['node','tests/vm_dispatch.mjs'],input=vectors,cwd=project))

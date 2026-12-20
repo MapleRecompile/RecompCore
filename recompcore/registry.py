@@ -588,6 +588,14 @@ def bf_contracts():
         add('msvcr71.dll',api,'cdecl',n,result,failure,
             browser='filesystem' if api in ('exit','_cexit') else 'none',blocking=wait)
     add('msvcrt.dll','exit','cdecl',1,'void','process exit','filesystem',True)
+    add('kernel32.dll','UnhandledExceptionFilter','stdcall',1,'LONG','exception disposition',blocking=None)
+    for api in ('_XcptFilter','__CppXcptFilter'):
+        add('msvcr71.dll',api,'cdecl',2,'int','exception disposition',blocking=None)
+    add('msvcr71.dll','_local_unwind2','cdecl',2,'void','invalid scope aborts',blocking=None)
+    add('msvcr71.dll','_CxxThrowException','stdcall',2,'void','nonlocal transfer or exit',blocking=None)
+    for lib in ('msvcr71.dll','msvcrt.dll'):
+        for api in ('_except_handler3','__CxxFrameHandler'):
+            add(lib,api,'cdecl',4,'int','exception disposition or fatal unwind error',blocking=None)
     add('msvcr71.dll','_assert','cdecl',3,'void','process exit')
     add('msvcr71.dll','_amsg_exit','cdecl',1,'void','process exit')
     for dll in ('msvcr71.dll','msvcrt.dll'):
