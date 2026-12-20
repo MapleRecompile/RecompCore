@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {coreZoneOffset,coreLocalCalendar,coreEnvironment,coreLdexp,coreFrexp,coreModf,coreStreamWrite} from '../web/crt.mjs'
+import {coreZoneOffset,coreLocalCalendar,coreEnvironment,coreLdexp,coreFrexp,coreModf,coreStreamWrite,coreScan,coreReadByte,coreSetBuffer,coreDrain} from '../web/crt.mjs'
 
 for(const x of [0,-0,1,-1,Number.MIN_VALUE,-Number.MIN_VALUE,Number.MAX_VALUE,
     2**-1022,2**-1022-Number.MIN_VALUE,1-Number.EPSILON/2,Infinity,-Infinity,NaN]){
@@ -328,4 +328,39 @@ import {coreCrtExceptions} from '../web/crt.mjs'
     assert.throws(()=>ops.what(0),/invalid CRT object/)
     guest[511]=42
     assert.throws(()=>ops.construct(160,1,511,1),/unterminated/)
+}
+
+for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
+    const guest=new Uint8Array(new Memory(256)),view=new DataView(guest.buffer)
+    function scan(src,fmt,...slots){
+        let pos=0
+        const n=coreScan(guest,view,fmt,i=>slots[i-2],()=>pos<src.length?src.charCodeAt(pos++):-1,
+            ()=>pos,p=>{pos=p},error)
+        return [n,pos]
+    }
+    assert.deepEqual(scan('  -42%xy?','%hd%%%2c%n',8,12,16),[2,8])
+    assert.equal(view.getInt16(8,true),-42)
+    assert.equal(view.getUint32(16,true),8)
+    assert.equal(view.getUint16(12,true),0x7978)
+    assert.deepEqual(scan('0xffffffffffffffff','%I64x',8),[1,18])
+    assert.equal(view.getBigInt64(8,true),-1n)
+    assert.deepEqual(scan('foo bar 1e-5','%*s %[^ ] %lf',8,16),[2,12])
+    assert.equal(view.getFloat64(16,true),1e-5)
+    assert.deepEqual(scan(' 9z','%d%d',8,12),[1,2])
+    assert.deepEqual(scan('','%s',8),[-1,0])
+    assert.deepEqual(scan('xxx','%s',254),[-1,3])
+    assert.equal(errno,22)
+    assert.throws(()=>scan('x','%[x',8),/unterminated/)
+    const raw=[13,10,13,65,26,66]
+    const fs={readByte:h=>raw[h.pos++]??-1,write(){throw Object.assign(Error(),{win32Error:112})}}
+    const h={stream:true,f:{},pos:0,text:true}
+    assert.deepEqual(raw.slice(0,4).map(()=>coreReadByte(fs,h)),[10,13,65,-1])
+    assert.equal(h.pos,4)
+    assert.equal(coreSetBuffer(fs,h,guest,252,0,8,error),-1)
+    assert.equal(coreSetBuffer(fs,h,guest,0,0,8,error),0)
+    assert(coreStreamWrite(fs,h,bytes,error,guest))
+    assert.equal(coreDrain(fs,h,guest,error),false)
+    assert.equal(errno,28)
+    assert.equal(h.error,true)
+    assert.equal(h.pending,0)
 }

@@ -25,7 +25,7 @@ export function coreModf(x){
 
 // The overlay writes synchronously. Map its explicit OS errors to CRT errno
 // and retain the stream error indicator until clearerr or rewind.
-export function coreStreamWrite(fs,stream,bytes,error){
+function writeRaw(fs,stream,bytes,error){
     if(!stream?.stream||!stream.f){error(9);return false}
     try{fs.write(stream,bytes);return true}
     catch(e){
@@ -34,6 +34,51 @@ export function coreStreamWrite(fs,stream,bytes,error){
         error(({5:13,6:9,8:12,112:28})[e.win32Error]??5)
         return false
     }
+}
+
+export function coreDrain(fs,h,guest,error){
+    if(!h?.pending)return true
+    const buf=h.bufPtr?guest.subarray(h.bufPtr,h.bufPtr+h.pending):h.buf.subarray(0,h.pending)
+    h.pending=0
+    return writeRaw(fs,h,buf,error)
+}
+
+export function coreSetBuffer(fs,h,guest,ptr,mode,size,error){
+    if(!h?.stream){error(9);return -1}
+    if(mode!==4){
+        if((mode!==0&&mode!==64)||size<2||size>0x7fffffff)return -1
+        size&=~1
+        if(ptr&&ptr>guest.length-size){error(22);return -1}
+        if(!ptr&&size>0x1000000){error(12);return -1}
+    }
+    if(!coreDrain(fs,h,guest,error))return -1
+    h.capacity=mode===4?0:size
+    h.bufPtr=h.capacity?ptr:0
+    h.buf=h.capacity&&!ptr?new Uint8Array(size):null
+    h.pending=0
+    h.eof=false
+    return 0
+}
+
+export function coreStreamWrite(fs,h,bytes,error,guest,translate=h?.text){
+    if(!h?.stream||!h.f){error(9);return false}
+    if(translate&&bytes.includes(10)){
+        let n=bytes.length
+        for(const b of bytes)if(b===10)n++
+        const out=new Uint8Array(n)
+        let j=0
+        for(const b of bytes){if(b===10)out[j++]=13;out[j++]=b}
+        bytes=out
+    }
+    if(!h.capacity)return writeRaw(fs,h,bytes,error)
+    const buf=h.bufPtr?guest.subarray(h.bufPtr,h.bufPtr+h.capacity):h.buf
+    for(let i=0;i<bytes.length;){
+        const n=Math.min(bytes.length-i,h.capacity-h.pending)
+        buf.set(bytes.subarray(i,i+n),h.pending)
+        h.pending+=n;i+=n
+        if(h.pending===h.capacity&&!coreDrain(fs,h,guest,error))return false
+    }
+    return true
 }
 
 // Only explicit guest values enter the CRT environment. Keep envp and
@@ -545,4 +590,146 @@ export function coreCrtExceptions(guest,base,get,put,alloc,release,whatPC,delete
         what(self){return get(valid(self,12)+4)||fallback},
         exchange(fn){const previous=get(handler);put(handler,fn);return previous},
         current(){return get(handler)}}
+}
+
+// A lookahead never commits the first byte after the field. The file adapter
+// also restores the physical cursor after a speculative CRLF read.
+export function coreScan(guest,view,fmt,arg,read,tell,seek,error){
+    let assigned=0,next=2,used=0,look,after
+    function peek(){
+        if(look===undefined){
+            const pos=tell()
+            look=read()
+            after=tell()
+            seek(pos)
+        }
+        return look
+    }
+    function take(){
+        const ch=peek()
+        if(ch>=0){seek(after);used++;look=undefined}
+        return ch
+    }
+    function space(ch){return ch===32||ch>=9&&ch<=13}
+    function skipSpace(){while(space(peek()))take()}
+    function output(size){
+        const ptr=arg(next++)
+        if(!ptr||ptr>guest.length-size){error(22);return 0}
+        return ptr
+    }
+    for(let i=0;i<fmt.length;){
+        if(space(fmt.charCodeAt(i))){skipSpace();i++;continue}
+        if(fmt[i]!=='%'||fmt[i+1]==='%'){
+            if(fmt[i]==='%')i++
+            if(peek()<0)return assigned||-1
+            if(peek()!==fmt.charCodeAt(i++))break
+            take();continue
+        }
+        const spec=/^%(\*?)(\d*)(I64|ll|[hl]?)([sdiuoxXpcnfeEgG\[])/.exec(fmt.slice(i))
+        if(!spec)throw Error('unsupported scanf '+fmt)
+        const [,skip,num,len,raw]=spec,type=raw.toLowerCase()
+        i+=spec[0].length
+        const width=Number(num)||(type==='c'?1:Infinity),start=used
+        let set,negate=false
+        if(type==='['){
+            set=new Set()
+            if(fmt[i]==='^'){negate=true;i++}
+            if(fmt[i]===']')set.add(fmt.charCodeAt(i++))
+            while(i<fmt.length&&fmt[i]!==']'){
+                const lo=fmt.charCodeAt(i++)
+                if(fmt[i]==='-'&&i+1<fmt.length&&fmt[i+1]!==']'){
+                    const hi=fmt.charCodeAt(i+1)
+                    for(let j=Math.min(lo,hi);j<=Math.max(lo,hi);j++)set.add(j)
+                    i+=2
+                }else set.add(lo)
+            }
+            if(fmt[i++]!==']')throw Error('unterminated scanf scanset')
+        }
+        if(!'c[n'.includes(type))skipSpace()
+        if(type!=='n'&&peek()<0)return assigned||-1
+        if('sc['.includes(type)){
+            if(len==='l')throw Error('unsupported wide scanf field')
+            const bytes=[]
+            let n=0
+            while(n<width&&peek()>=0){
+                if(type==='s'&&space(peek())||set&&set.has(peek())===negate)break
+                if(!skip)bytes.push(peek())
+                take();n++
+            }
+            if(!n)break
+            if(!skip){
+                if(type!=='c')bytes.push(0)
+                const ptr=output(bytes.length)
+                if(!ptr)return assigned||-1
+                guest.set(bytes,ptr);assigned++
+            }
+            continue
+        }
+        const float='feg'.includes(type),begin=used
+        const ch=()=>used-begin<width&&peek()>=0?String.fromCharCode(peek()):''
+        let value=start
+        if(type!=='n'){
+            const sign=ch()==='-'?-1:1
+            if(ch()==='+'||ch()==='-')take()
+            if(float){
+                let digits=''
+                while(/\d/.test(ch()))digits+=String.fromCharCode(take())
+                if(ch()==='.'){
+                    take();digits+='.'
+                    while(/\d/.test(ch()))digits+=String.fromCharCode(take())
+                }
+                if(!/\d/.test(digits))break
+                if(/[eE]/.test(ch())){
+                    take();digits+='e'
+                    if(/[+-]/.test(ch()))digits+=String.fromCharCode(take())
+                    if(!/\d/.test(ch()))break
+                    while(/\d/.test(ch()))digits+=String.fromCharCode(take())
+                }
+                value=sign*Number(digits)
+            }else{
+                let base='xp'.includes(type)?16:type==='o'?8:10,n=0,v=0n
+                if('ixp'.includes(type)&&ch()==='0'){
+                    take();n++
+                    if(/[xX]/.test(ch())){take();base=16;n=0}
+                    else if(type==='i')base=8
+                }
+                for(;;){
+                    const digit=parseInt(ch(),base)
+                    if(!Number.isFinite(digit))break
+                    v=BigInt.asUintN(64,v*BigInt(base)+BigInt(digit))
+                    take();n++
+                }
+                if(!n)break
+                value=sign<0?-v:v
+            }
+        }
+        if(skip)continue
+        const size=float?(len==='l'?8:4):len==='h'?2:len==='ll'||len==='I64'?8:4
+        const dest=output(size)
+        if(!dest)return assigned||-1
+        if(float)view[size===8?'setFloat64':'setFloat32'](dest,value,true)
+        else if(size===8)view.setBigUint64(dest,BigInt(value),true)
+        else view[size===2?'setUint16':'setUint32'](dest,Number(BigInt.asUintN(32,BigInt(value))),true)
+        if(type!=='n')assigned++
+    }
+    return assigned
+}
+
+export function coreReadByte(fs,h){
+    const byte=fs.readByte(h)
+    if(!h.text)return byte
+    if(byte===26){h.pos--;return -1}
+    if(byte!==13)return byte
+    const next=fs.readByte(h)
+    if(next===10)return 10
+    if(next>=0)h.pos--
+    return 13
+}
+
+export function coreStreamMode(h,mode,error){
+    if(!h?.stream){error(9);return -1}
+    if(mode!==0x4000&&mode!==0x8000){error(22);return -1}
+    const old=h.text?0x4000:0x8000
+    h.text=mode===0x4000
+    return old
 }

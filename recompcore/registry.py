@@ -691,6 +691,10 @@ def bf_contracts():
         add(dll,'___lc_codepage_func','cdecl',0,'unsigned','none')
         add(dll,'___lc_handle_func','cdecl',0,'pointer','none')
         if dll=='msvcr71.dll':
+            add(dll,'___lc_collate_cp_func','cdecl',0,'unsigned','none')
+            add(dll,'fscanf','cdecl',None,'int','EOF or short count')
+            add(dll,'_setmode','cdecl',2,'int','-1 and errno')
+            add(dll,'setvbuf','cdecl',4,'int','nonzero')
             add(dll,'___mb_cur_max_func','cdecl',0,'int','none')
             # Zero stack inputs in the locked DLL, checked by tests/locale_abi.py.
             add(dll,'___setlc_active_func','cdecl',0,'int','none')

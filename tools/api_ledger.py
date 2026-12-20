@@ -1143,6 +1143,10 @@ CRT_SCOPE={
     'strtok':'Skip repeated delimiters, terminate token, resume and exhaust.',
     'vsprintf':'Zero padded hex, signed and unsigned I64 followed by a 32-bit word and NUL terminator.',
     'wcscmp':'Equal and ordered UTF-16 strings.',
+    '___lc_collate_cp_func':'Pinned C locale collation code page before and after rejected locale change.',
+    'fscanf':'Text file octal, hex, scanset, suppression, double, %n, cursor, mismatch, EOF and closed stream.',
+    '_setmode':'Overlay descriptors, previous mode, CRLF conversion, invalid mode and closed descriptor.',
+    'setvbuf':'Overlay output, guest and internal buffers, odd size, unbuffered, seek and exit flushing and invalid arguments.',
     '___lc_codepage_func':'Fixed default locale code page only.',
     '___lc_handle_func':'Stable aligned C locale handle array distinct from reader count.',
     '___setlc_active_func':'Fixed inactive flag, separate reader count unchanged.',
@@ -1162,7 +1166,7 @@ CRT_SCOPE={
     '_lock':'Recursive numbered lock, independent lock, peer blocking, resumed acquisition and exit cleanup.',
     '_unlock':'Decrement recursion, reject non-owner with EPERM and wake blocked peer after final release.',
     '_cexit':'Reverse callbacks via simulated guest returns, repeat cleanup and preserved caller frame.',
-    '_c_exit':'Return without running registrations. No separate CRT termination tables.',
+    '_c_exit':'Return with pending output and registrations intact. No separate CRT termination tables.',
     'exit':'Actual execution loop exit code. VC71 invokes a registered guest import, MSVCRT leaves VC71 registrations alone.',
     '_exit':'Immediate execution loop exit with code 97 and callbacks untouched.',
     '_assert':'Bounded assertion, filename and line trace, exit code 3, no modal UI.',
@@ -1211,7 +1215,7 @@ CRT_SCOPE={
     '__p__fmode':'Guest mode word survives a second lookup.',
     '__p__commode':'Separate from the file mode word.',
     '_ismbblead':'Fixed non-lead result for four bytes in the single-byte C locale.',
-    '___mb_cur_max_func':'Fixed single-byte C locale only.',
+    '___mb_cur_max_func':'Pinned single-byte C locale, lead byte table and rejected locale change.',
     '_CIfmod':'x87 signed remainder and zero divisor. Guest errno unchanged.',
     '_CIcosh':'x87 negative zero, range failure and retained lower stack.',
     '_CIexp':'x87 zero, range failure and retained lower stack.',
@@ -1562,7 +1566,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                    and any(row.get('calls',{}).get('oman-'+mode) for mode in ('cold','warm')))
         else:
             cc='x87' if api.startswith('_CI') else 'cdecl'
-            minimum={'_setjmp3':2,'_snprintf':3,'sprintf':2,'sscanf':2,'swprintf':2,'fprintf':2,'printf':1}.get(api)
+            minimum={'_setjmp3':2,'_snprintf':3,'sprintf':2,'sscanf':2,'fscanf':2,'swprintf':2,'fprintf':2,'printf':1}.get(api)
             width_ok=expected==words if minimum is None else expected is None and words>=minimum
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
         scope_key=key if suite in ('system','optional') else api
@@ -1581,8 +1585,6 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(abi_only=f'kernel_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
-        elif suite=='crt' and api in ('___mb_cur_max_func','_c_exit'):
-            row.update(abi_only=f'crt_dispatch.mjs ({n})',scope=scopes[api])
         elif suite in ('kernel','crt','user') and (dll,api) in audited and api in scopes:
             row.update(scope=f'{suite}_dispatch.mjs ({n}) '+scopes[api])
         elif suite=='system' and (dll,api) in audited:
