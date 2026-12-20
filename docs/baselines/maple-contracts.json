@@ -75,6 +75,11 @@
     "inputs": "c7d3c679c744437e5d6a4710c18d37e923e00ab5319084fb4aa653e2c5cd0a32",
     "test": "eb29bb6b5af12a902149be8eea0387fec23768d39bb3cf4bec4289cc77972420"
   },
+  "wait": {
+    "bodies": "9821d0f66988d949f7b64948de4d31ab1a44beb65ad9d7c6f1ee5f09b64bc26f",
+    "extractor": "590d32e8f4dfcc959422d1addbc112ae789dc914df6c39d1b5df79e3b7da1ae6",
+    "test": "59a1c58f63a74312d51da9956ed205dbf5fc0b434605fb5eb271f554440a4c8d"
+  },
   "waveout": {
     "bodies": "94371c7cd4432be041fe7334d3d89b85d21b4de473ce37c7083b0b67c378a7f3",
     "inputs": "d499630e949b206b8975afc924588455e0e8fbfc61ba34138f098d0937dc73d0",

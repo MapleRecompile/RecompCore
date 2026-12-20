@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout nls intro'.split()
+SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout nls intro wait'.split()
 
 
 def winmm_registration(project,kit):
@@ -48,6 +48,12 @@ def winmm_registration(project,kit):
 
 
 def run(project,suite,verify=False):
+    if suite=='wait':
+        if __package__:
+            from .maple_wait import run as wait_contract
+        else:
+            from maple_wait import run as wait_contract
+        return wait_contract(project,verify)
     tools=project/'tools/s8'
     src=tools/(suite+'.test.cpp')
     extractor='contract_sources.py'

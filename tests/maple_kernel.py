@@ -83,8 +83,9 @@ with tempfile.TemporaryDirectory() as folder:
             or code.count('core_try_wait(')!=2):
         raise ValueError('missing preflight, initial wait or deferred wait')
     if "--wait" in sys.argv:
-        from maple_wait import compare_wait
-        compare_wait(build,env,(project/"tools/vendor/recomp-kit/runtime/kernel32.cpp").read_text(),code)
+        sys.path.insert(0,str(root))
+        from tools.maple_wait import compare_wait
+        compare_wait(build,env,project,code)
     if default_wait:
         cache=(build/'CMakeCache.txt').read_text().splitlines()
         for option in ['TLS:BOOL=OFF','WAIT:BOOL=ON','WINMM:BOOL=ON']:

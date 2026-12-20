@@ -27,6 +27,57 @@ def check_audio(project):
         raise ValueError('OpenAL argument counts disagree with registry')
 
 
+WAIT_SCOPE={
+    'CloseHandle':(1,'Independent named handles, repeated close, last reference and name reuse.'),
+    'CreateEventA':(4,'Named auto-reset event, alias signalling and reuse.'),
+    'CreateEventW':(4,'Reopen a named ANSI event through the wide entry. Names already decoded.'),
+    'CreateMutexA':(3,'Initial ownership, named alias and release through the alias.'),
+    'OpenMutexA':(3,'Missing name, event collision and independent mutex alias. Names already decoded.'),
+    'CreateSemaphoreA':(4,'Invalid counts, name collision and shared count on reopen.'),
+    'ReleaseSemaphore':(3,'Overflow, invalid count or output, prior count, atomic wait-all and deadline.'),
+    'SetEvent':(1,'Manual and auto reset, blocked waiter reservation and invalid handles.'),
+    'ResetEvent':(1,'Reset after wake, manual signal clearing and invalid handles.'),
+    'ReleaseMutex':(1,'Non-owner, invalid handle, recursive release and final handoff.'),
+    'WaitForSingleObject':(2,'Immediate success, timeout, invalid handle and deferred selection.'),
+    'WaitForMultipleObjects':(4,'Guest handle array, truncated range, wait-any and atomic wait-all.'),
+    'FindClose':(1,'Find handle retirement, wrong object type and double close.'),
+    'HeapDestroy':(1,'Heap handle retirement, wrong object type and double close. No heap storage audit.'),
+}
+
+
+def attach_wait_contracts(rows):
+    seen=set()
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or api not in WAIT_SCOPE:
+            continue
+        words,scope=WAIT_SCOPE[api]
+        bindings=row.get('project_bindings',[])
+        handler='k_'+api
+        source='kernel32_wide.cpp' if api=='CreateEventW' else 'kernel32.cpp'
+        if api=='OpenMutexA':
+            handler='open_mutex_ansi'
+            valid=(len(bindings)==1 and bindings[0].get('handler')==handler
+                   and bindings[0].get('source')=='runtime/startup.cpp')
+        else:
+            valid=not bindings and row.get('implementation')==source+'::'+handler
+        if (not valid or row.get('status')=='conflict' or row.get('duplicate')
+                or row.get('words')!=words or row.get('convention')!='stdcall' or api in seen):
+            raise ValueError('unexpected wait registration '+api)
+        seen.add(api)
+        old=row.get('isolated')
+        row['isolated']='wait::'+handler
+        row['scope']='Fresh Core Wasm only. '+scope
+        if old:
+            row['scope']+=' Original kit fixture: '+old+'.'
+        row['wait_location']='generated/s4_kernel32.cpp via runtime/wait.cmake'
+        if api in ('OpenMutexA','HeapDestroy','FindClose'):
+            row.update(error='NULL' if api=='OpenMutexA' else 'FALSE',thread='guest',
+                       browser='filesystem' if api=='FindClose' else 'none',blocking=False)
+    if seen!=WAIT_SCOPE.keys():
+        raise ValueError(('missing wait registrations',sorted(WAIT_SCOPE.keys()-seen)))
+
+
 def attach_contracts(rows,project,baseline):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -91,6 +142,9 @@ def attach_contracts(rows,project,baseline):
                     else:
                         row['isolated']=suite+'::'+handler
                     row['scope']=scope
+
+    if 'wait' in exercised:
+        attach_wait_contracts(rows)
 
 
 def attach_stacks(rows,probe,stacks):
@@ -584,7 +638,7 @@ def generate(rows, audited, out):
         check_called_shape(row)
         status,evidence=classify(row,audited)
         counts[key[0],status]+=1
-        locations=[]
+        locations=[row['wait_location']] if 'wait_location' in row else []
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

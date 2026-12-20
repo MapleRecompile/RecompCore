@@ -1043,3 +1043,15 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   私有 Wasm `d9ee0185469817b034a402603eb4b7479498e028ad5852197c53c816ca93c187` 通过 ABI 检查，
   音频冷、热各 6 步和四转冷、热各 5 步均通过。共享输入哈希一致。安装固定版本后，去掉路径覆盖，
   bootstrap 检查及 13 项 ReMaple 测试通过。Core 97 项单测及 API 清单复核通过。尚未将场景检查视为完整 API 逐调用对照。
+
+### S11.2、S11.3、S11.6 等待实现与逐项清单
+
+- ReMaple `506c428`。Core `python3 -B tools/maple_contracts.py ../MapleStory_v083_Recompile --suite wait`
+  在临时目录执行消费端 scheduler.cmake，检查固定版本的等待源码、默认配置、提取器和测试哈希。
+  使用真实等待入口读客户句柄数组，比较原版和生成版在原生、Wasm 下的返回值、LastError、句柄数组及线程 ID。
+  另断言两版在重置、别名和错误路径上的已知行为差异。完整 Wasm 配置 `tests/maple_kernel.py` 的
+  `--wait` 也通过。名称已由夹具解码，未验证字符转换。阻塞在此处只检查登记与信号消费，真实恢复见浏览器记录。
+- `api-ledger.csv` 按绑定、调用约定及栈宽度关联 14 个新建 Core Wasm 接口，保留旧套件测试名。
+  CreateSemaphoreA、ReleaseSemaphore、ResetEvent、FindClose、HeapDestroy、OpenMutexA 从未验证改为部分验证。
+  六项均没有新增场景调用。ReMaple 现有 379 项部分验证、387 项未验证、8 项缺失。
+  99 项单测及声明检查通过。回退可恢复 Core `f3bdaf2` 的清单、基线和测试工具，运行时不受影响。

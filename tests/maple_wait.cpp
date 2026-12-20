@@ -19,10 +19,12 @@ struct GuestThread {
     uint32_t wait_h[64]{}, wait_n{}, wait_result{}, wait_cs{};
     double deadline{};
 };
-struct X86 { uint32_t args[4], eax; };
-constexpr unsigned ERROR_ALREADY_EXISTS_=183, ERROR_SUCCESS_=0;
+constexpr unsigned R_EAX=0;
+struct X86 { uint32_t args[4], r[8]; };
+constexpr unsigned ERROR_FILE_NOT_FOUND_=2, ERROR_ALREADY_EXISTS_=183, ERROR_SUCCESS_=0;
 void os_fd_close(int){ assert(false); }
-std::string gm_str(unsigned p){ return p ? std::to_string(p) : ""; }
+std::string gm_str(unsigned p,unsigned=0){ return p ? std::to_string(p) : ""; }
+std::string gm_wstr(unsigned p){ return gm_str(p); }
 constexpr unsigned ERROR_INVALID_HANDLE_=6, MAXIMUM_WAIT_OBJECTS_=64;
 std::map<uint32_t,HObj> table;
 auto &handles(){ return table; }
@@ -44,9 +46,11 @@ double clock_value;
 double sched_now(){ return clock_value; }
 unsigned guest_block(const char*){ return 999; }
 void set_last_error(unsigned n){ last_error=n; }
-void set_eax(X86 *c,unsigned n){ c->eax=n; }
+void set_eax(X86 *c,unsigned n){ c->r[R_EAX]=n; }
 unsigned arg(X86 *c,unsigned i){ return c->args[i]; }
-bool gm_valid(unsigned p,unsigned n){ return p==16 && n==4; }
+uint32_t ids[2];
+bool gm_valid(unsigned p,unsigned n){ return (p==16 && n==4) || (p==32 && n==8); }
+unsigned rd32(unsigned p){ assert(p==32 || p==36); return ids[(p-32)/4]; }
 void wr32(unsigned p,unsigned n){ assert(gm_valid(p,4)); output=n; }
 #define LOGV(...)
 #define LOGW(...)
@@ -57,10 +61,10 @@ void wr32(unsigned p,unsigned n){ assert(gm_valid(p,4)); output=n; }
 #endif
 
 unsigned call(void (*fn)(X86*),unsigned a,unsigned b=0,unsigned c=0,unsigned d=0){
-    X86 cpu{{a,b,c,d},777};
+    X86 cpu{{a,b,c,d},{777}};
     last_error=123;
     fn(&cpu);
-    return cpu.eax;
+    return cpu.r[R_EAX];
 }
 unsigned wait(GuestThread &t,unsigned h,unsigned other=0,bool all=false,unsigned timeout=0){
     unsigned ids[]{h,other};
@@ -70,10 +74,35 @@ unsigned wait(GuestThread &t,unsigned h,unsigned other=0,bool all=false,unsigned
     return result;
 }
 int main(){
+    // The adapters receive already decoded guest names. Compare the public
+    // wait handlers on identical inputs before testing intentional changes.
     auto e=handle_new(H_EVENT), m=handle_new(H_MUTEX);
+    ids[0]=e;
+    ids[1]=m;
+    auto trace=[](unsigned value){
+        std::printf("%u %u %u %u %u\n",value,last_error,ids[0],ids[1],cur_thread_id());
+        return value;
+    };
+    assert(trace(call(k_WaitForSingleObject,e,0))==258 && last_error==123);
+    assert(call(k_SetEvent,e) && trace(call(k_WaitForSingleObject,e,0))==0);
+    assert(!table[e].signalled && last_error==123);
+    assert(trace(call(k_WaitForMultipleObjects,2,32,0,0))==1);
+    assert(call(k_ReleaseMutex,m));
+    assert(trace(call(k_WaitForMultipleObjects,2,32,1,0))==258 && !table[m].owner_tid);
+    assert(call(k_SetEvent,e));
+    assert(trace(call(k_WaitForMultipleObjects,2,32,1,0))==0 && !table[e].signalled);
+    assert(call(k_ReleaseMutex,m));
+    assert(trace(call(k_WaitForSingleObject,999,0))==UINT32_MAX && last_error==6);
+    assert(trace(call(k_WaitForMultipleObjects,2,36,1,0))==UINT32_MAX && last_error==87);
+    assert(!call(open_mutex_ansi,0,0,42) && last_error==2);
     auto s=call(k_CreateSemaphoreA,0,1,2);
-    assert(wait(first,s,e,true,25)==999 && table[s].count==1);
-    assert(wait(second,e,0,false,25)==999);
+    active=&first;
+    ids[0]=s;
+    ids[1]=e;
+    assert(trace(call(k_WaitForMultipleObjects,2,32,1,25))==999 && table[s].count==1);
+    active=&second;
+    assert(trace(call(k_WaitForSingleObject,e,25))==999);
+    active=&owner;
     assert(call(k_SetEvent,e) && last_error==123);
     assert(call(k_ResetEvent,e));
 #ifdef CANDIDATE
@@ -128,10 +157,11 @@ int main(){
 #endif
     assert(notifications);
     auto original=call(k_CreateEventA,0,0,0,42);
-    auto alias=call(k_CreateEventA,0,1,1,42);
+    auto alias=call(k_CreateEventW,0,1,1,42);
     assert(last_error==183 && wait(owner,alias)==258);
 #ifdef CANDIDATE
     const auto size=table.size();
+    assert(!call(open_mutex_ansi,0,0,42) && last_error==6);
     assert(original!=alias && handle_any(original)==handle_any(alias));
     assert(!call(k_CreateSemaphoreA,0,1,2,42) && last_error==6);
     assert(wait(first,alias,0,false,20)==999);
@@ -159,7 +189,8 @@ int main(){
     assert(!first.blocked && !first.wait_result && !table[sem].count);
     assert(call(k_CloseHandle,other) && call(k_CloseHandle,sem));
     auto lock=call(k_CreateMutexA,0,1,42);
-    auto peer=call(k_CreateMutexA,0,0,42);
+    auto peer=call(open_mutex_ansi,0,0,42);
+    assert(!last_error && peer);
     assert(peer!=lock && wait(second,peer)==258);
     assert(call(k_CloseHandle,lock) && call(k_ReleaseMutex,peer));
     assert(wait(second,peer)==0 && call(k_CloseHandle,peer));
