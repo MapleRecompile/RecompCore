@@ -112,7 +112,7 @@ ReBF2,d3dx9_25.dll,D3DXVec3Normalize,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,d3dx9_25.dll,D3DXVec3TransformCoord,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,d3dx9_25.dll,D3DXVec3TransformCoordArray,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,d3dx9_25.dll,D3DXVec3TransformNormal,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,dbghelp.dll,EnumerateLoadedModules,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,dbghelp.dll,EnumerateLoadedModules,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated system_dispatch.mjs (4),web/boot.mjs,stdcall,3,32|32|32,WINBOOL,FALSE,,guest,none,,"One module, simulated callback stop and continue, invalid callback and closed process.",,,MinGW i686 stdcall/3
 ReBF2,dbghelp.dll,MiniDumpWriteDump,BF2.exe,,,,unverified,,,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
 ReBF2,dice_py.dll,PyCFunction_NewEx,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,dice_py.dll,PyCObject_AsVoidPtr,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
@@ -161,12 +161,12 @@ ReBF2,dice_py.dll,Py_IsInitialized,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,dice_py.dll,Py_NoSiteFlag,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,dice_py.dll,Py_VerboseFlag,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,dice_py.dll,_Py_NoneStruct,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,dinput8.dll,DirectInput8Create,BF2.exe,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5
-ReBF2,dsound.dll,#1,BF2.exe|SwiffPlayer.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
+ReBF2,dinput8.dll,DirectInput8Create,BF2.exe,oman-cold=4|oman-warm=4,,,partial,isolated system_dispatch.mjs (5),web/boot.mjs,stdcall,5,32|32|32|32|32,HRESULT,FAILED(hr),False,guest,input,,"ANSI root object and vtable, invalid version, IID, output and aggregation.",,,MinGW i686 stdcall/5
+ReBF2,dsound.dll,#1,BF2.exe|SwiffPlayer.dll,oman-cold=1|oman-warm=1,,,partial,isolated system_dispatch.mjs (2),web/boot.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,audio,,"Playback unavailable, null output handle and invalid output address.",,,
 ReBF2,dsound.dll,#2,BF2.exe|BF2Audio.dll|SwiffPlayer.dll,node-startup=2|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (2),web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,,2,,
-ReBF2,dsound.dll,#6,BF2.exe|SwiffPlayer.dll,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
-ReBF2,dsound.dll,#7,BF2.exe|SwiffPlayer.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
-ReBF2,dsound.dll,#9,BF2.exe|SwiffPlayer.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
+ReBF2,dsound.dll,#6,BF2.exe|SwiffPlayer.dll,,,,partial,isolated system_dispatch.mjs (2),web/boot.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,audio,,"Capture unavailable, null output handle and invalid output address.",,,
+ReBF2,dsound.dll,#7,BF2.exe|SwiffPlayer.dll,oman-cold=1|oman-warm=1,,,partial,isolated system_dispatch.mjs (2),web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,Empty capture list only. Reject null callback.,,,
+ReBF2,dsound.dll,#9,BF2.exe|SwiffPlayer.dll,oman-cold=2|oman-warm=2,,,partial,isolated system_dispatch.mjs (4),web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,"Guest playback ID, explicit GUID copy, unavailable capture and invalid address.",,,
 ReBF2,gdi32.dll,CreateCompatibleDC,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,HDC,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,gdi32.dll,CreateDIBSection,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HBITMAP,,,,,,,,,MinGW i686 stdcall/6
 ReBF2,gdi32.dll,CreateFontIndirectA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,HFONT,,,,,,,,,MinGW i686 stdcall/1
@@ -422,7 +422,7 @@ ReBF2,kernel32.dll,MapViewOfFile,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdca
 ReBF2,kernel32.dll,MoveFileA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,MoveFileW,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,MultiByteToWideChar,BF2.exe|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=182|oman-cold=5298|oman-warm=5306,,,partial,compare_boot.py@bf65766 (182),web/boot.mjs,stdcall,6,32|32|32|32|32|32,int,0,False,guest,none,,,182,,MinGW i686 stdcall/6
-ReBF2,kernel32.dll,OpenProcess,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,kernel32.dll,OpenProcess,BF2.exe,,,,partial,isolated system_dispatch.mjs (2),web/boot.mjs,stdcall,3,32|32|32,HANDLE,NULL,False,guest,none,,Single guest PID and rejection of unknown PID. No access mask checks.,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,OutputDebugStringA,BF2Audio.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,QueryPerformanceCounter,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=1000011|oman-cold=10568738|oman-warm=10894431,,,partial,isolated import_parity.mjs (1),web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,clock,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,QueryPerformanceFrequency,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2|oman-cold=201|oman-warm=201,,,partial,isolated import_parity.mjs (1),web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,clock,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
@@ -1082,7 +1082,7 @@ ReBF2,novinthfx.dll,Haptics,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,ole32.dll,CoCreateInstance,RendDX9.dll|SwiffPlayer.dll,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,5,32|32|32|32|32,HRESULT,FAILED(hr),,guest,unknown,,,1,,MinGW i686 stdcall/5
 ReBF2,ole32.dll,CoInitialize,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=1|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,HRESULT,FAILED(hr),False,guest,unknown,,,1,,MinGW i686 stdcall/1
 ReBF2,ole32.dll,CoUninitialize,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,0,,void,none,,guest,unknown,,,1,,MinGW i686 stdcall/0
-ReBF2,ole32.dll,StringFromGUID2,RendDX9.dll,oman-cold=69|oman-warm=69,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,int,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,ole32.dll,StringFromGUID2,RendDX9.dll,oman-cold=69|oman-warm=69,,,partial,isolated system_dispatch.mjs (5),web/boot.mjs,stdcall,3,32|32|32,int,0,False,guest,none,,"Mixed-endian GUID, UTF-16 terminator, short capacity and invalid ranges.",,,MinGW i686 stdcall/3
 ReBF2,oleaut32.dll,VariantClear,RendDX9.dll,node-startup=29|oman-cold=29|oman-warm=29,,,partial,compare_boot.py@bf65766 (29),web/boot.mjs,stdcall,1,32,HRESULT,FAILED(hr),,guest,unknown,,,29,,MinGW i686 stdcall/1
 ReBF2,oleaut32.dll,VariantInit,RendDX9.dll,node-startup=28|oman-cold=28|oman-warm=28,,,partial,compare_boot.py@bf65766 (28),web/boot.mjs,stdcall,1,32,void,none,False,guest,unknown,,,28,,MinGW i686 stdcall/1
 ReBF2,pcregexp.dll,??0PME@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -1093,9 +1093,9 @@ ReBF2,pcregexp.dll,?getMarkers@PME@@QAEPAU?$pair@HH@std@@I@Z,RendDX9.dll,,,,unve
 ReBF2,pcregexp.dll,?match@PME@@QAEHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,pcregexp.dll,?reset@PME@@QAEXXZ,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,psapi.dll,EmptyWorkingSet,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,psapi.dll,EnumProcesses,BF2.exe,oman-cold=95|oman-warm=97,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
-ReBF2,psapi.dll,GetPerformanceInfo,,oman-cold=1|oman-warm=1,node-startup=1,,unverified,,web/boot.mjs,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
-ReBF2,psapi.dll,GetProcessMemoryInfo,,oman-cold=10|oman-warm=10,node-startup=1,,unverified,,web/boot.mjs,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,psapi.dll,EnumProcesses,BF2.exe,oman-cold=95|oman-warm=97,,,partial,isolated system_dispatch.mjs (3),web/boot.mjs,stdcall,3,32|32|32,WINBOOL,FALSE,False,guest,none,,"One guest PID, short buffer and invalid byte count output.",,,MinGW i686 stdcall/3
+ReBF2,psapi.dll,GetPerformanceInfo,,oman-cold=1|oman-warm=1,node-startup=1,,partial,isolated system_dispatch.mjs (2),web/boot.mjs,stdcall,2,32|32,WINBOOL,FALSE,False,guest,none,,"Synthetic guest page and thread fields, size and end guard only.",,,MinGW i686 stdcall/2
+ReBF2,psapi.dll,GetProcessMemoryInfo,,oman-cold=10|oman-warm=10,node-startup=1,,partial,isolated system_dispatch.mjs (5),web/boot.mjs,stdcall,3,32|32|32,WINBOOL,FALSE,False,guest,none,,"Guest accounting, short and invalid buffers, closed and pseudo handles.",,,MinGW i686 stdcall/3
 ReBF2,renddx9.dll,initDll,,,node-startup=1,,unverified,,,,,,,,,,,,,,,
 ReBF2,shell32.dll,SHFileOperationW,BF2.exe,,,,unverified,,,stdcall,1,32,int,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,shell32.dll,SHGetFolderPathW,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,5,32|32|32|32|32,HRESULT,FAILED(hr),False,guest,filesystem,,,1,,MinGW i686 stdcall/5
@@ -1281,7 +1281,7 @@ ReMaple,d3d8.dll,IDirect3DTexture8::AddRef,,audio-cold=1837549|audio-warm=164965
 ReMaple,d3d8.dll,IDirect3DTexture8::GetSurfaceLevel,,audio-cold=1821|audio-warm=1827|fourth-job-cold=2648|fourth-job-warm=2607,,,partial,isolated graphics::IF_D3DTEXTURE8_GetSurfaceLevel,build/wasm/generated/s4_d3d8.cpp::IF_D3DTEXTURE8_methods[15]=IF_D3DTEXTURE8_GetSurfaceLevel,stdcall,3,32|32|32,HRESULT,,,,,,"Invalid mip, view allocation failure and reference rollback, parent ID and returned view.",,,MinGW i686 stdcall/3 slot 15
 ReMaple,d3d8.dll,IDirect3DTexture8::Release,,audio-cold=1839370|audio-warm=1651478|fourth-job-cold=1106599|fourth-job-warm=1352092,,,partial,isolated hot::com_Release,build/wasm/generated/s4_d3d8.cpp::IF_D3DTEXTURE8_methods[2]=com_Release,stdcall,1,32,ULONG,,,,,,"Shared wrapper with synthetic object and hooks. Queue last release, acquire before drain, drain twice, free views and destroy once. Device-specific destructors not tested.",,,MinGW i686 stdcall/1 slot 2
 ReMaple,d3d8.dll,IDirect3DVertexBuffer8::Release,,audio-cold=2|audio-warm=2|fourth-job-cold=2|fourth-job-warm=2,,,partial,isolated hot::com_Release,build/wasm/generated/s4_d3d8.cpp::IF_D3DVERTEXBUFFER8_methods[2]=com_Release,stdcall,1,32,ULONG,,,,,,"Shared wrapper with synthetic object and hooks. Queue last release, acquire before drain, drain twice, free views and destroy once. Device-specific destructors not tested.",,,MinGW i686 stdcall/1 slot 2
-ReMaple,dinput8.dll,DirectInput8Create,MapleStory.exe,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,,,partial,isolated factory::DirectInput8Create,../dx/dinput.cpp::DirectInput8Create,stdcall,5,32|32|32|32|32,HRESULT,unknown,,guest,unknown,True,"Reject aggregation, promote version to 8, view failure.",,,MinGW i686 stdcall/5
+ReMaple,dinput8.dll,DirectInput8Create,MapleStory.exe,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,,,partial,isolated factory::DirectInput8Create,../dx/dinput.cpp::DirectInput8Create,stdcall,5,32|32|32|32|32,HRESULT,FAILED(hr),False,guest,input,True,"Reject aggregation, promote version to 8, view failure.",,,MinGW i686 stdcall/5
 ReMaple,dinput8.dll,IDirectInput8A::Release,,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,,,partial,isolated hot::com_Release,dx/dinput.cpp::g_dinput8[2]=com_Release,stdcall,1,32,ULONG,,,,,,"Shared wrapper with synthetic object and hooks. Queue last release, acquire before drain, drain twice, free views and destroy once. Device-specific destructors not tested.",,,MinGW i686 stdcall/1 slot 2
 ReMaple,dsound.dll,DirectSoundCreate,,audio-cold=2|audio-warm=2|fourth-job-cold=2|fourth-job-warm=2,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,,partial,isolated factory::DirectSoundCreate,dx/dsound.cpp::DirectSoundCreate,stdcall,3,32|32|32,HRESULT,,,,,,"Invalid output, aggregation rejection and creation of simulated sound object.",,,MinGW i686 stdcall/3
 ReMaple,dsound.dll,DirectSoundEnumerateA,,,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,,unverified,listed: tools/s8/registration.test.cpp,backends/audio/miles.cpp::enumerate_default_sound,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2
@@ -1518,7 +1518,7 @@ ReMaple,kernel32.dll,OpenFile,mss32.dll,,,,unverified,,,stdcall,3,32|32|32,HFILE
 ReMaple,kernel32.dll,OpenFileMappingA,NameSpace.dll|Sound_DX8.dll,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,unverified,,,stdcall,3,32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/3
 ReMaple,kernel32.dll,OpenFileMappingW,nmconew.dll,,,,unverified,,,stdcall,3,32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/3
 ReMaple,kernel32.dll,OpenMutexA,MapleStory.exe,,,,unverified,listed: tools/s8/registration.test.cpp,runtime/startup.cpp::open_mutex_ansi,stdcall,3,32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/3
-ReMaple,kernel32.dll,OpenProcess,MapleStory.exe|nmconew.dll,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,missing,null-shim,kernel32.cpp::nullptr,stdcall,3,32|32|32,HANDLE,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/3
+ReMaple,kernel32.dll,OpenProcess,MapleStory.exe|nmconew.dll,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,missing,null-shim,kernel32.cpp::nullptr,stdcall,3,32|32|32,HANDLE,NULL,False,guest,none,False,,,,MinGW i686 stdcall/3
 ReMaple,kernel32.dll,OutputDebugStringA,WzFlashRenderer.dll|ijl15.dll|mss32.dll,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,unverified,,kernel32.cpp::k_OutputDebugStringA,stdcall,1,32,void,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/1
 ReMaple,kernel32.dll,PostQueuedCompletionStatus,,,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,unverified,,,stdcall,4,32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/4
 ReMaple,kernel32.dll,Process32First,MapleStory.exe,,,,unverified,,kernel32.cpp::k_Process32First,stdcall,2,32|32,WINBOOL,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/2

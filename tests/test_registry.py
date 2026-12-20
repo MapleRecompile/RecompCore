@@ -308,7 +308,14 @@ class Declarations(unittest.TestCase):
         fixture['codec']=dict(wasm=probe['wasm'],trace='2'*64,counts={inflate:1},words={inflate:2})
         with self.assertRaisesRegex(ValueError,'invalid codec case'):
             attach_parity([dict(r) for r in (row,kernel,crt,audio,user,socket)]+[dict(codec,convention='stdcall')],probe,fixture,{},{})
-        attach_parity([row,kernel,crt,audio,user,socket,codec],probe,fixture,{},{})
+        guid='ole32.dll!StringFromGUID2'
+        system=dict(row,dll='ole32.dll',api='StringFromGUID2',candidate='web/boot.mjs',convention='stdcall',words=3)
+        fixture['system']=dict(wasm=probe['wasm'],trace='3'*64,counts={guid:1},words={guid:3})
+        cases=[row,kernel,crt,audio,user,socket,codec]
+        with self.assertRaisesRegex(ValueError,'invalid system case'):
+            attach_parity([dict(r) for r in cases]+[dict(system,candidate='web/input.mjs')],probe,fixture,{},{})
+        attach_parity(cases+[system],probe,fixture,{},{})
+        self.assertIn('system_dispatch.mjs',system['isolated'])
         self.assertIn('codec_dispatch.mjs',codec['isolated'])
         self.assertIn('winsock_dispatch.mjs',socket['isolated'])
         self.assertIn('user_dispatch.mjs',user['isolated'])

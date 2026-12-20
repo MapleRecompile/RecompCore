@@ -312,6 +312,36 @@
       "kernel32.dll!WaitForSingleObject": 2
     }
   },
+  "system": {
+    "counts": {
+      "dbghelp.dll!EnumerateLoadedModules": 4,
+      "dinput8.dll!DirectInput8Create": 5,
+      "dsound.dll!#1": 2,
+      "dsound.dll!#6": 2,
+      "dsound.dll!#7": 2,
+      "dsound.dll!#9": 4,
+      "kernel32.dll!OpenProcess": 2,
+      "ole32.dll!StringFromGUID2": 5,
+      "psapi.dll!EnumProcesses": 3,
+      "psapi.dll!GetPerformanceInfo": 2,
+      "psapi.dll!GetProcessMemoryInfo": 5
+    },
+    "trace": "60773043b526ef2cdd35f4d16707d2baa9bf488aca5fada9d14d49efa3dd4684",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
+    "words": {
+      "dbghelp.dll!EnumerateLoadedModules": 3,
+      "dinput8.dll!DirectInput8Create": 5,
+      "dsound.dll!#1": 3,
+      "dsound.dll!#6": 3,
+      "dsound.dll!#7": 2,
+      "dsound.dll!#9": 2,
+      "kernel32.dll!OpenProcess": 3,
+      "ole32.dll!StringFromGUID2": 3,
+      "psapi.dll!EnumProcesses": 3,
+      "psapi.dll!GetPerformanceInfo": 2,
+      "psapi.dll!GetProcessMemoryInfo": 3
+    }
+  },
   "trace": "b4a235ccb9d2e596fd1c8adbbd76c8a5ac5b9e1a7b3857c25844d571117abd08",
   "user": {
     "counts": {

@@ -196,6 +196,21 @@ USER_SCOPE={
 }
 
 
+SYSTEM_SCOPE={
+    'kernel32.dll!OpenProcess':'Single guest PID and rejection of unknown PID. No access mask checks.',
+    'psapi.dll!EnumProcesses':'One guest PID, short buffer and invalid byte count output.',
+    'psapi.dll!GetProcessMemoryInfo':'Guest accounting, short and invalid buffers, closed and pseudo handles.',
+    'psapi.dll!GetPerformanceInfo':'Synthetic guest page and thread fields, size and end guard only.',
+    'dbghelp.dll!EnumerateLoadedModules':'One module, simulated callback stop and continue, invalid callback and closed process.',
+    'ole32.dll!StringFromGUID2':'Mixed-endian GUID, UTF-16 terminator, short capacity and invalid ranges.',
+    'dinput8.dll!DirectInput8Create':'ANSI root object and vtable, invalid version, IID, output and aggregation.',
+    'dsound.dll!#1':'Playback unavailable, null output handle and invalid output address.',
+    'dsound.dll!#6':'Capture unavailable, null output handle and invalid output address.',
+    'dsound.dll!#7':'Empty capture list only. Reject null callback.',
+    'dsound.dll!#9':'Guest playback ID, explicit GUID copy, unavailable capture and invalid address.',
+}
+
+
 CODEC_SCOPE={
     'adler32':'Initial value and 123456789 check vector.',
     'crc32':'Initial value and comparison with Node zlib.',
@@ -254,6 +269,9 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         expected=row.get('words')
         if suite=='kernel':
             valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
+        elif suite=='system':
+            valid=(key in scopes and row.get('convention')=='stdcall' and expected==words
+                   and row['candidate']=='web/boot.mjs')
         elif suite=='codec':
             valid=(dll=='zlib122.dll' and row.get('convention')=='cdecl' and expected==words
                    and row['candidate']=='web/codec.mjs' and api in scopes)
@@ -276,7 +294,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             raise ValueError(f'invalid {suite} case '+key)
         if (dll,api) not in audited:
             row.update(isolated=f'{suite}_dispatch.mjs ({n})',
-                       scope=scopes.get(api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
+                       scope=scopes.get(key if suite=='system' else api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
 
 
 def attach_parity(rows,probe,fixture,checks,methods):
@@ -299,6 +317,7 @@ def attach_parity(rows,probe,fixture,checks,methods):
     attach_dispatch(index,probe,fixture,'user',USER_SCOPE)
     attach_dispatch(index,probe,fixture,'winsock',WINSOCK_SCOPE)
     attach_dispatch(index,probe,fixture,'codec',CODEC_SCOPE)
+    attach_dispatch(index,probe,fixture,'system',SYSTEM_SCOPE)
     for (key,suite),n in sorted(checks.items()):
         if key not in methods:
             continue
