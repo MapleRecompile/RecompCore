@@ -104,3 +104,31 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
         self.assertTrue(script.with_suffix('.closed').exists())
         self.assertFalse(list(self.root.glob('profile-*')))
         self.assertEqual((self.root/'current').resolve(),self.old)
+
+    def test_successive_repairs(self):
+        from recompcore.candidate import active_candidate
+        first=self.promote(self.replay)
+        self.assertEqual(active_candidate(self.root,self.base,'binary'),(first/'binary',['00001004']))
+        self.stage.mkdir()
+        (self.stage/'binary').write_bytes(b'second')
+        self.record.update(original=digest(first/'binary'),build=digest(self.stage/'binary'))
+        self.observation.update(build=self.record['original'],target=4108)
+        self.record['entries']=['0000100c']
+        for inherited in ([],['00001004','0000100c']):
+            self.record['inherited']=inherited
+            self.save()
+            with self.assertRaisesRegex(ValueError,'verified entries'):
+                self.promote(self.replay)
+        self.record['inherited']=['00001004']
+        self.save()
+        second=self.promote(self.replay)
+        self.assertEqual(active_candidate(self.root,self.base,'binary'),
+                         (second/'binary',['00001004','0000100c']))
+        self.assertEqual(json.loads((second/'verified.json').read_text())['previous'],first.name)
+        self.base.write_bytes(b'other game')
+        with self.assertRaisesRegex(ValueError,'original build'):
+            active_candidate(self.root,self.base,'binary')
+        self.base.write_bytes(b'previous')
+        (second/'candidate.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError,'changed release'):
+            active_candidate(self.root,self.base,'binary')
