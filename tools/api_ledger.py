@@ -13,6 +13,7 @@ if __name__ == '__main__':
 from tools.api_matrix import bf_imports, maple_imports, inventory, enrich
 from tools.api_summary import report
 from tools.scene_calls import events
+from recompcore.registry import BF_MATH_CALLBACKS
 
 
 def check_audio(project):
@@ -1258,10 +1259,12 @@ CRT_SCOPE={
     'cosh':'Zero and overflow with errno.',
     'tanh':'Negative zero and both infinities.',
     '_hypot':'Large value, signed zero and overflow with errno.',
+    '_Gettnames':'Two independent C locale snapshots. Day, month and AM/PM strings, use with _Strftime, free.',
+    '__setusermatherr':'Install and remove guest cdecl handler, simulated domain, singularity and overflow responses.',
     '_Getdays':'Independent guest allocation of English short and long weekday pairs.',
     '_Getmonths':'English month pairs, January through December.',
     'strftime':'English C locale, numeric fields, week numbers, short output and invalid input. No timezone directives.',
-    '_Strftime':'Null locale data only. Abbreviated date, clock and rejected custom locale pointer.',
+    '_Strftime':'Null and live English C time snapshots. Reject damaged, foreign or freed tables.',
     'perror':'Trace stderr with supplied, empty and null prefix. Preserve errno and LastError.',
     'strerror':'Guest thread buffer, English errors, unknown number and release on exit.',
     'gmtime':'Epoch in non-UTC zone, shared localtime storage and invalid input.',
@@ -1280,7 +1283,7 @@ CRT_SCOPE={
     'remove':'Locked, missing and closed overlay file.',
     'rename':'Locked source and closed overlay file. Reopen and read moved data.',
     'atan2':'Both argument orders and signed zero on the negative axis.',
-    'pow':'Negative integral power, square root and non-real input. No errno check.',
+    'pow':'Negative integral power, square root and non-real input. Unhandled callback and EDOM.',
     'fmod':'Fraction, negative dividend, signed zero and zero divisor. No errno check.',
     'clock':'Fixed elapsed milliseconds, truncation and 32-bit rollover.',
     'rewind':'Reposition to zero and clear EOF and stream error.',
@@ -1401,6 +1404,14 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    'avifil32.dll!AVIFileInit':'Nested initialization permits file creation until the last exit.',
+    'avifil32.dll!AVIFileExit':'Balanced nested teardown and rejected reopen without initialization.',
+    'avifil32.dll!AVIFileOpenA':'Create-only guest AVI, no custom handler. Duplicate open and overwrite blocked.',
+    'avifil32.dll!AVIFileCreateStreamA':'One video stream with retained file, invalid type and duplicate stream.',
+    'avifil32.dll!AVISaveOptions':'Single headless DIB selection, multiple streams rejected. No dialog.',
+    'avifil32.dll!AVIMakeCompressedStream':'DIB pass-through retains source. External compressor rejected.',
+    'avifil32.dll!AVIStreamSetFormat':'Bottom-up 24-bit BI_RGB, unsupported depth and changes after write.',
+    'avifil32.dll!AVIStreamWrite':'Two padded frames with idx1 and output counts, invalid size, pointer, position and released stream.',
     'advapi32.dll!OpenProcessToken':'Single guest process, query and adjust rights only. Invalid process, access, output and close.',
     'advapi32.dll!LookupPrivilegeValueA':'Local guest LUID for SeDebugPrivilege, unknown name and invalid output.',
     'advapi32.dll!AdjustTokenPrivileges':'Empty guest token, disable all, previous state size, unassigned privilege, closed and query-only handles.',
@@ -1770,7 +1781,8 @@ _CALLBACKS={
         'idirectinput8a':{'EnumDevices':'device enumerator'},
         'kernel32.dll':{**dict.fromkeys(('LoadLibraryA','LoadLibraryExA','FreeLibrary'),'DLL entry'),
                         'UnhandledExceptionFilter':'top-level filter'},
-        'msvcr71.dll':{'qsort':'comparator','_callnewh':'new handler','exit':'onexit handlers','_cexit':'onexit handlers',
+        'msvcr71.dll':{**dict.fromkeys(BF_MATH_CALLBACKS.split(),'math error handler'),
+                       'qsort':'comparator','_callnewh':'new handler','exit':'onexit handlers','_cexit':'onexit handlers',
                        '_XcptFilter':'top-level filter','__CppXcptFilter':'top-level filter',
                        '_CxxThrowException':'SEH handler','_local_unwind2':'finally',
                        '_except_handler3':'filter or finally','__CxxFrameHandler':'C++ cleanup'},

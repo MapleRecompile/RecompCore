@@ -263,6 +263,22 @@ export function coreParseInteger(bytes,src,base,signed,bits,errno){
 }
 
 // Match the guest CRT's unary domain and range errors. The caller owns ST(0).
+// i386 _exception: type, name, arg1, arg2 and retval. Allocate a record
+// per callback so a nested guest math call cannot clobber the outer result.
+export function coreMathCallback(view,alloc,release,callback,handler,name,x,y,result,code,done){
+    const p=alloc(32+name.length+1)
+    const singular=(name==='log'||name==='log10'||name==='pow')&&x===0
+    view.setInt32(p,code===33?1:singular?2:3,true)
+    view.setUint32(p+4,p+32,true)
+    for(let i=0;i<=name.length;i++)view.setUint8(p+32+i,name.charCodeAt(i)||0)
+    for(const [i,v] of [x,y,result].entries())view.setFloat64(p+8+i*8,v,true)
+    callback(handler,[p],handled=>{
+        const value=view.getFloat64(p+24,true)
+        release(p)
+        done(value,handled?0:code)
+    },true)
+}
+
 export function coreUnaryMath(name,x,errno){
     const result=Math[name==='fabs'?'abs':name](x)
     if(Number.isNaN(result)&&!Number.isNaN(x))errno(33)
@@ -366,6 +382,35 @@ export function coreDecimal64(guest,src,wide,errno){
 // VC7 English C locale. Preserve arbitrary literal bytes in ANSI formats.
 const crtWeek='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')
 const crtMonths='January February March April May June July August September October November December'.split(' ')
+// Opaque English C locale snapshot shared by _Gettnames and _Strftime.
+// Keep the narrow calendar strings and pointer table in one freeable block.
+const timeNames=[...crtWeek.map(s=>s.slice(0,3)),...crtWeek,...crtMonths.map(s=>s.slice(0,3)),
+    ...crtMonths,'AM','PM','MM/dd/yy','dddd, MMMM dd, yyyy','HH:mm:ss']
+const timeBytes=184+timeNames.reduce((n,s)=>n+s.length+1,0)
+export function coreTimeNames(view,alloc){
+    const base=alloc(timeBytes)
+    if(!base)return 0
+    let p=base+184
+    for(const [i,s] of timeNames.entries()){
+        view.setUint32(base+i*4,p,true)
+        for(let j=0;j<s.length;j++)view.setUint8(p++,s.charCodeAt(j))
+        view.setUint8(p++,0)
+    }
+    view.setUint32(base+172,0x409,true)
+    view.setUint32(base+176,1,true)
+    view.setUint32(base+180,0,true)
+    return base
+}
+export function coreIsTimeNames(view,base,size){
+    if(!(size>=timeBytes)||base<=0||base>view.byteLength-timeBytes)return false
+    let p=base+184
+    for(const [i,s] of timeNames.entries()){
+        if(view.getUint32(base+i*4,true)!==p)return false
+        for(let j=0;j<s.length;j++)if(view.getUint8(p++)!==s.charCodeAt(j))return false
+        if(view.getUint8(p++))return false
+    }
+    return view.getUint32(base+172,true)===0x409&&view.getUint32(base+176,true)===1
+}
 export function coreCalendarNames(months){
     return (months?crtMonths:crtWeek).map(s=>':'+s.slice(0,3)+':'+s).join('')
 }

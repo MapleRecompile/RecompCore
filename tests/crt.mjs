@@ -375,3 +375,37 @@ import {coreTempName} from '../web/crt.mjs'
     assert.equal(next('T:/','D:/BF2','x'.repeat(256)),null)
     assert.equal(errno,34)
 }
+
+import {coreMathCallback,coreTimeNames,coreIsTimeNames} from '../web/crt.mjs'
+for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
+    const view=new DataView(new Memory(2048),16,2000)
+    const live=new Map(),stack=[]
+    let next=32
+    const alloc=n=>{const p=next;next+=Math.ceil(n/8)*8;live.set(p,n);return p}
+    const release=p=>assert(live.delete(p))
+    const table=coreTimeNames(view,alloc)
+    assert(coreIsTimeNames(view,table,live.get(table)))
+    assert(!coreIsTimeNames(view,table,live.get(table)-1))
+    assert.equal(coreTimeNames(view,()=>0),0)
+    view.setUint8(view.getUint32(table,true),0)
+    assert(!coreIsTimeNames(view,table,live.get(table)))
+    release(table)
+    const callback=(pc,[p],resume,cdecl)=>{
+        assert.equal(pc,17)
+        assert(cdecl&&live.has(p))
+        stack.push({p,resume})
+    }
+    const values=[]
+    const invoke=(name,x,result,code)=>coreMathCallback(view,alloc,release,callback,17,name,x,0,result,code,
+        (v,error)=>values.push([v,error]))
+    invoke('sqrt',-1,NaN,33)
+    invoke('exp',1000,Infinity,34)
+    const inner=stack.pop(),outer=stack.pop()
+    assert.notEqual(inner.p,outer.p)
+    view.setFloat64(outer.p+24,7,true)
+    inner.resume(0)
+    assert(live.has(outer.p)&&!live.has(inner.p))
+    outer.resume(1)
+    assert.deepEqual(values,[[Infinity,34],[7,0]])
+    assert.equal(live.size,0)
+}

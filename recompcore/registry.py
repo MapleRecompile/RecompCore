@@ -531,6 +531,9 @@ def startup_contracts():
     return table
 
 
+BF_MATH_CALLBACKS='sqrt exp log log10 acos asin cos sin tan sinh cosh _hypot pow fmod'
+
+
 def bf_contracts():
     """ReBF2 dispatcher contracts. Stack words exclude ECX and x87 operands."""
     table=startup_contracts()
@@ -541,6 +544,10 @@ def bf_contracts():
         for name in names.split():
             key=dll+'.dll',name
             table[key]=replace(table[key],blocking=value)
+    waits('msvcr71',BF_MATH_CALLBACKS,None)
+    for api in ('pow','fmod'):
+        key='msvcr71.dll',api
+        table[key]=replace(table[key],error='errno or guest math handler')
     waits('kernel32','CreateDirectoryW CreateFileW FindClose FindFirstChangeNotificationA '
           'FindFirstFileA FindFirstFileW FindNextFileW',False)
     # The offline factory only allocates an IDxDiagProvider. Apartment
@@ -597,6 +604,8 @@ def bf_contracts():
     for lib in ('msvcr71.dll','msvcrt.dll'):
         for api in ('_except_handler3','__CxxFrameHandler'):
             add(lib,api,'cdecl',4,'int','exception disposition or fatal unwind error',blocking=None)
+    add('msvcr71.dll','_Gettnames','cdecl',0,'void *','NULL')
+    add('msvcr71.dll','__setusermatherr','cdecl',1,'void','none')
     add('msvcr71.dll','_assert','cdecl',3,'void','process exit')
     add('msvcr71.dll','_amsg_exit','cdecl',1,'void','process exit')
     for dll in ('msvcr71.dll','msvcrt.dll'):
@@ -648,6 +657,12 @@ def bf_contracts():
         add('kernel32.dll',api,'stdcall',4,'UINT','zero','filesystem')
     for name,n in [('OpenProcessToken',3),('LookupPrivilegeValueA',3),('AdjustTokenPrivileges',6)]:
         add('advapi32.dll',name,'stdcall',n,'WINBOOL','FALSE or ERROR_NOT_ALL_ASSIGNED' if n==6 else 'FALSE')
+    for api,n in [('AVIFileOpenA',4),('AVIFileCreateStreamA',3),('AVIMakeCompressedStream',4),
+                  ('AVIStreamSetFormat',4),('AVIStreamWrite',8)]:
+        add('avifil32.dll',api,'stdcall',n,'HRESULT','failed HRESULT','filesystem')
+    for api in ('AVIFileInit','AVIFileExit'):
+        add('avifil32.dll',api,'stdcall',0,'void','none')
+    add('avifil32.dll','AVISaveOptions','stdcall',5,'INT_PTR','zero')
     add('kernel32.dll','CreateProcessA','stdcall',10,'WINBOOL','FALSE')
     add('shell32.dll','ShellExecuteA','stdcall',6,'HINSTANCE','<=32')
     add('shell32.dll','ShellExecuteExA','stdcall',1,'WINBOOL','FALSE')
