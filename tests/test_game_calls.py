@@ -3,6 +3,30 @@ import unittest
 
 
 class GameCalls(unittest.TestCase):
+    def test_xp_dynamic_probes(self):
+        from tools.maple_calls import check_xp_tls
+        config='\n'.join('#define RECOMP_WINDOWS_'+part for part in
+                         ('MAJOR 5u','MINOR 1u','BUILD 2600u','PLATFORM 2u'))
+        scenes='chrome-offline audio-cold audio-warm fourth-job-cold fourth-job-warm'.split()
+        def row(api):
+            return dict(project='ReMaple',dll='kernel32.dll',api=api,owners=[],resolved={},
+                        calls={} if api.startswith('F') else dict.fromkeys(scenes,1),
+                        absent=dict.fromkeys(scenes,3) if api.startswith('F') else {})
+        rows=[row('Fls'+op) for op in ('Alloc','Free','GetValue','SetValue')]
+        rows.extend(row('Tls'+op) for op in ('Alloc','GetValue','SetValue'))
+        check_xp_tls(rows,config)
+        self.assertIn('Unresolved',rows[0]['scope'])
+        for changed in (rows[1:],rows[:-1],[dict(rows[0],owners=['game']),*rows[1:]],
+                        [dict(rows[0],resolved={'audio-warm':1}),*rows[1:]],
+                        [dict(rows[0],calls={'audio-warm':1}),*rows[1:]]):
+            with self.assertRaises(ValueError):
+                check_xp_tls(changed,config)
+        with self.assertRaises(ValueError):
+            check_xp_tls(rows,config.replace('5u','6u'))
+        rows[0]['absent'].pop('chrome-offline')
+        with self.assertRaises(ValueError):
+            check_xp_tls(rows,config)
+
     def test_aggregate(self):
         counts={'USER32.dll!DispatchMessageA':4,'DSOUND.dll!2':1}
         states='menu maps selection loading joined selected spawn turn move disconnect returned'.split()

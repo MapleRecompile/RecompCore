@@ -27,6 +27,42 @@ assert.equal(error,87)
 tid=1
 assert.equal(tls.alloc(),slot)
 assert.equal(tls.get(slot),0)
+// The JS profile has more slots than the 64-slot guest in tls_driver.cpp.
+// Exercise the same failure and reuse cases at this profile's actual limit.
+{
+    const errors=new Map([[1,91],[2,92]])
+    let current=1
+    const local=new CoreTLS(()=>current,n=>errors.set(current,n))
+    for(let i=0;i<1088;i++)assert.equal(local.alloc(),i)
+    assert.equal(local.alloc(),0xffffffff)
+    assert.equal(errors.get(1),8)
+    assert.equal(local.set(1,42),1)
+    assert.equal(local.set(2,123),1)
+    current=2
+    assert.equal(local.set(1,77),1)
+    assert.equal(errors.get(2),92)
+    assert.equal(local.get(1),77)
+    assert.equal(errors.get(2),0)
+    current=1
+    assert.equal(errors.get(1),8)
+    assert.equal(local.get(1),42)
+    assert.equal(local.free(1),1)
+    for(const index of [1,1088,0xffffffff]){
+        for(const op of ['free','get','set']){
+            errors.set(current,91)
+            assert.equal(local[op](index,88),0)
+            assert.equal(errors.get(1),87)
+        }
+    }
+    assert.equal(local.alloc(),1)
+    assert.equal(local.get(1),0)
+    assert.equal(local.get(2),123)
+    current=2
+    assert.equal(local.get(1),0)
+    local.set(1,77)
+    local.exit(2)
+    assert.equal(local.get(1),0)
+}
 coreThreadExit(new Map([[1,m]]),1)
 assert.equal(signal(m,2),128)
 const sem={kind:'CreateSemaphoreA',count:0,max:2}

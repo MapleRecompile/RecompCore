@@ -790,3 +790,25 @@ Core `3e46ff6`，ReMaple 本地 `48dadba`。Core 的 runtime/nls_datetime.hpp �
   调用计数及 570 条解析记录相同。未观察到两项新增静态导入的游戏实调。
 - ReMaple 370 项部分验证、394 项未验证、10 项缺失。其中 4 项 FLS 仅见动态查找失败。
   两项目已调用的 774 项仍有 7 项仅验证 ABI，完整 L1/L2 保持开放。
+
+### S11.3、S11.6 TLS 释放与逐调用状态
+
+- ReMaple 本地 `ab8a5c1` 检查 TlsFree 清除两个线程的值、相邻槽不变、重复释放、越界、错误码与复用。
+  system 在 Native 和 Wasm 通过。清单中 ReMaple 371 项部分验证、393 项未验证、10 项缺失。
+  目标 Windows 5.1 build 2600 低于 [FlsAlloc 的最低客户端版本](https://learn.microsoft.com/en-us/windows/win32/api/fibersapi/nf-fibersapi-flsalloc)。
+  四个 FLS 查找失败保留为缺失，另外核对离线启动、音频及四转共五次运行的 TLS 调用证据。
+- Core 可选 TLS 内核用同一把锁保护分配、释放和读写。并发快速调用遇到争用时交回普通分发。
+  Native 和 Wasm 双线程夹具在分配保留槽位后暂停，确认另一线程不能抢先写入，随后检查复用及错误码。
+  保留 ReMaple 64 槽和 JS 1088 槽各自的布局。运行 node tests/win32.mjs 验证 JS 边界。
+- 在 Core 运行 `python3 -B tests/maple_kernel.py ../MapleStory_v083_Recompile --wait --browser`。
+  两版共用 WinMM、日期和等待配置，仅切换 TLS。初次在 WinMain 后中断，原因未确定。
+  增补 Worker 错误输出后重跑，旧、新、旧在相同的 490 次时钟输入下均为 12,076,642 条指令，
+  fallback 为零，API 次数和 570 条查找相同。哈希前缀为 e933e34f、e8c3b875、e933e34f。
+- 加 `--tls-calls` 后在临时内核中记录 1,688 次处理函数返回，位置在跳板清栈前。
+  新版 fd947020 在槽位锁内用同一个输入的 CPU 副本运行原始只读实现，1,672 次读取的八个通用寄存器及 EIP 一致。
+  31 次成功读取清除了非零错误码，符合 [TlsGetValue 的成功语义](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-tlsgetvalue)。
+  旧版 ec03c3f4 与新版跨启动严格比较失败，差异涉及调用前后错误码、EDI、ECX。
+- 另加 `--reference-clear` 仅给临时旧版的两条读取路径加入范围内清零，旧版 f7404b5f 与新版
+  只剩 29 次 ECX 差异。旧版自回放也有 29 次 ECX 差异，首处返回地址 00f38d18。
+  每次调用内部均核对除 EAX 外的寄存器未改动。ECX 输入差异来源仍未确定，严格检查保留非零退出。
+  未将跨启动状态一致性标为通过，生产配置保留原路径，可用 V083_CORE_TLS=OFF 关闭试验。

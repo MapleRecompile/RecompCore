@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import json
 import shlex
+import shutil
 import re
 import subprocess
 import sys
@@ -13,30 +14,82 @@ project=Path(sys.argv[1]).resolve()
 src=project/'generated/v083'
 env=dict(os.environ,RECOMP_CORE_ROOT=str(root),PYTHONDONTWRITEBYTECODE='1')
 with tempfile.TemporaryDirectory() as folder:
-    build=Path(folder)
+    build=Path(folder).resolve()
+    env.update(TMPDIR=str(build),EMCC_CORES='1',BINARYEN_CORES='1')
     subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,'-G','Ninja',
                     '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON','-DREMAPLE_SOURCE_BUILD=ON',f'-DS3_GAME_DIR={src}/wasm',f'-DSEED_DIR={src}/src',
                     '-DV083_STRICT_AOT=OFF','-DV083_SIZE_TRIAL=OFF','-DV083_WRITE_GUARD=OFF',
                     '-DS4_NATIVE_MEDIA=OFF','-DV083_CORE_TLS=ON','-DV083_CORE_WAIT=ON' if '--wait' in sys.argv else '-DV083_CORE_WAIT=OFF','-DCMAKE_C_FLAGS=-pthread',
                     '-DCMAKE_CXX_FLAGS=-pthread -fwasm-exceptions -Wno-error'],env=env,check=True)
+    kernel=build/'generated/s4_kernel32.cpp'
+    trace='--tls-calls' in sys.argv
+    clear='--reference-clear' in sys.argv
+    if clear and not trace:
+        raise ValueError('--reference-clear requires --tls-calls')
+    if trace:
+        from tls_trace import instrument,clear_reference,shadow_getters
+        if '--browser' not in sys.argv:
+            raise ValueError('--tls-calls requires --browser')
+        code=kernel.read_text()
+        legacy=(project/'tools/vendor/recomp-kit/runtime/kernel32.cpp').read_text()
+        kernel.write_text(instrument(shadow_getters(code,legacy)))
     commands=json.loads((build/'compile_commands.json').read_text())
     objects=[]
-    for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o'):
+    suffixes=['recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o']
+    if '--browser' in sys.argv:
+        suffixes+=['v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o']
+    for suffix in suffixes:
         entry, = [x for x in commands if x['output'].endswith(suffix)]
         objects.append(entry['output'])
         subprocess.run(shlex.split(entry['command']),cwd=entry['directory'],env=env,check=True)
-    code=(build/'generated/s4_kernel32.cpp').read_text()
+    if trace:
+        kernel.write_text(code)
+    code=kernel.read_text()
     if '--wait' in sys.argv and ('if (!core_valid_wait_handles(handles_, count)) {' not in code
             or code.count('core_try_wait(')!=2):
         raise ValueError('missing preflight, initial wait or deferred wait')
-    functions=re.findall(r'^(?:void k_|bool kf_)Tls(?:Get|Set)Value\(X86 \*c\) \{.*?^\}',code,re.M|re.S)
-    if len(functions)!=4 or 'std::atomic<bool> g_tls_used[TLS_SLOTS]{};' not in code:
-        raise ValueError('unexpected TLS implementation')
-    (build/'tls.inc').write_text('std::atomic<bool> g_tls_used[TLS_SLOTS]{};\n'+'\n'.join(functions))
-    subprocess.run(['em++','-std=c++20','-UNDEBUG','-I',build,root/'tests/tls_driver.cpp',
-                    '-sENVIRONMENT=node','-o',build/'test.js'],check=True)
-    subprocess.run(['node',build/'test.js'],check=True)
+    def extract(signature):
+        matches=re.findall('^'+re.escape(signature)+r' \{.*?^\}',code,re.M|re.S)
+        if len(matches)!=1:
+            raise ValueError('unexpected TLS function '+signature)
+        return matches[0]
+    state='std::atomic<bool> g_tls_used[TLS_SLOTS]{};\nstd::mutex core_tls_mutex;'
+    if code.count(state)!=1:
+        raise ValueError('missing TLS state')
+    functions=[extract(s) for s in ['void set_last_error(uint32_t code)','uint32_t get_last_error()',
+        'uint32_t tls_reserve_slot()', 'void tls_clear_slot_everywhere(uint32_t i)',
+        'void k_TlsAlloc(X86 *c)','void k_TlsFree(X86 *c)','void k_TlsGetValue(X86 *c)',
+        'void k_TlsSetValue(X86 *c)','bool kf_TlsGetValue(X86 *c)','bool kf_TlsSetValue(X86 *c)']]
+    (build/'tls.inc').write_text(state+'\n'+'\n'.join(functions))
+    flags=['-std=c++20','-pthread','-UNDEBUG','-I',build,'-I',project/'tools/vendor/recomp-kit/runtime',
+           root/'tests/tls_driver.cpp']
+    for compiler,options,command in [('c++',[],[build/'native']),
+            ('em++',['-sENVIRONMENT=node','-sPTHREAD_POOL_SIZE=1'],['node',build/'test.js'])]:
+        subprocess.run([compiler,*flags,*options,'-o',command[-1]],check=True,env=env,cwd=build)
+        subprocess.run(command,check=True,timeout=30,cwd=build)
 
     if '--browser' in sys.argv:
         from maple_browser import compare
-        compare(project,build,objects,os.environ.get('MAPLE_EVENTS'))
+        # Keep the media, NLS, wait and startup code identical in both links.
+        # Reconfigure just the private tree and build a control kernel without
+        # the Core TLS changes, using the exact same compiler arguments.
+        control=build/'control'
+        for obj in objects:
+            (control/obj).parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(build/obj,control/obj)
+        subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,'-DV083_CORE_TLS=OFF'],
+                       check=True,env=env)
+        if 'core_tls_mutex' in (build/'generated/s4_kernel32.cpp').read_text():
+            raise ValueError('TLS switch did not restore the reference kernel')
+        if trace:
+            reference=kernel.read_text()
+            if clear:
+                print('test control: legacy TlsGetValue clears LastError on success',flush=True)
+                reference=clear_reference(reference)
+            kernel.write_text(instrument(reference))
+        entry,=[x for x in commands if x['output']==objects[0]]
+        args=shlex.split(entry['command'])
+        args[args.index('-o')+1]=str(control/objects[0])
+        subprocess.run(args,cwd=entry['directory'],env=env,check=True)
+        compare(project,build,objects,os.environ.get('MAPLE_EVENTS'),
+                reference_dir=control,replay_clock=True,tls_calls=trace)

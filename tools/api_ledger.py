@@ -550,13 +550,14 @@ if __name__=='__main__':
         audits[key]=count
     from itertools import chain
     from tools.game_calls import events as game_events
-    from tools.maple_calls import replay_evidence
+    from tools.maple_calls import replay_evidence,check_xp_tls
     round_data=json.loads((baseline/'bf-oman-api.json').read_text())
     if round_data['wasm']!=json.loads(bf.read_text())['wasm']:
         raise ValueError('round and startup evidence belong to different builds')
     rows=inventory({'ReBF2':bf_imports(args.bf),'ReMaple':maple_imports(args.maple)},
                    chain(events(bf,baseline/'maple-offline-api.json'),game_events(round_data),
                          replay_evidence(baseline)))
+    check_xp_tls(rows,(args.maple/'build/wasm/generated/game_config.h').read_text())
     rows=list(enrich(rows,args.bf,args.maple))
     from tools.bf_com import check as check_com
     from recompcore.registry import annotate_bf_method, annotate_maple_method

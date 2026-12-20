@@ -28,7 +28,7 @@ def clock_probe(glue,script,trace):
     hook="""const clock=[], replay=TRACE
             globalThis.s11Clock=(kind,live)=>{
                 const at=clock.length
-                if(at>=8192 || (replay && replay[at]?.[0]!==kind)) throw Error('clock divergence '+at)
+                if(at>=8192 || (replay && replay[at]?.[0]!==kind)) throw Error('clock divergence '+at+' expected '+replay?.[at]?.[0]+' got '+kind)
                 const value=replay ? replay[at][1] : live()
                 if(!Number.isFinite(value)) throw Error('invalid clock value')
                 clock.push([kind,value])
@@ -62,11 +62,12 @@ def launch(project,folder,binary,*,record=False,trace=None):
     if glue.count('var ENV = {};')!=1:
         raise ValueError('unexpected Emscripten environment')
     worker=folder/'web/worker.js'
-    script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[]
+    script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[],tls=[]
         const print = line => {
+            if(line.startsWith('S11_TLS ')){tls.push(line);return}
             if(line.startsWith('S11_RESOLVE '))lookups.push(line)
             if(line.startsWith('S8_API ')||line.startsWith('S8_BOUNDARY '))counts.push(line)''')
-    script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,milestones,')
+    script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,tls,milestones,')
     if record or trace is not None:
         glue,script=clock_probe(glue,script,trace)
     (dest/(name+'.js')).write_text(glue.replace('var ENV = {};','var ENV = {V083_TRACE_RESOLUTIONS:"1"};'))
@@ -75,7 +76,11 @@ def launch(project,folder,binary,*,record=False,trace=None):
     server.write_text(server.read_text().replace('text.length>16384','text.length>524288'))
     output=subprocess.run(['node',server,'--test'],cwd=folder,capture_output=True,text=True)
     if output.returncode:
-        raise RuntimeError(output.stdout[-1100:]+output.stderr[-500:])
+        # The Worker error precedes a long startup log. Preserve that cause.
+        for line in output.stdout.splitlines():
+            if line.startswith('{"error"'):
+                raise RuntimeError(json.loads(line)['error'][:1000])
+        raise RuntimeError(output.stdout[-2600:]+output.stderr[-900:])
     reports=[json.loads(line) for line in output.stdout.splitlines() if line.startswith('{"passes":')]
     if len(reports)!=1:
         raise RuntimeError(output.stdout[-900:])
@@ -92,7 +97,7 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False):
+def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -124,6 +129,9 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
     if replay_clock:
         print('clock inputs',Counter(name for name,_ in trace),flush=True)
     new=launch(project,build/'new',build,trace=trace)
+    if tls_calls:
+        from tls_trace import audit_shadow
+        audit_shadow(new)
     def inspect(guest):
         counts=Counter()
         for line in guest['counts']:
@@ -148,7 +156,18 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         Path(events).write_text('\n'.join(new['lookups']+new['counts'])+'\n')
     if changed or replay_clock:
         repeat=launch(project,build/'repeat',reference,trace=trace)
-        if differences(old,repeat) or changed:
+        repeated=differences(old,repeat)
+        if tls_calls:
+            from tls_trace import compare_tls
+            errors=[]
+            for label,other in [('control replay',repeat),('candidate',new)]:
+                try:
+                    compare_tls(old,other)
+                except ValueError as error:
+                    errors.append((label,error.args))
+            if errors:
+                raise ValueError(errors)
+        if repeated or changed:
             raise ValueError('offline traces differ')
 
 
