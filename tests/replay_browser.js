@@ -4,9 +4,9 @@ canvas.width=canvas.height=1
 document.body.append(canvas)
 const ctx=canvas.getContext('2d')
 let compiled
-const results=await replay({steps:[{
+const results=await replay({timeoutMs:inputs.injection==='timeout'?100:10000,steps:[{
     input:[{type:'keydown',key:'Enter'},{type:'mousedown',button:0}],
-    check:s=>s.value===inputs.expected && s.pixel===inputs.expected%256 && s.audio
+    check:s=>s.value===inputs.expected && s.pixel===(inputs.expected+(inputs.injection==='pixel'?1:0))%256 && s.audio
 }]},async(mode,signal,fault)=>{
     compiled??=await WebAssembly.compile(bytes)
     const app=await WebAssembly.instantiate(compiled)
@@ -24,7 +24,10 @@ const results=await replay({steps:[{
     },{signal})
     window.addEventListener('error',fault,{signal})
     return {
-        loadedBytes:bytes,ready(){ctx.clearRect(0,0,1,1)},
+        loadedBytes:bytes,ready(){
+            if(inputs.injection==='timeout')return new Promise(()=>{})
+            ctx.clearRect(0,0,1,1)
+        },
         input(events){
             for(const e of events)canvas.dispatchEvent(e.type==='keydown'
                 ?new KeyboardEvent(e.type,e):new MouseEvent(e.type,e))

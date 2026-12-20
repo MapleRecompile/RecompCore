@@ -49,6 +49,7 @@ def run(project):
         original=base/'original'
         original.mkdir()
         (base/'current').symlink_to('original')
+        injection=None
         def link(dest,body):
             src=dest/'unit.cpp'
             dispatch = f'if(pc=={pc}u){{{symbol}(&cpu);return cpu.r[R_EAX];}}' if body else ''
@@ -56,9 +57,12 @@ def run(project):
                 'uint32_t evaluate(uint32_t n)', 'uint32_t evaluate(uint32_t pc, uint32_t n=0)')
             src.write_text('#include "x86.h"\n#include "intrinsics.h"\n'+body+
                            '\nstatic uint32_t missing;\nextern "C" uint32_t fault(){return missing;}\n'+main)
+            if injection=='compile':
+                src.write_text('#error injected compile failure\n')
+            exports='_evaluate,_fault'+(',_missing_export' if injection=='link' else '')
             compile_units([src],['-O2','-std=c++20','-I',kit/'runtime'],
                           [kit/'runtime/x86.h',kit/'runtime/intrinsics.h'],version,cache,
-                          ['--no-entry','-sSTANDALONE_WASM','-sEXPORTED_FUNCTIONS=_evaluate,_fault'],dest/'app.wasm')
+                          ['--no-entry','-sSTANDALONE_WASM','-sEXPORTED_FUNCTIONS='+exports],dest/'app.wasm')
         def read(dest):
             return json.loads(subprocess.check_output(['node','-e',
                 'const x=new WebAssembly.Instance(new WebAssembly.Module(require("fs").readFileSync(process.argv[1]))).exports;'
@@ -78,7 +82,7 @@ def run(project):
                 script=(root/'web/scenarios.mjs').read_text().replace('export async','async')
                 script+='\n'+(root/'tests/replay_browser.js').read_text()
                 modes=browser(script,data=base64.b64encode((dest/'app.wasm').read_bytes()).decode(),
-                              expected=expected,sha=digest(dest/'app.wasm'),pc=pc)
+                              expected=expected,injection=injection,sha=digest(dest/'app.wasm'),pc=pc)
                 if modes!=['cold','warm']:
                     raise ValueError('incomplete browser replay')
                 return 'browser'
@@ -94,14 +98,39 @@ def run(project):
             return decode(record,[mod],digest(active/'app.wasm'),'return',0)
         def repair():
             return recover_scenario(base,mod,observe,lambda addr:addr==pc,rebuild,verify,fixture=not use_browser)
+        if failures:
+            before=[digest(original/name) for name in ('app.wasm','manifest.json')]
+            for injection in ('compile','link','timeout','pixel'):
+                try:
+                    repair()
+                except subprocess.CalledProcessError as err:
+                    if err.cmd[0]!='em++' or injection!=('compile' if '-c' in err.cmd else 'link'):
+                        raise
+                except RuntimeError as err:
+                    reason={'timeout':'Error: timeout','pixel':'Error: assertion failed at step 0'}
+                    if injection not in reason or reason[injection] not in str(err):
+                        raise
+                else:
+                    raise AssertionError('unexpected publication after '+injection)
+                assert (base/'current').resolve()==original
+                assert [digest(original/name) for name in ('app.wasm','manifest.json')]==before
+                assert not list(base.glob('release-*'))
+            injection=None
+            print(project.name,'compile/link/timeout/pixel rollback OK')
         first=repair()
         objects=list(cache.glob('*.o'))
         assert first==repair() and len(objects)==2 and set(cache.glob('*.o'))==set(objects)
         print(project.name,'PE translation, relink, replay, idempotence OK')
 
 
-use_browser='--browser' in sys.argv
-for arg in sys.argv[1:]:
-    if arg=='--browser':
-        continue
-    run(Path(arg).resolve())
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--browser', action='store_true')
+    parser.add_argument('--failures', action='store_true',help='include Chrome and inject rollback failures')
+    parser.add_argument('projects',type=Path,nargs='+')
+    args=parser.parse_args()
+    failures=args.failures
+    use_browser=args.browser or failures
+    for project in args.projects:
+        run(project.resolve())
