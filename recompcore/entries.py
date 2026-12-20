@@ -38,3 +38,65 @@ def repair_plan(module, observations, linked, validate, unit_for):
     return dict(module=module.name,sha256=module.digest,
                 entries=[(r,sorted(s)) for r,s in sorted(pending.items())],
                 rejected=sorted(set(rejected)),units=sorted(units),dispatch=bool(units))
+
+
+def compile_missing(g, missing, known):
+    import re
+    g.selected.clear()
+    g.addrs.clear()
+    g.recovered.clear()
+    g.decode_errors = {}
+    for pc in sorted(missing):
+        g.scan(pc)
+    # Compile each owner independently. Existing functions keep their original
+    # entry; newly exposed inner labels get their own checked entry wrappers.
+    groups = g.selected
+    entries, returns, chunks = set(), set(), []
+    for owner, group in groups.items():
+        # An undecodable sibling must not suppress a verified owner.
+        g.decode_errors = {}
+        g.selected = {owner: group}
+        rows, ret, files, _, stats = g.generate()
+        if stats["failed_functions"] or stats["emitted_traps"]:
+            continue
+        if len(files) != 1:
+            raise ValueError('expected one shard per recovered owner')
+        lines = next(iter(files.values()))
+        fresh = {pc for pc, _ in rows} - known - entries
+        if not fresh:
+            continue
+        for line in lines[4:]:
+            match = re.match(r"void fn_([0-9a-f]{8})\(", line)
+            if match and int(match[1], 16) not in fresh:
+                if "body_" not in line:
+                    raise ValueError("Unexpected duplicate primary definition")
+                continue
+            chunks.append(line)
+        returns.update(ret)
+        entries.update(fresh)
+    return entries, returns, chunks
+
+
+def recover(targets, existing, graph_for, transfers, checked_cases=()):
+    """Follow newly emitted transfers without scanning the same target twice."""
+    entries, returns, chunks, attempted = set(), set(), [], set()
+    pending = targets - existing
+    while pending:
+        groups = defaultdict(set)
+        attempted.update(pending)
+        for pc in sorted(pending):
+            graph = graph_for(pc)
+            if pc in checked_cases or boundary(graph, pc, set()):
+                groups[graph].add(pc)
+        pending = set()
+        for graph, group in groups.items():
+            fresh, ret, body = compile_missing(graph, group, existing | entries)
+            entries.update(fresh)
+            returns.update(ret)
+            chunks.extend(body)
+            pending.update(transfers('\n'.join(body).encode()))
+        pending -= attempted | entries | existing
+    rejected = targets - existing - entries
+    if rejected:
+        raise ValueError(f'Unverified or untranslatable: {sorted(hex(pc) for pc in rejected)}')
+    return entries, returns, chunks

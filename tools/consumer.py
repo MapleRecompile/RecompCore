@@ -10,7 +10,7 @@ DEFAULT = BASE / 'third_party/RecompCore'
 
 def activate():
     override = os.environ.get('RECOMP_CORE_ROOT')
-    if override is None and not (DEFAULT / 'recompcore').exists():
+    if override is None and not DEFAULT.exists():
         return None  # standalone exported source checkout
     path = Path(override or DEFAULT).resolve()
     if override == '' or not (path / 'recompcore/dependencies.py').is_file():
@@ -18,7 +18,9 @@ def activate():
     if override is None:
         pin = (BASE / 'tools/recompcore.rev').read_text().strip()
         actual = subprocess.check_output(['git', '-C', path, 'rev-parse', 'HEAD'], text=True).strip()
-        if actual != pin:
+        dirty = subprocess.check_output(['git', '-C', path, 'status', '--porcelain'], text=True)
+        if actual != pin or dirty:
             raise ValueError(f'Expected RecompCore {pin} at {path}, got {actual}')
-    sys.path.insert(0, str(path))
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
     return path

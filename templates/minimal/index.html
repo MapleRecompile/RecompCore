@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>RecompCore · PE32 to Wasm</title>
+<h1>RecompCore</h1><p>ADD EAX, 7 · RET</p><output>Loading…</output>
+<script type="module">
+const {instance}=await WebAssembly.instantiateStreaming(fetch('sample.wasm'))
+instance.exports._initialize?.()
+const result=instance.exports.evaluate(35)
+document.querySelector('output').textContent='35 + 7 = '+result
+if(result!==42) throw Error('Guest result mismatch')
+</script>
