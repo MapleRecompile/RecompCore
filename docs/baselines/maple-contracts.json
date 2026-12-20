@@ -51,10 +51,11 @@
     "test": "4e9f282a553beb3702ed2166decd614cd3cc6ecdd124ccc16b834580bbf8a843"
   },
   "io": {
-    "bodies": "1df147f3e0aa4c8aacd4a3287eaa8a97f42f578da5b4b9e707903be02fbc2af9",
-    "inputs": "ea8c13879a76b1606fe3b09e4876ab60bb5a815af585a790b4ec8e31f1bc81b3",
+    "bodies": "df5ed0696af4419a68174ced119bcaf75f7accca8e962fc1185c6565fba542a6",
+    "inputs": "603996086ba50ea1f70f7cba992d5730c7970d846adfd7b81f787fc016c40063",
+    "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
     "stack_bytes": 16777216,
-    "test": "c0735eae36c0066d709e0a99518fb5d9d63eb77c5f18480e05fc88f149232806"
+    "test": "7bb1c98f066d5c83ec493ea330deed57b633ccf101d90755f1f20e694ad71dbd"
   },
   "network": {
     "bodies": "af39df0cf6342ad3aec2aaf1c11e4045c8c0f8d697e2f0f8a871a66e5c7ccbdf",

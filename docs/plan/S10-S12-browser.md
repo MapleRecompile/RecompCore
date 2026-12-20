@@ -1499,7 +1499,7 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   其他类型的句柄。固定虚拟桌面及版本字段，未实现完整销毁及焦点回调。SendInput 仅向客户
   队列投递支持的按键和扫描码，不访问系统输入，不支持鼠标和 Unicode 数据包。
 - `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile` 使用旧版提交中的同一组
-  夹具和同一 Wasm，分别运行旧版和当前 web 目录。[八组对照](../baselines/bf-dispatch-pair.json)
+  夹具和同一 Wasm，分别运行旧版和当前 web 目录。[八组对照](../baselines/bf-dispatch-window.json)
   共 1,799 次调用，参数槽位、计数和夹具采集的轨迹摘要一致。新增接口由新版夹具单独验证。
   启动复验 99 项，86,756 次直接返回、10 次恢复返回。保留 55 项 340 次 JS/Wasm 对照。
 - `tools/game_calls.py` 使用 `--input` 采集[窗口回放](../baselines/bf-oman-window.json)。
@@ -1522,3 +1522,30 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - ReMaple 的 test_boundary、test_bindings 共 6 项通过。额外检查的历史 S8 test_contract_matrix
   因 module-closure.json 的注册输入与当前版本不符而未通过。隔离提取改动前 `72ea848`
   同样出现 8 项失败、1 项错误，报告对应的 `ef0e074` 全部 9 项通过。未改写历史报告。
+
+### S11.2–6 只读文件视图及离线 Winsock
+
+Core `b561abf`，ReBF2 `b7d1c63`，ReMaple 本地夹具 `1c4139d`。回退对应文件至
+Core `0b5714d`、ReBF2 `1ca2f01`（含固定版本）和 ReMaple `3aab06d`。
+
+- [MapViewOfFile](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile)
+  只支持未命名只读映射。两端共用 tests/mapping_cases.json 的 22 组参数，7 组成功。
+  ReBF2 客户分发与 ReMaple 原生、Wasm 夹具分别核对范围、64 KiB 对齐、读取内容及错误码。
+  ReBF2 另查关闭句柄后的视图寿命、重复释放及 MEM_MAPPED。Node 单测检查合成的 4 GiB
+  偏移、短读、分配失败、异常清理及序列化后视图对文件的引用。视图是独立副本，直接
+  Wasm 写入无法由页元数据阻止，不保证跨视图同步。未验证恢复后文件系统对象的身份。
+- [connect](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-connect)
+  限离线 UDP 回环。验证收发、来源过滤、断开、单向关闭和线程独立缓冲区。协议及服务
+  查询仅支持固定表。ws2_32 与 wsock32 合计 62 个导入、251 次调用，核对共同接口参数宽度。
+  两套 accept 和 listen 只检查失败及栈平衡，仍计未验证。不支持 TCP，未连接外部服务。
+- 运行 `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile`，以 ReBF2
+  `1ca2f01` 的 8 组夹具和相同 Wasm 对照新旧主机，[2,058 次调用的报告](../baselines/bf-dispatch-pair.json)一致。
+  新用例另由 tools/boot_evidence.py 验证，Kernel32 100 项 783 次，固定启动 99 个接口
+  共 86,766 次直接及恢复调用。复跑 tools/api_ledger.py 后 ReBF2 部分验证 652 项
+  （新增 37），未验证 572 项。ReMaple 仍为 435 项部分验证、331 项未验证、8 项缺失。
+  Core Python 测试 160 项通过。ReMaple 仅改测试，未变更运行时或重写历史 S8 报告。
+- `tools/game_calls.py --input` 的[离线回放](../baselines/bf-oman-mapping.json)通过冷暖
+  22 个检查点。与 bf-oman-api.json 相同 Wasm，两轮各 434 个调用键，均无增减。
+  键盘各投递和读取 8 条，无丢弃。各轮实际调用 WS2_32 的 19 项，未触发旧版表或文件映射。
+  两轮分别有 113、120 项频次变化，包括 select、recvfrom 和错误码存取。两轮均仅选图和
+  加载画面摘要与基线相同，未证明全场景逐调用或像素一致。S11.6 保持开放。

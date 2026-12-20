@@ -140,6 +140,15 @@ def run(project,suite,verify=False):
     if suite=='waveout':
         files['winmm-bodies.inc']=winmm_registration(project,kit)
     if suite=='io':
+        vectors=(Path(__file__).resolve().parents[1]/'tests/mapping_cases.json').read_bytes()
+        cases=json.loads(vectors)
+        if not cases or any(len(row)!=7 or any(type(n) is not int or not 0<=n<=0xffffffff for n in row)
+                            for row in cases):
+            raise ValueError('invalid mapping vectors')
+        if src.read_text().count('#ifdef CORE_MAPPING_CASES')!=1:
+            raise ValueError('mapping probe missing')
+        table=',\n'.join('{'+','.join(str(n)+'u' for n in row)+'}' for row in cases)
+        files['io-bodies.inc']+=('\n#define CORE_MAPPING_CASES 1\nstatic constexpr unsigned mapping_cases[][7]={'+table+'};\n').encode()
         header=(Path(__file__).resolve().parents[1]/'runtime/readonly_files.hpp').read_bytes()
         if header!=(project/'runtime/readonly_files.hpp').read_bytes() or header.removeprefix(b'#pragma once') not in files['io-bodies.inc']:
             raise ValueError('read-only file handlers differ from Core or are absent from fixture')
@@ -180,6 +189,7 @@ def run(project,suite,verify=False):
                 raise ValueError('ReMaple guest stack changed')
             wasm.append(stack)
             hashes['stack_bytes']=16777216
+            hashes['mapping_vectors']=hashlib.sha256(vectors).hexdigest()
         for compiler in (['c++'],['em++','-fwasm-exceptions']):
             rules=subprocess.check_output([*compiler,*options,'-MM','-MT','test'],
                                           cwd=folder,env=env,text=True,timeout=120)

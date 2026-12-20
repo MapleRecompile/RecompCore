@@ -9,7 +9,7 @@ import subprocess
 import tarfile
 import tempfile
 
-REFERENCE='10f928567343bd5d320aed9a61e5c15eaf743982'
+REFERENCE='1ca2f016eff0b72bbba28440eb85f0a1c2f0fe37'
 SUITES=('kernel','crt','user','system','audio','codec','winsock','optional')
 BASE=Path(__file__).resolve().parents[1]/'docs/baselines'
 

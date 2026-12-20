@@ -55,7 +55,12 @@ def parity(project):
         subprocess.run(['node',f'tests/{suite}.mjs'],cwd=project,check=True)
     print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')
     for suite in ('kernel','crt','audio','user','winsock','codec','system','optional'):
-        evidence=json.loads(subprocess.check_output(['node',f'tests/{suite}_dispatch.mjs'],cwd=project))
+        command=['node',f'tests/{suite}_dispatch.mjs']
+        vectors=None
+        if suite=='kernel':
+            command.append('--mapping-cases')
+            vectors=(ROOT/'tests/mapping_cases.json').read_bytes()
+        evidence=json.loads(subprocess.check_output(command,input=vectors,cwd=project))
         if evidence['wasm']!=result['wasm']:
             raise ValueError(suite+' fixture belongs to a different build')
         print(len(evidence['counts']),suite,'interfaces',sum(evidence['counts'].values()),'dispatcher calls')

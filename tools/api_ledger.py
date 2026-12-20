@@ -142,6 +142,46 @@ def attach_environment_contracts(rows):
         raise ValueError(('missing environment registrations',sorted(expected)))
 
 
+def attach_mapping_contracts(rows,io,kernel):
+    import hashlib
+    vectors=(ROOT/'tests/mapping_cases.json').read_bytes()
+    digest=hashlib.sha256(vectors).hexdigest()
+    if io.get('mapping_vectors')!=digest or kernel.get('mapping_vectors')!=digest:
+        raise ValueError('file mapping vectors differ')
+    cases=json.loads(vectors)
+    minimum={'CreateFileMappingA':len(cases),
+             'MapViewOfFile':sum(not high and limit<=65547 for high,limit,*_ in cases),
+             'UnmapViewOfFile':sum(case[-1]==0 for case in cases)}
+    for api,count in minimum.items():
+        observed=kernel.get('counts',{}).get('kernel32.dll!'+api)
+        if type(observed) is not int or observed<count:
+            raise ValueError('incomplete mapping calls '+api)
+    expected={'CreateFileMappingA':(6,'create_mapping'),'MapViewOfFile':(5,'map_view'),
+              'UnmapViewOfFile':(1,'unmap_view')}
+    pending={(p,k) for p in ('ReBF2','ReMaple') for k in expected}
+    for row in rows:
+        api=row['api']
+        key=row['project'],api
+        if row['dll']!='kernel32.dll' or key not in pending:
+            continue
+        words,handler=expected[api]
+        if (row.get('words')!=words or row.get('convention')!='stdcall' or row.get('duplicate')
+                or row.get('status')=='conflict' or not row.get('isolated')):
+            raise ValueError('changed file mapping ABI '+api)
+        if row['project']=='ReMaple':
+            bindings=row.get('project_bindings',[])
+            if (len(bindings)!=1 or bindings[0].get('source')!='runtime/resources/wz-mapping.cpp'
+                    or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=str(words)
+                    or row['isolated']!='io::'+handler):
+                raise ValueError('changed archive binding '+api)
+        elif row.get('candidate')!='web/boot.mjs' or not row['isolated'].startswith('kernel_dispatch.mjs'):
+            raise ValueError('changed mapping dispatcher '+api)
+        pending.remove(key)
+        row['scope']+=' Shared read-only mapping matrix with '+str(len(cases))+' cases across ReBF2 and ReMaple native/Wasm.'
+    if pending:
+        raise ValueError('missing mapping contracts')
+
+
 def attach_vm_contracts(rows,vm,fixture):
     if (not re.fullmatch('[0-9a-f]{64}',vm.get('vectors','')) or
             vm['vectors']!=fixture.get('vectors') or (fixture.get('allocs'),fixture.get('frees'))!=(130,126)):
@@ -420,6 +460,7 @@ def attach_contracts(rows,project,baseline,fixture):
     from tools.vm_evidence import validate as validate_vm
     validate_vm(json.loads((baseline/'maple-vm.json').read_text()))
     attach_vm_contracts(rows,exercised['vm'],fixture['vm'])
+    attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
     attach_page_attributes(rows,exercised['vm'])
     if not {'io','registration'}<=exercised.keys():
         raise ValueError('missing clipboard evidence')
@@ -560,6 +601,9 @@ KERNEL_SCOPE={
     'IsBadReadPtr':'Checks linear bounds, zero size and page crossings, including decommitted private pages. No access faults.',
     'IsBadWritePtr':'Checks linear bounds, zero size and mixed read-only and writable private pages. No access faults.',
     'IsDBCSLeadByte':'All 256 byte values under single-byte CP1252 only.',
+    'CreateFileMappingA':'Anonymous read-only file, invalid file, access, name, security and maximum.',
+    'MapViewOfFile':'Guest snapshot. Aligned range, tail, independent cursor, closed file, access and length errors. No write faults.',
+    'UnmapViewOfFile':'Release after mapping handle closes, reject interior or stale pointer and protect sibling view.',
     'VirtualFree':'Cross-page and whole-region decommit, release and invalid range preservation. No page protection faults.',
     'GetModuleFileNameA':'XP executable path, exact truncation, invalid module and output.',
 }
@@ -886,6 +930,16 @@ CODEC_SCOPE={
 
 
 WINSOCK_SCOPE={
+    'connect':'UDP loopback only. Invalid sockaddr, remote address rejected, implicit local port and source filtering.',
+    'getpeername':'Default UDP peer address, short destination and unconnected socket.',
+    'send':'Connected loopback copy, missing peer, invalid buffer and disabled sending.',
+    'shutdown':'UDP send and receive halves, invalid mode and unconnected socket.',
+    'listen':'Invalid socket and unsupported UDP only. No stream listener.',
+    'accept':'Invalid socket and unsupported UDP only. No stream accept.',
+    'gethostbyaddr':'Guest localhost only. Invalid address and unknown reverse lookup.',
+    'getprotobyname':'Fixed offline UDP record with empty aliases and missing protocol.',
+    'getservbyname':'Offline domain/udp record with network-order port and invalid input.',
+    'getservbyport':'Offline http/tcp record and wrong protocol. No host services.',
     'WSAStartup':'1.1 and 2.2, invalid version, truncated WSADATA, nested startup.',
     'WSACleanup':'Nested cleanup, last reference closes remaining UDP sockets, excess cleanup.',
     'WSAGetLastError':'Calling thread only, including select wakeup after close.',
@@ -942,7 +996,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             valid=(dll=='zlib122.dll' and row.get('convention')=='cdecl' and expected==words
                    and row['candidate']=='web/codec.mjs' and api in scopes)
         elif suite=='winsock':
-            valid=(dll=='ws2_32.dll' and row.get('convention')=='stdcall' and expected==words
+            valid=(dll in ('ws2_32.dll','wsock32.dll') and row.get('convention')=='stdcall' and expected==words
                    and row['candidate']=='web/offline.mjs' and api in scopes)
         elif suite=='user':
             valid=(dll=='user32.dll' and row.get('convention')=='stdcall' and expected==words
@@ -959,7 +1013,9 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         scope_key=key if suite in ('system','optional') else api
         if not valid or (scope_key not in scopes and not (suite=='optional' and key in OPTIONAL_ABI_ONLY)):
             raise ValueError(f'invalid {suite} case '+key)
-        if suite=='system' and key=='winmm.dll!mixerClose':
+        if suite=='winsock' and api in ('accept','listen'):
+            row.update(abi_only=f'winsock_dispatch.mjs ({n})',scope=scopes[api])
+        elif suite=='system' and key=='winmm.dll!mixerClose':
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
         elif suite=='kernel' and api in ('GetStdHandle','IsDebuggerPresent','SetPriorityClass'):
             row.update(abi_only=f'kernel_dispatch.mjs ({n})',scope=scopes[api])

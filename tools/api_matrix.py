@@ -343,7 +343,7 @@ def enrich(rows, bf, maple):
                         row['argument_bits']=[32,224,32]
                 if row['convention']=='x87':
                     row['declaration']+=' ST(0),ST(1)' if row['api'] in ('_CIpow','_CIfmod') else ' ST(0)'
-            if row['dll']=='ws2_32.dll' and row['api'] in socket_cases and key in contracts:
+            if row['dll'] in ('ws2_32.dll','wsock32.dll') and row['api'] in socket_cases and key in contracts:
                 row['candidate']='web/offline.mjs'
             if row['dll']=='bf2openal.dll' and key in contracts:
                 row['candidate']='web/audio.mjs'

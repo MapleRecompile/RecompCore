@@ -127,3 +127,19 @@ class OmanTextReplay(unittest.TestCase):
             # A valid route does not certify equal API coverage.
             with self.assertRaisesRegex(ValueError,'coverage changed'):
                 compare_rounds(original,report)
+
+    def test_mapping_host_round(self):
+        import json
+        from pathlib import Path
+        from tools.game_calls import compare_rounds, round_differences
+        from tools.input_evidence import checked_walk
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        before,after=[json.loads((base/f'bf-oman-{name}.json').read_text()) for name in ('api','mapping')]
+        changes=compare_rounds(before,after)
+        for mode,delta in round_differences(before,after).items():
+            counts=after['calls'][mode]
+            checked_walk(after['input'][mode],counts)
+            self.assertEqual(len(counts),434)
+            self.assertEqual(len(changes[mode]),113 if mode=='cold' else 120)
+            self.assertEqual(delta['matching_frames'],['loading','selection'])
+            self.assertEqual(sum(k.startswith('WS2_32.dll!') for k in counts),19)

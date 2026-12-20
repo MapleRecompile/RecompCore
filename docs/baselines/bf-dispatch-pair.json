@@ -1,7 +1,7 @@
 {
-  "new": "48fab4d2f10d1a0fdbc5ec99c88cd053ad640abb11cd50851a65051a19dcd97e",
-  "old": "91768e276691c3faa97d4a147e0f41f240a0a57807abdf52500ff0e9385a15a0",
-  "reference": "10f928567343bd5d320aed9a61e5c15eaf743982",
+  "new": "922824e8b68ac148844de82d2c31921de0eeb980c0738fdb4d27fccac547c1a4",
+  "old": "48fab4d2f10d1a0fdbc5ec99c88cd053ad640abb11cd50851a65051a19dcd97e",
+  "reference": "1ca2f016eff0b72bbba28440eb85f0a1c2f0fe37",
   "suites": {
     "audio": {
       "calls": 77,
@@ -16,10 +16,10 @@
       "trace": "475ecb9ac1473818318acb861775ee1f18e692fc1416d645a2c238f39ef9ac77"
     },
     "crt": {
-      "calls": 527,
-      "interfaces": 150,
-      "signature": "127b55b7d308838be48b550493791b1981237f9e1468640348aaa6ee990cba0b",
-      "trace": "bc9438fbd4217f6a72f12c274b043edcd31f0327ed5a7caca77f701bf0479b32"
+      "calls": 741,
+      "interfaces": 179,
+      "signature": "2e8757571ba69f8e09d719508bf094172b43cfacf56c785120dc4aa7b1bf104d",
+      "trace": "b66f18b7ca2f5b287b0b8163aafcde1e90d2ecb53bd0fb74d12ed65d2fc7b0a5"
     },
     "kernel": {
       "calls": 674,
@@ -40,10 +40,10 @@
       "trace": "745abf0268c0a231f22b42fa1d1f62828506b1ec6c367eb7ac103dc9b46700be"
     },
     "user": {
-      "calls": 102,
-      "interfaces": 28,
-      "signature": "d864c03dc7c1bc93448b9480fd5eb64b720f775e656e2cf56c9b071ba594885d",
-      "trace": "3ea3d09a14cbc2e06637339dc51600cd7d736ac651a06ca2b8b6ba089f25fe7d"
+      "calls": 147,
+      "interfaces": 35,
+      "signature": "d374a34358c43177ffabff71e793c8724ff0226b19cd527f4398d3e778859e86",
+      "trace": "2010481a29af2d63c0ab416549a0eb7bc5d40205100281fb96a33a8b8bbb373d"
     },
     "winsock": {
       "calls": 73,
@@ -52,6 +52,6 @@
       "trace": "41739ea6997ed1c27f7bc5bfe31acc24a04eee6d2985370ccda89e1b32f1e4e6"
     }
   },
-  "tests": "b8e3c17e400a72d9c9bc06b10dad68f699ac4b61c7194925be34a5a00f2c0c30",
+  "tests": "44e43f9713446ce4a50e12de259ec2084d765d48a000cc3572d59c71c1b8a55e",
   "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
 }
