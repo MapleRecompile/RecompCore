@@ -41,10 +41,25 @@ class Fault:
 
 def decode(raw, modules, build, scenario, step, seed=0):
     if isinstance(raw,str):
-        match = re.search(r'^S3_STOP (\w+) ([0-9a-fA-F]{8})\b',raw,re.M)
-        if not match:
+        # Use only the last stop. Never attach registers from a previous run.
+        _, marker, block = ('\n'+raw).rpartition('\nS3_STOP ')
+        match = re.match(r'(\w+) ([\da-fA-F]{8})\b(?: ([\da-fA-F]{8})\b)?',block)
+        if not marker or not match:
             raise ValueError('no guest stop')
         raw = dict(reason=match[1],target=match[2])
+        eip = match[3]
+        if eip and word(eip)!=word(match[2]):
+            raw['last']=eip
+        for line in block.splitlines()[1:]:
+            if line.startswith('S3_COUNTER '):
+                break
+            if line.startswith('S3_REG '):
+                regs=line.split()[1:9]
+                if len(regs)!=8:
+                    raise ValueError('incomplete registers')
+                raw['regs']=regs+([eip] if eip else [])
+            if line.startswith('S3_STACK '):
+                raw['callers']=list(enumerate(line.split()[1:9]))
     reason = raw['reason']
     regs = tuple(word(n) for n in raw.get('regs',[])[:9])
     target = word(regs[8] if reason=='guest fault 6' and len(regs)==9 else raw['target'])
