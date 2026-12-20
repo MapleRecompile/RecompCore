@@ -62,3 +62,60 @@ import {coreDllOnExit} from '../web/crt.mjs'
     assert.deepEqual([4,8,96,100].map(get),[96,104,123,456])
     assert(!live.size)
 }
+
+import {coreStringSearch,coreStringSpan,coreStringCopy,coreWideLength,coreLocaleConvert} from '../web/crt.mjs'
+{
+    const bytes=new Uint8Array(new ArrayBuffer(48),4,36)
+    const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+    bytes.set([0xc3,0xa9,0xff,0xff,0x41,0],1)
+    bytes.set([0xff,0x41,0],9)
+    assert.equal(coreStringSearch(bytes,1,9),4)
+    assert.equal(coreStringSearch(bytes,1,11),1)
+    assert.equal(coreStringSpan(bytes,1,9,false),2)
+    assert.equal(coreStringSpan(bytes,3,9,true),3)
+    bytes.set([7,8],34)
+    const before=bytes.slice()
+    assert.throws(()=>coreStringCopy(bytes,34,9),/destination/)
+    assert.throws(()=>coreStringCopy(bytes,17,34),/unterminated/)
+    assert.throws(()=>coreStringSearch(bytes,34,9),/unterminated/)
+    assert.throws(()=>coreStringSpan(bytes,34,9,false),/unterminated/)
+    assert.deepEqual(bytes,before)
+    assert.equal(coreStringCopy(bytes,17,34,true,2),17)
+    assert.deepEqual([...bytes.slice(17,20)],[7,8,0])
+    assert.equal(coreStringCopy(bytes,17,34,true,0),17)
+    const fail=()=>assert.fail()
+    assert.equal(coreLocaleConvert(data,21,1,6,false,fail),5)
+    assert.equal(coreWideLength(data,21),5)
+    assert.equal(coreLocaleConvert(data,0,21,0,true,fail),5)
+    assert.throws(()=>coreLocaleConvert(data,35,1,1,false,fail),RangeError)
+    assert.throws(()=>coreLocaleConvert(data,36,21,1,true,fail),RangeError)
+}
+
+import {coreParseInteger,coreStringCase,coreStringDup} from '../web/crt.mjs'
+{
+    const buf=Uint8Array.of(0,65,0xff,0,65,66,67)
+    const fail=()=>assert.fail()
+    for(const allocate of [()=>0,()=>{throw Error('heap exhausted 3')}]){
+        let code
+        assert.equal(coreStringDup(buf,1,allocate,n=>code=n),0)
+        assert.equal(code,12)
+    }
+    assert.throws(()=>coreStringDup(buf,4,fail,fail),/unterminated/)
+    assert.throws(()=>coreStringCase(buf,4,false),/unterminated/)
+    assert.deepEqual([...buf],[0,65,255,0,65,66,67])
+    for(const bits of [32,64])for(const signed of [true,false]){
+        const top=1n<<BigInt(bits-Number(signed))
+        for(let base=2;base<=36;base++){
+            for(const n of [0n,1n,top-1n,top,top+1n,-1n,-top,-top-1n]){
+                const token=n.toString(base).toUpperCase()
+                const overflow=n>=top||n<(signed?-top:1n-top)
+                let code=0
+                const result=coreParseInteger(Buffer.from(' '+token+'!'),1,base,signed,bits,v=>code=v)
+                assert.equal(result.end,token.length+1)
+                assert.equal(code,overflow?34:0)
+                const expected=overflow?(signed&&n<0n?-top:top-1n):n
+                assert.equal(result.value,BigInt.asUintN(bits,expected))
+            }
+        }
+    }
+}

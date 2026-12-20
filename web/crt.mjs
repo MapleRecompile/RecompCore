@@ -93,3 +93,126 @@ export function coreDllOnExit(guest,callback,first,last,{get,put,alloc,retire,li
     if(old)retire(old)
     return callback
 }
+
+// C locale pointers and lengths count guest bytes, including malformed UTF-8.
+function coreStringEnd(bytes,ptr){
+    const end=bytes.indexOf(0,ptr)
+    if(end<0)throw Error('unterminated guest string')
+    return end
+}
+
+export function coreStringCopy(bytes,dst,src,append=false,limit=Infinity){
+    const at=append?coreStringEnd(bytes,dst):dst
+    const stop=Math.min(bytes.length,src+limit)
+    let end=bytes.subarray(src,stop).indexOf(0)
+    if(end<0){
+        if(stop-src!==limit)throw Error('unterminated guest string')
+        end=limit
+    }
+    if(at+end>=bytes.length)throw Error('string destination outside guest')
+    bytes.copyWithin(at,src,src+end)
+    bytes[at+end]=0
+    return dst
+}
+
+export function coreStringSearch(bytes,src,pattern){
+    const size=coreStringEnd(bytes,pattern)-pattern
+    if(!size)return src
+    const last=coreStringEnd(bytes,src)-size
+    for(let at=src;at<=last;at++){
+        let i=0
+        while(i<size&&bytes[at+i]===bytes[pattern+i])i++
+        if(i===size)return at
+    }
+    return 0
+}
+
+export function coreStringSpan(bytes,src,set,accept){
+    const members=bytes.subarray(set,coreStringEnd(bytes,set))
+    for(let at=src;at<bytes.length;at++){
+        if(!bytes[at]||members.includes(bytes[at])!==accept)return at-src
+    }
+    throw Error('unterminated guest string')
+}
+
+export function coreWideLength(view,src){
+    let end=src
+    while(view.getUint16(end,true))end+=2
+    return (end-src)/2
+}
+
+// C locale, one byte per character. A null output requests the full length.
+export function coreLocaleConvert(view,dst,src,count,narrow,errno){
+    for(let i=0;!dst||i<count;i++){
+        const unit=narrow?view.getUint16(src+2*i,true):view.getUint8(src+i)
+        if(unit>255){errno(42);return -1}
+        if(dst){
+            if(narrow)view.setUint8(dst+i,unit)
+            else view.setUint16(dst+2*i,unit,true)
+        }
+        if(!unit)return i
+    }
+    return count
+}
+
+export function coreStringCase(bytes,src,upper){
+    const end=coreStringEnd(bytes,src),first=upper?97:65
+    for(let i=src;i<end;i++){
+        const ch=bytes[i]
+        if(ch>=first&&ch<first+26)bytes[i]=ch^32
+    }
+    return src
+}
+
+export function coreStringDup(bytes,src,alloc,errno){
+    if(!src)return 0
+    const end=coreStringEnd(bytes,src)+1
+    let result
+    try{result=alloc(end-src)}
+    catch(e){if(!e?.message?.startsWith('heap exhausted'))throw e}
+    if(!result){errno(12);return 0}
+    bytes.copyWithin(result,src,end)
+    return result
+}
+
+function coreDigitValue(ch){
+    if(ch>=48&&ch<=57)return ch-48
+    if(ch>=65&&ch<=90)return ch-55
+    if(ch>=97&&ch<=122)return ch-87
+    return 36
+}
+
+// x86 long is 32 bits. Return the exact two's-complement bit pattern so
+// the dispatcher can split a 64-bit result into EDX:EAX without rounding.
+export function coreParseInteger(bytes,src,base,signed,bits,errno){
+    if(base!==0&&(base<2||base>36)){
+        errno(22)
+        return {value:0n,end:src}
+    }
+    let at=src
+    while(bytes[at]===32||(bytes[at]>=9&&bytes[at]<=13))at++
+    const negative=bytes[at]===45
+    if(negative||bytes[at]===43)at++
+    if((!base||base===16)&&bytes[at]===48&&(bytes[at+1]|32)===120&&coreDigitValue(bytes[at+2])<16){
+        base=16
+        at+=2
+    }
+    if(!base)base=bytes[at]===48?8:10
+    const first=at,radix=BigInt(base)
+    const top=1n<<BigInt(signed?bits-1:bits)
+    const limit=signed&&negative?top:top-1n
+    let value=0n
+    while(at<bytes.length){
+        const digit=coreDigitValue(bytes[at])
+        if(digit>=base)break
+        if(value<=limit)value=value*radix+BigInt(digit)
+        at++
+    }
+    if(at>=bytes.length)throw Error('unterminated integer')
+    if(at===first)return {value:0n,end:src}
+    if(value>limit){
+        errno(34)
+        value=signed&&negative?-limit:limit
+    }else if(negative)value=-value
+    return {value:BigInt.asUintN(bits,value),end:at}
+}
