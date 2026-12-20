@@ -478,7 +478,7 @@ def startup_contracts():
         crt('pointer','SIG_ERR','signal:2')
         crt('int','negative','vsprintf:3 _vsnwprintf:4')
         crt('long','errno','atol:1')
-        crt('double','errno','atof:1 ldexp:3 sqrt:2 exp:2')
+        crt('double','errno','atof:1 ldexp:3 sqrt:2 exp:2 log:2 acos:2 asin:2 cos:2 sin:2 tan:2')
         crt('double','none','frexp:3 modf:3 floor:2 ceil:2 atan:2 fabs:2')
         if dll!='msvcr80.dll':
             crt('double','none','difftime:2')

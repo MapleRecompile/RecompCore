@@ -119,3 +119,15 @@ import {coreParseInteger,coreStringCase,coreStringDup} from '../web/crt.mjs'
         }
     }
 }
+
+import {coreUnaryMath} from '../web/crt.mjs'
+for(const [name,x,expected,code] of [
+    ['sqrt',-1,NaN,33],['sqrt',-0,-0,123],['log',0,-Infinity,34],
+    ['log',-2,NaN,33],['acos',2,NaN,33],['asin',NaN,NaN,123],
+    ['exp',1000,Infinity,34],['exp',Infinity,Infinity,123],
+    ['sin',Infinity,NaN,33],['cos',0,1,123],['tan',-0,-0,123]
+]){
+    let error=123
+    assert.equal(coreUnaryMath(name,x,n=>error=n),expected)
+    assert.equal(error,code)
+}

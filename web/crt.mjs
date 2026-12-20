@@ -216,3 +216,11 @@ export function coreParseInteger(bytes,src,base,signed,bits,errno){
     }else if(negative)value=-value
     return {value:BigInt.asUintN(bits,value),end:at}
 }
+
+// Match the guest CRT's unary domain and range errors. The caller owns ST(0).
+export function coreUnaryMath(name,x,errno){
+    const result=Math[name==='fabs'?'abs':name](x)
+    if(Number.isNaN(result)&&!Number.isNaN(x))errno(33)
+    else if(!Number.isFinite(result)&&Number.isFinite(x))errno(34)
+    return result
+}
