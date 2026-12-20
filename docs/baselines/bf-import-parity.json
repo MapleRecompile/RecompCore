@@ -270,6 +270,11 @@
       "msvcr71.dll!___mb_cur_max_func": 1,
       "msvcr71.dll!___setlc_active_func": 1,
       "msvcr71.dll!___unguarded_readlc_active_add_func": 3,
+      "msvcr71.dll!__crtCompareStringA": 6,
+      "msvcr71.dll!__crtCompareStringW": 6,
+      "msvcr71.dll!__crtGetStringTypeW": 5,
+      "msvcr71.dll!__crtLCMapStringA": 8,
+      "msvcr71.dll!__crtLCMapStringW": 8,
       "msvcr71.dll!__dllonexit": 12,
       "msvcr71.dll!__getmainargs": 1,
       "msvcr71.dll!__iob_func": 2,
@@ -363,6 +368,7 @@
       "msvcr71.dll!mbstowcs": 3,
       "msvcr71.dll!mktime": 4,
       "msvcr71.dll!modf": 4,
+      "msvcr71.dll!perror": 3,
       "msvcr71.dll!pow": 3,
       "msvcr71.dll!printf": 2,
       "msvcr71.dll!putc": 2,
@@ -455,7 +461,7 @@
       "msvcrt.dll!wcslen": 2,
       "msvcrt.dll!wcstombs": 4
     },
-    "trace": "1b16a8990bf5f2290625abe9ad0d6b1e62091bc43e815351752a6a609345aada",
+    "trace": "e16c02273989546df55d57b6d0ea7b21020e2cc50839c5565c147c68eccbf3af",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "msvcr71.dll!??_V@YAXPAX@Z": 1,
@@ -468,6 +474,11 @@
       "msvcr71.dll!___mb_cur_max_func": 0,
       "msvcr71.dll!___setlc_active_func": 0,
       "msvcr71.dll!___unguarded_readlc_active_add_func": 0,
+      "msvcr71.dll!__crtCompareStringA": 7,
+      "msvcr71.dll!__crtCompareStringW": 7,
+      "msvcr71.dll!__crtGetStringTypeW": 6,
+      "msvcr71.dll!__crtLCMapStringA": 8,
+      "msvcr71.dll!__crtLCMapStringW": 7,
       "msvcr71.dll!__dllonexit": 3,
       "msvcr71.dll!__getmainargs": 5,
       "msvcr71.dll!__iob_func": 0,
@@ -561,6 +572,7 @@
       "msvcr71.dll!mbstowcs": 3,
       "msvcr71.dll!mktime": 1,
       "msvcr71.dll!modf": 3,
+      "msvcr71.dll!perror": 1,
       "msvcr71.dll!pow": 4,
       "msvcr71.dll!printf": 3,
       "msvcr71.dll!putc": 2,
@@ -670,10 +682,25 @@
       "dice_py.dll",
       "msvcp71.dll"
     ],
+    "msvcr71.dll!_daylight": [
+      "dice_py.dll"
+    ],
     "msvcr71.dll!_iob": [
       "BF2.exe",
       "PCRegExp.dll",
       "SwiffPlayer.dll",
+      "dice_py.dll"
+    ],
+    "msvcr71.dll!_sys_errlist": [
+      "dice_py.dll"
+    ],
+    "msvcr71.dll!_sys_nerr": [
+      "dice_py.dll"
+    ],
+    "msvcr71.dll!_timezone": [
+      "dice_py.dll"
+    ],
+    "msvcr71.dll!_tzname": [
       "dice_py.dll"
     ],
     "msvcrt.dll!_adjust_fdiv": [
@@ -682,6 +709,30 @@
     ]
   },
   "crt_exports": {
+    "caller": "df96156f6a548fd6fe5672918de5ae4509d3c810a57bffd2a91de45a3ed5b23b",
+    "errors": "c7a557f8ce649052521c26058324c5883c0819556fa7e1ceb864f63d8be100f7",
+    "nls": {
+      "__crtCompareStringA": [
+        7,
+        1
+      ],
+      "__crtCompareStringW": [
+        7,
+        1
+      ],
+      "__crtGetStringTypeW": [
+        6,
+        2
+      ],
+      "__crtLCMapStringA": [
+        8,
+        4
+      ],
+      "__crtLCMapStringW": [
+        7,
+        4
+      ]
+    },
     "runtime": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe",
     "words": {
       "??3@YAXPAX@Z": 1,

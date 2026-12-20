@@ -43,12 +43,14 @@ def parity(project):
         raise ValueError('unexpected locale ABI')
     result['locale']=locale
     crt=json.loads(subprocess.check_output([sys.executable,'-B','tests/crt_abi.py'],cwd=project))
-    if crt['runtime']!=locked:
+    if crt['runtime']!=locked or crt['caller']!=locks['msvcp71.dll']:
         raise ValueError('wrong CRT export fixture')
     result['crt_exports']=crt
     data=json.loads(subprocess.check_output(['node','tests/crt_data.mjs'],cwd=project))
     if data['wasm']!=result['wasm']:
         raise ValueError('wrong CRT data fixture')
+    if data['errors']!=crt['errors']:
+        raise ValueError('guest error table differs from VC71')
     result['crt_data']=data['sites']
     vectors=subprocess.check_output(['node',ROOT/'tests/vm_parity.mjs'])
     vm=json.loads(subprocess.check_output(['node','tests/vm_dispatch.mjs'],input=vectors,cwd=project))

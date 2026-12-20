@@ -2,6 +2,11 @@
 VC='msvcr71.dll!'
 FLAG='Independent writable i386 flag, shared across importers of this CRT only.'
 SLOTS={
+    VC+'_timezone':'Signed seconds west of UTC, reload from IST-5:30 to PST8.',
+    VC+'_daylight':'Fixed-offset TZ has no daylight rule.',
+    VC+'_tzname':'Stable standard and daylight buffers before and after _tzset.',
+    VC+'_sys_nerr':'43 valid error indices in the locked VC71 image.',
+    VC+'_sys_errlist':'All 43 strings and fallback match the PE table and guest strerror.',
     VC+'_acmdln':'32-bit ANSI command line pointer and comparison with __getmainargs.',
     VC+'_iob':'Twenty 32-byte slots. First three flags and descriptors, __iob_func and _fileno alignment.',
     VC+'_adjust_fdiv':FLAG,

@@ -460,6 +460,8 @@ def startup_contracts():
             crt('int','none','abs:1 isgraph:1 isprint:1 ispunct:1 iscntrl:1')
             crt('wint_t','none','towlower:1 towupper:1')
             crt('double','errno','log10:2 sinh:2 cosh:2 tanh:2 _hypot:4')
+            crt('void','none','perror:1')
+            crt('int','zero','__crtCompareStringA:7 __crtCompareStringW:7 __crtLCMapStringA:8 __crtLCMapStringW:7 __crtGetStringTypeW:6')
             crt('char *','NULL','_Getdays:0 _Getmonths:0 strerror:1')
             crt('size_t','zero','strftime:4 _Strftime:5',browser='clock')
             crt('struct tm *','NULL','gmtime:1',browser='clock')

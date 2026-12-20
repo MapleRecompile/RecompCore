@@ -81,15 +81,73 @@ export function coreCompareEnglish(guest,page,locale,flags,a,na,b,nb,error){
     na=length(a,na);nb=length(b,nb)
     if(na<0||nb<0)return fail(87)
     const decode=x=>x<128?x:page.charCodeAt(x-128)
+    return coreCompareUnits(i=>decode(guest[a+i]),na,j=>decode(guest[b+j]),nb,flags)
+}
+
+function coreCompareUnits(left,na,right,nb,flags){
     const fold=x=>String.fromCharCode(x).toLowerCase().charCodeAt(0)
     let i=0,j=0,secondary=2
     for(;;){
         let x=0,y=0
-        while(i<na&&!x)x=decode(guest[a+i++])
-        while(j<nb&&!y)y=decode(guest[b+j++])
+        while(i<na&&!x)x=left(i++)
+        while(j<nb&&!y)y=right(j++)
         if(!x||!y)return x?3:y?1:secondary
         const u=fold(x),v=fold(y)
         if(u!==v)return u<v?1:3
         if(!(flags&1)&&x!==y&&secondary===2)secondary=x===u?1:y===v?3:x<y?1:3
     }
+}
+
+// VC71 wrappers truncate positive counts at the first NUL. A terminated
+// mapping includes its NUL in both the required and written character count.
+export function coreCrtLocale(view,page,ctype){
+    const valid=(p,n,width)=>p>0&&n>=0&&n<=Math.floor((view.byteLength-p)/width)
+    function length(p,n,width,include){
+        n|=0
+        if(n < -1 || !valid(p,0,width))return -1
+        const limit=Math.floor((view.byteLength-p)/width)
+        for(let i=0;i<(n<0?limit:Math.min(n,limit));i++){
+            if(!(width===1?view.getUint8(p+i):view.getUint16(p+2*i,true)))return i+Number(include)
+        }
+        return n>=0&&n<=limit?n:-1
+    }
+    function read(p,i,width){
+        if(width===2)return view.getUint16(p+2*i,true)
+        const x=view.getUint8(p+i)
+        return x<128?x:page.charCodeAt(x-128)
+    }
+    function compare(width,locale,flags,a,na,b,nb,cp){
+        if(!coreEnglish(locale)||flags&~0x1001||cp&&cp!==1252)return 0
+        na=length(a,na,width,false)
+        nb=length(b,nb,width,false)
+        if(na<0||nb<0)return 0
+        return coreCompareUnits(i=>read(a,i,width),na,i=>read(b,i,width),nb,flags)
+    }
+    function map(width,locale,flags,src,count,dst,cap,cp){
+        if(!coreEnglish(locale)||cp&&cp!==1252||![0x100,0x200].includes(flags)||(cap|0)<0)return 0
+        const n=length(src,count,width,true)
+        if(n<=0)return 0
+        if(!cap)return n
+        if(cap<n||!valid(dst,n,width))return 0
+        if(src!==dst&&Math.abs(src-dst)<n*width)return 0
+        for(let i=0;i<n;i++){
+            const old=read(src,i,width),s=String.fromCharCode(old)
+            const t=flags===0x100?s.toLowerCase():s.toUpperCase()
+            const code=t.length===1?t.charCodeAt(0):old
+            if(width===2)view.setUint16(dst+2*i,code,true)
+            else{
+                const idx=page.indexOf(String.fromCharCode(code))
+                view.setUint8(dst+i,code<128?code:idx<0?view.getUint8(src+i):128+idx)
+            }
+        }
+        return n
+    }
+    function type(kind,src,count,dst){
+        if(kind!==1)return 0
+        const n=(count|0)===-1?length(src,count,2,true):count|0
+        if(n<=0||!valid(src,n,2)||!valid(dst,n,2)||Math.abs(src-dst)<n*2)return 0
+        for(let i=0;i<n;i++)view.setUint16(dst+2*i,ctype(view.getUint16(src+2*i,true)),true)
+        return 1
+    }
+    return {compare,map,type}
 }

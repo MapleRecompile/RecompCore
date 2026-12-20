@@ -1207,6 +1207,11 @@ CRT_SCOPE={
     '_CIsinh':'x87 negative zero and infinity.',
     'getenv':'Explicit guest environment, case-insensitive lookup, pointer shared with envp, absent and null name.',
     '_getpid':'Configured guest PID only. No host process data.',
+    '__crtCompareStringA':'CP1252 English comparison, case folding, embedded NUL, negative count and unsupported code page.',
+    '__crtCompareStringW':'UTF-16 English comparison, case weights, truncated counts and invalid lengths.',
+    '__crtLCMapStringA':'CP1252 one-to-one upper and lower case, length probe, aliasing and short output. No sort keys or multibyte code pages.',
+    '__crtLCMapStringW':'UTF-16 one-unit case mapping, in-place, no expansions or sort keys.',
+    '__crtGetStringTypeW':'CT_CTYPE1 over UTF-16 including terminator, overlap and bounds. No ANSI fallback.',
     '_tzset':'Reload a fixed offset after changing the guest TZ string. No DST rule syntax.',
     'localtime':'Signed x86 time_t, fixed offset year rollover, invalid input, per-thread storage and exit cleanup.',
     'qsort':'Guest cdecl callback and return stack with simulated integer comparator. Four elements with duplicates.',
@@ -1234,6 +1239,7 @@ CRT_SCOPE={
     '_Getmonths':'English month pairs, January through December.',
     'strftime':'English C locale, numeric fields, week numbers, short output and invalid input. No timezone directives.',
     '_Strftime':'Null locale data only. Abbreviated date, clock and rejected custom locale pointer.',
+    'perror':'Trace stderr with supplied, empty and null prefix. Preserve errno and LastError.',
     'strerror':'Guest thread buffer, English errors, unknown number and release on exit.',
     'gmtime':'Epoch in non-UTC zone, shared localtime storage and invalid input.',
     'mktime':'32-bit fixed zone, leap day normalization, rejected date preserves fields. No explicit DST override.',
@@ -1599,6 +1605,25 @@ def check_optional_exports(rows,evidence):
         raise ValueError('incomplete optional export inventory')
 
 
+def check_crt_locale(rows,evidence):
+    sites={'__crtCompareStringA':1,'__crtCompareStringW':1,'__crtLCMapStringA':4,
+           '__crtLCMapStringW':4,'__crtGetStringTypeW':2}
+    if evidence.keys()!=sites.keys():
+        raise ValueError('incomplete VC71 locale evidence')
+    for row in rows:
+        name=row['api']
+        if row['project']!='ReBF2' or row['dll']!='msvcr71.dll' or name not in sites:
+            continue
+        n=row.get('words')
+        if (type(n) is not int or evidence[name]!=[n,sites.pop(name)] or row['convention']!='cdecl'
+                or row.get('argument_bits')!=[32]*n or row.get('status')=='conflict'
+                or sorted(row['owners'])!=['msvcp71.dll']):
+            raise ValueError('VC71 caller mismatch '+name)
+        row['declaration']=f'locked MSVCP71 IAT caller cleanup cdecl/{n} slots'
+    if sites:
+        raise ValueError('missing VC71 locale wrappers')
+
+
 def check_crt_exports(rows,evidence):
     expected={'??3@YAXPAX@Z','__p__commode','__set_app_type','__dllonexit','__getmainargs'}
     if evidence.keys()!=expected:
@@ -1896,6 +1921,7 @@ if __name__=='__main__':
         raise ValueError('changed ReBF2 parity result')
     check_optional_exports(rows,fixture['optional_exports'])
     check_crt_exports(rows,fixture['crt_exports']['words'])
+    check_crt_locale(rows,fixture['crt_exports']['nls'])
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     attach_contracts(rows,args.maple.resolve(),baseline,fixture)
     from recompcore.registry import annotate_maple_isolated

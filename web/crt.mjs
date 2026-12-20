@@ -376,13 +376,56 @@ export function coreStrftime(guest,out,capacity,format,fields,errno){
 export function coreCrtErrorText(code){
     return ({0:'No error',1:'Operation not permitted',2:'No such file or directory',3:'No such process',
         4:'Interrupted function call',5:'Input/output error',6:'No such device or address',
-        7:'Argument list too long',8:'Exec format error',9:'Bad file descriptor',10:'No child processes',
+        7:'Arg list too long',8:'Exec format error',9:'Bad file descriptor',10:'No child processes',
         11:'Resource temporarily unavailable',12:'Not enough space',13:'Permission denied',14:'Bad address',
-        16:'Device or resource busy',17:'File exists',18:'Improper link',19:'No such device',20:'Not a directory',
+        16:'Resource device',17:'File exists',18:'Improper link',19:'No such device',20:'Not a directory',
         21:'Is a directory',22:'Invalid argument',23:'Too many open files in system',24:'Too many open files',
         25:'Inappropriate I/O control operation',27:'File too large',28:'No space left on device',
         29:'Invalid seek',30:'Read-only file system',31:'Too many links',32:'Broken pipe',
-        33:'Domain error',34:'Result too large',36:'Resource deadlock avoided',38:'File name too long',
+        33:'Domain error',34:'Result too large',36:'Resource deadlock avoided',38:'Filename too long',
         39:'No locks available',40:'Function not implemented',41:'Directory not empty',
         42:'Illegal byte sequence'}[code]??'Unknown error')
+}
+
+// VC71 data exports are addresses of guest objects, never import trampolines.
+// Keep the two zone buffers stable when the guest refreshes TZ.
+export function coreCrtGlobals(guest,base,put){
+    if(!Number.isInteger(base)||base<=0||base%4||base>guest.length-2048)
+        throw Error('invalid CRT data area')
+    const count=43,names=base+32,list=names+128
+    const slots={_timezone:base,_daylight:base+4,_tzname:base+8,_sys_nerr:base+16,_sys_errlist:list}
+    put(slots._sys_nerr,count)
+    const encoder=new TextEncoder()
+    let next=list+4*(count+1)
+    for(let i=0;i<=count;i++){
+        const bytes=encoder.encode(coreCrtErrorText(i)+'\0')
+        if(next+bytes.length>base+2048)throw Error('CRT error table overflow')
+        put(list+4*i,next)
+        guest.set(bytes,next)
+        next+=bytes.length
+    }
+    function update(tz,year=new Date().getFullYear()){
+        const fixed=coreZoneOffset(tz)
+        let standard=tz.slice(0,3),summer='',offset=fixed
+        if(fixed==null){
+            // Same January/July approximation used by coreLocalCalendar.
+            const dates=[new Date(year,0,1),new Date(year,6,1)]
+            dates.sort((a,b)=>b.getTimezoneOffset()-a.getTimezoneOffset())
+            offset=dates[0].getTimezoneOffset()*60
+            const format=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'})
+            const name=date=>format.formatToParts(date).find(p=>p.type==='timeZoneName').value
+            standard=name(dates[0])
+            if(dates[1].getTimezoneOffset()*60!==offset)summer=name(dates[1])
+        }
+        put(slots._timezone,offset)
+        put(slots._daylight,+!!summer)
+        for(const [i,label] of [standard,summer].entries()){
+            const ptr=names+64*i
+            guest.fill(0,ptr,ptr+64)
+            guest.set(encoder.encode(label).subarray(0,63),ptr)
+            put(slots._tzname+i*4,ptr)
+        }
+        return fixed
+    }
+    return {slots,update}
 }

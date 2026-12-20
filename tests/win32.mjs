@@ -1099,3 +1099,26 @@ import {coreOverlappedResult} from '../web/win32.mjs'
         assert.equal(resumed.outline(h,65,1,gm,28,out,mat),0xffffffff)
     }
 }
+
+import {coreCrtLocale,coreCompareEnglish} from '../web/locale.mjs'
+for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
+    const data=new Uint8Array(new BufferType(128))
+    const view=new DataView(data.buffer)
+    const page=Array.from({length:128},(_,i)=>String.fromCharCode(i===0x1f?0x178:128+i)).join('')
+    const locale=coreCrtLocale(view,page,ch=>ch+1)
+    data.set([0xff,0,90],8)
+    data.set([0x9f,0,65],16)
+    assert.equal(locale.compare(1,0,1,8,3,16,3,1252),2)
+    assert.equal(coreCompareEnglish(data,page,0,1,8,3,16,3,assert.fail),3)
+    assert.equal(locale.map(1,0,0x200,8,3,32,2,1252),2)
+    assert.deepEqual([...data.slice(32,34)],[0x9f,0])
+    view.setUint16(40,0xdf,true)
+    assert.equal(locale.map(2,0,0x200,40,1,40,1,0),1)
+    assert.equal(view.getUint16(40,true),0xdf)
+    assert.equal(locale.type(1,40,2,52),1)
+    assert.deepEqual([view.getUint16(52,true),view.getUint16(54,true)],[0xe0,1])
+    data.fill(97,120)
+    assert.equal(locale.map(1,0,0x100,120,-1,32,64,0),0)
+    assert.equal(locale.compare(2,0,0,120,-1,8,1,0),0)
+    assert.equal(locale.type(1,120,-1,52),0)
+}

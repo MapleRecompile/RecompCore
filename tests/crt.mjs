@@ -219,3 +219,30 @@ import {coreStrftime,coreCalendarNames,coreCrtErrorText} from '../web/crt.mjs'
     assert.equal(coreCalendarNames(true).split(':')[24],'December')
     assert.equal(coreCrtErrorText(13),'Permission denied')
 }
+
+import {coreCrtGlobals} from '../web/crt.mjs'
+for(const Type of [ArrayBuffer,SharedArrayBuffer]){
+    const guest=new Uint8Array(new Type(2060)).fill(0x5a)
+    const view=new DataView(guest.buffer)
+    const put=(p,v)=>view.setUint32(p,v,true)
+    const get=p=>view.getInt32(p,true)
+    const read=p=>new TextDecoder().decode(guest.subarray(p,guest.indexOf(0,p)))
+    for(const base of [0,3,16])assert.throws(()=>coreCrtGlobals(guest,base,put))
+    const {slots:s,update}=coreCrtGlobals(guest,8,put)
+    assert.equal(get(s._sys_nerr),43)
+    for(let i=0;i<=43;i++)assert.equal(read(get(s._sys_errlist+4*i)),coreCrtErrorText(i))
+    for(const [tz,offset] of [['ABC+3:01:05',10865],['IST-5:30',-19800],['UTC0',0]]){
+        assert.equal(update(tz),offset)
+        assert.equal(get(s._timezone),offset)
+        assert.equal(get(s._daylight),0)
+        assert.equal(read(get(s._tzname)),tz.slice(0,3))
+        assert.equal(read(get(s._tzname+4)),'')
+    }
+    assert.equal(update('',2025),null)
+    const offsets=[0,6].map(m=>new Date(2025,m,1).getTimezoneOffset())
+    assert.equal(get(s._timezone),Math.max(...offsets)*60)
+    assert.equal(get(s._daylight),+(offsets[0]!==offsets[1]))
+    assert(read(get(s._tzname)))
+    assert.equal(guest[7],0x5a)
+    assert.equal(guest[2056],0x5a)
+}

@@ -18,7 +18,7 @@ class DataLedger(unittest.TestCase):
                                   declaration=decl,calls={},resolved={},absent={},status='unverified'))
 
     def test_slots(self):
-        self.assertEqual(sum(map(len,self.sites.values())),17)
+        self.assertEqual(sum(map(len,self.sites.values())),22)
         attach(self.rows,self.sites)
         for row in self.rows:
             self.assertEqual(classify(row,{})[0],'partial')
@@ -36,3 +36,16 @@ class DataLedger(unittest.TestCase):
             attach([],self.sites)
         with self.assertRaises(ValueError):
             attach(self.rows,{})
+
+    def test_locale_callers(self):
+        from tools.api_ledger import check_crt_locale
+        shape={'__crtCompareStringA':[7,1],'__crtCompareStringW':[7,1],
+               '__crtLCMapStringA':[8,4],'__crtLCMapStringW':[7,4],'__crtGetStringTypeW':[6,2]}
+        rows=[dict(project='ReBF2',dll='msvcr71.dll',api=name,words=n,argument_bits=[32]*n,
+                   convention='cdecl',owners=['msvcp71.dll']) for name,(n,_) in shape.items()]
+        check_crt_locale(rows,shape)
+        for bad in ([7,4],[8,3]):
+            with self.assertRaises(ValueError):
+                check_crt_locale(rows,dict(shape,__crtLCMapStringA=bad))
+        with self.assertRaises(ValueError):
+            check_crt_locale(rows[:-1],shape)
