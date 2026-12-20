@@ -52,6 +52,45 @@ async function automaticLayouts(device){
         }
     }finally{buffer.destroy();read.destroy();local.bind(null)}
 }
+// Submit changed dynamic resources and pass state against the same pipeline.
+// Restrict the red draw to a single pixel, then check the entire fresh target.
+async function dynamicDraw(device,lookup){
+    const original=lookup()
+    for(const width of [2,4]){
+        const offset=device.limits.minUniformBufferOffsetAlignment
+        const uniform=device.createBuffer({size:offset+16,usage:GPUBufferUsage.UNIFORM})
+        const read=device.createBuffer({size:width*4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})
+        const texture=device.createTexture({size:[width,1],format:'rgba8unorm',
+            usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC})
+        try{
+            const bind=device.createBindGroup({layout:original.getBindGroupLayout(0),
+                entries:[{binding:0,resource:{buffer:uniform,size:16}}]})
+            const encoder=device.createCommandEncoder()
+            const pass=encoder.beginRenderPass({colorAttachments:[{view:texture.createView(),
+                loadOp:'clear',clearValue:[0,0,1,1],storeOp:'store'}]})
+            const pipeline=lookup()
+            if(pipeline!==original)throw Error('dynamic resource invalidated pipeline')
+            pass.setPipeline(pipeline)
+            pass.setViewport(0,0,width,1,0,1)
+            pass.setScissorRect(width-1,0,1,1)
+            pass.setBlendConstant([width/4,0,0,1])
+            pass.setBindGroup(0,bind,[offset])
+            pass.draw(3)
+            pass.end()
+            encoder.copyTextureToBuffer({texture},{buffer:read},[width,1])
+            device.queue.submit([encoder.finish()])
+            await read.mapAsync(GPUMapMode.READ)
+            try{
+                const pixels=new Uint8Array(read.getMappedRange())
+                for(let i=0;i<width;i++){
+                    const got=pixels.subarray(i*4,i*4+4).join(',')
+                    if(got!==(i===width-1?'255,0,0,255':'0,0,255,255'))throw Error('dynamic pixel '+got)
+                }
+            }finally{read.unmap()}
+        }finally{texture.destroy();read.destroy();uniform.destroy()}
+    }
+}
+
 const view=await presenter(document.createElement('canvas'))
 const cache=new CorePipelines()
 try{
@@ -70,6 +109,12 @@ try{
             await old.lost
             if(!await stopped || cache.size || cache.pending.size || cache.last || cache.device ||
                [...cache.resources.values()].some(bucket=>bucket.size))throw Error('stale device')
+            let invoked=false
+            const stale=()=>{invoked=true;return pipeline}
+            const rejected=await cache.request('compute','after-loss',stale)
+                .then(()=>false,error=>error.message==='retired pipeline')
+            await cache.compile('after-loss-warm',stale,stale)
+            if(!rejected||invoked||cache.size||cache.pending.size)throw Error('accepted detached request')
             release(pipeline)
             await new Promise(resolve=>setTimeout(resolve,0))
             if(cache.size || cache.pending.size)throw Error('late pipeline resurrected')
@@ -102,6 +147,7 @@ try{
         const pipeline=(mask,shader=program)=>target.pipelineFor(shader,{stencilFront:{},stencilBack:{},extraWriteMasks:[],
             colorFormats:['rgba8unorm'],writeMask:mask},'triangle-list')
         const first=pipeline(15)
+        await dynamicDraw(device,()=>pipeline(15))
         if(first!==pipeline(15)||first===pipeline(1))throw Error('D9WG state mismatch')
         const uniform=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM})
         const read=device.createBuffer({size:4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})
