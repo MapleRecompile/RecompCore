@@ -17,9 +17,9 @@ class Contract:
     status: str = 'unverified'
 
     def check(self, before, after):
-        if self.convention == 'cdecl':
+        if self.convention in ('cdecl','x87'):
             pop = 0
-        elif self.convention == 'stdcall' and self.words is not None:
+        elif self.convention in ('stdcall','thiscall') and self.words is not None:
             pop = self.words
         else:
             raise ValueError('unknown signature')
@@ -203,7 +203,33 @@ def startup_contracts():
     group('user32.dll','BOOL','FALSE','SetForegroundWindow:1 SystemParametersInfoA:4 UpdateWindow:1',browser='window',blocking=None)
     group('user32.dll','BOOL','previous visibility','ShowWindow:2',browser='window',blocking=None)
     group('user32.dll','int','unknown','wsprintfA:... wsprintfW:...',cc='cdecl')
-    group('dsound.dll','HRESULT','FAILED(hr)','#2:2',browser='audio',blocking=None)
+    group('dsound.dll','HRESULT','FAILED(hr)','#1:3 #2:2 #6:3 #7:2 #9:2',browser='audio',blocking=None)
+    def audio(result,error,names):
+        group('bf2openal.dll',result,error,names,cc='cdecl',browser='audio')
+    audio('void','alGetError','alListenerf:2 alListenerfv:2 alListener3f:4 alGetListenerfv:2 '
+          'alGenSources:2 alDeleteSources:2 alSourcei:3 alSourcef:3 alSourcefv:3 alGetSourcei:3 '
+          'alGetSourcef:3 alGetSourcefv:3 alSourcePlay:1 alSourceStop:1 alSourceRewind:1 '
+          'alGenBuffers:2 alDeleteBuffers:2 alBufferData:5 alGetBufferi:3 alSourceUnqueueBuffers:3 '
+          'alSourceQueueBuffers:3 alDopplerFactor:1 alDistanceModel:1')
+    audio('ALint','alGetError','alGetInteger:1')
+    audio('ALenum','none','alGetError:0')
+    audio('ALenum','alGetError','alGetEnumValue:1')
+    audio('ALboolean','alGetError','alIsExtensionPresent:1')
+    audio('const ALchar*','NULL','alGetString:1')
+    audio('void*','NULL','alGetProcAddress:1')
+    audio('ALCcontext*','NULL','alcCreateContext:2')
+    audio('ALCdevice*','NULL','alcOpenDevice:1')
+    audio('ALCboolean','FALSE','alcMakeContextCurrent:1 alcCloseDevice:1')
+    audio('ALCboolean','alcGetError','alcIsExtensionPresent:2')
+    audio('ALCenum','none','alcGetError:1')
+    audio('const ALCchar*','NULL','alcGetString:2')
+    audio('void','alcGetError','alcDestroyContext:1 alcGetIntegerv:4')
+    group('zlib122.dll','int','zlib status','inflate:2 inflateEnd:1 inflateInit2_:4 deflate:2 '
+          'deflateEnd:1 deflateInit2_:8 deflateInit_:4',cc='cdecl',browser='wasm')
+    group('zlib122.dll','uLong','none','adler32:3 crc32:3',cc='cdecl',browser='wasm')
+    group('binkw32.dll','void','none','_BinkClose@4:1',browser='video')
+    group('binkw32.dll','pointer','NULL','_BinkOpen@8:2',browser='video',blocking=None)
+    group('binkw32.dll','int','zero','_BinkSetSoundSystem@8:2',browser='audio',blocking=None)
     group('d3d9.dll','pointer','NULL','Direct3DCreate9:1',browser='WebGPU')
     group('idirect3d9','UINT','none','GetAdapterCount:1',browser='WebGPU')
     group('idirect3d9','HRESULT','FAILED(hr)','GetAdapterIdentifier:4 GetAdapterDisplayMode:3 CheckDeviceType:6 CreateDevice:7',
@@ -233,4 +259,42 @@ def startup_contracts():
         crt('size_t','short count','fread:4',browser='filesystem',blocking=True)
         crt('int','nonzero','fseek:3',browser='filesystem',blocking=True)
         crt('long','-1','ftell:1',browser='filesystem')
+    return table
+
+
+def bf_contracts():
+    """ReBF2 dispatcher contracts. Stack words exclude ECX and x87 operands."""
+    table=startup_contracts()
+    def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
+        table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
+
+    for dll in ('msvcr71.dll','msvcrt.dll'):
+        for api in ('_CIacos','_CIasin','_CIsinh','_CIpow','_CIfmod'):
+            add(dll,api,'x87',0,'ST(0)')
+        add(dll,'qsort','cdecl',4,'void','none',blocking=None)
+        add(dll,'??2@YAPAXI@Z','cdecl',1,'pointer','bad_alloc')
+        for api in ('_fstat','_stat'):
+            add(dll,api,'cdecl',2,'int','-1','filesystem',None)
+        add(dll,'_snprintf','cdecl',None,'int','negative')
+        add(dll,'sscanf','cdecl',None,'int','EOF or short count')
+        add(dll,'__uncaught_exception','cdecl',0,'bool')
+        add(dll,'___lc_codepage_func','cdecl',0,'unsigned')
+        add(dll,'___lc_handle_func','cdecl',0,'pointer')
+        # The current host does no callee cleanup. Do not infer arity from that.
+        for api in ('___setlc_active_func','___unguarded_readlc_active_add_func'):
+            add(dll,api,'cdecl',None,'unknown')
+
+    for api,n,result in [
+        ('??0Vect3@NovintHFX@@QAE@ABN00@Z',3,'this'),
+        ('??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ',0,'this'),
+        ('?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z',1,'bool')]:
+        add('novinthfx.dll',api,'thiscall',n,result,browser='input')
+    for api,n,result in [
+        ('??0CBF2VoipServer@BF2VoipServer@@QAE@XZ',0,'this'),
+        ('??1CBF2VoipServer@BF2VoipServer@@QAE@XZ',0,'void'),
+        ('?Shutdown@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ',0,'VRESULT'),
+        ('?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ',0,'VRESULT'),
+        ('?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z',1,'VRESULT'),
+        ('?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z',9,'VRESULT')]:
+        add('bf2voipserver.dll',api,'thiscall',n,result,browser='audio',blocking=None)
     return table

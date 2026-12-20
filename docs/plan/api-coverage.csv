@@ -2,7 +2,7 @@ project,dll,static,ordinal,observed,observed_only,calls,case_or_shim,null_shim,r
 ReBF2,advapi32.dll,9,0,2,0,35,4,0,0,0,0,0
 ReBF2,avifil32.dll,8,0,0,0,0,0,0,0,0,0,0
 ReBF2,bf2audio.dll,0,0,0,0,0,0,0,1,0,0,0
-ReBF2,bf2openal.dll,0,0,25,25,213375,0,0,0,0,0,0
+ReBF2,bf2openal.dll,0,0,25,25,213375,25,0,0,0,0,0
 ReBF2,bf2voipserver.dll,6,0,6,0,2585,6,0,0,0,0,0
 ReBF2,binkw32.dll,10,0,3,0,58,3,0,0,0,0,0
 ReBF2,crypt32.dll,2,0,0,0,0,2,0,0,0,0,0
@@ -11,7 +11,7 @@ ReBF2,d3dx9_25.dll,51,0,0,0,0,2,0,0,0,0,0
 ReBF2,dbghelp.dll,2,0,1,0,2,1,0,0,0,0,0
 ReBF2,dice_py.dll,47,0,0,0,0,0,0,0,0,0,0
 ReBF2,dinput8.dll,1,0,1,0,8,1,0,0,0,0,0
-ReBF2,dsound.dll,5,5,4,0,14,1,0,0,0,0,0
+ReBF2,dsound.dll,5,5,4,0,14,5,0,0,0,0,0
 ReBF2,gdi32.dll,28,0,1,0,3,1,0,0,0,0,0
 ReBF2,idirect3d9,0,0,12,12,4948,12,0,0,0,0,0
 ReBF2,idirect3dcubetexture9,0,0,6,6,4440,6,0,0,0,0,0
@@ -47,8 +47,8 @@ ReBF2,user32.dll,42,0,28,0,3981,34,0,0,0,0,0
 ReBF2,winmm.dll,7,0,0,0,0,2,0,0,0,0,0
 ReBF2,ws2_32.dll,29,0,19,0,2785,0,0,0,0,0,0
 ReBF2,wsock32.dll,33,0,0,0,0,0,0,0,0,0,0
-ReBF2,zlib122.dll,9,0,3,0,76,0,0,0,0,0,0
-ReBF2,TOTAL,1066,5,434,156,403945500,482,0,4,0,0,0
+ReBF2,zlib122.dll,9,0,3,0,76,9,0,0,0,0,0
+ReBF2,TOTAL,1066,5,434,156,403945500,520,0,4,0,0,0
 ReMaple,advapi32.dll,20,0,5,1,40,10,0,8,0,4,0
 ReMaple,d3d8.dll,1,0,0,0,0,0,0,0,0,0,0
 ReMaple,dinput8.dll,1,0,0,0,0,1,1,0,0,0,0

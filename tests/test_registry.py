@@ -160,3 +160,15 @@ class Declarations(unittest.TestCase):
         self.assertEqual(bad['status'],'conflict')
         for api in ('_CIpow','_snprintf','sscanf'):
             self.assertNotIn('msvcr71.dll!'+api,declarations)
+
+    def test_gameplay_dispatch(self):
+        from recompcore.registry import bf_contracts
+        table=bf_contracts()
+        ctor=table.resolve('NovintHFX.dll','??0Vect3@NovintHFX@@QAE@ABN00@Z')
+        ctor.check(100,116)
+        with self.assertRaises(ValueError):
+            ctor.check(100,120)
+        table.resolve('msvcr71.dll','_CIpow').check(100,104)
+        table.resolve('bf2openal.dll','alBufferData').check(100,104)
+        self.assertEqual(table.resolve('zlib122.dll','inflateInit2_').words,4)
+        self.assertIsNone(table.resolve('msvcr71.dll','sscanf').words)

@@ -14,6 +14,18 @@ from tools.api_summary import report
 from tools.scene_calls import events
 
 
+def check_audio(project):
+    import subprocess
+    from recompcore.registry import bf_contracts
+    registered=json.loads(subprocess.check_output(
+        ['node','--input-type=module','-e',
+         "import {audioWords} from './web/audio.mjs';console.log(JSON.stringify(audioWords))"],
+        cwd=project,timeout=15))
+    expected={api:c.words for (dll,api),c in bf_contracts().items() if dll=='bf2openal.dll'}
+    if registered!=expected:
+        raise ValueError('OpenAL argument counts disagree with registry')
+
+
 def attach_contracts(rows,project,baseline):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -145,6 +157,7 @@ if __name__=='__main__':
                    chain(events(bf,baseline/'maple-offline-api.json'),game_events(round_data)))
     rows=list(enrich(rows,args.bf,args.maple))
     from tools.bf_com import check as check_com
+    check_audio(args.bf)
     methods=check_com(args.bf,json.loads((baseline/'win32-x86.json').read_text()))
     for row in rows:
         identity=row['dll']+'!'+row['api']

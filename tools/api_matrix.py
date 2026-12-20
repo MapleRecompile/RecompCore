@@ -82,14 +82,16 @@ def enrich(rows, bf, maple):
     from dataclasses import asdict
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from recompcore.registry import kit_registry, startup_contracts, annotate, annotate_declaration
+    from recompcore.registry import kit_registry, bf_contracts, startup_contracts, annotate, annotate_declaration
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
     overrides = maple_bindings(maple)
-    contracts = startup_contracts()
+    shared = startup_contracts()
+    game = bf_contracts()
     declarations=json.loads((root/'docs/baselines/win32-x86.json').read_text())
     cases = set(re.findall(r"case '([^']+)'", (bf/'web/boot.mjs').read_text()))
     for row in rows:
         key = row['dll'], row['api']
+        contracts = game if row['project']=='ReBF2' else shared
         if row['project'] == 'ReMaple' and key in kit:
             row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
         if row['project'] == 'ReMaple' and key in overrides:
@@ -117,7 +119,19 @@ def enrich(rows, bf, maple):
         if row['project']=='ReBF2':
             if row['dll'] in ('idirect3d9','idxdiagprovider','idxdiagcontainer') and key in contracts:
                 row['candidate']='web/d3d9.mjs'
-            if key==('dsound.dll','#2'):
+            if key in game and key not in shared:
+                row['declaration']='ReBF2 dispatcher'
+                if row['convention']=='thiscall':
+                    row['declaration']+=' this=ECX'
+                    if row['api'].startswith('?CreateInstance@CBF2VoipServer@'):
+                        row['argument_bits']=[32,224,32]
+                if row['convention']=='x87':
+                    row['declaration']+=' ST(0),ST(1)' if row['api'] in ('_CIpow','_CIfmod') else ' ST(0)'
+            if row['dll']=='bf2openal.dll' and key in contracts:
+                row['candidate']='web/audio.mjs'
+            if row['dll']=='zlib122.dll' and key in contracts:
+                row['candidate']='web/codec.mjs'
+            if row['dll']=='dsound.dll' and key in contracts:
                 row['candidate']='web/boot.mjs'
         yield row
 
