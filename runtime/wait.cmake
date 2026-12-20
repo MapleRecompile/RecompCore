@@ -219,3 +219,40 @@ snapshot_replace("bool sched_satisfy_locked(GuestThread *t) {" [=[auto core_wait
 }
 
 bool sched_satisfy_locked(GuestThread *t) {]=])
+
+# A named open never creates a missing event. Reuse the same alias path as
+# CreateEvent so signalling, wait reservations and final close stay coherent.
+snapshot_replace("void k_CreateEventA(X86 *c) {" [=[void k_OpenEventW(X86 *c) {
+    uint32_t p = arg(c, 2);
+    if (!p || !gm_valid(p, 2)) {
+        set_last_error(87);
+        set_eax(c, 0);
+        return;
+    }
+    const auto name = gm_wstr(p);
+    if (!reuse_named_object(c, name, H_EVENT)) {
+        set_last_error(ERROR_FILE_NOT_FOUND_);
+        set_eax(c, 0);
+    } else if (c->r[R_EAX]) {
+        set_last_error(ERROR_SUCCESS_);
+    }
+}
+
+void k_CreateEventA(X86 *c) {]=])
+snapshot_replace([=[    {"KERNEL32.dll", "CreateEventA", 4, k_CreateEventA},]=]
+                 [=[    {"KERNEL32.dll", "OpenEventW", 3, k_OpenEventW},
+    {"KERNEL32.dll", "CreateEventA", 4, k_CreateEventA},]=])
+
+# Validate the output slot before giving up the scheduler baton. Retain the
+# kit's second handle lookup since another thread can close it during yield.
+snapshot_replace([=[void k_GetExitCodeThread(X86 *c) {
+    HObj *o = handle_get(arg(c, 0), H_THREAD);
+    uint32_t p = arg(c, 1);]=]
+[=[void k_GetExitCodeThread(X86 *c) {
+    HObj *o = handle_get(arg(c, 0), H_THREAD);
+    uint32_t p = arg(c, 1);
+    if (o && (!p || !gm_valid(p, 4))) {
+        set_last_error(998);
+        set_eax(c, 0);
+        return;
+    }]=])
