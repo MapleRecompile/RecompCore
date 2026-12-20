@@ -13,10 +13,20 @@ export class CoreVariants {
         this.hints=[]
         this.left=16
     }
+    dispose(){
+        this.retired=true
+        clearTimeout(this.saveTimer)
+        clearTimeout(this.runTimer)
+        this.programs.clear()
+        this.states.clear()
+        this.counts.clear()
+        this.hints=[]
+        this.left=0
+    }
     async load(){
         try{
             const raw=await this.storage.read()
-            if(!raw || raw.length>65536)return
+            if(this.retired||this.epoch!==this.cache.epoch||!raw || raw.length>65536)return
             const {version,rows}=JSON.parse(raw)
             if(version!==this.version || !Array.isArray(rows))return
             this.hints=rows.slice(0,128).filter(row=>Array.isArray(row)&&row.length===3&&
@@ -26,7 +36,7 @@ export class CoreVariants {
         }catch{} // A storage miss only affects prewarming.
     }
     observe(program,key,state,topology,strip){
-        if(this.cache.epoch!==this.epoch)return
+        if(this.retired||this.cache.epoch!==this.epoch)return
         // The short ID ranks hints only. Pipeline lookup always uses the full key.
         if(!program.warmId){
             let h=2166136261
@@ -51,7 +61,7 @@ export class CoreVariants {
     async save(){
         clearTimeout(this.saveTimer)
         this.saveTimer=null
-        if(this.epoch!==this.cache.epoch)return
+        if(this.retired||this.epoch!==this.cache.epoch)return
         const rows=[...this.counts.values()].sort((a,b)=>b[2]-a[2]).slice(0,128)
         const raw=JSON.stringify({version:this.version,rows})
         try{if(raw.length<=65536)await this.storage.write(raw)}catch{}
@@ -59,7 +69,7 @@ export class CoreVariants {
     schedule(){
         if(!this.running&&this.hints.length&&this.left){
             this.running=true
-            setTimeout(()=>this.run(),0)
+            this.runTimer=setTimeout(()=>this.run(),0)
         }
     }
     async run(){
@@ -71,8 +81,8 @@ export class CoreVariants {
             if(this.counts.has(id+'|'+key))continue
             this.left--
             try{await this.create(this.programs.get(id),...this.states.get(key))}catch{}
-            if(performance.now()>=until){
-                setTimeout(()=>this.run(),0)
+            if(this.left&&performance.now()>=until){
+                this.runTimer=setTimeout(()=>this.run(),0)
                 return
             }
         }

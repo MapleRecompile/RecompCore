@@ -22,3 +22,13 @@ assert.equal(retired.hints.length,0)
 raw='broken'
 await retired.load()
 assert.equal(retired.hints.length,0)
+let finish
+const delayed=new CoreVariants(cache,'v1',{read:()=>new Promise(resolve=>{finish=resolve}),write:()=>assert.fail()})
+const reading=delayed.load()
+delayed.observe(a,'x',{},'list')
+delayed.dispose()
+finish(JSON.stringify({version:'v1',rows:[['id','key',1]]}))
+await reading
+delayed.observe(b,'y',{},'list')
+await delayed.save()
+assert.deepEqual([delayed.programs.size,delayed.states.size,delayed.counts.size,delayed.hints.length],[0,0,0,0])

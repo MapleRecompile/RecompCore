@@ -1,7 +1,7 @@
 const {presenter}=await import('./gpu.mjs')
 const {checkTiles}=await import('./tiles.mjs')
 const {CorePipelines}=await import('./cache.mjs')
-await import('./state.js')
+await import('./bf/gpu/d9wg_pipeline_state.js')
 if(!navigator.gpu)throw Error('WebGPU unavailable')
 const devices=[],errors=[]
 const request=GPUAdapter.prototype.requestDevice
@@ -77,38 +77,45 @@ try{
 await devices.at(-1).lost
 if(errors.length||cache.size)throw Error('GPU validation: '+errors.join(','))
 const generations=devices.length
-await import('./host.js')
+const {initialize}=await import('./bf/gpu.mjs')
+const {pixels}=await import('./bf/replay.mjs')
 const canvas=document.createElement('canvas')
-const host=V86GPUHost.acquire(canvas)
-let rebuilt=0
-host.onDeviceLost(current=>{
-    cache.bind(current.device)
-    rebuilt++
-})
-await host.initialize()
-cache.bind(host.device)
+const gpu=await initialize(canvas)
+const ex=gpu.executor,host=ex.host
 try{
-    for(let i=1;i<=2;i++){
-        const previous=host.device
-        cache.set('old',previous)
-        previous.destroy()
-        await previous.lost
-        await Promise.all([host.recover(),host.recover()])
-        if(host.device===previous || cache.size || cache.device!==host.device ||
-           rebuilt!==i || host.generation!==i)throw Error('D9WG recovery')
-        const encoder=host.device.createCommandEncoder()
-        const pass=encoder.beginRenderPass({colorAttachments:[
-            {view:host.context.getCurrentTexture().createView(),loadOp:'clear',
-             clearValue:[0,1,0,1],storeOp:'store'}]})
-        pass.end()
-        host.device.queue.submit([encoder.finish()])
-        await host.device.queue.onSubmittedWorkDone()
+    for(let i=0;i<3;i++){
+        if(i){
+            const previous=host.device
+            ex.pipelineCache.set('old',previous)
+            ex.samplerCache.set('old',previous.createSampler())
+            previous.destroy()
+            await previous.lost
+            await Promise.all([host.recover(),host.recover()])
+            if(host.device===previous||ex.device!==host.device||ex.pipelineCache.device!==host.device||
+               ex.pipelineCache.size||ex.samplerCache.size||ex.devices.size||ex.backBufferTexture||
+               ex.stats.deviceRecoveries!==i||host.generation!==i||host.deviceLostHandlers.size!==1)
+                throw Error('D9WG recovery '+i)
+        }
+        const size={width:64,height:32},id={device_handle:1}
+        gpu.create({...id,...size,hwnd:1,backbuffer_format:22,windowed:1,
+            enable_auto_depth_stencil:1,auto_depth_stencil_format:75,behavior_flags:80})
+        gpu.command('BeginScene',id)
+        gpu.command('Clear',{...id,clear_flags:3,color:0xff123456+i,depth:1,stencil:0,rect_count:0})
+        gpu.command('EndScene',id)
+        gpu.command('Present',{...id,...size,hwnd:1,x:0,y:0})
+        await gpu.takePending()
+        const data=await pixels(ex.device,ex.backBufferTexture)
+        if(data.length!==64*32*4||data.some((x,j)=>x!==[18,52,86+i,255][j%4]))throw Error('D9WG clear '+data.slice(0,4))
+        const report=await gpu.verify()
+        if(report.errors.length)throw Error(report.errors.join(','))
     }
 }finally{
+    ex.variantHints?.dispose()
+    ex.detachLossHandler()
     host.context?.unconfigure()
     host.device?.destroy()
     V86GPUHost.reset(canvas)
 }
 await host.device.lost
-if(errors.length || cache.size || cache.device)throw Error('final device cleanup '+errors.join(','))
-return {generations,rebuilt,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}
+if(errors.length||ex.pipelineCache.size||ex.pipelineCache.device)throw Error('final device cleanup '+errors.join(','))
+return {generations,rebuilt:ex.stats.deviceRecoveries,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}
