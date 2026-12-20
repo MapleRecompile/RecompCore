@@ -32,7 +32,7 @@
   "heap": {
     "default": "dc3e88ecfb4c8a6c58b35374137b70cbe4d2e83def27121cee281569fedc96a3",
     "maple_heap.cpp": "f72218ebfcb1e2f3e077688a30fe68037d4119b4ef56139abf130893d5131adf",
-    "maple_heap.py": "164d65979f874f20fc6ce803bd5cd19b0c67f6f5dbd8673afe68ae8b9bf58f9e",
+    "maple_heap.py": "dbb1650681b3151c66023ef8e6b111495e765e835c936e157e2f4f269b40eed0",
     "rollback": "bf1045a04137cf1f174f80b6931219b17be6ed5a37af49e5fa6a07f922752782"
   },
   "hot": {
@@ -67,9 +67,9 @@
     "test": "c39f881835a9cac7844953ee7003cb3821e95da1c4863bc2cd5dbe471e47668c"
   },
   "registration": {
-    "bodies": "c39f73bf466a8ef895dd2f65dab006f0688a1575b931868d7b64deff9cbbc3ce",
-    "inputs": "ada1dd8dc268bcc878274a516ba3e631c8c1f8a9ace36a6f61ec0375c54d681f",
-    "test": "0d25c43eae57ccfd805c629b7e515d6410098dc9798d0523fc189cf1d5337124"
+    "bodies": "1591367066f82d5db692949d6dfd45f6a6e472dc8d09ea3f8509efbdd0fd239c",
+    "inputs": "8a096f96e62e5c864cb748e436dce768db34d444ffe7f41249ccc200a2b25d8b",
+    "test": "8b9cbe135a82b5c7647f3b758b61dc03692c948f7b2cda204a056c8272a257a5"
   },
   "seh": {
     "bodies": "0876b0fd3b9e1e6991192631245d625d0e4acf4a437533cb556fdae81c87230d",
@@ -102,16 +102,18 @@
     "test": "7f4e18033ff712ba83503e00b40ec72f24ef97080aaef272b26295983de3defb"
   },
   "vm": {
+    "attributes": "6edd7c2cc2e778fe2cd01094ff407e2621cf3db7ddf472d790168cb21a8b43c0",
     "default": "dc3e88ecfb4c8a6c58b35374137b70cbe4d2e83def27121cee281569fedc96a3",
     "maple_heap.cpp": "f72218ebfcb1e2f3e077688a30fe68037d4119b4ef56139abf130893d5131adf",
-    "maple_heap.py": "164d65979f874f20fc6ce803bd5cd19b0c67f6f5dbd8673afe68ae8b9bf58f9e",
-    "maple_vm.cpp": "d09c11acad378629574e8e0dd59346a65c16a8d85bf40cf3bb99d1a1c4ca8e45",
+    "maple_heap.py": "dbb1650681b3151c66023ef8e6b111495e765e835c936e157e2f4f269b40eed0",
+    "maple_vm.cpp": "369f2fd2a68ddc324600b17569390aef8babdb7dfb57a1522e16d068d25f3faa",
     "vectors": "cc164933c685f19624d5f869211eb6e3f5cdb618688def408b4e33c99d5f610b",
-    "vm.inc": "db16b85752db1c657cb4c5abfec4893c48bcbb63ee305d3fe920aa42bb2b2c80",
+    "vm.inc": "d7f9edd7dfba8bad7e9aa3e51bce859fcb04924e601a7d52d50e4678646b0684",
+    "vm_attributes.mjs": "7ff0665df7c67a025395d8bb5e96bddac840fb368d1843014b140dcb0771c1dc",
     "vm_parity.mjs": "bdb0741bf6fe01186091363ecd77d5108ca6dea5de5c46d4d3bd69808deea44b"
   },
   "wait": {
-    "bodies": "b42f8679907c772c44abe62b5ca3518c0cb01d5dcfe2ae508bbc7d1bb92f5b26",
+    "bodies": "38dbc4f2f7564b366b4aef7b6696f177767c7c368a977aa59ec9a8a487c0e090",
     "extractor": "8f1d81ad4d58d3e060ad91de6917c8d771b41c8eeac543e8137441f3c1dd7d30",
     "test": "abf661bcec0c888e799af8b699ad0e9c95fb82c620b0319b5746c74fd3aab80c"
   },

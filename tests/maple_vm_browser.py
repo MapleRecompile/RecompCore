@@ -46,19 +46,27 @@ def run(project,build):
             raise ValueError('unexpected virtual memory configuration')
         kernel.write_text(instrument(source))
         commands=json.loads((folder/'compile_commands.json').read_text())
-        for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
+        wide='recomp_runtime.dir/'+('__/generated/' if candidate else '')+'kernel32_wide.cpp.o'
+        for suffix in (wide,'recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
                        'v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o',
                        'recomp_runtime.dir/__/generated/memory.cpp.o',
                        'recomp_runtime.dir/__/generated/oleaut32.cpp.o','import-policy.cpp.o'):
             entry,=[x for x in commands if x['output'].endswith(suffix)]
             obj=entry['output']
+            command=shlex.split(entry['command'])
+            if suffix==wide:
+                if (Path(entry['file']).parent==folder/'generated')!=candidate:
+                    raise ValueError('wrong wide kernel source')
+                # The existing link line uses the original kit object name.
+                obj=obj.replace('recomp_runtime.dir/__/generated/','recomp_runtime.dir/')
+                command[command.index('-o')+1]=obj
             if candidate:
                 objects.append(obj)
-            elif not suffix.endswith('/s4_kernel32.cpp.o'):
+            elif suffix!=wide and not suffix.endswith('/s4_kernel32.cpp.o'):
                 (folder/obj).parent.mkdir(parents=True,exist_ok=True)
                 (folder/obj).hardlink_to(build/obj)
                 continue
-            subprocess.run(shlex.split(entry['command']),cwd=entry['directory'],check=True,env=env)
+            subprocess.run(command,cwd=entry['directory'],check=True,env=env)
     # Collect the full records from the existing worker diagnostics on all three launches.
     launch=maple_browser.launch
     traces=[]

@@ -72,8 +72,71 @@ class VmReplay(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.data)
 
+    def test_wrapped_reservation(self):
+        from tools.vm_evidence import validate
+        lines=self.data['offline']
+        address=lines[0].split()[7]
+        self.data['offline']=[line.replace(address,'ffff0000') for line in lines]
+        with self.assertRaises(ValueError):
+            validate(self.data)
+
+    def test_frequency_evidence(self):
+        from tools.vm_evidence import validate
+        sample=self.data['audio']['cold']
+        sample['candidate']['total']=sample['reference']['total']+1
+        for count in (None,True,-1,0,sample['candidate']['total']):
+            sample['frequency_changes']=count
+            with self.assertRaises(ValueError):
+                validate(self.data)
+
     def test_missing_api(self):
         from tools.vm_evidence import validate
         self.data['audio']['cold']['delta']['calls'].append('kernel32.dll!VirtualFree')
         with self.assertRaises(ValueError):
             validate(self.data)
+
+
+class GuestContracts(unittest.TestCase):
+    def test_clipboard_overrides(self):
+        from tools.api_ledger import CLIPBOARD, clipboard_key, attach_clipboard_contracts
+        def rows():
+            return [dict(project='ReMaple',dll=clipboard_key(api).split('!')[0],api=api,
+                         words=words,convention='stdcall',project_bindings=[
+                             dict(source='runtime/clipboard.cpp',handler=handler,arguments=str(words))])
+                    for api,(handler,words,_,_) in CLIPBOARD.items()]
+        valid=rows()
+        attach_clipboard_contracts(valid)
+        self.assertTrue(all(r['isolated'].startswith('registration + io::') for r in valid))
+        with self.assertRaises(ValueError):
+            attach_clipboard_contracts(rows()[1:])
+        for patch in (dict(duplicate=True),dict(words=9),dict(convention='cdecl'),dict(project_bindings=[])):
+            case=rows()
+            case[0].update(patch)
+            with self.assertRaises(ValueError):
+                attach_clipboard_contracts(case)
+        for key in ('source','handler','arguments'):
+            case=rows()
+            case[-1]['project_bindings'][0][key]='changed'
+            with self.assertRaises(ValueError):
+                attach_clipboard_contracts(case)
+
+    def test_page_evidence(self):
+        from tools.api_ledger import attach_page_attributes
+        def rows():
+            return [dict(project='ReMaple',dll='kernel32.dll',api=api,words=words,
+                         convention='stdcall',implementation='kernel32_wide.cpp::k_'+api,
+                         scope='legacy',**{key:'io::k_'+api})
+                    for api,words,key in [('VirtualQuery',3,'isolated'),('VirtualProtect',4,'abi_only')]]
+        vm=dict(attributes='a'*64)
+        valid=rows()
+        attach_page_attributes(valid,vm)
+        self.assertTrue(all('vm::k_'+r['api'] in r['isolated'] for r in valid))
+        with self.assertRaises(ValueError):
+            attach_page_attributes(rows(),{})
+        for i,key in enumerate(('isolated','abi_only')):
+            for patch in ({key:'stale'},dict(duplicate=True),dict(words=0),dict(implementation='stale'),
+                          dict(project_bindings=['override'])):
+                case=rows()
+                case[i].update(patch)
+                with self.assertRaises(ValueError):
+                    attach_page_attributes(case,vm)

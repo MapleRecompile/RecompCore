@@ -1,20 +1,20 @@
 {
   "audio": {
     "builds": {
-      "candidate": "037d98dbafb8173651d5ec03cfb631c384760e12a4ad390885baf266976b241b",
+      "candidate": "a954f27be5a3e0477f06017e5c0bc2247eae1263f555e30131cce72920a9878e",
       "reference": "ef64ca2edd16d0d1ab04b286202070d95e4158ae65dea9c23b840aa228a48bc5"
     },
     "cold": {
       "candidate": {
         "frames": {
-          "closed": "49d2dea9a61f24bd29f85c6d8bf0937976a85eba8770d8cef44f1c89adf52d60",
-          "east": "2b4b9c85563c52b3d3033cd8d95884fafe213aa9cb8aa75525ebf883fb1c9f7a",
-          "field": "459f608b5595b05e5a06038f3e7f07d96175689ddb4e069ce0c83a6c6797c549",
-          "inventory": "ccf04539449ee7ee21ad3f03f08036ea2fd619ebea4084dfecc74f18fceedec7",
-          "login": "a29a7b96fa85d86d767a04d0786f1b0b15c42f49a65206069b5602d06786967f",
-          "west": "71681d4e9026726dc362d9f9dbcaca5735990557fe911c5fa27ed395976620c4"
+          "closed": "67893dc02d668ba428c523443483e0f642fb663c4c5dac7b425718aced42b02e",
+          "east": "22126f69a7b68a1646f8234c2094ede78c97012940e942cffbcc80941ab1e20f",
+          "field": "8dd689b8fb39ee35b9b9d246da4e08422177330377901f192ed125c58f536bda",
+          "inventory": "014d6e8629dbeeb25432e39a971574d857687a8bb7cfea520b435c6df5d5773a",
+          "login": "e1f3cbd2ebb0c613cbd53f318a7d0708ddbc31ed781928b090af718adb7ed4af",
+          "west": "7657207693662ebdb2decf20d13e4e54d64ac9f0fa87d979c2c6619e2b723c28"
         },
-        "total": 123547276,
+        "total": 124299974,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"
@@ -25,17 +25,17 @@
         "calls": [],
         "resolved": []
       },
-      "frequency_changes": 82,
+      "frequency_changes": 83,
       "reference": {
         "frames": {
-          "closed": "8bf5db148d266dc852150e283b551caccad3207aacf59bbcf8eb9197e1801603",
-          "east": "ca9ef34525bd36bdfa83607a721c3dcc759be4ccd73fb0e254729677d8922aaf",
-          "field": "56e6dea34f43a33616c6671ecba72a56bed56955c3bf5cbc569a6bb0114710dc",
-          "inventory": "2fc26a2be2720900b755bcd8dd769cd0c7308d99f1de8d4243e391203c5f936c",
-          "login": "d01c063851aa8fbe085dc75010e11f423afe3edc1d7ef3bef91f73086e834fb0",
-          "west": "a4c717110c52c8537dd1560607236d3955bdb94e8211746dae96330ad4aaf285"
+          "closed": "02574fb74ce1748270b1197d2f5f55e9d4813516673e0bab99255a77bebd8feb",
+          "east": "fa02ff4d85c4bdf12090beeae02e2fbcaaef8fd68096a2d5a99ba82ff1cbd683",
+          "field": "0e29767765a3eeb5ea63943a86cf38a2bee8fc35fbb2ec013718228bb4419fca",
+          "inventory": "83c6328417913c446b8a6eccd0edfd7ed02d4179247b47f76669ac6926e164cb",
+          "login": "6b3a2b5da1ae475415a359ef96cc116fa70c160778ca43da01849e055534c685",
+          "west": "415f35b28b3d652d125f2b682d9c972b98b984038d7d9c48fede5db065eabded"
         },
-        "total": 126155182,
+        "total": 126923533,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"
@@ -45,14 +45,14 @@
     "warm": {
       "candidate": {
         "frames": {
-          "closed": "43e52732fead02c6faa8af772d4d137542a456f54aaf17d50c7b90cf84993262",
-          "east": "a3d042fb8800bec172d30d88ba3264a68066f24a9cc24fade8f35e86df27732a",
-          "field": "764d665530d42e723ca28192ff619a34e6540e9ccb54958b99c4ca93ff9fd573",
-          "inventory": "db97e093cb295aeb130ba1dc8f9fa9111296cce662cb61489b2b11ec05519a9e",
-          "login": "6cbd2224f898703e2a6390907c847e98f2c5ce9402f35b597c316d9c25437b62",
-          "west": "64416bd7aec08842d76449e6bd68d9f479b4a5c54256409f500c147534107682"
+          "closed": "db59960a0cba1b8101a069f621382a0a8ec5bf75072a51267cc15d3e1edd62f8",
+          "east": "ab1cb23fafa75b406e9a17549062bffc9fd7459eec916811643f385146c5b19b",
+          "field": "00220e1a8f1af01d293c4b2f0d377871c72d90409e8f58aa45b33370c4dc7b73",
+          "inventory": "5f553f61afd1403211a495637f0d9869ece63b013c1b0dc5bbbdcdf5077e6d19",
+          "login": "619521b6c5c2118dbb977b9b55ea51ca8915a47e9c7147b70160588974dd4f02",
+          "west": "76405b87f1fe6dc463b57f655d2f67f8fb8ef1e204df03a8d979d3c6ccb0db92"
         },
-        "total": 114964609,
+        "total": 113924948,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"
@@ -63,17 +63,17 @@
         "calls": [],
         "resolved": []
       },
-      "frequency_changes": 78,
+      "frequency_changes": 79,
       "reference": {
         "frames": {
-          "closed": "91faac8fc20e8c2f7fcd4081fa71382cc8df3d98aca1c3662bc234986bf514ca",
-          "east": "7ed889497f2189bb79137ada7b3ed3bb34278993d3503a0f8de7dc9ce92b27e3",
-          "field": "7691c691b4c725c696dc5713b1ec15a3250ce1e1e5a116d514af482e426ef47e",
-          "inventory": "014d6e8629dbeeb25432e39a971574d857687a8bb7cfea520b435c6df5d5773a",
-          "login": "b7251f71b337ea1710eb7ce0695f2cf59fbce46a7432403c0d30d364fd5a380b",
-          "west": "467e9fc0b174bce164f5f40d63c61ecdefe3e386ba8cf3aa29c07e26dbc9175d"
+          "closed": "aef1f6c04b356349baa433cf94ec34598f9b25e01be8b6be568cb39add0dc920",
+          "east": "6c27f7665738ef435b7cfb0f2eb222fdc09d1a9a5facaf94b5104481a7037860",
+          "field": "00220e1a8f1af01d293c4b2f0d377871c72d90409e8f58aa45b33370c4dc7b73",
+          "inventory": "736461621fc407a57238e33516c978d1214ba005dfb789d6c8cee209b57fa306",
+          "login": "83087f3df29fc9c78790b366765ae53208fd3d5687782d6ac340cab4f51ddea0",
+          "west": "1fcf89c28ebdb7ac732ba5b45dce09897150aaa92897bf6f2607d1e55de2acf9"
         },
-        "total": 114674086,
+        "total": 115981435,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"
@@ -83,19 +83,19 @@
   },
   "fourth-job": {
     "builds": {
-      "candidate": "037d98dbafb8173651d5ec03cfb631c384760e12a4ad390885baf266976b241b",
+      "candidate": "a954f27be5a3e0477f06017e5c0bc2247eae1263f555e30131cce72920a9878e",
       "reference": "ef64ca2edd16d0d1ab04b286202070d95e4158ae65dea9c23b840aa228a48bc5"
     },
     "cold": {
       "candidate": {
         "frames": {
-          "ArrowLeft": "ef833d6a9b2c5f55b0ce2ec3d02b95d56338173879cf69bf764833a5a298d512",
-          "ArrowRight": "623f228e59724278a0c14eabfc6e23e08a94fac58139cf83a750fadf9e236b46",
-          "field": "d9bb6bbda3213432a4c4ffa1a4804079355a468326ffe4241e3f4206567dd0df",
-          "login": "a29a7b96fa85d86d767a04d0786f1b0b15c42f49a65206069b5602d06786967f",
-          "maple-warrior": "2eda756efd1c496ed226a737584f0775658a61c6b0cb9e4864a9961cbbb9466a"
+          "ArrowLeft": "ac096c362f19fe4f83a8add08b84299e013278e897e4e488fec9349d987117a0",
+          "ArrowRight": "33c3d88d28d129c384e83f845b13b2c06025316bb3736a84e095d466a6a3c750",
+          "field": "41d4fa627c24ccad6b83fc823ef59e2d479d8189bcb2588f37bef4b83597249c",
+          "login": "ccb037bb30507d88fb1cd3eadf40a7684df61bb232d0d5fdc30fd88ae9654cee",
+          "maple-warrior": "a9cd14336d4524e78b8ee737942b5179a010d6b03a67e38bce2d18a3a4b9cd12"
         },
-        "total": 156385339,
+        "total": 154168674,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"
@@ -106,16 +106,16 @@
         "calls": [],
         "resolved": []
       },
-      "frequency_changes": 94,
+      "frequency_changes": 93,
       "reference": {
         "frames": {
-          "ArrowLeft": "2604ef739a0de7dc6653f83976c2a936e23130d433b39fce8b18a438f90c48a9",
-          "ArrowRight": "8fb949db621ea1eb4dcc533c4e790a9e8cab33629aec8e826f6cf1e4962e7aed",
-          "field": "493c8205920af1439b1bc62fc0e06c483345ecee1ff77dd73784a9e4f9229b09",
-          "login": "95994a41ede9c09a6b06efdb1968fa46da66ea5a4813800941b6500ef8c6a965",
-          "maple-warrior": "496443a3e65211e461fe96f374aed134a7a95c06ed0173e5d7b90904f588edc0"
+          "ArrowLeft": "8cfc13811ef0768d48ba0d2852da6789f03dce9344d34c9ae06051ff7526b9b8",
+          "ArrowRight": "602fafcb91475a8fed3caae0a0430e09e3654af36100320b7b9fae22571cf7b0",
+          "field": "1ec0a16850dadfb4d2bceae0fff72eda9456ce2a53720e93f424bc521afa018c",
+          "login": "cb5ff76e3ea9b549e89a8765c3ae2002217b4ea0bd987e0ecefd2855f49be54f",
+          "maple-warrior": "9f196f77259946d195398a886d2018292b17ac5bb20b872b10c9d7f7372ac648"
         },
-        "total": 139222209,
+        "total": 155006911,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"
@@ -125,13 +125,13 @@
     "warm": {
       "candidate": {
         "frames": {
-          "ArrowLeft": "04483f85500e577c0d8a542b13bb60d553626ad73dcc1d802398a3659b5f15b7",
-          "ArrowRight": "f23eb9a6db17203e2dcc007f4cbf19c26133fb9de9674e04a968b2c735798ddc",
-          "field": "8d6d615c5e60ff2e5b7eb92e0608da98384a4c692ef3c8b957d662add1398926",
-          "login": "8f4d4a4a7fa367881849ac7ac99c7164aa3e4d42a7e883a52fedcdbfad5ee41c",
-          "maple-warrior": "685a877f54f3396b35ba7c4df5ad4fb73ddb0a6819fb316f684ce152cdd0142b"
+          "ArrowLeft": "cb99df54280fef31efe5b7e4ca683836131a468ca35a69cfc11a437b0dd9f4ea",
+          "ArrowRight": "f99dbac55d35fc49b41a286003b266121fb039ae9f85f084c697a24f129379f0",
+          "field": "cb77e22ef6b6536c3cb24fc844804b7d6033da6a407157bb8ac6858fb3ad8b91",
+          "login": "d6aba82aeca4e2fe40342dca5e9eece69244fced125e7381cf12d03ac1501797",
+          "maple-warrior": "ac507b1a8be46dcd4311647d673ec90e6f7ea0dfad7f5b5245b95fb3c49b4be5"
         },
-        "total": 144540774,
+        "total": 144918238,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"
@@ -142,16 +142,16 @@
         "calls": [],
         "resolved": []
       },
-      "frequency_changes": 94,
+      "frequency_changes": 95,
       "reference": {
         "frames": {
-          "ArrowLeft": "cd2ed3ce2b23c742120220f1db35141244384bdc7cbc70ade13d29c0f54fca95",
-          "ArrowRight": "b0cbd62574f82f80a8b4e4da0830b98ddc7b98b48ad01e3e346593c2f74fa669",
-          "field": "e9a8319277e497d66e8cbf8103ced11872400e89cd3f87729acb291986504313",
-          "login": "527b05b4e388efb702a8aa881562fdf349894968d59733ba831befbbef6ca9da",
-          "maple-warrior": "3c1ad9330acbebb47ae8581ab7f4c03c3918dc46de7a0a9bf899e7911aab3202"
+          "ArrowLeft": "57a3b5910d9a5ff9de28914aca5d07103df739d7a271a1620b425aea4cb1c43a",
+          "ArrowRight": "50d1353fca1361f79bafb9e239af99d62d086d24b1763dd02aa8052e0a8601a6",
+          "field": "4f653f2634588f115c81a8f86d9c9151d5ce649e7192521c5ffcd6105203f6de",
+          "login": "03fdc9857857d4f4650fed0b5cd20b549dd7cab7cfe0eca1908f1a8ee7b69c47",
+          "maple-warrior": "9e9cad26cc77b8d2741b930bc55bda7475550b50c5b741c2530792f23420c344"
         },
-        "total": 143895577,
+        "total": 145131856,
         "vm": [
           "S11_STACK VM VirtualAlloc 00000001 0effff3c 00000000 00000000 01020000 00000000 00100000 00002000 00000004",
           "S11_STACK VM VirtualAlloc 00000001 0effff2c 00000000 00000000 01020000 01020000 00008000 00001000 00000004"

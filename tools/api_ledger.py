@@ -167,6 +167,70 @@ def attach_vm_contracts(rows,vm,fixture):
         raise ValueError('missing VM handlers '+str(sorted(expected)))
 
 
+CLIPBOARD={
+    'GlobalAlloc':('allocate',2,'NULL','Movable guest block and first lock.'),
+    'GlobalFree':('free_block',1,'input handle','Clipboard-owned handle rejected.'),
+    'GlobalLock':('lock_block',1,'NULL','Nested lock, preserved ANSI data and stale handle.'),
+    'GlobalUnlock':('unlock_block',1,'FALSE with nonzero LastError','Last lock and excess unlock with LastError.'),
+    'OpenClipboard':('open',1,'FALSE','Exclusive open and reopen by another window.'),
+    'CloseClipboard':('close',0,'FALSE','Close and retain transferred text.'),
+    'EmptyClipboard':('empty',0,'FALSE','Open required, transfer ownership and release previous text.'),
+    'SetClipboardData':('set_text',2,'NULL','Reject locked text and wrong format, then transfer CF_TEXT.'),
+    'GetClipboardData':('get_text',1,'NULL','Read transferred handle only while open.'),
+    'IsClipboardFormatAvailable':('available',1,'FALSE','CF_TEXT presence before and after empty.'),
+}
+
+
+def clipboard_key(api):
+    return ('kernel32.dll!' if api.startswith('Global') else 'user32.dll!')+api
+
+
+def attach_clipboard_contracts(rows):
+    pending=set(CLIPBOARD)
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or api not in pending or row['dll']+'!'+api!=clipboard_key(api):
+            continue
+        handler,words,error,scope=CLIPBOARD[api]
+        entries=row.get('project_bindings',[])
+        if (row.get('duplicate') or len(entries)!=1 or entries[0].get('source')!='runtime/clipboard.cpp'
+                or entries[0].get('handler')!=handler or entries[0].get('arguments')!=str(words)
+                or row.get('words')!=words or row.get('convention')!='stdcall' or row.get('status')=='conflict'):
+            raise ValueError('clipboard override changed '+api)
+        pending.remove(api)
+        row.update(isolated='registration + io::'+handler,thread='guest',blocking=False,
+                   browser='none',error=error,scope='Guest clipboard in continue_startup. '+scope)
+    if pending:
+        raise ValueError(('missing clipboard bindings',sorted(pending)))
+
+
+def attach_page_attributes(rows,vm):
+    if not re.fullmatch('[0-9a-f]{64}',vm.get('attributes','')):
+        raise ValueError('missing virtual page trace')
+    pending={'VirtualProtect':4,'VirtualQuery':3}
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or api not in pending:
+            continue
+        if (row.get('duplicate') or row.get('words')!=pending.pop(api) or row.get('convention')!='stdcall'
+                or row.get('implementation')!='kernel32_wide.cpp::k_'+api
+                or row.get('project_bindings') or row.get('status')=='conflict'):
+            raise ValueError('changed wide VM handler '+api)
+        row['vm_location']='opt-in generated/kernel32_wide.cpp + s4_kernel32.cpp via runtime/virtual-memory.cmake'
+        if api=='VirtualProtect':
+            if row.pop('abi_only',None)!='io::k_VirtualProtect':
+                raise ValueError('unverified legacy VirtualProtect')
+            row.update(isolated='vm::k_VirtualProtect',error='FALSE (opt-in only)',
+                       scope='Default reports fixed old protection. VM option checks commitment and saves per-page attributes atomically. No fault enforcement.')
+        else:
+            if row.get('isolated')!='io::k_VirtualQuery':
+                raise ValueError('unverified legacy VirtualQuery')
+            row['isolated']+=' + vm::k_VirtualQuery'
+            row['scope']+=' VM option reports contiguous runs inside private reservations and clips adjacent heap ranges.'
+    if pending:
+        raise ValueError('missing wide VM bindings')
+
+
 def attach_contracts(rows,project,baseline,fixture):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -298,6 +362,10 @@ def attach_contracts(rows,project,baseline,fixture):
     from tools.vm_evidence import validate as validate_vm
     validate_vm(json.loads((baseline/'maple-vm.json').read_text()))
     attach_vm_contracts(rows,exercised['vm'],fixture['vm'])
+    attach_page_attributes(rows,exercised['vm'])
+    if not {'io','registration'}<=exercised.keys():
+        raise ValueError('missing clipboard evidence')
+    attach_clipboard_contracts(rows)
     if 'environment' not in exercised:
         raise ValueError('missing generated environment evidence')
     attach_environment_contracts(rows)
@@ -424,7 +492,7 @@ KERNEL_SCOPE={
     'GetProcessHeap':'Stable process heap identity and preserved LastError.',
     'HeapAlloc':'Process heap zero fill, zero size, flag and handle rejection, oversize failure and isolation from virtual pages.',
     'HeapFree':'Ownership, interior pointer rejection, flags and double free. No private heaps.',
-    'VirtualAlloc':'Reservation, serialized mixed pages, legacy page map and post-release rejection. No page protection faults.',
+    'VirtualAlloc':'Reservation, serialized page attributes, mixed recommit, legacy page map and post-release rejection. No page protection faults.',
     'VirtualFree':'Cross-page and whole-region decommit, release and invalid range preservation. No page protection faults.',
     'GetModuleFileNameA':'XP executable path, exact truncation, invalid module and output.',
 }
@@ -615,6 +683,8 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    **{clipboard_key(api):'Guest clipboard only. '+fields[-1]
+       for api,fields in CLIPBOARD.items() if api!='GlobalFree'},
     'shell32.dll!SHGetFolderPathW':'Synthetic personal folder, UTF-16 terminator and trailing guard.',
     'advapi32.dll!RegOpenKeyA':'Offline HKCU and HKLM missing key. Output, handle count and last error preserved.',
     'advapi32.dll!RegOpenKeyExA':'Offline KEY_READ missing key. Output, handle count and last error preserved.',

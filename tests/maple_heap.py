@@ -166,13 +166,14 @@ def contract(project,verify=False,virtual=False):
         folder=Path(tmp).resolve()
         env=dict(os.environ,TMPDIR=str(folder),RECOMP_CORE_ROOT=str(root),
                  EMCC_CORES='1',BINARYEN_CORES='1',PYTHONDONTWRITEBYTECODE='1')
+        (folder/'kernel32_wide.cpp').touch()
         (folder/'kernel32.cpp').touch()
         (folder/'memory.cpp').touch()
         (folder/'CMakeLists.txt').write_text('''cmake_minimum_required(VERSION 3.24)
 project(HeapContract NONE)
 set(EMSCRIPTEN ON)
-add_custom_target(recomp_runtime SOURCES kernel32.cpp memory.cpp)
-add_custom_target(recomp_runtime_testing SOURCES kernel32.cpp memory.cpp)
+add_custom_target(recomp_runtime SOURCES kernel32_wide.cpp kernel32.cpp memory.cpp)
+add_custom_target(recomp_runtime_testing SOURCES kernel32_wide.cpp kernel32.cpp memory.cpp)
 include("${PROJECT_RUNTIME}/heap-index.cmake")
 include("${PROJECT_RUNTIME}/scheduler.cmake")
 ''')
@@ -215,13 +216,25 @@ def virtual_contract(build,env,verify):
     for op,n in [('VirtualAlloc',4),('VirtualFree',3)]:
         if kernel.count(f'"{op}", {n}, k_{op}}}')!=1:
             raise ValueError('unexpected binding '+op)
-    (build/'vm.inc').write_text(definition+handlers)
+    wide=(build/'generated/kernel32_wide.cpp').read_text()
+    for op,n in [('VirtualProtect',4),('VirtualQuery',3),('VirtualQueryEx',4)]:
+        if wide.count(f'"{op}", {n}, k_{op}}}')!=1:
+            raise ValueError('unexpected wide binding '+op)
+    bridge=kernel[kernel.index('bool core_query_reserved('):]
+    bridge=bridge[:bridge.index('\n}',bridge.index('uint32_t core_protect_reserved('))+2]
+    wide=wide[wide.index('void k_VirtualProtect('):wide.index('std::string atom_name(')]
+    (build/'vm.inc').write_text('\n'.join([definition,handlers,bridge,wide]))
     steps=subprocess.check_output(['node',root/'tests/vm_parity.mjs'],env=env,cwd=build)
     import json
     vectors=json.loads(steps)
     if len(vectors)!=256:
         raise ValueError('missing VM cases')
     (build/'vm-steps.inc').write_text(''.join('{'+','.join(str(n)+'u' for n in row)+'},\n' for row in vectors))
+    attributes=subprocess.check_output(['node',root/'tests/vm_attributes.mjs'],env=env,cwd=build)
+    cases=json.loads(attributes)
+    if len(cases)!=76 or any(len(row)!=14 for row in cases):
+        raise ValueError('incomplete page attribute checks')
+    (build/'vm-attributes.inc').write_text(''.join('{'+','.join(str(n)+'u' for n in row)+'},\n' for row in cases))
     if not verify:
         for compiler,options,cmd in [('c++',[],[build/'vm']),
                   ('em++',['-sENVIRONMENT=node'],['node',build/'vm.js'])]:
@@ -229,6 +242,7 @@ def virtual_contract(build,env,verify):
                             *options,'-o',cmd[-1]],env=env,cwd=build,check=True)
             subprocess.run(cmd,cwd=build,env=env,check=True,timeout=30)
     hashes={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in
-            (driver,build/'vm.inc',root/'tests/vm_parity.mjs')}
+            (driver,build/'vm.inc',root/'tests/vm_parity.mjs',root/'tests/vm_attributes.mjs')}
+    hashes['attributes']=hashlib.sha256(attributes).hexdigest()
     hashes['vectors']=hashlib.sha256(steps).hexdigest()
     return hashes
