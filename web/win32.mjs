@@ -139,6 +139,7 @@ function validBstr(view,ptr,allocationSize){
     if(ptr<4||ptr+2>view.byteLength)return false
     const n=view.getUint32(ptr-4,true)
     return !(n&1)&&ptr+n+2<=view.byteLength&&(!allocationSize||allocationSize(ptr-4)>=n+6)
+        &&view.getUint16(ptr+n,true)===0
 }
 
 export function coreClearVariant(guest,p,release,interfaces,allocationSize){

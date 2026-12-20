@@ -336,6 +336,13 @@ import {coreCopyVariant} from '../web/win32.mjs'
     put(src,8,124)
     v.setUint32(120,6,true)
     g.set([65,0,0,0,66,0],124)
+    for(const i of [130,131]){
+        g[i]=1
+        assert.equal(copy(),0x80070057)
+        assert.equal(v.getBigUint64(dst+8,true),0xfedcba9876543210n)
+        assert.equal(live.size,0)
+        g[i]=0
+    }
     assert.equal(copy(),0)
     assert.notEqual(read(dst),124)
     assert.equal(v.getUint32(read(dst)-4,true),6)
