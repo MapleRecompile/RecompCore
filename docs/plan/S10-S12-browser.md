@@ -1301,3 +1301,41 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   131 项单测和 win32.mjs 通过。ReMaple 部分验证 392、未验证 374、缺失 8。
   ReBF2 的 434 个实调接口中，缺少单独行为范围记录的从 76 降到 58，仍需补足 L2。
   回退可按文件恢复 Core `953792e`、ReBF2 `9bf8f1b` 和本地 ReMaple `4c8e14d`。
+
+### S11.2–6 ReBF2 实调范围与代码页对照
+
+- ReBF2 `3727819` 固定 Core `0234655`。`tools/boot_evidence.py` 启动 99 个接口、
+  86,756 次直接返回和 10 次恢复。链接测试新增 43 个入口。Kernel32 78 个、CRT 117 个、
+  User32 28 个、系统组 42 个，分别调用 336、319、102、130 次。检查了中文目录及枚举、
+  无效句柄、模拟时钟回绕、线程时间、模块解析、x87 舍入、CRT 初始化顺序、流偏移和窗口状态。
+  模拟回调仅验证调用顺序和栈，未在这里运行客户初始化函数体。
+- 原缺少单独行为记录的 58 个 ReBF2 实调项已逐一关联测试，将另 29 项通用说明换成实际断言范围。
+  `tools/api_ledger.py` 拒绝缺少检查范围的实调项及没有明确说明的分派测试。
+  434 个 ReBF2 实调项中 430 个部分验证，4 个仅检查 ABI 或不可用结果
+  （两个 VoIP 方法、Bink 声音系统和 Novint AttachApplication）。340 个 ReMaple 实调项部分验证。
+  固定返回、虚拟句柄、模拟资源及未覆盖的回调不能据此认定为 L2 完成。
+- 共享 `coreConvertText` 接入 ReBF2，覆盖 1252、437、850 和 UTF-8，默认 ANSI 为 1252，
+  默认 OEM 按项目分别为 437 和 850。参考
+  [MultiByteToWideChar](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar)
+  和 [WideCharToMultiByte](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-widechartomultibyte)
+  处理计数、终止符和 UTF-8 严格模式。未实现完整最佳匹配、组合字符和其他代码页。
+  `python3 -B tests/text_parity.py ../MapleStory_v083_Recompile` 的 72 组原生、Wasm、JS
+  对照检查共同支持的单字节页、返回值、LastError、替代标志和目标内存，含 XP 默认 ANSI
+  短缓冲区的前缀写入。UTF-8 另由 JS 与客户分派测试验证。69 组 VARIANT、win32.mjs、
+  133 项单测及固定版本同步检查通过。
+- 修正短缓冲区前的阿曼湾两轮均完成 11 步，各观察到 430 项。相对原回放，两轮都未观察到
+  GetKeyboardLayout、GetKeyboardState、MapVirtualKeyExA 和 ToAsciiEx。冷、热分别有 114、
+  116 项共同接口的调用次数不同。`round_differences` 分开列出缺失、新增、次数差及相同画面，
+  `compare_rounds` 仍要求两轮的接口集合逐一匹配。
+- 最终运行时首轮 22 个检查点完成，冷启动 434 个接口、热启动 430 个，同样四个键盘接口
+  仅热启动缺席。共同接口频次差分别为 114、120 项。与前一版本相比，MultiByteToWideChar
+  冷暖分别保持 5,298 和 5,306 次，WideCharToMultiByte 分别保持 813 和 825 次。
+  ReBF2 `9dc16c9` 加入四个入口的组合调用，覆盖 Shift 和 W 交替释放、短按 Escape、
+  失焦清空按键和队列及恢复焦点。该测试不证明实际游戏在每轮都进入此路径。
+- 最终运行时的[第一组记录](../baselines/bf-oman-text-1.json)和[第二组记录](../baselines/bf-oman-text-2.json)
+  均独立保存。第二组 22 个检查点通过，冷启动 434 项、热启动 429 项，热启动除上述四项外
+  还少 sqrt。频次差 113 和 117 项，字符转换次数与第一组完全相同。两组各有选图及加载
+  共 4 张画面摘要与原记录相同。与历史 `4d347a0` 相似，原因未定。未替换原有完整回放，
+  不能用旧版清单通过证明本版热启动调用集合一致。S11.6 保持开放。
+  回退可按文件恢复 ReBF2 `39014e9` 的运行时、测试和固定版本，并重装对应 Core，
+  Core 相关文件可恢复至 `883c2c8`。

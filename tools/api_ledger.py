@@ -220,6 +220,41 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
+    'CreateEventA':'Manual and automatic reset, named alias, initial state and blocked wake.',
+    'GetProcessAffinityMask':'Pseudo process masks, invalid handle and invalid output pointer.',
+    'SetProcessAffinityMask':'Single logical CPU, reject unavailable CPU bit.',
+    'GetSystemInfo':'Synthetic page size and allocation granularity only.',
+    'GetVersionExA':'Synthetic XP major, minor and build number only.',
+    'IsProcessorFeaturePresent':'Feature 6 and unknown feature only.',
+    'CloseHandle':'File double close, reject find handle, named aliases and waiter lifetime.',
+    'CreateDirectoryW':'Unicode overlay directory and duplicate error.',
+    'CreateFileW':'Unicode paths, missing existing file and create-new handles.',
+    'CreateMutexA':'Initial owner, recursive acquisition, denied peer release and owner exit.',
+    'DisableThreadLibraryCalls':'Fixed success only. No delivery check.',
+    'FindClose':'Retire enumeration, double close and failed reuse.',
+    'FindFirstFileW':'Unicode wildcard, WIN32_FIND_DATAW size guard and filename.',
+    'FindNextFileW':'Unicode names, short output preserves position, exhaustion and stale handle.',
+    'GetCurrentDirectoryW':'Required units, truncated memory and exact UTF-16 path.',
+    'GetCurrentProcess':'Current process pseudo handle only.',
+    'GetCurrentProcessId':'Guest PID compared with TEB.',
+    'GetCurrentThread':'Current thread pseudo handle only.',
+    'GetFileSize':'Shared file length after truncation, extension, append and reopen.',
+    'GetLastError':'Read seeded current TEB error.',
+    'GetModuleHandleA':'Null and qualified EXE names, loaded shim and missing name.',
+    'GetProcAddress':'Linked PSAPI export, missing name and missing ordinal.',
+    'GetStartupInfoA':'Synthetic ANSI structure size, zero fields and trailing guard.',
+    'GetSystemTimeAsFileTime':'Frozen leap day converted to 100 ns since 1601.',
+    'GetThreadTimes':'Synthetic creation and elapsed ticks, zero exit and kernel fields.',
+    'GetTickCount':'Synthetic clock origin, fractional truncation and DWORD wrap.',
+    'GlobalMemoryStatus':'Synthetic total and free fields, load range and trailing guard.',
+    'LoadLibraryA':'PSAPI shim lookup and missing library. No DllMain execution.',
+    'LoadLibraryExA':'Zero flags, PSAPI shim and missing library. No DllMain execution.',
+    'MultiByteToWideChar':'ASCII, CP1252 and UTF-8, NUL, size query, short output and invalid flags.',
+    'ReadFile':'Short read after extension, EOF and denied append-only handle.',
+    'SetFilePointer':'Absolute offsets before shrink and zero extension.',
+    'SetProcessWorkingSetSize':'Fixed unsupported error. No host working set changes.',
+    'WideCharToMultiByte':'ASCII, CP1252 substitution, UTF-8 surrogate pair, invalid pointers and short buffers.',
+    'WriteFile':'Shared overlay write, read-only rejection and append.',
     'InterlockedIncrement':'New LONG, wraparound, adjacent words and LastError.',
     'InterlockedDecrement':'New LONG, wraparound, adjacent words and LastError.',
     'InterlockedExchange':'Old LONG, bitwise complement stored, adjacent words and LastError.',
@@ -267,6 +302,43 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    '_fileno':'Stream handle as descriptor, EBADF after close.',
+    '_fpclass':'Finite, subnormal, signed zero, infinities and quiet and signaling NaN.',
+    '_fstat':'Live stream size and EBADF after close.',
+    '_gcvt':'Negative decimal with five significant digits requested.',
+    '_getcwd':'Short output ERANGE and fixed guest working directory.',
+    '_isatty':'File stream and standard output only.',
+    '_isnan':'Finite, signed zero, infinities, subnormal and NaN.',
+    '_itoa':'Negative one in decimal and unsigned hexadecimal.',
+    '_splitpath':'Drive, directory, dotted stem and extension.',
+    '_stat':'Missing path ENOENT and flushed file size.',
+    '_vsnwprintf':'Zero padded hexadecimal conversion including UTF-16 terminator.',
+    'atan':'Four finite x87 inputs including negative zero.',
+    'atof':'Negative zero, decimal exponent prefix and no conversion via x87.',
+    'difftime':'Negative two-second difference via x87.',
+    'fabs':'Finite nonpositive inputs and zero via x87.',
+    'fclose':'Release handle and storage, reject double close.',
+    'fputs':'Write ASCII to update stream and EBADF after close.',
+    'rand':'First three values for seed one.',
+    'srand':'Seed one followed by three checked draws.',
+    'strtok':'Skip repeated delimiters, terminate token, resume and exhaust.',
+    'vsprintf':'Single zero padded hexadecimal argument and NUL terminator.',
+    'wcscmp':'Equal and ordered UTF-16 strings.',
+    '___lc_codepage_func':'Fixed default locale code page only.',
+    '___lc_handle_func':'Stable aligned C locale handle array distinct from reader count.',
+    '___setlc_active_func':'Fixed inactive flag, separate reader count unchanged.',
+    '___unguarded_readlc_active_add_func':'Stable writable locale reader counter.',
+    '__getmainargs':'Five command arguments, environment entries and null terminators.',
+    '__set_app_type':'ABI only. No application type state.',
+    '_initterm':'Two simulated guest returns in array order, skipping a null entry.',
+    '_onexit':'Two registrations and returned pointers. No exit invocation here.',
+    '_wtoi':'Signed prefix and nonnumeric wide string.',
+    'fopen':'Writable binary update stream used for read, write and seek.',
+    'fseek':'Start, relative and end seeks, negative result rejected without moving.',
+    'ftell':'Byte position after writes, successful and failed seeks.',
+    'localeconv':'Stable C locale decimal, empty strings and CHAR_MAX fields.',
+    'strtod':'Decimal exponent, fraction, no conversion, end pointer, x87 and range error.',
+    'time':'Frozen seconds with null and writable output.',
     '_ftime':'32-bit _timeb with milliseconds, PST8, padding and invalid address.',
     '_strdate':'Fixed-offset previous year, terminator and null output.',
     '_strtime':'Fixed-offset wall clock, terminator and truncated output.',
@@ -363,6 +435,15 @@ AUDIO_SCOPE={
 
 
 USER_SCOPE={
+    'CreateWindowExA':'Registered class atom, client height with and without caption, title and initial focus.',
+    'GetSystemMetrics':'Synthetic screen, work area, caption, monitor count and unknown index.',
+    'LoadCursorA':'Synthetic nonzero cursor handle only. No resource lookup.',
+    'LoadIconA':'Synthetic nonzero icon handle only. No resource lookup.',
+    'RegisterClassExA':'Registered guest procedure reached via returned class atom.',
+    'SetForegroundWindow':'Focus restored from a second guest window.',
+    'ShowWindow':'Previous visibility returned on show and hide.',
+    'SystemParametersInfoA':'Fixed unsupported result and preserved output for SPI_GETWORKAREA.',
+    'UpdateWindow':'Handle presence only. No paint dispatch.',
     'DefWindowProcA':'ANSI window title copy, length, truncation and invalid output only.',
     'PeekMessageA':'Key and character filtering, peek vs removal, truncated output preserves queue.',
     'DispatchMessageA':'Simulated window proc, stdcall cleanup, return value and invalid input.',
@@ -374,9 +455,9 @@ USER_SCOPE={
     'GetAsyncKeyState':'KeyW pressed and consumed transition bit.',
     'GetKeyState':'KeyW down and up.',
     'GetKeyboardLayout':'Fixed guest US layout used for key conversion.',
-    'GetKeyboardState':'KeyW down and up, output guards and truncated output.',
-    'MapVirtualKeyExA':'US W, Shift, extended Left and punctuation. Unknown mapping returns zero.',
-    'ToAsciiEx':'US W, Shift, Ctrl, Caps Lock, punctuation, key up, unmapped key and truncated buffers.',
+    'GetKeyboardState':'Shift and W transitions, quick Escape tap, blur reset, output guards and truncated output.',
+    'MapVirtualKeyExA':'US W, Escape, Shift, extended Left and punctuation. Unknown mapping returns zero.',
+    'ToAsciiEx':'US W, Escape, live Shift transitions, Ctrl, Caps Lock, punctuation, key up, unmapped key and truncated buffers.',
     'ShowCursor':'Nested visibility counts and pointer lock intent.',
     'SetCursor':'Install and clear simulated cursor.',
     'LoadImageA':'Simulated cursor resource and unsupported bitmap.',
@@ -405,6 +486,7 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    'shell32.dll!SHGetFolderPathW':'Synthetic personal folder, UTF-16 terminator and trailing guard.',
     'advapi32.dll!RegOpenKeyA':'Offline HKCU and HKLM missing key. Output, handle count and last error preserved.',
     'advapi32.dll!RegOpenKeyExA':'Offline KEY_READ missing key. Output, handle count and last error preserved.',
     'advapi32.dll!RegQueryValueExA':'Offline fixed invalid handle only. Type, data and size outputs unchanged.',
@@ -533,7 +615,8 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             minimum={'_snprintf':3,'sprintf':2,'sscanf':2}.get(api)
             width_ok=expected==words if minimum is None else expected is None and words>=minimum
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
-        if not valid:
+        scope_key=key if suite in ('system','optional') else api
+        if not valid or (scope_key not in scopes and not (suite=='optional' and key in OPTIONAL_ABI_ONLY)):
             raise ValueError(f'invalid {suite} case '+key)
         if suite=='system' and key in ('winmm.dll!mixerClose','advapi32.dll!RegQueryValueExA',
                                       'advapi32.dll!RegCloseKey'):
@@ -542,15 +625,13 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
         elif suite=='crt' and api=='___mb_cur_max_func':
             row.update(abi_only=f'crt_dispatch.mjs ({n})',scope=scopes[api])
-        elif suite=='crt' and (dll,api) in audited and api in scopes:
-            row.update(scope=f'crt_dispatch.mjs ({n}) '+scopes[api])
-        elif suite=='kernel' and (dll,api) in audited and api.startswith('Interlocked'):
-            row.update(scope=f'kernel_dispatch.mjs ({n}) '+scopes[api])
+        elif suite in ('kernel','crt','user') and (dll,api) in audited and api in scopes:
+            row.update(scope=f'{suite}_dispatch.mjs ({n}) '+scopes[api])
         elif suite=='system' and (dll,api) in audited:
             row.update(scope=f'system_dispatch.mjs ({n}) '+scopes[key])
         elif (dll,api) not in audited:
             row.update(isolated=f'{suite}_dispatch.mjs ({n})',
-                       scope=scopes.get(key if suite in ('system','optional') else api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
+                       scope=scopes[scope_key])
 
 
 def check_optional_exports(rows,evidence):
@@ -737,6 +818,12 @@ def check_called_shape(row):
         raise ValueError('incomplete called ABI '+row['dll']+'!'+row['api'])
 
 
+def check_observed_scopes(rows):
+    missing=[(r['project'],r['dll'],r['api']) for r in rows if r['calls'] and not r.get('scope','').strip()]
+    if missing:
+        raise ValueError(('missing observed test scope',missing))
+
+
 def generate(rows, audited, out):
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','api','owners','calls','resolved','absent','coverage','evidence',
@@ -854,6 +941,7 @@ if __name__=='__main__':
     from io import StringIO
     ledger,summary,returns=StringIO(),StringIO(),StringIO()
     return_matrix(rows,baseline,offline,returns)
+    check_observed_scopes(rows)
     print(generate(rows,audits,ledger))
     report(rows,summary)
     for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns)]:

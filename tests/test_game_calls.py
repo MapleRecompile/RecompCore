@@ -38,7 +38,7 @@ class GameCalls(unittest.TestCase):
             data['frames'][mode+'/turn']='c'*64
             data['frames'][mode+'/move']='d'*64
         from copy import deepcopy
-        from tools.game_calls import compare_rounds
+        from tools.game_calls import compare_rounds,round_differences
         other=deepcopy(data)
         other['calls']['cold']=dict(counts,**{'DSOUND.dll!2':3})
         self.assertEqual(compare_rounds(data,other),dict(cold={'DSOUND.dll!2':2},warm={}))
@@ -46,6 +46,16 @@ class GameCalls(unittest.TestCase):
             compare_rounds(data,dict(other,wasm='f'*64))
         del other['calls']['cold']['DSOUND.dll!2']
         with self.assertRaisesRegex(ValueError,'coverage changed'):
+            compare_rounds(data,other)
+        other['calls']['warm']=dict(counts,**{'USER32.dll!GetFocus':2})
+        other['frames']['warm/menu']='f'*64
+        delta=round_differences(data,other)
+        self.assertEqual(delta['cold']['missing'],['DSOUND.dll!2'])
+        self.assertEqual(delta['cold']['counts'],{})
+        self.assertEqual(delta['warm']['added'],['USER32.dll!GetFocus'])
+        self.assertIn('menu',delta['cold']['matching_frames'])
+        self.assertNotIn('menu',delta['warm']['matching_frames'])
+        with self.assertRaisesRegex(ValueError,'GetFocus'):
             compare_rounds(data,other)
         observations=list(events(data))
         self.assertEqual(len(observations),4)
@@ -90,3 +100,30 @@ class GameCalls(unittest.TestCase):
         del report['frames']['field']
         with self.assertRaises(ValueError):
             list(replay(data))
+
+
+class OmanTextReplay(unittest.TestCase):
+    def test_archived_round_differences(self):
+        from pathlib import Path
+        import json
+        from tools.game_calls import compare_rounds,round_differences
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        original=json.loads((base/'bf-oman-api.json').read_text())
+        keyboard={'USER32.dll!'+k for k in ('GetKeyboardLayout','GetKeyboardState','MapVirtualKeyExA','ToAsciiEx')}
+        for i in (1,2):
+            report=json.loads((base/f'bf-oman-text-{i}.json').read_text())
+            delta=round_differences(original,report)
+            self.assertEqual(delta['cold']['missing'],[])
+            missing=keyboard if i==1 else keyboard|{'MSVCR71.dll!sqrt'}
+            self.assertEqual(set(delta['warm']['missing']),missing)
+            for mode in ('cold','warm'):
+                self.assertEqual(delta[mode]['added'],[])
+                self.assertEqual(delta[mode]['matching_frames'],['loading','selection'])
+                counts=report['calls'][mode]
+                self.assertEqual(len(counts),434 if mode=='cold' else 434-len(missing))
+                self.assertEqual(len(delta[mode]['counts']),{1:dict(cold=114,warm=120),2:dict(cold=113,warm=117)}[i][mode])
+                self.assertEqual((counts['KERNEL32.dll!MultiByteToWideChar'],counts['KERNEL32.dll!WideCharToMultiByte']),
+                                 (5298,813) if mode=='cold' else (5306,825))
+            # A valid route does not certify equal API coverage.
+            with self.assertRaisesRegex(ValueError,'coverage changed'):
+                compare_rounds(original,report)

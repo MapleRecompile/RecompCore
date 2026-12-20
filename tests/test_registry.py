@@ -690,6 +690,24 @@ class Declarations(unittest.TestCase):
 
 
 class SystemDispatchEvidence(unittest.TestCase):
+    def test_observed_scopes(self):
+        from tools.api_ledger import check_observed_scopes,attach_dispatch
+        row=dict(project='ReBF2',dll='kernel32.dll',api='ReadFile',calls={'node-startup':1},
+                 candidate='web/boot.mjs',convention='stdcall',words=5)
+        check_observed_scopes([dict(row,calls={})])
+        for missing in [row,dict(row,scope='  ')]:
+            with self.assertRaisesRegex(ValueError,'missing observed test scope'):
+                check_observed_scopes([missing])
+        key='kernel32.dll!ReadFile'
+        probe=dict(wasm='a'*64,audited={key:1})
+        fixture=dict(kernel=dict(wasm=probe['wasm'],trace='b'*64,counts={key:3},words={key:5}))
+        with self.assertRaisesRegex(ValueError,'invalid kernel case'):
+            attach_dispatch({key:row},probe,fixture,'kernel',{})
+        attach_dispatch({key:row},probe,fixture,'kernel',{'ReadFile':'Short read.'})
+        self.assertEqual(row['scope'],'kernel_dispatch.mjs (3) Short read.')
+        self.assertNotIn('isolated',row)
+        check_observed_scopes([row])
+
     def test_dxdiag_dispatch_binding(self):
         from tools.api_ledger import attach_dispatch,SYSTEM_SCOPE
         key='idxdiagcontainer!GetProp'

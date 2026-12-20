@@ -33,9 +33,8 @@ def events(data):
                        scene='oman-'+mode,count=count)
 
 
-def compare_rounds(reference,candidate):
-    # Both sessions include live input and frame-dependent calls. Compare
-    # per-mode coverage separately from the exact dynamic call totals.
+def round_differences(reference,candidate):
+    """Keep absent calls distinct from frequency drift and matching scene hashes."""
     for report in (reference,candidate):
         list(events(report))
     if reference['wasm']!=candidate['wasm']:
@@ -43,10 +42,21 @@ def compare_rounds(reference,candidate):
     changes={}
     for mode,before in reference['calls'].items():
         after=candidate['calls'][mode]
-        if before.keys()!=after.keys():
-            raise ValueError(('Oman coverage changed',mode,before.keys()-after.keys(),after.keys()-before.keys()))
-        changes[mode]={key:after[key]-n for key,n in before.items() if n!=after[key]}
+        changes[mode]=dict(
+            missing=sorted(before.keys()-after.keys()),
+            added=sorted(after.keys()-before.keys()),
+            counts={k:after[k]-n for k,n in before.items() if k in after and after[k]!=n},
+            matching_frames=sorted(k.split('/')[1] for k,v in reference['frames'].items()
+                                   if k.startswith(mode+'/') and candidate['frames'][k]==v))
     return changes
+
+
+def compare_rounds(reference,candidate):
+    changes=round_differences(reference,candidate)
+    if any(d['missing'] or d['added'] for d in changes.values()):
+        raise ValueError(('Oman coverage changed',
+                          {k:(d['missing'],d['added']) for k,d in changes.items()}))
+    return {k:d['counts'] for k,d in changes.items()}
 
 
 if __name__=='__main__':
@@ -65,6 +75,11 @@ if __name__=='__main__':
     print(len(list(events(data))),'observations')
     if digest(web/'bf2fx.wasm')!=build:
         raise ValueError('browser build changed')
+    base=Path(__file__).resolve().parents[1]/'docs/baselines/bf-oman-api.json'
+    changes=round_differences(json.loads(base.read_text()),data)
+    for mode,delta in changes.items():
+        print(mode,'missing',delta['missing'],'added',delta['added'],
+              'frequency changes',len(delta['counts']),'matching frames',delta['matching_frames'])
     with Path(sys.argv[2]).open('x') as out:
         json.dump(data,out,indent=2,sort_keys=True)
         out.write('\n')
