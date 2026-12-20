@@ -772,3 +772,21 @@ connection_error，指令数 12,076,690，fallback 为零，API 计数和 570 �
   参数、非返回通用寄存器和栈。辅助及录音设备按无设备分支验证，未使用麦克风。
   11 项静态导入在新 Wasm 默认配置计为部分验证，未新增游戏实调证据。旧产物和关闭配置仍缺这 11 项。
   ReMaple 共 368 项部分验证，394 项未验证，12 项缺失。Core 75 项单测和 1,123 条声明核对通过。
+
+### S11.4、S11.6 英语日期时间格式
+
+Core `3e46ff6`，ReMaple 本地 `48dadba`。Core 的 runtime/nls_datetime.hpp 与消费端同名文件逐字节核对。
+[GetDateFormatA](https://learn.microsoft.com/en-us/windows/win32/api/datetimeapi/nf-datetimeapi-getdateformata)
+和 [GetTimeFormatA](https://learn.microsoft.com/en-us/windows/win32/api/datetimeapi/nf-datetimeapi-gettimeformata)
+接入 ReMaple 的 NLS 注册表。仅覆盖固定英语配置下常用的公历、时间和 ANSI 自定义格式。
+未覆盖用户自定义区域偏好、其他语种、其他历法或全部格式组合。可定义 V083_LEGACY_DATE 回退。
+
+- 使用 tools/maple_contracts.py 的 nls 套件在 Native、Wasm 调用已注册入口。
+  验证闰日和星期、格式引号、模拟本地日期、非法时间、输出长度、短缓冲区、LastError、
+  非返回寄存器和调用栈。Core 75 项单测和 1,123 条声明核对通过。
+- 运行 `python3 -B tests/maple_browser.py ../MapleStory_v083_Recompile --calendar`。
+  两版均开启 WinMM。旧版 18b8533e、新版 99379ec5、旧版回放均使用 486 次时钟输入，
+  到达 WinMain 后的预期离线连接错误。三次均为 12,076,699 条指令，fallback 为零，
+  调用计数及 570 条解析记录相同。未观察到两项新增静态导入的游戏实调。
+- ReMaple 370 项部分验证、394 项未验证、10 项缺失。其中 4 项 FLS 仅见动态查找失败。
+  两项目已调用的 774 项仍有 7 项仅验证 ABI，完整 L1/L2 保持开放。
