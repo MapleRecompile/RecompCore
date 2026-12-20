@@ -986,3 +986,18 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   私有模块 `ce3c31643d6a9807d943a677874b725b54e13d7ccbd5083c2f9e3e3575fb2ea8` 开启 TLS 和 WAIT，
   沿用构建缓存的 WINMM=OFF。音频冷、热各 6 步，四转各 5 步全部通过，含双向换图和技能 1121000。
   输入文件哈希复核通过。场景只验证行为检查点，尚未逐调用比较寄存器和客户内存。默认开关未改。
+
+### S11.6 ReMaple 离线启动的同步对象逐调用对照
+
+- 在 Core 执行 `RECOMP_KIT_ROOT="$PWD/../MapleStory_v083_Recompile/tools/vendor/recomp-kit" python3 -B tests/maple_kernel.py ../MapleStory_v083_Recompile --wait --browser --compare-wait`。
+  ReMaple `e9cfab6` 两端保持 TLS 开启，私有内核切换 WAIT，启动时钟由旧版记录。
+  测试只在临时源码中插入探针，回退可还原 Core `1539504` 的测试文件。
+- 旧版 `b884a8ac`、新版 `fc0d734b`、旧版回放的导入计数、动态解析和里程碑一致。
+  首次校验漏掉大写 DLL 名，随后发现子线程的直接日志不完整。改为退出时集中读取跨线程记录，
+  将 22 个入口与导入计数对账。17 次 CreateEvent（A 11、W 6）和 1 次 CreateMutex
+  的返回值、通用寄存器、EIP、栈帧、错误码、线程及对象字段一致。两次单对象和两次多对象等待
+  在报告时均未返回，已核对线程 ID、TEB、TLS、句柄数组、等待方式和期限标志，不能计作恢复通过。
+- 原始记录第 37 项（从 0 起）CreateEvent 入口 EAX 在新版和旧版回放中都与首次旧版不同。
+  来源未定位。该值不是栈参数，返回时已被相同的有效句柄覆盖。单独记录这一差异，不宣称入口逐位一致。
+  仅当旧版回放在相同位置复现同类差异且紧随其后的返回完全一致才通过行为检查。
+  94 项单测通过，含缺失记录、错误线程、栈和句柄数组变动、错误返回及回放差异的反例。

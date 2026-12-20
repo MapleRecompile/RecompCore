@@ -39,6 +39,10 @@ with tempfile.TemporaryDirectory() as folder:
         code=kernel.read_text()
         legacy=(project/'tools/vendor/recomp-kit/runtime/kernel32.cpp').read_text()
         kernel.write_text(instrument(shadow_mutations(shadow_getters(code,legacy),legacy)))
+    if compare_wait_only:
+        from wait_trace import instrument_wait
+        code=kernel.read_text()
+        kernel.write_text(instrument_wait(code))
     commands=json.loads((build/'compile_commands.json').read_text())
     objects=[]
     suffixes=['recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o']
@@ -48,15 +52,16 @@ with tempfile.TemporaryDirectory() as folder:
         entry, = [x for x in commands if x['output'].endswith(suffix)]
         objects.append(entry['output'])
         args=shlex.split(entry['command'])
-        if trace and suffix.endswith('/startup.cpp.o'):
+        if (trace or compare_wait_only) and suffix.endswith('/startup.cpp.o'):
             from tls_trace import track_inputs
             original=project/'runtime/startup.cpp'
             copy=build/'startup.cpp'
-            copy.write_text(track_inputs(original.read_text()))
+            from wait_trace import flush_waits
+            copy.write_text((flush_waits if compare_wait_only else track_inputs)(original.read_text()))
             args[args.index(str(original))]=str(copy)
             args[1:1]=['-iquote',str(original.parent)]
         subprocess.run(args,cwd=entry['directory'],env=env,check=True)
-    if trace:
+    if trace or compare_wait_only:
         kernel.write_text(code)
     code=kernel.read_text()
     if '--wait' in sys.argv and ('if (!core_valid_wait_handles(handles_, count)) {' not in code
@@ -101,6 +106,7 @@ with tempfile.TemporaryDirectory() as folder:
             reference=kernel.read_text()
             if 'core_tls_mutex' not in reference or 'core_try_wait(' in reference or 'core_signal_waiters(' in reference:
                 raise ValueError('wait control did not preserve TLS or restore the original waits')
+            kernel.write_text(instrument_wait(reference))
         elif 'core_tls_mutex' in kernel.read_text():
             raise ValueError('TLS switch did not restore the reference kernel')
         if trace:
@@ -114,4 +120,5 @@ with tempfile.TemporaryDirectory() as folder:
         args[args.index('-o')+1]=str(control/objects[0])
         subprocess.run(args,cwd=entry['directory'],env=env,check=True)
         compare(project,build,objects,os.environ.get('MAPLE_EVENTS'),
-                reference_dir=control,replay_clock=True,tls_calls=trace,paired_inputs=paired)
+                reference_dir=control,replay_clock=True,tls_calls=trace,paired_inputs=paired,
+                wait_calls=compare_wait_only)

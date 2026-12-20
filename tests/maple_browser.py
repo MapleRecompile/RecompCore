@@ -67,12 +67,13 @@ def launch(project,folder,binary,*,record=False,trace=None):
     if glue.count('var ENV = {};')!=1:
         raise ValueError('unexpected Emscripten environment')
     worker=folder/'web/worker.js'
-    script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[],tls=[]
+    script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[],tls=[],waits=[]
         const print = line => {
+            if(line.startsWith('S11_WAIT ')){waits.push(line);return}
             if(line.startsWith('S11_TLS ')){tls.push(line);return}
             if(line.startsWith('S11_RESOLVE '))lookups.push(line)
             if(line.startsWith('S8_API ')||line.startsWith('S8_BOUNDARY '))counts.push(line)''')
-    script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,tls,milestones,')
+    script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,tls,waits,milestones,')
     if record or trace is not None:
         glue,script=clock_probe(glue,script,trace)
     (dest/(name+'.js')).write_text(glue.replace('var ENV = {};','var ENV = {V083_TRACE_RESOLUTIONS:"1"};'))
@@ -102,7 +103,7 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False):
+def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -170,10 +171,13 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
     if events:
         Path(events).write_text('\n'.join(new['lookups']+new['counts'])+'\n')
     repeated=False
-    if changed or replay_clock:
+    if changed or replay_clock or wait_calls:
         repeat=launch(project,build/'repeat',reference,trace=trace)
         repeated=differences(old,repeat)
         tls_differences('control replay',repeat)
+        if wait_calls:
+            from wait_trace import compare_wait_replay
+            compare_wait_replay(old,new,repeat)
     if errors:
         raise ValueError(errors)
     if changed or repeated:
