@@ -246,3 +246,52 @@ for(const Type of [ArrayBuffer,SharedArrayBuffer]){
     assert.equal(guest[7],0x5a)
     assert.equal(guest[2056],0x5a)
 }
+
+import {coreCrtThreads,coreCrtExit} from '../web/crt.mjs'
+{
+    const handles=new Map(),words=new Map(),tasks=[]
+    let poll,errno
+    const scheduler={
+        id:1,
+        create(entry,arg,size,suspended){
+            if(size>4096)return null
+            const t={kind:'thread',id:tasks.length+2,entry,arg,suspended}
+            tasks.push(t)
+            return t
+        },
+        block(test){poll=test}
+    }
+    const crt=coreCrtThreads(scheduler,handles,()=>tasks.length+100,
+        (p,n)=>words.set(p,n),(p,n)=>p>0&&p<=1000-n,n=>{errno=n})
+    assert.equal(crt.begin(false,0,0,0,0,0,0),0xffffffff)
+    assert.equal(errno,22)
+    assert.equal(crt.begin(true,100,8192,0,0,16,0),0)
+    assert.equal(errno,11)
+    assert.equal(words.size,0)
+    const h=crt.begin(true,100,4096,12,4,16,0)
+    assert.equal(words.get(16),2)
+    assert.equal(handles.get(h).suspended,true)
+    const auto=crt.begin(false,100,0,0,0,0,0)
+    crt.lock(4);crt.lock(4)
+    scheduler.id=2;crt.lock(4)
+    assert.equal(poll(2),undefined)
+    scheduler.id=1;crt.unlock(4)
+    assert.equal(poll(2),undefined)
+    crt.exit(1)
+    assert.equal(poll(2),0)
+    crt.unlock(4);assert.equal(errno,1)
+    crt.exit(2);crt.exit(3)
+    assert(handles.has(h) && !handles.has(auto) && handles.size===1)
+}
+{
+    const callbacks=[11,22],events=[],files=new Map([[1,{stream:true,id:7}],[2,{id:8}]])
+    const invoke=(pc,args,next,cdecl)=>{
+        assert(cdecl && !args.length)
+        events.push(pc)
+        if(pc===22)callbacks.push(33)
+        next()
+    }
+    coreCrtExit(callbacks,invoke,files,h=>events.push(h.id),()=>events.push('exit'))
+    assert.deepEqual(events,[22,33,11,7,'exit'])
+    assert.equal(callbacks.length,0)
+}

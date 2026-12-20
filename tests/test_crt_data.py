@@ -18,7 +18,7 @@ class DataLedger(unittest.TestCase):
                                   declaration=decl,calls={},resolved={},absent={},status='unverified'))
 
     def test_slots(self):
-        self.assertEqual(sum(map(len,self.sites.values())),22)
+        self.assertEqual(sum(map(len,self.sites.values())),23)
         attach(self.rows,self.sites)
         for row in self.rows:
             self.assertEqual(classify(row,{})[0],'partial')

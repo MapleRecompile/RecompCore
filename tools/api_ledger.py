@@ -1155,7 +1155,17 @@ CRT_SCOPE={
     '_setjmp3':'Plain x86 frame without unwind parameters. Check saved nonvolatile registers and stack.',
     'longjmp':'Restore a plain x86 frame, normalize zero to one. No cross-frame SEH unwind.',
     '_initterm':'Two simulated guest returns in array order, skipping a null entry.',
-    '_onexit':'Two registrations and returned pointers. No exit invocation here.',
+    '_onexit':'Two registrations, null rejection, return pointers and reverse callback order through _cexit.',
+    '_beginthread':'Scheduled guest entry frame and argument. Automatic handle closure on explicit and normal return, invalid entry and stack limit.',
+    '_beginthreadex':'Suspended guest start and simulated resume. Output validation, retained handle, exit code and CloseHandle. No security attributes.',
+    '_endthread':'Cooperative worker exit, automatic handle closure, thread buffer release and return to main. No main thread exit.',
+    '_lock':'Recursive numbered lock, independent lock, peer blocking, resumed acquisition and exit cleanup.',
+    '_unlock':'Decrement recursion, reject non-owner with EPERM and wake blocked peer after final release.',
+    '_cexit':'Reverse callbacks via simulated guest returns, repeat cleanup and preserved caller frame.',
+    '_c_exit':'Return without running registrations. No separate CRT termination tables.',
+    'exit':'Actual execution loop exit code. VC71 invokes a registered guest import, MSVCRT leaves VC71 registrations alone.',
+    '_exit':'Immediate execution loop exit with code 97 and callbacks untouched.',
+    'abort':'Headless immediate exit code 3, callbacks untouched. No signal handler or report UI.',
     '_wtoi':'Signed prefix and nonnumeric wide string.',
     'fopen':'Writable binary update stream used for read, write and seek.',
     'fseek':'Start, relative and end seeks, negative result rejected without moving.',
@@ -1567,7 +1577,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(abi_only=f'kernel_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
-        elif suite=='crt' and api=='___mb_cur_max_func':
+        elif suite=='crt' and api in ('___mb_cur_max_func','_c_exit'):
             row.update(abi_only=f'crt_dispatch.mjs ({n})',scope=scopes[api])
         elif suite in ('kernel','crt','user') and (dll,api) in audited and api in scopes:
             row.update(scope=f'{suite}_dispatch.mjs ({n}) '+scopes[api])
@@ -1739,7 +1749,7 @@ _CALLBACKS={
         'dsound.dll':{'#2':'device enumerator'},
         'idirectinput8a':{'EnumDevices':'device enumerator'},
         'kernel32.dll':dict.fromkeys(('LoadLibraryA','LoadLibraryExA','FreeLibrary'),'DLL entry'),
-        'msvcr71.dll':{'qsort':'comparator'},
+        'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_cexit':'onexit handlers'},
         'msvcrt.dll':{'qsort':'comparator'},
         'user32.dll':{'DispatchMessageA':'window procedure'},
     },

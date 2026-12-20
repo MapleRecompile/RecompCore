@@ -2,6 +2,7 @@
 VC='msvcr71.dll!'
 FLAG='Independent writable i386 flag, shared across importers of this CRT only.'
 SLOTS={
+    VC+'_HUGE':'Binary64 positive infinity in the pinned VC71 image and guest data slot.',
     VC+'_timezone':'Signed seconds west of UTC, reload from IST-5:30 to PST8.',
     VC+'_daylight':'Fixed-offset TZ has no daylight rule.',
     VC+'_tzname':'Stable standard and daylight buffers before and after _tzset.',

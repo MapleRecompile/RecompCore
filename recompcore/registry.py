@@ -577,6 +577,18 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    for api,n,result,failure,wait in [
+            ('_beginthread',3,'uintptr_t','-1 and errno',False),
+            ('_beginthreadex',6,'uintptr_t','zero and errno',False),
+            ('_endthread',0,'void','worker exit',False),
+            ('_lock',1,'void','none',True),('_unlock',1,'void','EPERM',False),
+            ('abort',0,'void','process exit',False),('_exit',1,'void','process exit',False),
+            ('_c_exit',0,'void','none',False),('_cexit',0,'void','none',None),
+            ('exit',1,'void','process exit',None)]:
+        add('msvcr71.dll',api,'cdecl',n,result,failure,
+            browser='filesystem' if api in ('exit','_cexit') else 'none',blocking=wait)
+    add('msvcrt.dll','exit','cdecl',1,'void','process exit','filesystem',True)
+
     for api,words,result in [('FindResourceA',3,'HRSRC'),('FindResourceW',3,'HRSRC'),
                              ('LoadResource',2,'HGLOBAL'),('LockResource',1,'LPVOID'),
                              ('SizeofResource',2,'DWORD'),('FreeResource',1,'BOOL')]:

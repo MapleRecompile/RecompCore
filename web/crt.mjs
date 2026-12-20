@@ -393,7 +393,9 @@ export function coreCrtGlobals(guest,base,put){
     if(!Number.isInteger(base)||base<=0||base%4||base>guest.length-2048)
         throw Error('invalid CRT data area')
     const count=43,names=base+32,list=names+128
-    const slots={_timezone:base,_daylight:base+4,_tzname:base+8,_sys_nerr:base+16,_sys_errlist:list}
+    const slots={_timezone:base,_daylight:base+4,_tzname:base+8,_sys_nerr:base+16,_sys_errlist:list,_HUGE:base+24}
+    put(slots._HUGE,0)
+    put(slots._HUGE+4,0x7ff00000)
     put(slots._sys_nerr,count)
     const encoder=new TextEncoder()
     let next=list+4*(count+1)
@@ -428,4 +430,58 @@ export function coreCrtGlobals(guest,base,put){
         return fixed
     }
     return {slots,update}
+}
+
+// Guest-only CRT worker and numbered lock state. Wait predicates run before
+// the scheduler restores the waiter's TEB, so use the supplied guest ID.
+export function coreCrtThreads(threads,handles,next,put,valid,error){
+    function begin(extended,entry,size,arg,flags,out,security){
+        const fail=code=>{error(code);return extended?0:0xffffffff}
+        if(!valid(entry,1)||security||flags&~0x10004||out&&!valid(out,4))return fail(22)
+        const task=threads.create(entry,arg,size,!!(flags&4))
+        if(!task)return fail(11)
+        const handle=next()
+        if(!extended)task.crtAutoClose=true
+        handles.set(handle,task)
+        if(out)put(out,task.id)
+        return handle
+    }
+    function lock(number){
+        const key='crt.lock.'+number
+        function acquire(id){
+            const state=handles.get(key)
+            if(!state)handles.set(key,{owner:id,depth:1})
+            else if(state.owner===id)state.depth++
+            else return
+            return 0
+        }
+        if(acquire(threads.id)===undefined)threads.block(acquire)
+    }
+    function unlock(number){
+        const key='crt.lock.'+number,state=handles.get(key)
+        if(state?.owner!==threads.id){error(1);return}
+        if(!--state.depth)handles.delete(key)
+    }
+    function exit(id){
+        for(const [key,state] of handles){
+            if(typeof key==='string'&&key.startsWith('crt.lock.')&&state.owner===id)
+                handles.delete(key)
+            if(state?.kind==='thread'&&state.id===id&&state.crtAutoClose)handles.delete(key)
+        }
+    }
+    return {begin,lock,unlock,exit}
+}
+
+// Pop before invoking the guest so callbacks registered during teardown
+// run before older entries. Never keep a JS frame across a guest return.
+export function coreCrtExit(callbacks,invoke,handles,flush,done){
+    function advance(){
+        while(callbacks.length){
+            const pc=callbacks.pop()
+            if(pc)return invoke(pc,[],advance,true)
+        }
+        for(const h of handles.values())if(h?.stream)flush(h)
+        done()
+    }
+    advance()
 }
