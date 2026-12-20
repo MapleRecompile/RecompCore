@@ -1539,7 +1539,7 @@ Core `0b5714d`、ReBF2 `1ca2f01`（含固定版本）和 ReMaple `3aab06d`。
   查询仅支持固定表。ws2_32 与 wsock32 合计 62 个导入、251 次调用，核对共同接口参数宽度。
   两套 accept 和 listen 只检查失败及栈平衡，仍计未验证。不支持 TCP，未连接外部服务。
 - 运行 `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile`，以 ReBF2
-  `1ca2f01` 的 8 组夹具和相同 Wasm 对照新旧主机，[2,058 次调用的报告](../baselines/bf-dispatch-pair.json)一致。
+  `1ca2f01` 的 8 组夹具和相同 Wasm 对照新旧主机，[2,058 次调用的报告](../baselines/bf-dispatch-mapping.json)一致。
   新用例另由 tools/boot_evidence.py 验证，Kernel32 100 项 783 次，固定启动 99 个接口
   共 86,766 次直接及恢复调用。复跑 tools/api_ledger.py 后 ReBF2 部分验证 652 项
   （新增 37），未验证 572 项。ReMaple 仍为 435 项部分验证、331 项未验证、8 项缺失。
@@ -1549,3 +1549,23 @@ Core `0b5714d`、ReBF2 `1ca2f01`（含固定版本）和 ReMaple `3aab06d`。
   键盘各投递和读取 8 条，无丢弃。各轮实际调用 WS2_32 的 19 项，未触发旧版表或文件映射。
   两轮分别有 113、120 项频次变化，包括 select、recvfrom 和错误码存取。两轮均仅选图和
   加载画面摘要与基线相同，未证明全场景逐调用或像素一致。S11.6 保持开放。
+
+### S11.2–6 标准句柄、控制台和外部输入等待
+
+Core `04741c6`，ReBF2 `91842ec`。回退至 Core `766fa2d` 和 ReBF2 `b7d1c63` 的对应文件及固定版本。
+
+- ReBF2 在客户进程内维护标准输入、输出和错误句柄。输出和错误共享字节屏幕及模式。
+  测试分配、重复分配、[释放](https://learn.microsoft.com/en-us/windows/console/freeconsole)、
+  重建、旧句柄、标题、[相对窗口坐标](https://learn.microsoft.com/en-us/windows/console/setconsolewindowinfo)、
+  光标跟随、调整尺寸、跨行写入、截断及 WriteFile 滚屏。序列化往返验证共享状态及队列。
+- [ReadConsoleInputA](https://learn.microsoft.com/en-us/windows/console/readconsoleinput)
+  在队列为空时挂起客户线程。按下和松开各产生一条 20 字节记录。另一线程关闭输入时，
+  等待方收到错误 6，关闭方 LastError 保持不变。只测试客户键盘事件，未连接主机终端。
+  初始屏幕 80×25，最多 4,194,304 格，队列最多 4,096 条。代码页固定 1252，按键字符
+  限 ASCII，未支持控制事件回调、鼠标记录、可见控制台窗口或 ReadFile 行编辑。
+- 在 Core 执行 `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile`。
+  旧夹具现接收全部 22 组映射输入，先核对 Core `766fa2d` 冻结的 8 组报告摘要，
+  再用相同夹具和 Wasm 核对新主机。[2,345 次调用一致](../baselines/bf-dispatch-pair.json)。
+  新版 Kernel32 109 项 827 次，启动对照 99 项共 86,766 次。ReBF2 部分验证增至
+  662 项，未验证 562 项。Core Python 161 项、Node win32、ReBF2 input、threads、
+  files、offline 和固定版本检查通过。本轮没有重新采集浏览器场景或修改 ReMaple。

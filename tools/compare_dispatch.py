@@ -9,7 +9,9 @@ import subprocess
 import tarfile
 import tempfile
 
-REFERENCE='1ca2f016eff0b72bbba28440eb85f0a1c2f0fe37'
+REFERENCE='b7d1c63f989228f6c1da6e75ac9710dc04fd0a60'
+# Frozen eight-suite report from Core 766fa2d, including all mapping inputs.
+REFERENCE_REPORT='888e94dfac225f735c117e76f33876e1109009975acda3b7cb26ec7170775f2c'
 SUITES=('kernel','crt','user','system','audio','codec','winsock','optional')
 BASE=Path(__file__).resolve().parents[1]/'docs/baselines'
 
@@ -42,6 +44,13 @@ def compare(left,right,wasm):
     return summary
 
 
+def verify_reference(report,vectors,expected=REFERENCE_REPORT):
+    if report['kernel'].get('mapping_vectors')!=digest(vectors):
+        raise ValueError('missing or changed frozen file mapping cases')
+    if digest(json.dumps(report,sort_keys=True).encode())!=expected:
+        raise ValueError('frozen dispatch result differs from the previous release')
+
+
 def run(project):
     project=project.resolve()
     assets=project/'build/web'
@@ -55,11 +64,19 @@ def run(project):
         (root/'build').mkdir()
         (root/'build/web').symlink_to(assets,target_is_directory=True)
         fixture=sources(root/'tests')
+        vectors=(BASE.parents[1]/'tests/mapping_cases.json').read_bytes()
         def capture():
-            return {s:json.loads(subprocess.check_output(['node','tests/'+s+'_dispatch.mjs'],cwd=root))
-                    for s in SUITES}
+            results={}
+            for suite in SUITES:
+                command=['node','tests/'+suite+'_dispatch.mjs']
+                if suite=='kernel':
+                    command.append('--mapping-cases')
+                data=vectors if suite=='kernel' else b''
+                results[suite]=json.loads(subprocess.check_output(command,cwd=root,input=data))
+            return results
         old=sources(root/'web')
         left=capture()
+        verify_reference(left,vectors)
         shutil.rmtree(root/'web')
         shutil.copytree(project/'web',root/'web')
         new=sources(root/'web')
@@ -67,7 +84,7 @@ def run(project):
         if fixture!=sources(root/'tests') or new!=sources(project/'web'):
             raise ValueError('dispatch inputs changed')
         return dict(reference=REFERENCE,wasm=wasm,tests=fixture,old=old,new=new,
-                    suites=compare(left,right,wasm))
+                    mapping_vectors=digest(vectors),report=REFERENCE_REPORT,suites=compare(left,right,wasm))
 
 
 if __name__=='__main__':

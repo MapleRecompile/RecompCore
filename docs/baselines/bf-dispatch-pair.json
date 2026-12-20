@@ -1,7 +1,9 @@
 {
-  "new": "922824e8b68ac148844de82d2c31921de0eeb980c0738fdb4d27fccac547c1a4",
-  "old": "48fab4d2f10d1a0fdbc5ec99c88cd053ad640abb11cd50851a65051a19dcd97e",
-  "reference": "1ca2f016eff0b72bbba28440eb85f0a1c2f0fe37",
+  "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
+  "new": "242a3f5de0c05a366d652cd2bb97217c1ca7780f0010eb9487750461daa00d34",
+  "old": "922824e8b68ac148844de82d2c31921de0eeb980c0738fdb4d27fccac547c1a4",
+  "reference": "b7d1c63f989228f6c1da6e75ac9710dc04fd0a60",
+  "report": "888e94dfac225f735c117e76f33876e1109009975acda3b7cb26ec7170775f2c",
   "suites": {
     "audio": {
       "calls": 77,
@@ -22,10 +24,10 @@
       "trace": "b66f18b7ca2f5b287b0b8163aafcde1e90d2ecb53bd0fb74d12ed65d2fc7b0a5"
     },
     "kernel": {
-      "calls": 674,
-      "interfaces": 97,
-      "signature": "5b400d3624e53b454255cb969e987c6c655d4903253a580d60113f142cfbdbc3",
-      "trace": "83097086cef272b3fe2aae5843adea13b2e2a3c9d680c2a8fcd815999d0617ac"
+      "calls": 783,
+      "interfaces": 100,
+      "signature": "bf4222efc2a70c604ff3461ef4d3ca96c1d6b34f22131963b60a244d19eaac08",
+      "trace": "47400b24e7296574d986d0896d7031fe740a19205a03da6d8940f1aaab96122d"
     },
     "optional": {
       "calls": 13,
@@ -46,12 +48,12 @@
       "trace": "2010481a29af2d63c0ab416549a0eb7bc5d40205100281fb96a33a8b8bbb373d"
     },
     "winsock": {
-      "calls": 73,
-      "interfaces": 24,
-      "signature": "96e1c5be3ce0087280b73986f6fdf793f178e6105e75bd247a56c402b80f3e76",
-      "trace": "41739ea6997ed1c27f7bc5bfe31acc24a04eee6d2985370ccda89e1b32f1e4e6"
+      "calls": 251,
+      "interfaces": 62,
+      "signature": "56916673706fa4ba65739ad6dc53432d3e0046e12689c8dd76d2a90d5d2819e3",
+      "trace": "ab12e0c44474d5a0ba8df9f23b8bb6d8ddc7d228e1d1aada6ca276db4c928792"
     }
   },
-  "tests": "44e43f9713446ce4a50e12de259ec2084d765d48a000cc3572d59c71c1b8a55e",
+  "tests": "ebffce342fb8bcf01ca39ae7c320369ecfa9889bf4b427afc9f60abbf600cf86",
   "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
 }

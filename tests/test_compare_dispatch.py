@@ -33,3 +33,14 @@ class DispatchPair(unittest.TestCase):
             values[next(iter(values))]=value
             with self.assertRaisesRegex(ValueError,'invalid dispatch evidence'):
                 compare(other,other,self.wasm)
+
+    def test_frozen_mapping_inputs(self):
+        from tools.compare_dispatch import verify_reference,digest
+        vectors=(BASE.parents[1]/'tests/mapping_cases.json').read_bytes()
+        expected=digest(json.dumps(self.sample,sort_keys=True).encode())
+        verify_reference(self.sample,vectors,expected)
+        with self.assertRaisesRegex(ValueError,'mapping cases'):
+            verify_reference(self.sample,b'[]',expected)
+        self.sample['winsock']['trace']='b'*64
+        with self.assertRaisesRegex(ValueError,'frozen dispatch'):
+            verify_reference(self.sample,vectors,expected)

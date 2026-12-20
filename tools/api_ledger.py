@@ -506,7 +506,16 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
-    'GetStdHandle':'No standard streams attached. Fixed NULL.',
+    'GetStdHandle':'Detached NULL, invalid selector, three guest console handles and reattachment.',
+    'AllocConsole':'Guest byte screen and three handles, duplicate attachment rejected.',
+    'FreeConsole':'Detach, stale output handle, already detached and reattach.',
+    'SetConsoleMode':'Separate input and shared output flags. Invalid handle and echo without line input.',
+    'SetConsoleTitleA':'Guest title only. Detached, null and ASCII title.',
+    'SetConsoleScreenBufferSize':'Preserve rows, clip cursor and window, reject smaller than window.',
+    'SetConsoleWindowInfo':'Absolute and relative rectangles, bad pointer and negative boundary.',
+    'SetConsoleCursorPosition':'Signed coordinates, viewport shift and stale output.',
+    'WriteConsoleOutputCharacterA':'Raw byte cells, row crossing, tail clipping, bad source, unchanged cursor.',
+    'ReadConsoleInputA':'Key-down/up records, external wait, close by peer, thread-local error. ASCII only.',
     'IsDebuggerPresent':'Fixed false.',
     'LocalFree':'Null and non-owned pointer with adjacent bytes preserved.',
     'FormatMessageA':'Missing system message table, error 317, pointer and buffer clearing only.',
@@ -556,7 +565,7 @@ KERNEL_SCOPE={
     'SetFilePointer':'Absolute offsets before shrink and zero extension.',
     'SetProcessWorkingSetSize':'Fixed unsupported error. No host working set changes.',
     'WideCharToMultiByte':'ASCII, CP1252 substitution, UTF-8 surrogate pair, invalid pointers and short buffers.',
-    'WriteFile':'Shared overlay write, read-only rejection and append.',
+    'WriteFile':'Shared overlay write, read-only rejection, append and console output with scrolling.',
     'InterlockedIncrement':'New LONG, wraparound, adjacent words and LastError.',
     'InterlockedDecrement':'New LONG, wraparound, adjacent words and LastError.',
     'InterlockedExchange':'Old LONG, bitwise complement stored, adjacent words and LastError.',
@@ -566,8 +575,8 @@ KERNEL_SCOPE={
     'CopyFileW':'Guest copy, collision, overwrite, self-copy, missing parent and invalid pointer.',
     'DeleteFileA':'Open handle denial, moved source and closed overlay deletion.',
     'DeleteFileW':'Unicode deletion, missing file, directory and wildcard rejection.',
-    'GetConsoleCP':'No console. Invalid handle only.',
-    'GetConsoleOutputCP':'No console. Invalid handle only.',
+    'GetConsoleCP':'Detached error and attached guest code page 1252.',
+    'GetConsoleOutputCP':'Detached error and attached guest code page 1252.',
     'SetConsoleCtrlHandler':'No console. Invalid handle only.',
     'SetThreadPriority':'Unsupported priority change only.',
     'VirtualLock':'Unsupported page locking only.',
@@ -1017,7 +1026,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(abi_only=f'winsock_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='system' and key=='winmm.dll!mixerClose':
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
-        elif suite=='kernel' and api in ('GetStdHandle','IsDebuggerPresent','SetPriorityClass'):
+        elif suite=='kernel' and api in ('IsDebuggerPresent','SetPriorityClass'):
             row.update(abi_only=f'kernel_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
