@@ -119,6 +119,8 @@ def decode(raw, modules, build, scenario, step, seed=0):
         raise ValueError('invalid scenario')
     if type(step) is not int or step<0 or type(seed) is not int:
         raise ValueError('invalid replay parameters')
+    if 'seed' in raw and (type(raw['seed']) is not int or raw['seed']!=seed):
+        raise ValueError('guest seed mismatch')
     if raw.get('build',build)!=build:
         raise ValueError('stale observation')
     reason = raw['reason']

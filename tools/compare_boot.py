@@ -108,6 +108,9 @@ with tempfile.TemporaryDirectory() as tmp:
     # New probes attach diagnostics to the expected WebGPU stop. Validate
     # these separately when comparing with a revision predating the fields.
     stop=after['records'][-1]
+    # tools/probe.mjs starts a fresh VM with the default CRT seed.
+    if type(stop.get('seed')) is not int or stop['seed']!=1:
+        raise ValueError('unexpected initial guest seed')
     if 'build' in stop or 'callers' in stop:
         callers=stop.get('callers')
         if stop.get('build')!=digest or not isinstance(callers,list) or len(callers)>16:
@@ -118,9 +121,12 @@ with tempfile.TemporaryDirectory() as tmp:
                     not re.fullmatch(r'0x[1-9a-f][0-9a-f]{0,7}',address)):
                 raise ValueError('invalid stop stack')
             previous=index
-        if {'build','callers'}.isdisjoint(before['records'][-1]):
-            common={k:v for k,v in stop.items() if k not in ('build','callers')}
-            baseline_view=dict(baseline_view,records=[*after['records'][:-1],common])
+    legacy=before['records'][-1]
+    added={'seed'}-legacy.keys()
+    if {'build','callers'}.isdisjoint(legacy):
+        added.update(('build','callers'))
+    common={k:v for k,v in stop.items() if k not in added}
+    baseline_view=dict(baseline_view,records=[*after['records'][:-1],common])
     if before!=baseline_view:
         raise ValueError('probe reports differ')
     print(digest,len(after['calls']),sum(after['calls'].values()))

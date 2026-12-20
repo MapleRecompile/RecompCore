@@ -55,9 +55,36 @@ for root,tool,wasm,flag in (
         else:
             raw.write_text(f'S3_STOP unknown_indirect_call {pc:08x} 00401010\nS3_THREAD 5\n')
         publish=[*command,'--link','--browser-runner',tmp/'absent.py','--release-root',tmp/'releases']
-        result=subprocess.run(publish,cwd=root,env=env,capture_output=True,text=True)
+        def replay_request(scene,step,seed):
+            args=publish.copy()
+            for name,value in [('--scenario',scene),('--step',step),('--seed',seed)]:
+                args[args.index(name)+1]=str(value)
+            return subprocess.run(args,cwd=root,env=env,capture_output=True,text=True)
+        scene,count=('return-menu',11) if root==bf else ('audio',6)
+        for invalid in [('unknown',0,0),(scene,-1,0),(scene,count,0),(scene,0,2**32 if root==bf else 1)]:
+            result=replay_request(*invalid)
+            if result.returncode==0 or 'unsupported replay scenario' not in result.stderr:
+                raise RuntimeError(result.stdout+result.stderr[-900:])
+        result=replay_request(scene,count-1,0)
         if result.returncode==0 or 'matching Worker build observation' not in result.stderr:
             raise RuntimeError(result.stdout+result.stderr[-900:])
+        if root==bf:
+            record['build']=sha
+            raw.write_text(json.dumps(dict(records=[record])))
+            result=replay_request('startup',0,0)
+            if not result.returncode or 'requires the observed guest seed' not in result.stderr:
+                raise RuntimeError(result.stdout+result.stderr[-900:])
+            record['seed']=4294967295
+            raw.write_text(json.dumps(dict(records=[record])))
+            result=replay_request('startup',0,0)
+            if not result.returncode or 'guest seed mismatch' not in result.stderr:
+                raise RuntimeError(result.stdout+result.stderr[-900:])
+            auto=command.copy()
+            auto[auto.index(journal)]=tmp/'automatic'
+            del auto[auto.index('--seed'):auto.index('--seed')+2]
+            subprocess.run(auto,cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
+            saved,=(tmp/'automatic').glob('*.json')
+            assert json.loads(saved.read_text())['seed']==record['seed']
         assert not (tmp/'releases').exists()
         assert not out.exists()
         print(root.name,'versioned observation, replay parameters, terminal rejection OK')

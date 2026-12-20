@@ -53,7 +53,7 @@ class Stops(unittest.TestCase):
 
     def test_invalid_observations(self):
         raw=dict(reason='guest fault 6',regs=[0]*8+[4104])
-        for patch in ({'target':4100},{'build':'a'*64},{'thread':-1},{'transfer':'guessed'}):
+        for patch in ({'target':4100},{'build':'a'*64},{'thread':-1},{'transfer':'guessed'},{'seed':1},{'seed':False}):
             with self.assertRaises(ValueError):
                 decode(dict(raw,**patch),[],'b'*64,'test',1)
 
