@@ -281,6 +281,7 @@ export function coreMemory(guest,{alloc,release},error){
     function changePages(a,b,commit){
         for(const [base,region] of regions){
             if(a<base||a>=base+region.size)continue
+            if(region.mapping)return fail(487)
             if(!b&&a===base&&!commit)b=region.size
             if(!b||b>base+region.size-a)return fail(487)
             // Older checkpoints zeroed reservations eagerly.
@@ -325,7 +326,72 @@ export function coreMemory(guest,{alloc,release},error){
             guest.fill(0,value,value+size)
             return value
         },
-        // Outside private reservations only linear memory bounds are known.
+        // Anonymous, read-only file mappings. Keep the backing file alive in
+        // the checkpoint graph even after both guest handles have been closed.
+        fileMappings(handles,next,fs){
+            const granule=65536
+            function create(id,security,protect,high,low,name){
+                const file=handles.get(id)
+                if(!file?.f||file.stream)return fail(6)
+                if(security||name||protect!==2)return fail(87)
+                if(!(file.access&0x90000001))return fail(5)
+                const length=file.f.size
+                if(!Number.isSafeInteger(length)||length<=0)return fail(1006)
+                const maximum=high*4294967296+low
+                if(maximum>length)return fail(5)
+                const handle=next()
+                handles.set(handle,{kind:'fileMapping',source:file.f,maximum:maximum||length})
+                return handle
+            }
+            function map(id,access,high,low,count){
+                const mapping=handles.get(id)
+                if(mapping?.kind!=='fileMapping')return fail(6)
+                if(access!==4)return fail(5)
+                if(low%granule)return fail(1132)
+                const offset=high*4294967296+low
+                if(offset>=mapping.maximum||count>mapping.maximum-offset)return fail(87)
+                const bytes=count||mapping.maximum-offset
+                const capacity=Math.ceil(bytes/granule)*granule
+                const raw=reserve(capacity+granule-1)
+                if(!raw)return fail(8)
+                const base=Math.ceil(raw/granule)*granule
+                try{
+                    if(base+capacity>guest.length)return fail(8)
+                    // The archive reader uses a per-handle cursor and caps a
+                    // single read. A view must not advance the caller's cursor.
+                    const cursor={f:mapping.source,pos:offset}
+                    for(let at=0;at<bytes;){
+                        const n=Math.min(bytes-at,4194304)
+                        if(fs.readInto(cursor,n,guest,base+at)!==n)return fail(30)
+                        at+=n
+                    }
+                    guest.fill(0,base+bytes,base+capacity)
+                    const size=Math.ceil(bytes/page)*page
+                    regions.set(base,{raw,size,mapping,protection:new Uint8Array(size/page).fill(2)})
+                    return base
+                }catch(e){
+                    if(!Number.isInteger(e?.win32Error)||e.win32Error<=0)throw e
+                    return fail(e.win32Error)
+                }finally{
+                    if(!regions.has(base))release(raw)
+                }
+            }
+            function unmap(base){
+                const region=regions.get(base)
+                if(!region?.mapping)return fail(87)
+                regions.delete(base)
+                release(region.raw)
+                return 1
+            }
+            function active(file){
+                if(!file)return false
+                for(const h of handles.values())if(h?.kind==='fileMapping'&&h.source===file)return true
+                for(const region of regions.values())if(region.mapping?.source===file)return true
+                return false
+            }
+            return {create,map,unmap,active}
+        },
+        // Outside tracked regions only linear memory bounds are known.
         badPointer(address,size,write){
             if(size===0)return 0
             if(!coreGuestRange(guest,address,size))return 1
@@ -339,7 +405,7 @@ export function coreMemory(guest,{alloc,release},error){
             }
             return 0
         },
-        // Private reservations only. A consumer may answer other queries from
+        // Private reservations and file views. Other queries can be served by
         // its loader. These attributes do not restrict direct Wasm accesses.
         virtualQuery(address,out,length){
             if(length<28||!coreGuestRange(guest,out,28)||address>=guest.length)return fail(87)
@@ -351,7 +417,8 @@ export function coreMemory(guest,{alloc,release},error){
                 let end=first+1
                 while(end<region.size/page&&access(end)===protection)end++
                 const view=new DataView(guest.buffer,guest.byteOffset+out,28)
-                const fields=[base+first*page,base,4,(end-first)*page,protection?0x1000:0x2000,protection,0x20000]
+                const fields=[base+first*page,base,region.mapping?2:4,(end-first)*page,
+                              protection?0x1000:0x2000,protection,region.mapping?0x40000:0x20000]
                 fields.forEach((v,i)=>view.setUint32(i*4,v,true))
                 return 28
             }
@@ -363,6 +430,7 @@ export function coreMemory(guest,{alloc,release},error){
                 if(address<base||address>=base+region.size)continue
                 if(size>base+region.size-address)return fail(487)
                 const first=Math.floor((address-base)/page),end=Math.ceil((address-base+size)/page)
+                if(region.mapping&&protection!==1&&protection!==2)return fail(5)
                 if(region.pages?.subarray(first,end).includes(0))return fail(487)
                 const access=region.protection??=(region.pages?region.pages.map(v=>v?4:0):
                     new Uint8Array(region.size/page).fill(4))
@@ -374,7 +442,7 @@ export function coreMemory(guest,{alloc,release},error){
         },
         virtualFree(a,b,c){
             if(c===0x4000)return changePages(a,b,false)
-            if(c!==0x8000||b||!regions.has(a))return fail(87)
+            if(c!==0x8000||b||!regions.has(a)||regions.get(a).mapping)return fail(87)
             release(regions.get(a).raw)
             regions.delete(a)
             return 1
@@ -487,7 +555,7 @@ export function coreCloseHandle(handles,id,api,flush){
     if(api==='FindClose')return Array.isArray(object)&&handles.delete(id)
     if(api==='CloseHandle'){
         if(coreCloseSync(handles,id))return true
-        if(object.kind==='thread'||object.process===1)return handles.delete(id)
+        if(object.kind==='thread'||object.kind==='fileMapping'||object.process===1)return handles.delete(id)
         if(!object.f||object.stream)return false
     }else if(api!=='fclose'||!object.f||!object.stream)return false
     flush(object)

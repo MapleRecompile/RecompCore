@@ -51,7 +51,7 @@ export function coreSocketSelect(guest,get,put,lookup,sets,timeout){
             if(!ptr)continue
             let n=0
             for(const {fd,socket} of lists[i]){
-                if(i===1||i===0&&socket.queue.length)put(ptr+4+4*n++,fd)
+                if(i===1&&!socket.writeClosed||i===0&&socket.queue.length)put(ptr+4+4*n++,fd)
             }
             put(ptr,n)
             count+=n
@@ -59,4 +59,63 @@ export function coreSocketSelect(guest,get,put,lookup,sets,timeout){
         return count
     }
     return {ms,ready,readable:lists[0].length>0}
+}
+
+// A connected offline datagram socket is still a local queue. No host
+// connection, resolver, LAN discovery or transport is used by this path.
+export function coreUdpPeer(socket,view,address,size,freePort){
+    if(!socket?.udp)return 10038
+    if((size|0)<16||!coreSocketSpan(view,address,16))return 10014
+    if(view.getUint16(address,true)!==2)return 10047
+    const addr=view.getUint32(address+4,true),port=view.getUint16(address+2)
+    if(!addr){
+        delete socket.peer
+        return 0
+    }
+    if(addr!==0x0100007f)return 10051
+    if(!port)return 10049
+    const bound=socket.port||freePort()
+    if(!bound)return 10048
+    socket.queue=socket.queue.filter(packet=>packet.port===port&&packet.addr===addr)
+    socket.port=bound
+    socket.peer={addr,port}
+    return 0
+}
+
+export function coreUdpShutdown(socket,how){
+    if(!socket?.udp)return 10038
+    if(how!==0&&how!==1&&how!==2)return 10022
+    if(!socket.peer)return 10057
+    if(how!==1){socket.readClosed=true;socket.queue.length=0}
+    if(how!==0)socket.writeClosed=true
+    return 0
+}
+
+// Legacy Winsock x86 protoent and servent use 32-bit guest pointers.
+// Keep a small fixed database independent of host network configuration.
+export function coreSocketDatabase(api,a,b,{guest,view,put,buffer,error}){
+    const text=p=>{
+        if(!coreSocketSpan(guest,p,1))return null
+        const bytes=guest.subarray(p,p+256),end=bytes.indexOf(0)
+        return end<0?null:String.fromCharCode(...bytes.subarray(0,end)).toLowerCase()
+    }
+    const fail=code=>{error(code);return 0}
+    const protocol=api==='getprotobyname',byPort=api==='getservbyport'
+    const name=byPort?'':text(a),transport=protocol||!b?'':text(b)
+    if(name===null||transport===null)return fail(10014)
+    const services=[['domain',53,'udp'],['domain',53,'tcp'],['http',80,'tcp'],['https',443,'tcp']]
+    const port=(a&255)<<8|(a>>>8)&255
+    const entry=protocol?[['tcp',6],['udp',17]].find(e=>e[0]===name):
+        services.find(([n,p,t])=>(byPort?p===port:n===name)&&(!transport||transport===t))
+    if(!entry)return fail(11004)
+    const out=buffer(protocol?'protoent':'servent',48)
+    guest.fill(0,out,out+48)
+    put(out,out+20);put(out+4,out+16)
+    view.setUint16(out+8,entry[1],protocol)
+    guest.set(new TextEncoder().encode(entry[0]),out+20)
+    if(!protocol){
+        put(out+12,out+36)
+        guest.set(new TextEncoder().encode(entry[2]),out+36)
+    }
+    return out
 }

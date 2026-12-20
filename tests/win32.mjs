@@ -812,3 +812,55 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
     assert.equal(batch(2),2)
     assert.deepEqual(delivered,[{vk:65,scan:0,flags:0},{vk:0,scan:30,flags:10}])
 }
+
+// A failed read must leave neither a reservation nor an orphaned view.
+{
+    const guest=new Uint8Array(0x50000)
+    let exhausted=true,live=false,last,mode
+    const vm=coreMemory(guest,{
+        alloc(){if(exhausted)throw Error('heap exhausted');assert(!live);live=true;return 16},
+        release(p){assert(live);assert.equal(p,16);live=false}
+    },code=>last=code)
+    const file={size:2**32+3},handles=new Map([[1,{f:file,pos:7,access:1}]])
+    const fs={readInto(cursor,n,dest,at){
+        assert.equal(cursor.pos,2**32)
+        assert.equal(n,3)
+        if(mode==='short')return n-1
+        if(mode==='error')throw {win32Error:8}
+        if(mode==='unexpected')throw Error('unexpected read')
+        dest.set([1,2,3],at)
+        return n
+    }}
+    const views=vm.fileMappings(handles,()=>2,fs)
+    const id=views.create(1,0,2,1,3,0),map=()=>views.map(id,4,1,0,0)
+    assert.equal(id,2)
+    for(const [how,code] of [['oom',8],['short',30],['error',8],['unexpected',0]]){
+        mode=how
+        last=0
+        if(code)assert.equal(map(),0)
+        else assert.throws(map,/unexpected read/)
+        assert.equal(last,code)
+        assert(!live)
+        assert.equal(vm.regions.size,0)
+        exhausted=false
+    }
+    mode='ok'
+    guest.fill(0xcc)
+    const base=map()
+    assert.equal(base,65536)
+    assert.deepEqual([...guest.slice(base,base+4)],[1,2,3,0])
+    assert.equal(handles.get(1).pos,7)
+    assert.equal(vm.virtualFree(base,0,0x8000),0)
+    assert.equal(vm.virtualFree(base,4096,0x4000),0)
+    assert.equal(vm.virtualProtect(base,1,4,32),0)
+    assert.equal(last,5)
+    handles.clear()
+    const restored=deserialize(serialize({regions:vm.regions,file}))
+    vm.regions.set(base,restored.regions.get(base))
+    assert(views.active(restored.file))
+    assert.equal(views.unmap(base),1)
+    assert(!live&&!views.active(restored.file))
+    const privateBase=vm.virtualAlloc(0,4096,0x3000,4)
+    assert.equal(views.unmap(privateBase),0)
+    assert.equal(vm.virtualFree(privateBase,0,0x8000),1)
+}

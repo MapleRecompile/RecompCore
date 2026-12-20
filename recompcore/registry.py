@@ -545,7 +545,18 @@ def bf_contracts():
     waits('user32','CreateWindowExA DefWindowProcA EnumDisplaySettingsA LoadCursorA LoadCursorFromFileA '
           'LoadIconA LoadImageA PeekMessageA SetForegroundWindow SetWindowPos ShowWindow '
           'SystemParametersInfoA UpdateWindow',False)
-    waits('ws2_32','WSAStartup WSACleanup',False)
+    waits('ws2_32','WSAStartup WSACleanup connect send accept',False)
+    # The legacy import table uses the same in-process socket dispatcher.
+    for name in ('WSAStartup WSACleanup WSAGetLastError __WSAFDIsSet socket closesocket bind '
+                 'send sendto recv recvfrom select getsockname getsockopt setsockopt ioctlsocket '
+                 'connect shutdown accept listen gethostname gethostbyname htonl htons ntohl ntohs '
+                 'inet_addr inet_ntoa').split():
+        table.register('wsock32.dll',name,table.resolve('ws2_32.dll',name))
+    for name,words,returns in [('getpeername',3,'int'),('gethostbyaddr',3,'struct hostent *'),
+                               ('getprotobyname',1,'struct protoent *'),('getservbyname',2,'struct servent *'),
+                               ('getservbyport',2,'struct servent *')]:
+        table.register('wsock32.dll',name,Contract('stdcall',words,'web/offline.mjs',returns,
+                       'SOCKET_ERROR' if name=='getpeername' else 'NULL',False,browser='network'))
     waits('dsound','#1 #7 #9',False)
     waits('binkw32','_BinkOpen@8 _BinkSetSoundSystem@8',False)
     waits('msvcr71','fclose fflush getc fgetc ungetc',True)
@@ -554,6 +565,9 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    for api,words,result,error in [('CreateFileMappingA',6,'HANDLE','NULL'),
+                                   ('MapViewOfFile',5,'LPVOID','NULL'),('UnmapViewOfFile',1,'BOOL','FALSE')]:
+        add('kernel32.dll',api,'stdcall',words,result,error,browser='filesystem',blocking=api=='MapViewOfFile')
     for api,words,result,error in [
         ('DestroyWindow',1,'BOOL','FALSE'),('SetFocus',1,'HWND','NULL or no prior focus'),
         ('GetDesktopWindow',0,'HWND','none'),('GetWindowInfo',2,'BOOL','FALSE'),

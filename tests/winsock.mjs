@@ -34,3 +34,39 @@ assert.equal(get(8),8)
 sockets.set(7,{udp:true,queue:[]})
 assert.equal(pending.ready(),-1)
 assert.equal(get(4),1)
+
+import {coreUdpPeer,coreUdpShutdown,coreSocketDatabase} from '../web/winsock.mjs'
+import {serialize,deserialize} from 'node:v8'
+{
+    const addr=0x0100007f,port=9000
+    const socket={udp:true,queue:[{addr,port},{addr,port:7},{addr:1,port}]}
+    v.setUint16(96,2,true);v.setUint16(98,port);put(100,addr)
+    assert.equal(coreUdpPeer(socket,v,96,16,()=>8000),0)
+    assert.deepEqual(socket.queue,[{addr,port}])
+    assert.equal(coreUdpShutdown(socket,1),0)
+    const saved=deserialize(serialize(socket))
+    sockets.set(7,saved)
+    put(4,1);put(8,7);put(20,1);put(24,7)
+    assert.equal(select().ready(),1)
+    assert.equal(get(20),0)
+    assert.equal(coreUdpShutdown(saved,0),0)
+    assert.deepEqual(saved.queue,[])
+    put(100,0)
+    assert.equal(coreUdpPeer(saved,v,96,16,()=>0),0)
+    assert.equal(saved.peer,undefined)
+    assert.equal(coreUdpShutdown(saved,2),10057)
+}
+{
+    let last
+    const db=(api,a,b)=>coreSocketDatabase(api,a,b,{guest,view:v,put,
+        buffer:key=>key==='protoent'?256:320,error:code=>last=code})
+    guest.set([85,68,80,0],120)
+    assert.equal(db('getprotobyname',120),256)
+    assert.equal(v.getUint16(264,true),17)
+    assert.equal(db('getservbyport',53<<8,120),320)
+    assert.equal(v.getUint16(328),53)
+    assert.equal(get(332),356)
+    assert.equal(get(256),276)
+    assert.equal(db('getprotobyname',guest.length),0)
+    assert.equal(last,10014)
+}
