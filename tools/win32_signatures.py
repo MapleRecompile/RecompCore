@@ -7,6 +7,9 @@ import re
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
+D3D9="""#include <d3d9.h>
+#define D3DX_SDK_VERSION 25
+#include <d3dx9.h>"""
 HEADERS="""#include <winsock2.h>
 #include <windows.h>
 #include <mmsystem.h>
@@ -24,7 +27,7 @@ HEADERS="""#include <winsock2.h>
 #include <shlwapi.h>
 #include <vfw.h>
 #include <dsound.h>
-#include <d3d9.h>
+{direct3d}
 #include <dinput.h>
 #undef GetProp
 #include <dxdiag.h>
@@ -34,7 +37,7 @@ HEADERS="""#include <winsock2.h>
 #include <lm.h>
 """
 DLLS=set('kernel32 user32 advapi32 ws2_32 wsock32 winmm gdi32 ole32 oleaut32 shell32 comctl32 psapi '
-         'wininet imm32 msacm32 shlwapi avifil32 dsound d3d9 d3d8 dinput8 dbghelp iphlpapi icmp '
+         'wininet imm32 msacm32 shlwapi avifil32 dsound d3d9 d3dx9_25 d3d8 dinput8 dbghelp iphlpapi icmp '
          'netapi32 version crypt32 shfolder'.split())
 
 
@@ -126,7 +129,7 @@ def variadic_signatures(compile_text,keys):
 
 def extract(include,keys,*,legacy=False):
     # Direct3D 8 and 9 declare conflicting types in a single translation unit.
-    headers=HEADERS.replace('<d3d9.h>','<d3d8.h>') if legacy else HEADERS
+    headers=HEADERS.format(direct3d='#include <d3d8.h>' if legacy else D3D9)
     keys={(dll,api) for dll,api in keys if (dll=='d3d8.dll')==legacy}
     aliases={}
     for dll,api in keys:

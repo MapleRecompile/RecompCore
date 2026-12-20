@@ -61,57 +61,57 @@ ReBF2,binkw32.dll,_BinkWait@4,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,crypt32.dll,CryptProtectData,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
 ReBF2,crypt32.dll,CryptUnprotectData,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
 ReBF2,d3d9.dll,Direct3DCreate9,RendDX9.dll,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,pointer,NULL,False,guest,WebGPU,,,1,,MinGW i686 stdcall/1
-ReBF2,d3dx9_25.dll,D3DXAssembleShader,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXComputeBoundingBox,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXComputeBoundingSphere,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXComputeNormals,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXConvertMeshSubsetToSingleStrip,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateBox,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateBuffer,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateCylinder,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateEffect,RendDX9.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateEffectCompiler,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateEffectPool,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateFontA,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateLine,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateMesh,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateMeshFVF,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreatePolygon,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateRenderToSurface,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateSphere,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateTexture,RendDX9.dll|TextureAtlasBuilder.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateTextureFromFileExA,TextureAtlasBuilder.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateTextureFromFileInMemory,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXCreateTorus,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXDisassembleEffect,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXFillTexture,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXFilterTexture,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXFloat32To16Array,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXGetImageInfoFromFileA,TextureAtlasBuilder.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXGetImageInfoFromFileInMemory,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXGetShaderConstantTable,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXGetShaderVersion,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXLoadSurfaceFromMemory,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXLoadSurfaceFromSurface,RendDX9.dll|TextureAtlasBuilder.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixInverse,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixLookAtLH,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixMultiply,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixOrthoLH,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixOrthoOffCenterLH,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixPerspectiveFovLH,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixRotationYawPitchRoll,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixRotationZ,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixScaling,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixTranslation,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXMatrixTranspose,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXPlaneNormalize,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXPlaneTransform,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXSaveSurfaceToFileA,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXSaveTextureToFileA,RendDX9.dll|TextureAtlasBuilder.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXVec3Normalize,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXVec3TransformCoord,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXVec3TransformCoordArray,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,d3dx9_25.dll,D3DXVec3TransformNormal,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,d3dx9_25.dll,D3DXAssembleShader,RendDX9.dll,,,,unverified,,,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7
+ReBF2,d3dx9_25.dll,D3DXComputeBoundingBox,RendDX9.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5
+ReBF2,d3dx9_25.dll,D3DXComputeBoundingSphere,RendDX9.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5
+ReBF2,d3dx9_25.dll,D3DXComputeNormals,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXConvertMeshSubsetToSingleStrip,RendDX9.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5
+ReBF2,d3dx9_25.dll,D3DXCreateBox,RendDX9.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6
+ReBF2,d3dx9_25.dll,D3DXCreateBuffer,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXCreateCylinder,RendDX9.dll,,,,unverified,,,stdcall,8,32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/8
+ReBF2,d3dx9_25.dll,D3DXCreateEffect,RendDX9.dll,,,,unverified,,web/boot.mjs,stdcall,9,32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/9
+ReBF2,d3dx9_25.dll,D3DXCreateEffectCompiler,RendDX9.dll,,,,unverified,,,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7
+ReBF2,d3dx9_25.dll,D3DXCreateEffectPool,RendDX9.dll,,,,unverified,,,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1
+ReBF2,d3dx9_25.dll,D3DXCreateFontA,RendDX9.dll,,,,unverified,,,stdcall,12,32|32|32|32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/12
+ReBF2,d3dx9_25.dll,D3DXCreateLine,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXCreateMesh,RendDX9.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6
+ReBF2,d3dx9_25.dll,D3DXCreateMeshFVF,RendDX9.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6
+ReBF2,d3dx9_25.dll,D3DXCreatePolygon,RendDX9.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5
+ReBF2,d3dx9_25.dll,D3DXCreateRenderToSurface,RendDX9.dll,,,,unverified,,,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7
+ReBF2,d3dx9_25.dll,D3DXCreateSphere,RendDX9.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6
+ReBF2,d3dx9_25.dll,D3DXCreateTexture,RendDX9.dll|TextureAtlasBuilder.dll,,,,unverified,,,stdcall,8,32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/8
+ReBF2,d3dx9_25.dll,D3DXCreateTextureFromFileExA,TextureAtlasBuilder.dll,,,,unverified,,,stdcall,14,32|32|32|32|32|32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/14
+ReBF2,d3dx9_25.dll,D3DXCreateTextureFromFileInMemory,RendDX9.dll,,,,unverified,,,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4
+ReBF2,d3dx9_25.dll,D3DXCreateTorus,RendDX9.dll,,,,unverified,,,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7
+ReBF2,d3dx9_25.dll,D3DXDisassembleEffect,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXFillTexture,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXFilterTexture,RendDX9.dll,,,,unverified,,,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4
+ReBF2,d3dx9_25.dll,D3DXFloat32To16Array,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,D3DXFLOAT16 *,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXGetImageInfoFromFileA,TextureAtlasBuilder.dll,,,,unverified,,,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXGetImageInfoFromFileInMemory,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXGetShaderConstantTable,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXGetShaderVersion,RendDX9.dll,,,,unverified,,,stdcall,1,32,DWORD,,,,,,,,,MinGW i686 stdcall/1
+ReBF2,d3dx9_25.dll,D3DXLoadSurfaceFromMemory,RendDX9.dll,,,,unverified,,,stdcall,10,32|32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/10
+ReBF2,d3dx9_25.dll,D3DXLoadSurfaceFromSurface,RendDX9.dll|TextureAtlasBuilder.dll,,,,unverified,,web/boot.mjs,stdcall,8,32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/8
+ReBF2,d3dx9_25.dll,D3DXMatrixInverse,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXMatrixLookAtLH,RendDX9.dll,,,,unverified,,,stdcall,4,32|32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/4
+ReBF2,d3dx9_25.dll,D3DXMatrixMultiply,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXMatrixOrthoLH,RendDX9.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/5
+ReBF2,d3dx9_25.dll,D3DXMatrixOrthoOffCenterLH,RendDX9.dll,,,,unverified,,,stdcall,7,32|32|32|32|32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/7
+ReBF2,d3dx9_25.dll,D3DXMatrixPerspectiveFovLH,RendDX9.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/5
+ReBF2,d3dx9_25.dll,D3DXMatrixRotationYawPitchRoll,RendDX9.dll,,,,unverified,,,stdcall,4,32|32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/4
+ReBF2,d3dx9_25.dll,D3DXMatrixRotationZ,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXMatrixScaling,RendDX9.dll,,,,unverified,,,stdcall,4,32|32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/4
+ReBF2,d3dx9_25.dll,D3DXMatrixTranslation,RendDX9.dll,,,,unverified,,,stdcall,4,32|32|32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/4
+ReBF2,d3dx9_25.dll,D3DXMatrixTranspose,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,D3DXMATRIX *,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXPlaneNormalize,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,D3DXPLANE *,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXPlaneTransform,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,D3DXPLANE *,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXSaveSurfaceToFileA,RendDX9.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5
+ReBF2,d3dx9_25.dll,D3DXSaveTextureToFileA,RendDX9.dll|TextureAtlasBuilder.dll,,,,unverified,,,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4
+ReBF2,d3dx9_25.dll,D3DXVec3Normalize,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,D3DXVECTOR3 *,,,,,,,,,MinGW i686 stdcall/2
+ReBF2,d3dx9_25.dll,D3DXVec3TransformCoord,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,D3DXVECTOR3 *,,,,,,,,,MinGW i686 stdcall/3
+ReBF2,d3dx9_25.dll,D3DXVec3TransformCoordArray,RendDX9.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,D3DXVECTOR3 *,,,,,,,,,MinGW i686 stdcall/6
+ReBF2,d3dx9_25.dll,D3DXVec3TransformNormal,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,D3DXVECTOR3 *,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,dbghelp.dll,EnumerateLoadedModules,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated system_dispatch.mjs (4),web/boot.mjs,stdcall,3,32|32|32,WINBOOL,FALSE,callback: module enumerator,guest,none,,"One module, simulated callback stop and continue, invalid callback and closed process.",,,MinGW i686 stdcall/3
 ReBF2,dbghelp.dll,MiniDumpWriteDump,BF2.exe,,,,unverified,,,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
 ReBF2,dice_py.dll,PyCFunction_NewEx,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
