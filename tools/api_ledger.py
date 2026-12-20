@@ -316,9 +316,6 @@ INPUT_WINDOWS={
     'LoadCursorA':(2,'synthetic handle','Stable distinct stock cursor handles, no host rendering.'),
     'SetCursor':(1,'previous cursor','Switch and clear guest cursor handles.'),
     'SetCursorPos':(2,'always TRUE','Signed coordinates read back through GetCursorPos.'),
-    'GetActiveWindow':(0,'NULL','Single-main-window model with two fixture main handles.'),
-    'GetForegroundWindow':(0,'NULL','Single-main-window model with two fixture main handles.'),
-    'SetFocus':(1,'NULL','Valid handle returns main window. Invalid handle returns zero. No focus transition.'),
 }
 INPUT_IME={
     'ImmGetOpenStatus':('get_open',1,'FALSE or closed'),
@@ -329,6 +326,112 @@ INPUT_IME={
     'ImmGetCandidateWindow':('get_candidate',3,'FALSE'),
     'ImmGetCandidateListA':('candidate_list',4,'always zero'),
 }
+
+
+WINDOW_ROUTES={
+    'GetWindowTextA':('guest_windows::title',3,'zero','Truncated WM_GETTEXT, terminator and invalid output.'),
+    'GetWindowTextLengthA':('guest_windows::title_length<false>',1,'zero','Cached title byte length, ASCII and UTF-8.'),
+    'GetWindowTextLengthW':('guest_windows::title_length<true>',1,'zero','Cached UTF-16 title length including a surrogate pair.'),
+    'GetDlgItem':('guest_windows::dialog_item',2,'NULL','Child identifier and missing child.'),
+    'SendDlgItemMessageA':('guest_windows::send_item',5,'zero','Synchronous child delivery, message result and missing ID.'),
+    'BringWindowToTop':('guest_windows::bring_top',1,'FALSE','Guest stacking order and invalid handle, no host activation.'),
+    'MoveWindow':('guest_windows::move_window',6,'FALSE','Nested SetWindowPos frame, signed coordinates, redraw and callback.'),
+    'EnumThreadWindows':('enum_thread',3,'FALSE','Early stop and destruction of a later window during callback.'),
+    'IsWindowVisible':('is_visible',1,'predicate','Hidden ancestor, visible child and missing handle.'),
+    'IsWindowEnabled':('is_enabled',1,'predicate','Disabled, enabled and invalid child.'),
+    'EnableWindow':('enable_window',2,'previous disabled state','Child enable transitions and style bit. No WM_ENABLE notification.'),
+    'GetActiveWindow':('get_active',0,'NULL','Read active window after failed foreground change.'),
+    'GetForegroundWindow':('get_active',0,'NULL','Read active window after foreground change.'),
+    'SetForegroundWindow':('foreground',1,'FALSE','Select other top-level window and reject stale handle.'),
+    'SetFocus':('set_focus',1,'previous focus','Child focus transition and invalid target.'),
+    'UnregisterClassW':('unregister_w',2,'FALSE','Live window rejection, wide lookup, removal and repeat.'),
+    'CharUpperBuffA':('upper_buff_a',2,'processed bytes','Fixed length including NUL, Latin-1 letter and truncated guest range.'),
+    'RegisterClassA':('u_RegisterClassA',1,'zero','Standard WNDCLASS registration followed by wide removal.'),
+    'PostMessageA':('u_PostMessageA',4,'FALSE','Bad handle, queued child and quit message.'),
+    'PostMessageW':('u_PostMessageA',4,'FALSE','Scalar alias to PostMessageA. Reject asynchronous text pointers.'),
+    'GetMessageA':('u_GetMessageA',4,'-1','Filtered delivery, invalid HWND, quit, paint and no host. Simulated timer and input pumps.'),
+    'SendMessageA':('u_SendMessageA',4,'message dependent','Scalar result and temporary UTF-16 WM_GETTEXT conversion.'),
+    'GetDoubleClickTime':('u_GetDoubleClickTime',0,'none','Fixed 500 ms guest default.'),
+    'SystemParametersInfoA':('u_SystemParametersInfoA',4,'FALSE','SPI_GETWORKAREA after resize and unknown action.'),
+    'wvsprintfA':('u_wvsprintfA',3,'unsupported format untested','Guest argument pointer with string, padded hex, signed decimal and percent.'),
+}
+
+
+AUDIO_PROBES={
+    'auxGetNumDevs':(0,'m_auxGetNumDevs',0),
+    'mixerGetNumDevs':(0,'m_mixerGetNumDevs',0),
+    'mciSendCommandA':(4,'m_mciSendCommandA',266),
+    'mixerOpen':(5,'mixer_no_driver',6),
+    'mixerClose':(1,'m_mixerNoDriver',6),
+    **{api:(3,'m_mixerNoDriver',6) for api in
+       ('mixerGetControlDetailsA','mixerGetLineControlsA','mixerGetLineInfoA','mixerSetControlDetails')}}
+
+
+def attach_wave_routes(rows):
+    pending=set(AUDIO_PROBES)|{'waveOutGetID'}
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='winmm.dll' or api not in pending:
+            continue
+        pending.remove(api)
+        n,handler,result=AUDIO_PROBES.get(api,(2,'wave_device_id',None))
+        bindings=row.get('project_bindings',[])
+        if api=='mixerOpen':
+            valid=(row.get('replaced_words')==6 and len(bindings)==1
+                   and bindings[0].get('handler')==handler and bindings[0].get('arguments')=='5'
+                   and bindings[0].get('source')=='backends/audio/miles.cpp')
+        elif api=='waveOutGetID':
+            valid=not bindings and not row.get('implementation')
+        else:
+            valid=not bindings and row.get('implementation')=='misc.cpp::'+handler
+        if (not valid or row.get('convention')!='stdcall' or row.get('words')!=n
+                or row.get('argument_bits')!=[32]*n or row.get('duplicate')
+                or row.get('status') in ('stub','conflict')):
+            raise ValueError('unexpected WinMM probe '+api)
+        row.update(blocking=False,thread='guest',browser='audio')
+        if api=='waveOutGetID':
+            row.update(implementation='generated/s4_waveout.cpp::wave_device_id',
+                       isolated='waveout::wave_device_id',error='MMRESULT',
+                       scope='Fresh Core Wasm. PCM device zero, invalid or closed handles, output bounds and guards.')
+        else:
+            row.update(abi_only='waveout::'+handler,error='none' if not result else str(result),
+                       scope=f'Fixed result {result} with no auxiliary or mixer device or MCI backend. No hardware behavior.')
+    if pending:
+        raise ValueError('missing WinMM probes '+str(sorted(pending)))
+
+
+def attach_window_routes(rows):
+    pending=set(WINDOW_ROUTES)
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='user32.dll' or api not in WINDOW_ROUTES:
+            continue
+        handler,n,error,scope=WINDOW_ROUTES[api]
+        entries=row.get('project_bindings',[])
+        if handler.startswith('guest_windows::'):
+            valid=(len(entries)==1 and entries[0].get('handler')==handler
+                   and entries[0].get('source')=='runtime/startup.cpp'
+                   and entries[0].get('arguments')==str(n))
+        else:
+            if handler.startswith('u_'):
+                source='user32.cpp'
+            elif handler in ('upper_buff_a','unregister_w'):
+                source='user32_wide.cpp'
+            else:
+                source='user32_vcl.cpp'
+            base='user32.cpp::u_'+api if (handler.startswith('u_') and api!='PostMessageW'
+                  or api in ('GetActiveWindow','GetForegroundWindow','SetForegroundWindow','SetFocus')) else None
+            valid=not entries and row.get('implementation')==base
+            row['implementation']=source+'::'+handler
+        if (not valid or api not in pending or row.get('duplicate') or row.get('status') in ('stub','conflict')
+                or row.get('words')!=n or row.get('convention')!='stdcall' or row.get('argument_bits')!=[32]*n):
+            raise ValueError('changed window registration '+api)
+        pending.remove(api)
+        callback=api in _CALLBACKS['ReMaple']['user32.dll']
+        row.update(isolated='ui::'+handler,scope=scope,thread='guest',browser='window',
+                   error=error,blocking=None if callback else False)
+    if pending:
+        raise ValueError('missing window routes '+str(sorted(pending)))
 
 
 def attach_input_contracts(rows):
@@ -690,6 +793,14 @@ def attach_contracts(rows,project,baseline,fixture):
     if (project/'tools/vendor/recomp-kit'/user_source).read_bytes()!=(ROOT/'vendor/recomp-kit'/user_source).read_bytes():
         raise ValueError('different guest User32 implementation')
     attach_input_contracts(rows)
+    if 'ui' not in exercised:
+        raise ValueError('missing User32 route evidence')
+    attach_window_routes(rows)
+    from tools.api_matrix import winmm_default
+    if winmm_default((project/'runtime/CMakeLists.txt').read_text()):
+        if 'waveout' not in exercised:
+            raise ValueError('missing waveout evidence')
+        attach_wave_routes(rows)
     if 'environment' not in exercised or 'compat' not in exercised:
         raise ValueError('missing generated environment evidence')
     attach_environment_contracts(rows)
@@ -1459,8 +1570,10 @@ _CALLBACKS={
         'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler',
                       '__CxxFrameHandler':'unwind or catch handler'},
         'user32.dll':{'CallNextHookEx':'keyboard hook','PeekMessageA':'timer or input pump',
+                      'GetMessageA':'timer, input or host waiter','EnumThreadWindows':'window enumeration',
                       **dict.fromkeys(('CreateWindowExA','DefWindowProcA','DestroyWindow',
-                                       'DispatchMessageA','SetWindowPos','UpdateWindow'),'window procedure')},
+                                       'DispatchMessageA','SetWindowPos','UpdateWindow','SendMessageA',
+                                       'MoveWindow','SendDlgItemMessageA','GetWindowTextA'),'window procedure')},
     },
 }
 

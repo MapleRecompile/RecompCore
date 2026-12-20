@@ -1,5 +1,5 @@
 // Pinned guest shims and memory accessors, with an explicitly stepped audio clock.
-#include "dx/waveout.cpp"
+#include "wave-device.inc"
 #include <cassert>
 #include <iostream>
 #include <set>
@@ -12,6 +12,7 @@ uint32_t g_watch_len,g_watch_base,g_dirty_count;
 RecompDirty g_dirty[RECOMP_DIRTY_SLOTS];
 void recomp_watch_hit(uint32_t,uint32_t,uint64_t){assert(false);}
 int log_level(){return 0;}
+bool log_once(const char*,const char*,...){return true;}
 void log_msg(int,const char*,...){assert(false);}
 
 static bool allocated;
@@ -100,6 +101,19 @@ void check(){
         assert(tramp.fn==bound.fn && tramp.argc==bound.argc_stdcall);
         assert(registered.emplace(row.name,bound).second);
     }
+    binding::imports_register(absent_devices,std::size(absent_devices));
+    for(const auto &entry:absent_devices)
+        assert(registered.emplace(entry.name,registry().at(key_of(entry.dll,entry.name))).second);
+    assert(!call("auxGetNumDevs",{}) && !call("mixerGetNumDevs",{}));
+    for(auto h:{0u,1u,~0u}){
+        memset(g_mem+64,0xcc,48);
+        assert(call("mixerOpen",{64,h,12,34,0x30000})==6);
+        assert(call("mixerClose",{h})==6);
+        for(auto api:{"mixerGetControlDetailsA","mixerGetLineControlsA","mixerGetLineInfoA","mixerSetControlDetails"})
+            assert(call(api,{h,64,0})==6);
+        assert(call("mciSendCommandA",{h,0x803,0,64})==266);
+        for(unsigned i=64;i<112;++i)assert(rd8(i)==0xcc);
+    }
     wr32(64,0x12345678);
     assert(call("mixerOpen",{64,0,0,0,0})==6 && rd32(64)==0x12345678);
     for(auto name:{"auxGetDevCapsA","waveInGetDevCapsA"}) assert(call(name,{0,64,48})==2);
@@ -141,6 +155,10 @@ int main(){
     assert(open(0)==0 && allocated);
     auto h=rd32(out);
     assert(h && open(0)==4 && !rd32(out));
+    wr32(76,123);wr32(80,99);wr32(84,456);
+    assert(call("waveOutGetID",{h,0})==11 && call("waveOutGetID",{h,GUEST_SIZE-3})==11);
+    assert(call("waveOutGetID",{0,80})==5 && rd32(80)==99);
+    assert(!call("waveOutGetID",{h,80}) && !rd32(80) && rd32(76)==123 && rd32(84)==456);
     wr32(hdr,pcm);wr32(hdr+4,4);wr32(pcm,0x04030201);
     assert(call("waveOutWrite",{h,hdr,32})==34);
     assert(call("waveOutPrepareHeader",{h,hdr,31})==11);
@@ -156,6 +174,8 @@ int main(){
     assert(call("waveOutReset",{h})==0 && rd32(hdr+16)==3 && samples.empty());
     assert(call("waveOutUnprepareHeader",{h,hdr,32})==0 && rd32(hdr+16)==1);
     assert(call("waveOutClose",{h})==0 && !allocated);
+    wr32(80,98);
+    assert(call("waveOutGetID",{h,80})==5 && rd32(80)==98);
     assert(call("waveOutClose",{h})==5);
     assert(call("waveOutReset",{h})==5);
     std::cout<<"waveOut PCM lifecycle OK\n";

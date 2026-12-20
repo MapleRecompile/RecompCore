@@ -62,10 +62,43 @@ def winmm_registration(project,kit):
             raise ValueError('unexpected WinMM stub '+api)
         devices.append(stub)
     parts.append('const ImportShim legacy_devices[] = {'+','.join(devices)+'};')
+    absent=[]
+    for api in ('auxGetNumDevs','mixerGetNumDevs','mciSendCommandA','mixerClose','mixerGetLineControlsA',
+                'mixerGetLineInfoA','mixerGetControlDetailsA','mixerSetControlDetails'):
+        entry,=[line.strip() for line in misc.splitlines() if '{"WINMM.dll", "'+api+'",' in line]
+        if startup.count('api == "'+api+'"')!=1:
+            raise ValueError('missing WinMM route '+api)
+        absent.append(entry)
+    parts.extend(function(misc,'void m_'+api+'(') for api in ('auxGetNumDevs','mixerGetNumDevs','mciSendCommandA'))
     parts.extend([function(misc,'void m_mixerNoDriver('),'const ImportShim legacy='+legacy+';',
+                  'const ImportShim absent_devices[] = {'+''.join(absent)+'};',
                   miles[miles.index('void mixer_no_driver('):miles.index('void enumerate_default_sound(')],
                   'void install(){binding::'+install+'}'])
     return '\n'.join(parts).encode()
+
+
+def wave_source(project,kit,env):
+    cmake=project/'backends/audio/wave-device.cmake'
+    if cmake.read_bytes()!=(Path(__file__).resolve().parents[1]/'runtime/wave-device.cmake').read_bytes():
+        raise ValueError('wave device adapter differs from Core')
+    dx=(project/'backends/directx.cmake').read_text()
+    patch=dx[dx.index('if(V083_CORE_WINMM)'):dx.index('list(REMOVE_ITEM S4_DX_SOURCES "d3d8.cpp"')]
+    if 'set_property(TARGET recomp_dx PROPERTY SOURCES\n    "${S4_DX_SOURCES};' not in dx:
+        raise ValueError('modified DX source installation')
+    with TemporaryDirectory(prefix='core-wave-') as tmp:
+        work=Path(tmp)
+        (work/'CMakeLists.txt').write_text("""cmake_minimum_required(VERSION 3.24)
+project(WaveDevice NONE)
+set(S4_DX_SOURCES waveout.cpp)
+set(V083_CORE_WINMM ON)
+"""+patch.replace('${CMAKE_CURRENT_LIST_DIR}',(project/'backends').as_posix())+"""
+if(NOT S4_DX_SOURCES STREQUAL "${CMAKE_BINARY_DIR}/generated/s4_waveout.cpp")
+  message(FATAL_ERROR "wrong waveOut source")
+endif()
+""")
+        subprocess.run(['cmake','-S',work,'-B',work/'build','-DPOP_ROOT='+str(kit)],
+                       env=env,check=True,stdout=subprocess.DEVNULL)
+        return (work/'build/generated/s4_waveout.cpp').read_bytes()
 
 
 def run(project,suite,verify=False):
@@ -168,12 +201,21 @@ def run(project,suite,verify=False):
         name='contract' if suite=='contracts' else suite
         files={name+'-bodies.inc':subprocess.check_output(
             [sys.executable,'-B',tools/extractor,*flags],cwd=project,env=env)}
+    if suite=='ui':
+        core=Path(__file__).resolve().parents[1]
+        header=(core/'runtime/guest_windows.hpp').read_bytes()
+        if header!=(project/'runtime/guest_windows.hpp').read_bytes():
+            raise ValueError('window handlers differ from Core')
+        for name in ('user32_wide.cpp','user32_vcl.cpp'):
+            if (core/'vendor/recomp-kit/runtime'/name).read_bytes()!=(project/'tools/vendor/recomp-kit/runtime'/name).read_bytes():
+                raise ValueError('different User32 extension '+name)
     if suite=='network':
         header=(Path(__file__).resolve().parents[1]/'runtime/offline_winsock.hpp').read_bytes()
         if header!=(project/'runtime/offline_winsock.hpp').read_bytes() or header.removeprefix(b'#pragma once') not in files['network-bodies.inc']:
             raise ValueError('offline Winsock handlers differ from Core or are absent from fixture')
     if suite=='waveout':
         files['winmm-bodies.inc']=winmm_registration(project,kit)
+        files['wave-device.inc']=wave_source(project,kit,env)
     if suite=='io':
         core=Path(__file__).resolve().parents[1]
         process=(core/'runtime/guest_process.hpp').read_bytes()
@@ -215,6 +257,8 @@ def run(project,suite,verify=False):
         for base in ['backends','tools/bin/s3/gen','tools/vendor/recomp-kit/runtime',
                      'tools/vendor/recomp-kit','runtime','platforms/wasm']:
             options.extend(['-I',project/base])
+        if suite=='waveout':
+            options.extend(['-I',kit/'dx'])
         options.append(src)
         if suite in ('compat','io','nls','resources'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])

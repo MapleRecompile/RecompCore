@@ -1727,3 +1727,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - 新建 Core Wasm 配置下的 OpenEventW 复用事件引用，检查错误类型、关闭顺序、等待和唤醒。测试使用已解码的名称。GetExitCodeThread 检查真实线程句柄、输出地址范围和让出执行权后句柄有效性。模拟结束和关闭时机，未覆盖复制的当前线程伪句柄。回退时恢复 ReMaple `38d6f88` 的相关文件和旧 Core 引用 `0134875`。
 - `tools/maple_contracts.py` 的 io、wait、heap、vm、compat、network 套件通过原生和 Wasm 验证。wait 对比原内核和生成内核。启动、WZ 映射和新生成的内核均通过 Wasm 语法检查。Core 189 项单测和 ReMaple 4 项边界测试通过。未改历史 S8 报告，未运行性能或完整浏览器场景。
 - 本轮 5 项仅计隔离验证。ReMaple 部分验证 545 项、未验证 225 项，另有 4 项 XP 可选 FLS 缺失。ReBF2 维持 `aeca1b2`，部分验证 978 项、未验证 246 项。
+
+### S11.2、S11.5–6 窗口消息和音频设备
+
+- ReMaple 本地 `e6e674d` 新增 7 个 User32 入口，共用 Core 的 `runtime/guest_windows.hpp`。通过现有窗口表查找控件、读取标题和调整层叠顺序。MoveWindow 在独立的客户栈帧里调用 SetWindowPos，核对负坐标、重绘、回调消息和原参数。BringWindowToTop 只改变客户层叠顺序。标题长度沿用客户默认过程的 UTF-8 字节和 UTF-16 单元计数。
+- UI 夹具验证 25 个入口，包括窗口枚举期间销毁后续窗口、提前终止、父窗口隐藏、焦点变更、同步文本转换、异步指针拒绝、消息筛选和退出。修正 GetActiveWindow、GetForegroundWindow 和 SetFocus 的位置，采用后注册的 VCL 实现。计入新增部分验证的有 22 项。模拟窗口过程、输入泵和时钟，未验证浏览器的真实异步等待。
+- 新建 Wasm 配置启用 V083_CORE_WINMM 时，通过 `runtime/wave-device.cmake` 为现有 PCM 句柄表接入 waveOutGetID。检查唯一设备、输出边界和关闭后查询。9 个混音器、辅助设备及 MCI 入口只检验栈、固定返回和输出保护，仍列为未验证。关闭选项可恢复原 waveOut 注册表。
+- ui、waveout、compat、network 的原生和 Wasm 夹具通过，Core 192 项单测、ReMaple 4 项边界测试和启动单元 Wasm 语法检查通过。未改历史 S8 报告，未跑完整浏览器或性能测试。ReMaple 部分验证 568 项、未验证 202 项、XP 可选缺失 4 项。ReBF2 保持 `aeca1b2`。回退时同步还原 ReMaple `1d247a1` 和 Core `3ac983b` 对应文件。
