@@ -25,6 +25,87 @@ int main(){
     static_assert(xp_locale==2057);
     s3_register_nls();
     constexpr uint32_t src=128,fmt=256,out=512;
+    #include "nls-approved.inc"
+    auto invoke=[&](const char *name,std::initializer_list<unsigned> args,unsigned last=0){
+        assert(std::count(std::begin(approved),std::end(approved),name)==1);
+        const auto &entry=table.at(name);
+        assert(entry.argc_stdcall==args.size()&&!std::strcmp(entry.dll,"kernel32.dll"));
+        X86 cpu{};
+        for(unsigned i=1;i<8;i++)cpu.r[i]=0xa000+i;
+        cpu.r[R_ESP]=1024;
+        unsigned stack[8]={0x401234};
+        std::copy(args.begin(),args.end(),stack+1);
+        std::memcpy(arena+1024,stack,sizeof stack);
+        error=0xabcd;
+        entry.fn(&cpu);
+        assert(error==(last?last:0xabcd));
+        assert(!std::memcmp(arena+1024,stack,sizeof stack));
+        for(unsigned i=1;i<8;i++)assert(cpu.r[i]==(i==R_ESP?1024:0xa000+i));
+        return cpu.r[R_EAX];
+    };
+    assert(invoke("GetUserDefaultLCID",{})==0x809);
+    assert(invoke("GetThreadLocale",{})==0x809);
+    assert(invoke("GetOEMCP",{})==850);
+    assert(invoke("IsValidLocale",{0x809,1})&&invoke("IsValidLocale",{0x409,2}));
+    assert(!invoke("IsValidLocale",{0x411,2})&&!invoke("IsValidLocale",{0x809,4}));
+    for(bool wide:{false,true}){
+        const char *info=wide?"GetLocaleInfoW":"GetLocaleInfoA";
+        const unsigned unit=wide?2:1;
+        for(auto &row:recompcore::nls::locale_fields)for(unsigned locale:{0x409u,0x809u}){
+            auto text=locale==0x409?row.us:row.gb;
+            unsigned need=std::strlen(text)+1;
+            assert(invoke(info,{locale,row.id,0,0})==need);
+            std::memset(arena+out-1,0xcc,need*unit+2);
+            if(need>1)assert(!invoke(info,{locale,row.id,out,need-1},122));
+            for(unsigned i=0;i<need*unit;i++)assert(rd8(out+i)==0xcc);
+            assert(invoke(info,{locale,row.id|0x80000000u,out,need})==need);
+            for(unsigned i=0;i<need;i++)
+                assert((wide?rd16(out+2*i):rd8(out+i))==uint8_t(text[i]));
+            assert(rd8(out-1)==0xcc&&rd8(out+unit*need)==0xcc);
+            if(row.radix){
+                auto type=row.id|0x20000000u;
+                assert(invoke(info,{locale,type,0,0})==4/unit);
+                assert(!invoke(info,{locale,type,out,4/unit-1},122));
+                assert(invoke(info,{locale,type,out,4/unit})==4/unit);
+                assert(rd32(out)==std::strtoul(text,nullptr,row.radix));
+            }
+        }
+        assert(invoke(info,{0x400,0x14,out,2})==2&&rd8(out)==0xa3);
+        assert(invoke(info,{0x800,0x20000001,out,4})==4/unit&&rd32(out)==0x809);
+        assert(!invoke(info,{0x411,1,out,10},87));
+        assert(!invoke(info,{0,0x2000000e,out,4},1004));
+        assert(!invoke(info,{0,0x1234,out,4},1004));
+        assert(!invoke(info,{0,1,GUEST_SIZE-1,8},87));
+        const char *cmp=wide?"CompareStringW":"CompareStringA";
+        auto store=[&](unsigned p,unsigned ch){if(wide)wr16(p,ch);else wr8(p,ch);};
+        for(auto base:{src,fmt}){
+            store(base,base==src?'a':'A');store(base+unit,0);
+            store(base+2*unit,base==src?'B':'C');
+        }
+        assert(invoke(cmp,{0,0,src,~0u,fmt,~0u})==1);
+        assert(invoke(cmp,{0,1,src,~0u,fmt,~0u})==2);
+        assert(invoke(cmp,{0,1,fmt,3,src,3})==3);
+        assert(invoke(cmp,{0,1,src,0,fmt,0})==2);
+        assert(!invoke(cmp,{0,0,0,1,fmt,1},87));
+        assert(!invoke(cmp,{0,0,GUEST_SIZE-1,3,fmt,1},87));
+        assert(!invoke(cmp,{0,8,src,1,fmt,1},1004));
+        store(src,0xc9);store(fmt,0xe9);
+        assert(invoke(cmp,{0x409,1,src,1,fmt,1})==2);
+        if(wide){
+            store(src,0x141);store(fmt,0x241);
+            assert(invoke(cmp,{0,0,src,1,fmt,1})==1);
+        }
+    }
+    wr8(src,0xc9);wr8(src+1,'B');wr8(src+2,0);
+    assert(invoke("LCMapStringA",{0,256,src,~0u,0,0})==3);
+    assert(!invoke("LCMapStringA",{0,256,src,~0u,out,2},122));
+    assert(!invoke("LCMapStringA",{0,256,src,~0u,src+1,3},87));
+    assert(!invoke("LCMapStringA",{0,768,src,~0u,out,3},1004));
+    assert(invoke("LCMapStringA",{0,256,src,~0u,out,3})==3);
+    assert(rd8(out)==0xe9&&rd8(out+1)=='b'&&!rd8(out+2));
+    assert(invoke("LCMapStringA",{0,512,out,2,out,2})==2);
+    assert(rd8(out)==0xc9&&rd8(out+1)=='B');
+    std::memset(arena,0,sizeof arena);
     auto run=[&](bool date,unsigned locale,unsigned flags,unsigned input,unsigned picture,
                  unsigned dest,unsigned cap,unsigned last=0){
         auto &entry=table.at(date?"GetDateFormatA":"GetTimeFormatA");

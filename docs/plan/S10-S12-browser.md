@@ -1565,7 +1565,31 @@ Core `04741c6`，ReBF2 `91842ec`。回退至 Core `766fa2d` 和 ReBF2 `b7d1c63` 
   限 ASCII，未支持控制事件回调、鼠标记录、可见控制台窗口或 ReadFile 行编辑。
 - 在 Core 执行 `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile`。
   旧夹具现接收全部 22 组映射输入，先核对 Core `766fa2d` 冻结的 8 组报告摘要，
-  再用相同夹具和 Wasm 核对新主机。[2,345 次调用一致](../baselines/bf-dispatch-pair.json)。
+  再用相同夹具和 Wasm 核对新主机。[2,345 次调用一致](../baselines/bf-dispatch-console.json)。
   新版 Kernel32 109 项 827 次，启动对照 99 项共 86,766 次。ReBF2 部分验证增至
   662 项，未验证 562 项。Core Python 161 项、Node win32、ReBF2 input、threads、
   files、offline 和固定版本检查通过。本轮没有重新采集浏览器场景或修改 ReMaple。
+
+### S11.2、S11.4–6 英语区域设置与隔离测试的声明检查
+
+Core `6ac6885`，ReBF2 `cad527b`，ReMaple 本地 `f5990d5`。回退对应文件至 Core
+`38e89ea`、ReBF2 `91842ec`（含固定版本）和 ReMaple `1c4139d`。
+
+- [GetLocaleInfoA](https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getlocaleinfoa)
+  与 W 版覆盖 41 个字段。ReBF2 默认 en-US，ReMaple 默认 en-GB。用 Core Node 测试
+  对照 JS 与 C++ 表的字段、数值和错误。ReMaple 注册表经原生、Wasm 分别检查，含启动
+  清单、参数槽、调用前后的栈、寄存器和 LastError。检查长度探测、短缓冲区保持原值、
+  CP1252 英镑、十六进制语言 ID 及 DWORD 返回的 ANSI 4 字节和宽字符 2 单元。
+- [CompareString](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-comparestringw)
+  支持显式长度、负长度、内嵌空字符及忽略大小写。ReMaple W 版保留 UTF-16 高字节，
+  LCMapStringA 检查原地转换和部分重叠。比较局限于英语和 CP1252 大小写，未实现完整
+  语言排序、排序键和其他区域。默认线程区域固定。ReBF2 只接入实际导入的 A 版查询与比较。
+- `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile` 用上一版 8 组夹具验证
+  [2,389 次调用一致](../baselines/bf-dispatch-pair.json)。新版 Kernel32 111 项 863 次，
+  固定启动 99 项 86,766 次。Core Python 163 项和 Node win32、ReBF2 files、input、
+  threads、固定版本检查、ReMaple boundary 和 bindings 6 项通过。未重建整套 Maple 客户端，
+  未重跑浏览器场景。既有场景记录不能证明新增路径已在游戏中执行。
+- `tools/api_ledger.py` 现对全部部分验证项检查声明、参数宽度、返回、错误、线程、
+  浏览器依赖、阻塞、实现位置和测试范围。配置文件写入、文件系统访问按可能等待标记，
+  回调另列。ReBF2 部分验证 664 项，其中 234 项仅隔离验证，未验证 560 项。ReMaple
+  部分验证 444 项，其中 104 项仅隔离验证，未验证 322 项、缺失 8 项。

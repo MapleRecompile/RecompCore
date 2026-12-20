@@ -121,7 +121,16 @@ def run(project,suite,verify=False):
         header=(core/'runtime/nls_datetime.hpp').read_bytes()
         if header!=(project/'runtime/nls_datetime.hpp').read_bytes():
             raise ValueError('outdated calendar implementation')
-        files={'nls_datetime.hpp':header}
+        locale=(core/'runtime/nls_locale.hpp').read_bytes()
+        if locale!=(project/'runtime/nls_locale.hpp').read_bytes():
+            raise ValueError('outdated English locale implementation')
+        startup=(project/'runtime/startup.cpp').read_text()
+        start=startup.index('constexpr std::string_view approved[]',startup.index('static bool allowed('))
+        approved=startup[start:startup.index('};',start)+2]
+        if (startup.count('s3_register_nls();')!=1 or
+                'return std::find(std::begin(approved), std::end(approved), api) != std::end(approved);' not in startup):
+            raise ValueError('unexpected NLS startup policy')
+        files={'nls_datetime.hpp':header,'nls_locale.hpp':locale,'nls-approved.inc':approved.encode()}
     elif suite=='intro':
         src=Path(__file__).resolve().parents[1]/'tests/intro.cpp'
         source=(project/'runtime/resources/lazy-wz.cpp').read_bytes()

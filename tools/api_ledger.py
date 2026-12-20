@@ -342,6 +342,15 @@ def attach_contracts(rows,project,baseline,fixture):
     from tools.maple_bindings import isolated_handlers
     isolated_handlers(rows,project,ROOT/'vendor/recomp-kit')
     mapping['load_intro']=['intro','Guest loader order, teardown cancellation, no self-join, poll and close once with simulated waits, registers and LastError.']
+    locale_bindings={
+        'GetThreadLocale':('default_locale',0,'Pinned English UK thread default.'),
+        'GetUserDefaultLCID':('default_locale',0,'Pinned English UK user default.'),
+        'GetOEMCP':('oem_page',0,'Pinned English UK OEM page 850.'),
+        'IsValidLocale':('valid_english_locale',2,'US and UK locale profiles, installed and supported modes only.'),
+        'LCMapStringA':('map_string_ansi',6,'CP1252 upper and lower, in-place, NUL count, overlap and short buffer.')}
+    for suffix,flavor in [('A','ansi'),('W','wide')]:
+        locale_bindings['GetLocaleInfo'+suffix]=('locale_'+flavor,4,'US and UK text and numeric fields, lengths, flags and errors.')
+        locale_bindings['CompareString'+suffix]=('compare_locale_'+flavor,6,'English case and length comparisons, embedded NUL, bounds and flags. No full collation.')
     mapping['date_format_ansi']=['nls','English Gregorian dates, leap day, weekday, local defaults, ANSI picture, length and guest error paths.']
     mapping['time_format_ansi']=['nls','English time, clock failure, field suppression, AM/PM, ANSI picture, length and guest error paths.']
     mapping['throw_exception']=['throw','Entry checks, throw and rethrow dispatch selection.']
@@ -367,6 +376,14 @@ def attach_contracts(rows,project,baseline,fixture):
                 handlers.add(target.partition('::')[2])
             else:
                 handlers.add(binding['handler'])
+        if row['dll']=='kernel32.dll' and row['api'] in locale_bindings and 'nls' in exercised:
+            name,width,scope=locale_bindings[row['api']]
+            if (len(bindings)!=1 or bindings[0].get('source')!='runtime/nls.cpp'
+                    or handlers!={name} or bindings[0].get('arguments')!=str(width)
+                    or row.get('words')!=width or row.get('convention')!='stdcall'):
+                raise ValueError('unexpected NLS binding '+row['api'])
+            row.update(isolated='nls::'+name,scope=scope)
+            continue
         if (row['dll'],row['api'])==('msvcr71.dll','qsort'):
             if ('registration' not in exercised or len(bindings)!=1
                     or bindings[0].get('alias_of')!='msvcr80.dll!qsort'
@@ -506,6 +523,8 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
+    'CompareStringA':'English CP1252 comparison, secondary case weight, explicit and terminated lengths, invalid flags and pointers.',
+    'GetLocaleInfoA':'English US default and UK fields, CP1252 pound, numeric DWORD, lengths and error paths.',
     'GetStdHandle':'Detached NULL, invalid selector, three guest console handles and reattachment.',
     'AllocConsole':'Guest byte screen and three handles, duplicate attachment rejected.',
     'FreeConsole':'Detach, stale output handle, already detached and reattach.',
@@ -1192,7 +1211,8 @@ _CALLBACKS={
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
         'msvcr71.dll':{'qsort':'comparator'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
-        'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler'},
+        'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler',
+                      '__CxxFrameHandler':'unwind or catch handler'},
         'user32.dll':{'CallNextHookEx':'keyboard hook','PeekMessageA':'timer or input pump',
                       **dict.fromkeys(('CreateWindowExA','DefWindowProcA','DestroyWindow',
                                        'DispatchMessageA','SetWindowPos','UpdateWindow'),'window procedure')},
@@ -1200,15 +1220,15 @@ _CALLBACKS={
 }
 
 
-def checked_blocking(row):
+def checked_blocking(row,*,partial=False):
     wait=row.get('blocking')
     automation=row.get('automation_callback')
     if automation and (row['project']!='ReMaple' or row['dll']!='oleaut32.dll'
                        or not row.get('automation_location') or wait is not None):
         raise ValueError('invalid generated automation callback')
-    if not row.get('calls'):
+    if not row.get('calls') and not partial:
         if row.get('isolated') in ('registration::crt::qsort_','seh::k_RtlUnwind',
-                                   'throw::throw_exception + unwind::throw_exception'):
+                                   'throw::throw_exception + unwind::throw_exception','ui::frame_handler3'):
             return 'callback: '+_CALLBACKS[row['project']][row['dll']][row['api']]
         return 'callback: '+automation if automation else wait
     key=row['dll']+'!'+row['api']
@@ -1223,8 +1243,8 @@ def checked_blocking(row):
     return wait
 
 
-def check_called_shape(row):
-    if not row.get('calls'):
+def check_called_shape(row,*,partial=False):
+    if not row.get('calls') and not partial:
         return
     words=row.get('words')
     convention=row.get('convention')
@@ -1259,8 +1279,11 @@ def generate(rows, audited, out):
         if key in seen:
             raise ValueError(('duplicate inventory row',key))
         seen.add(key)
-        check_called_shape(row)
         status,evidence=classify(row,audited)
+        partial=status=='partial'
+        check_called_shape(row,partial=partial)
+        if partial and not row.get('scope','').strip():
+            raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
         locations=[row[k] for k in ('heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
@@ -1274,14 +1297,14 @@ def generate(rows, audited, out):
             entry=row.get('implementation') or row['candidate']
             if 'automation_location' not in row or not entry.startswith('oleaut32.cpp::'):
                 locations.append(entry)
-        if row['calls'] and not any(location and location!='unknown' and not location.endswith('::nullptr')
+        if (partial or row['calls']) and not any(location and location!='unknown' and not location.endswith('::nullptr')
                                     for location in locations):
             raise ValueError('unknown called import '+row['dll']+'!'+row['api'])
         activity=['|'.join(f'{scene}={n}' for scene,n in sorted(row[field].items()))
                   for field in ('calls','resolved','absent')]
         writer.writerow([*key,'|'.join(row['owners']),*activity,status,evidence,'|'.join(locations),
                          row.get('convention'),row.get('words'),'|'.join(map(str,row.get('argument_bits',[]))),
-                         row.get('returns'),row.get('error'),checked_blocking(row),
+                         row.get('returns'),row.get('error'),checked_blocking(row,partial=partial),
                          *(row.get(k) for k in ('thread','browser','duplicate')),row.get('scope'),row.get('checked'),row.get('deferred'),row.get('declaration')])
     if audited.keys()-seen:
         raise ValueError('audit outside inventory')
@@ -1340,7 +1363,7 @@ if __name__=='__main__':
     attach_contracts(rows,args.maple.resolve(),baseline,fixture)
     from recompcore.registry import annotate_maple_isolated
     for row in rows:
-        annotate_maple_isolated(row)
+        annotate_maple_isolated(row,partial=classify(row,audits)[0]=='partial')
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from tools.msvc_signatures import annotate as annotate_msvc,annotate_returns
     msvc=json.loads((baseline/'msvc-imports.json').read_text())

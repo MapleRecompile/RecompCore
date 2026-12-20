@@ -749,3 +749,33 @@ class GeneratedAutomation(unittest.TestCase):
         for text,policy in [(source+source,startup),('',startup),(source,'')]:
             with self.assertRaises(ValueError):
                 automation_bindings(Registry(base),table,text,policy)
+
+    def test_uncalled_partial_requires_reviewed_contract(self):
+        from io import StringIO
+        from tools.api_ledger import generate
+        from recompcore.registry import annotate_maple_isolated
+        row=dict(project='ReMaple',dll='kernel32.dll',api='GetLocaleInfoW',calls={},
+                 owners=[],resolved={},absent={},status='unverified',convention='stdcall',
+                 words=4,argument_bits=[32]*4,returns='int',declaration='fixture',
+                 isolated='nls::locale_wide',scope='English profiles',candidate='runtime/nls.cpp')
+        annotate_maple_isolated(row,partial=True)
+        self.assertEqual((row['error'],row['browser'],row['blocking']),('zero','none',False))
+        self.assertEqual(generate([row],{},StringIO())[('ReMaple','partial')],1)
+        self.assertFalse(row['calls'])
+        for patch in (dict(words=3),dict(declaration=''),dict(thread=''),dict(blocking=None),
+                      dict(browser='unknown'),dict(error=''),dict(candidate=''),dict(scope=' ')):
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                generate([dict(row,**patch)],{},StringIO())
+
+    def test_guest_wait_profiles(self):
+        from recompcore.registry import bf_contracts,annotate_maple_isolated
+        from tools.api_ledger import checked_blocking
+        table=bf_contracts()
+        for name in ('MoveFileW','CopyFileW','DeleteFileA'):
+            self.assertIs(table['kernel32.dll',name].blocking,True)
+        for name in ('FindNextFileA','CreateDirectoryA','CreateFileA'):
+            self.assertIs(table['kernel32.dll',name].blocking,False)
+        row=dict(project='ReMaple',dll='msvcrt.dll',api='__CxxFrameHandler',
+                 calls={},isolated='ui::frame_handler3')
+        annotate_maple_isolated(row,partial=True)
+        self.assertEqual(checked_blocking(row,partial=True),'callback: unwind or catch handler')

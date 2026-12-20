@@ -751,6 +751,7 @@
     "counts": {
       "kernel32.dll!AllocConsole": 3,
       "kernel32.dll!CloseHandle": 53,
+      "kernel32.dll!CompareStringA": 9,
       "kernel32.dll!CopyFileW": 5,
       "kernel32.dll!CreateDirectoryA": 2,
       "kernel32.dll!CreateDirectoryW": 2,
@@ -787,6 +788,7 @@
       "kernel32.dll!GetFileSize": 5,
       "kernel32.dll!GetFullPathNameA": 3,
       "kernel32.dll!GetLastError": 1,
+      "kernel32.dll!GetLocaleInfoA": 27,
       "kernel32.dll!GetModuleFileNameA": 4,
       "kernel32.dll!GetModuleHandleA": 5,
       "kernel32.dll!GetProcAddress": 6,
@@ -860,11 +862,12 @@
       "kernel32.dll!lstrcpyA": 2
     },
     "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
-    "trace": "665d45f76453839c9c8271c14ae3633db5d84e142788f2bfc3f44e8f3ad5bf0a",
+    "trace": "e978493f83a6576315221fc5b147f89287b95cce6d3818a14620a56f356ca203",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "kernel32.dll!AllocConsole": 0,
       "kernel32.dll!CloseHandle": 1,
+      "kernel32.dll!CompareStringA": 6,
       "kernel32.dll!CopyFileW": 3,
       "kernel32.dll!CreateDirectoryA": 2,
       "kernel32.dll!CreateDirectoryW": 2,
@@ -901,6 +904,7 @@
       "kernel32.dll!GetFileSize": 2,
       "kernel32.dll!GetFullPathNameA": 4,
       "kernel32.dll!GetLastError": 0,
+      "kernel32.dll!GetLocaleInfoA": 4,
       "kernel32.dll!GetModuleFileNameA": 3,
       "kernel32.dll!GetModuleHandleA": 1,
       "kernel32.dll!GetProcAddress": 2,
