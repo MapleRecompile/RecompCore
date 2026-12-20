@@ -256,6 +256,61 @@ try{
     interrupted.close()
 }
 await devices.at(-1).lost
+// Identical work after each replacement should require the same resources.
+// Exercise both formats so an idle warmup cannot add a third render variant.
+{
+    const surface=document.createElement('canvas')
+    const context=surface.getContext('webgpu')
+    const originals=new Map(),counts=new Map()
+    const configure=context.configure,unconfigure=context.unconfigure
+    let owner,view,baseline
+    try{
+        context.configure=function(desc){
+            if(owner||desc.device!==devices.at(-1))throw Error('overlapping canvas owners')
+            owner=desc.device
+            return configure.call(this,desc)
+        }
+        context.unconfigure=function(){
+            if(!owner)throw Error('repeated canvas detach')
+            owner=null
+            return unconfigure.call(this)
+        }
+        for(const name of ['createBuffer','createTexture','createBindGroup','createShaderModule',
+                           'createRenderPipelineAsync','createComputePipelineAsync']){
+            const original=GPUDevice.prototype[name]
+            originals.set(name,original)
+            GPUDevice.prototype[name]=function(...args){
+                if(this!==devices.at(-1))throw Error('stale allocation '+name)
+                counts.set(name,(counts.get(name)||0)+1)
+                return original.apply(this,args)
+            }
+        }
+        for(let generation=0;generation<3;generation++){
+            counts.clear()
+            if(!view)view=await presenter(surface)
+            for(const bpp of [16,32]){
+                const pitch=bpp/4
+                await view.draw({width:2,height:2,pitch,bpp,frame:new ArrayBuffer(pitch*2)},true)
+            }
+            if(owner!==devices.at(-1)||counts.size!==originals.size)throw Error('incomplete presenter generation')
+            baseline??=new Map(counts)
+            for(const [name,n] of counts)if(n!==baseline.get(name))throw Error('unstable '+name)
+            if(generation<2){
+                const current=owner
+                current.destroy()
+                await current.lost
+            }
+        }
+        view.close()
+        if(owner)throw Error('canvas still owned after close')
+        await devices.at(-1).lost
+    }finally{
+        view?.close()
+        for(const [name,original] of originals)GPUDevice.prototype[name]=original
+        delete context.configure
+        delete context.unconfigure
+    }
+}
 // Force a failed initialization and close a presenter while its replacement
 // is still compiling. Neither device may become the next canvas owner.
 const createCompute=GPUDevice.prototype.createComputePipelineAsync
@@ -276,26 +331,34 @@ try{
     const wait=new Promise(resolve=>{release=resolve})
     const compiling=new Promise(resolve=>{started=resolve})
     GPUDevice.prototype.createComputePipelineAsync=async function(...args){
+        const pipeline=await createCompute.apply(this,args)
         started()
         await wait
-        return createCompute.apply(this,args)
+        return pipeline
     }
     const operation=closing.compute({offset:0,an:0})
     await compiling
     closing.close()
     closing.close()
-    release()
     try{
-        await operation
-        throw Error('close was ignored')
-    }catch(e){if(e.message!=='Presenter closed')throw e}
-    await devices.at(-1).lost
+        // Neither the guest nor device destruction may depend on delivery
+        // of the cancelled pipeline result.
+        await operation.then(()=>{throw Error('close was ignored')},e=>{
+            if(e.message!=='Presenter closed')throw e
+        })
+        await devices.at(-1).lost
+    }finally{release()}
 }finally{GPUDevice.prototype.createComputePipelineAsync=createCompute}
 const {initialize}=await import('./bf/gpu.mjs')
 const {pixels}=await import('./bf/replay.mjs')
 const canvas=document.createElement('canvas')
 const gpu=await initialize(canvas)
 const ex=gpu.executor,host=ex.host
+function checkDetached(host){
+    for(const field of ['device','adapter','errors','readyPromise','context','limits','deviceFeatures']){
+        if(host[field]!=null)throw Error('retained GPU host '+field)
+    }
+}
 const answers=[]
 function surfaceRead(request){
     const {C,F}=globalThis.D9WGProtocol
@@ -331,6 +394,7 @@ try{
                 await Promise.race([mapped,read.then(()=>{throw Error('readback did not map')})])
                 previous.destroy()
                 await previous.lost
+                checkDetached(host)
                 if(ex.device||ex.adapter||ex.gpuErrors||ex.pipelineCache.device||ex.samplerCache.size||
                    ex.devices.size||ex.resources.size||ex.backBufferTexture||ex.variantHints||ex.pendingReadbacks.size)
                     throw Error('retained GPU state while waiting for replacement')
@@ -369,6 +433,7 @@ try{
     gpu.close()
     await last.lost
 }
+checkDetached(host)
 if(errors.length||host.device||host.deviceLostHandlers.size||ex.pipelineCache.size||ex.pipelineCache.device||
    ex.device||ex.backBufferTexture||ex.devices.size||ex.resources.size||ex.variantHints)
     throw Error('final device cleanup '+errors.join(','))
@@ -448,7 +513,7 @@ try{
     for(let j=0;j<4096;j++)put(addr+4*j,0xff123456)
     ok(texture,20,0)
     guest.fill(0,addr,addr+16384)
-    let prior
+    let prior,baseline
     for(let i=0;i<3;i++){
         const executor=resumed.executor
         if(i){
@@ -462,6 +527,7 @@ try{
             if(!executor.readbackCancels.size)throw Error('missing pending checkpoint')
             old.destroy()
             await old.lost
+            checkDetached(executor.host)
             await drain
             if(executor.pipelineCache.deviceWaiters.size||executor.readbackCancels.size)
                 throw Error('retained drain waiter before recovery')
@@ -488,10 +554,24 @@ try{
         for(let pass=0;pass<2;pass++){
             const report=await resumed.verify()
             if(report.errors.length)throw Error(report.errors.join(','))
+            const cache=executor.pipelineCache
+            const counts={handles:video.objects.size,surfaces:report.surfaces.length,
+                devices:executor.devices.size,resources:executor.resources.size,
+                pipelines:cache.size,pending:cache.pending.size,waiters:cache.deviceWaiters.size,
+                modules:executor.moduleCache.size,samplers:executor.samplerCache.size,
+                listeners:executor.host.deviceLostHandlers.size,readbacks:executor.pendingReadbacks.size}
+            baseline??=counts
+            for(const [name,n] of Object.entries(counts)){
+                if(n!==baseline[name])throw Error('generation '+i+' '+name+' '+baseline[name]+' -> '+n)
+            }
         }
     }
     if(JSON.stringify(notices)!=='[[0,true],[1,false],[1,true],[2,false]]')throw Error('unexpected device notifications')
 }finally{resumed.close()}
+checkDetached(resumed.executor.host)
+if(resumed.executor.host.deviceLostHandlers.size||resumed.executor.resources.size||
+   resumed.executor.devices.size||resumed.executor.pipelineCache.size)
+    throw Error('managed device cleanup')
 if(errors.length)throw Error(errors.join(','))
 const {threaded}=await import('./bf/render_queue.mjs')
 const WorkerImpl=globalThis.Worker
