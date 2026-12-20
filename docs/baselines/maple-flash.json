@@ -1,0 +1,30 @@
+{
+  "caller": "ab1c942229af33da04d913ed1157ab322bff0812f7368bcf745d64b98698d34d",
+  "code": "b66182061734973c0ba4b388ff4c89bff6a6db390c1152d226f300b76d8b388a",
+  "images": {
+    "WzFlashRenderer.dll": "9191319a0dcf255852b80de3546c0a694b4550cf08024da61a85118bd02f1db8"
+  },
+  "results": {
+    "InitializeFlashbyDevice": {
+      "calls": 1,
+      "instructions": 54
+    },
+    "IsRenderFlash": {
+      "calls": 3,
+      "instructions": 6
+    },
+    "LoadMediaFile": {
+      "calls": 4,
+      "instructions": 215
+    },
+    "ReleaseFlash": {
+      "calls": 1,
+      "instructions": 26
+    },
+    "RenderFlash": {
+      "calls": 8,
+      "instructions": 671
+    }
+  },
+  "test": "1af4b339e34933a677245deca6f8ad15791ad05c908dadc25875b978a04ddd71"
+}

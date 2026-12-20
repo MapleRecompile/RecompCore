@@ -1,0 +1,21 @@
+{
+  "code": "7fc75c3f95de8d4f4053268f800c0b7afcdcb7cd4996f1faa8c330164df35c00",
+  "images": {
+    "ZLZ.dll": "5dffe89ef949e5c1bfa7c2ed871cbbc59de26bfcf330545b52adc41231a8e26c"
+  },
+  "results": {
+    "close_filter": {
+      "calls": 18,
+      "instructions": 3306
+    },
+    "deflator": {
+      "calls": 10,
+      "instructions": 1737
+    },
+    "inflator": {
+      "calls": 8,
+      "instructions": 818
+    }
+  },
+  "test": "8867e7ab2f7a622dce5848961b2d40b154d96eacf0806292b051d65551eef83f"
+}

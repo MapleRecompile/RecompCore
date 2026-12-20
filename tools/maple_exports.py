@@ -62,7 +62,7 @@ def check_callers(project,meta):
             raise ValueError('unmatched PCOM cleanup '+api)
 
 
-def block_reader(project):
+def block_reader(project,prefix=''):
     src=project/'generated/v083/src'
     dispatch=(src/'dispatch.cpp').read_bytes()
     blocks={}
@@ -72,7 +72,7 @@ def block_reader(project):
         if pc not in blocks:
             page=label[:4]
             if page not in units:
-                units[page]=(src/f'boot_{page}.cpp').read_text()
+                units[page]=(src/f'{prefix}boot_{page}.cpp').read_text()
             text=units[page]
             start=text.index('void fn_'+label+'(')
             if f'{{0x{label}u, fn_{label}}},'.encode() not in dispatch:

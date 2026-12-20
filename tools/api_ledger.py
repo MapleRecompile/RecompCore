@@ -14,7 +14,7 @@ from tools.api_matrix import bf_imports, maple_imports, inventory, enrich
 from tools.api_summary import report
 from tools.scene_calls import events
 from recompcore.registry import BF_MATH_CALLBACKS
-from tools import maple_aux
+from tools import maple_aux,maple_flash
 from tools.maple_exports import MODULES as MAPLE_COM_DLLS
 
 
@@ -1902,6 +1902,7 @@ _CALLBACKS={
     },
     'ReMaple':{
         maple_aux.NM:maple_aux.CALLBACKS,
+        maple_flash.DLL.lower():maple_flash.CALLBACKS,
         **{dll:{'DllGetClassObject':'class factory QueryInterface'} for dll in MAPLE_COM_DLLS if dll!='pcom.dll'},
         'pcom.dll':{'DllGetClassObject':'class factory QueryInterface','PcRootNameSpace':'root reference counting'},
         'ole32.dll':{'OleRun':'IRunnableObject'},
@@ -2125,6 +2126,15 @@ if __name__=='__main__':
     if aux!=json.loads((baseline/'maple-aux.json').read_text()):
         raise ValueError('changed auxiliary exports')
     maple_aux.attach(rows,aux)
+    flash=maple_flash.run(args.maple.resolve())
+    if flash!=json.loads((baseline/'maple-flash.json').read_text()):
+        raise ValueError('changed renderer exports')
+    maple_flash.attach(rows,flash)
+    from tools import maple_filters
+    filters=maple_filters.run(args.maple.resolve())
+    if filters!=json.loads((baseline/'maple-filters.json').read_text()):
+        raise ValueError('changed filter exports')
+    maple_filters.attach(rows,filters)
     annotate_data(rows,fixture['import_kinds'])
     from tools.haptic import attach_devices
     attach_devices(rows,fixture['haptic_devices'],fixture['wasm'])
