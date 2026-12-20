@@ -274,7 +274,15 @@ class Declarations(unittest.TestCase):
         for change in (dict(words=2),dict(convention='stdcall')):
             with self.assertRaisesRegex(ValueError,'invalid crt case'):
                 attach_parity([dict(row),dict(kernel),dict(crt,**change)],probe,fixture,{},{})
-        attach_parity([row,kernel,crt],probe,fixture,{},{})
+        play='bf2openal.dll!alSourcePlay'
+        audio=dict(row,dll='bf2openal.dll',api='alSourcePlay',candidate='web/audio.mjs',
+                   convention='cdecl',words=1,calls={'oman-cold':1})
+        fixture['audio']=dict(wasm=probe['wasm'],trace='e'*64,counts={play:1},words={play:1})
+        for change in (dict(words=2),dict(calls={}),dict(candidate='web/boot.mjs')):
+            with self.assertRaisesRegex(ValueError,'invalid audio case'):
+                attach_parity([dict(row),dict(kernel),dict(crt),dict(audio,**change)],probe,fixture,{},{})
+        attach_parity([row,kernel,crt,audio],probe,fixture,{},{})
+        self.assertIn('audio_dispatch.mjs',audio['isolated'])
         self.assertIn('crt_dispatch.mjs',crt['isolated'])
         self.assertIn('kernel_dispatch.mjs',kernel['isolated'])
         self.assertIn('import_parity.mjs',row['isolated'])

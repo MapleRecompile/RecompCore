@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import {coreAudioDevice,coreAudioNames,coreAudioSpan} from '../web/pcm.mjs'
+
+let resets=0
+const d=coreAudioDevice(()=>resets++)
+const first=d.open(),context=d.create(first)
+assert(d.select(context))
+assert(d.active)
+assert.equal(d.close(first),0)
+d.destroy(context+1)
+assert.equal(resets,0)
+assert.equal(d.takeError(),0xa001)
+assert.equal(d.takeError(),0)
+assert(d.select(0))
+assert(!d.active)
+d.destroy(context)
+assert.equal(resets,1)
+assert(d.close(first))
+const next=d.open()
+assert(!d.valid(first)&&d.valid(next))
+assert.equal(d.select(context),0)
+assert.equal(d.takeError(),0xa002)
+assert(d.select(d.create(next)))
+assert(d.active)
+const guest=new Uint8Array(12)
+assert(coreAudioSpan(guest,0,0))
+assert(!coreAudioSpan(guest,0,1))
+assert(!coreAudioSpan(guest,4,-1))
+assert(coreAudioSpan(guest,4,2))
+assert(!coreAudioSpan(guest,5,2))
+const names=new Set([5,6])
+const read=(ptr,count)=>coreAudioNames(guest,i=>guest[i],ptr,count,names)
+guest[4]=5;guest[8]=6
+assert.deepEqual(read(4,2),{ids:[5,6]})
+assert.deepEqual(read(8,2),{error:0xa003})
+guest[8]=7
+assert.deepEqual(read(4,2),{error:0xa001})

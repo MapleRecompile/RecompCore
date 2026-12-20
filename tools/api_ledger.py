@@ -144,6 +144,35 @@ CRT_SCOPE={
 }
 
 
+AUDIO_SCOPE={
+    'alcOpenDevice':'Single simulated device. Default name only.',
+    'alcCreateContext':'Single context and invalid device. No attribute negotiation.',
+    'alcMakeContextCurrent':'Valid and invalid context selection.',
+    'alcGetError':'ALC error and clearing independent of AL.',
+    'alcGetString':'Default software device name.',
+    'alGetError':'First error persists until consumed. No host exception.',
+    'alDistanceModel':'Model message only. No acoustic comparison.',
+    'alDopplerFactor':'Value validation and error only. No Doppler rendering.',
+    'alIsExtensionPresent':'Unknown extension only.',
+    'alBufferData':'PCM snapshot, truncated input and in-use rejection.',
+    'alDeleteBuffers':'Referenced buffers and mixed valid/invalid lists rejected atomically.',
+    'alDeleteSources':'Static buffer release, stop notification and stale source.',
+    'alSourceQueueBuffers':'Atomic two-buffer enqueue and invalid name.',
+    'alSourceUnqueueBuffers':'Stopped FIFO and truncated output.',
+    'alSourcePlay':'Start with copied queue and parameter message. In-memory sink.',
+    'alSourceRewind':'Stopped to initial with processed count reset.',
+    'alSourceStop':'All queued buffers marked processed.',
+    'alSourcef':'Gain and negative pitch rejection.',
+    'alSourcei':'Loop and static buffer binding.',
+    'alSourcefv':'Position and truncated input.',
+    'alGetSourcei':'State, looping and queue counts.',
+    'alListener3f':'Position snapshot.',
+    'alListenerfv':'Orientation snapshot and truncated input.',
+    'alGenSources':'Source creation and truncated output.',
+    'alGenBuffers':'Two distinct IDs, followed by upload.',
+}
+
+
 def attach_dispatch(index,probe,fixture,suite,scopes):
     sample=fixture[suite]
     if (sample['wasm']!=probe['wasm'] or not sample['counts']
@@ -161,6 +190,10 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         expected=row.get('words')
         if suite=='kernel':
             valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
+        elif suite=='audio':
+            valid=(dll=='bf2openal.dll' and row.get('convention')=='cdecl' and expected==words
+                   and row.get('candidate')=='web/audio.mjs' and api in scopes
+                   and any(row.get('calls',{}).get('oman-'+mode) for mode in ('cold','warm')))
         else:
             cc='x87' if api=='_CIfmod' else 'cdecl'
             minimum={'_snprintf':3,'sprintf':2,'sscanf':2}.get(api)
@@ -189,6 +222,7 @@ def attach_parity(rows,probe,fixture,checks,methods):
                    scope='Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.')
     attach_dispatch(index,probe,fixture,'kernel',KERNEL_SCOPE)
     attach_dispatch(index,probe,fixture,'crt',CRT_SCOPE)
+    attach_dispatch(index,probe,fixture,'audio',AUDIO_SCOPE)
     for (key,suite),n in sorted(checks.items()):
         if key not in methods:
             continue
