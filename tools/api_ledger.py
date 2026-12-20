@@ -541,6 +541,9 @@ def attach_contracts(rows,project,baseline,fixture):
     from tools.vm_evidence import validate as validate_vm
     validate_vm(json.loads((baseline/'maple-vm.json').read_text()))
     attach_vm_contracts(rows,exercised['vm'],fixture['vm'])
+    from tools.crt_aliases import attach_crt_aliases
+    attach_crt_aliases(rows,project/'tools/vendor/recomp-kit/runtime',
+                       ROOT/'vendor/recomp-kit/runtime',exercised)
     attach_process_contracts(rows)
     attach_resource_contracts(rows,exercised)
     attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
@@ -713,6 +716,7 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    'free':'Release three separately allocated calendar strings.',
     '_fileno':'Stream handle as descriptor, EBADF after close.',
     '_fpclass':'Finite, subnormal, signed zero, infinities and quiet and signaling NaN.',
     '_fstat':'Live stream size and EBADF after close.',
@@ -817,6 +821,11 @@ CRT_SCOPE={
     'cosh':'Zero and overflow with errno.',
     'tanh':'Negative zero and both infinities.',
     '_hypot':'Large value, signed zero and overflow with errno.',
+    '_Getdays':'Independent guest allocation of English short and long weekday pairs.',
+    '_Getmonths':'English month pairs, January through December.',
+    'strftime':'English C locale, numeric fields, week numbers, short output and invalid input. No timezone directives.',
+    '_Strftime':'Null locale data only. Abbreviated date, clock and rejected custom locale pointer.',
+    'strerror':'Guest thread buffer, English errors, unknown number and release on exit.',
     'gmtime':'Epoch in non-UTC zone, shared localtime storage and invalid input.',
     'mktime':'32-bit fixed zone, leap day normalization, rejected date preserves fields. No explicit DST override.',
     'ctime':'32-bit local calendar, thread isolation, release on exit and short input.',
@@ -1079,10 +1088,14 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             or not re.fullmatch('[0-9a-f]{64}',sample['trace'])):
         raise ValueError(f'invalid {suite} evidence')
     audited={(dll.lower(),'#'+api if api.isdecimal() else api) for dll,api in (k.split('!',1) for k in probe['audited'])}
+    parity={dll.lower()+'!'+api:count for name,count in fixture.get('counts',{}).items()
+            for dll,api in [name.split('!',1)]} if suite=='crt' else {}
     for key,n in sample['counts'].items():
         row=index.get(key)
         words=sample['words'][key]
-        if (not row or not row.get('candidate') or 'isolated' in row
+        linked=(key in parity and row
+                and row.get('isolated')==f"import_parity.mjs ({parity[key]})")
+        if (not row or not row.get('candidate') or ('isolated' in row and not linked)
                 or type(n) is not int or n<=0 or type(words) is not int or words<0):
             raise ValueError(f'invalid {suite} case '+key)
         dll,api=row['dll'],row['api']
@@ -1118,7 +1131,10 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         scope_key=key if suite in ('system','optional') else api
         if not valid or (scope_key not in scopes and not (suite=='optional' and key in OPTIONAL_ABI_ONLY)):
             raise ValueError(f'invalid {suite} case '+key)
-        if suite=='winsock' and api in ('accept','listen'):
+        if linked:
+            row['isolated']+=f' + crt_dispatch.mjs ({n})'
+            row['scope']+=' '+scopes[api]
+        elif suite=='winsock' and api in ('accept','listen'):
             if n<6:
                 raise ValueError('missing loopback stream tests '+key)
             row.update(isolated=f'winsock_dispatch.mjs ({n})',scope=scopes[api])
@@ -1364,7 +1380,7 @@ def generate(rows, audited, out):
         if partial and not row.get('scope','').strip():
             raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
+        locations=[row[k] for k in ('crt_location','socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

@@ -1653,5 +1653,16 @@ Core `4e95d03`，ReBF2 `f7a9eb0`，ReMaple 本地 `5e1ee6e`。可分别回退到
   仅在客户进程内配对，空队列返回 WSAEWOULDBLOCK，未实现阻塞 accept 或外部 TCP 监听。
 - ReMaple 原生与 Wasm 使用模拟传输，新增 13 项隔离验证。检查注册表项、启动白名单、按客户线程隔离的错误码和查询结果、离线主机和服务、字节序、FIONREAD、默认 TCP 提供程序及原有连接限制。
   [WSARecv](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsarecv) 和 [WSASend](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsasend) 只覆盖同步路径，每次最多处理 1,024 个描述符和 64 KiB，拒绝重叠请求和完成回调。
-- [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,606 次共同调用。Winsock 分派从 251 次增加至 361 次。
+- [新旧分派对照](../baselines/bf-dispatch-winsock.json)覆盖 8 组 2,606 次共同调用。Winsock 分派从 251 次增加至 361 次。
   未复跑完整浏览器场景。ReBF2 部分验证 679 项，未验证 545 项。ReMaple 部分验证 484 项，未验证 286 项，另有 4 项可选 FLS 缺失。
+
+### S11.2、S11.4、S11.6 CRT 别名与日期格式化
+
+- Core `eb38ee0`，ReBF2 `dd17b5a`，ReMaple 本地 `387d031`。上轮分别为 `4939d59`、`48d9405`、`aa8a003`。
+- ReMaple 新增 22 项隔离验证。14 项通过实际别名调用字符串和数学函数，核对 cdecl 栈、保留寄存器、x87 返回、边界及模拟 errno。
+  8 项文件接口分开验证别名注册和处理函数，在临时文件上检查短读、二进制写入、定位、清除 EOF 和错误、关闭后访问。
+  测试使用 C 区域设置和模拟的文件路径映射。
+- ReBF2 新增 5 项隔离验证。检查英文星期与月份的分配释放、[日期格式化](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strftime-wcsftime-strftime-l-wcsftime-l)的字段和缓冲区，以及 strerror 的线程隔离与退出清理。
+  未覆盖时区格式符、自定义区域数据和所有错误消息。
+- [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,716 次共同调用。CRT 分派从 741 次增至 757 次。
+  未复跑完整浏览器场景。ReBF2 部分验证 684 项，未验证 540 项。ReMaple 部分验证 506 项，未验证 264 项，另有 4 项 XP 可选 FLS 缺失。
