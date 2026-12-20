@@ -557,7 +557,12 @@ def bf_contracts():
                                ('getservbyport',2,'struct servent *')]:
         table.register('wsock32.dll',name,Contract('stdcall',words,'web/offline.mjs',returns,
                        'SOCKET_ERROR' if name=='getpeername' else 'NULL',False,browser='network'))
-    waits('dsound','#1 #7 #9',False)
+    waits('dsound','#1 #6 #7 #9',False)
+    waits('kernel32','CreateDirectoryA CreateFileA FindNextFileA',False)
+    # A profile mutation may schedule a persistent write awaited by execute().
+    waits('kernel32','CopyFileW DeleteFileA DeleteFileW MoveFileA MoveFileW',True)
+    waits('winmm','mixerOpen mixerGetDevCapsA mixerGetLineControlsA mixerGetLineInfoA '
+          'mixerGetControlDetailsA mixerSetControlDetails',False)
     waits('binkw32','_BinkOpen@8 _BinkSetSoundSystem@8',False)
     waits('msvcr71','fclose fflush getc fgetc ungetc',True)
     waits('msvcrt','fclose',True)
@@ -565,6 +570,8 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    add('kernel32.dll','CompareStringA','stdcall',6,'int','zero')
+    add('kernel32.dll','GetLocaleInfoA','stdcall',4,'int','zero')
     for api,words in [('AllocConsole',0),('FreeConsole',0),('SetConsoleMode',2),
                       ('SetConsoleCursorPosition',2),('SetConsoleScreenBufferSize',2),
                       ('SetConsoleTitleA',1),('SetConsoleWindowInfo',3),('WriteConsoleOutputCharacterA',5)]:
@@ -694,10 +701,22 @@ def _maple_isolated_contracts():
     group('kernel32','GlobalFree','original handle')
     group('kernel32','HeapSize ResumeThread','0xffffffff')
     group('kernel32','IsBadReadPtr IsValidCodePage','predicate')
-    group('kernel32','LCMapStringW','zero')
+    group('kernel32','LCMapStringW LCMapStringA GetLocaleInfoA GetLocaleInfoW CompareStringA CompareStringW','zero')
+    group('kernel32','GetOEMCP GetThreadLocale GetUserDefaultLCID','none')
+    group('kernel32','IsValidLocale','predicate')
     group('kernel32','RaiseException','SEH dispatch or unhandled exception','none',None)
     group('msvcr80','__CxxFrameHandler3','exception disposition or fatal unwind error','none',None)
     group('msvcrt','_ftol','integer indefinite and x87 invalid flag')
+    group('msvcr71','_ftol','integer indefinite and x87 invalid flag')
+    group('msvcrt','__CxxFrameHandler','exception disposition or fatal unwind error','none',None)
+    group('user32','CharPrevA CharNextA','invalid access stops guest')
+    group('user32','UnhookWindowsHookEx','FALSE with error 1404','input')
+    group('winmm','waveOutOpen waveOutClose waveOutReset waveOutWrite waveOutPrepareHeader '
+          'waveOutUnprepareHeader','nonzero MMRESULT','audio')
+    # The wide find APIs stat each returned item, even on a cached name list.
+    group('kernel32','CopyFileA DeleteFileW MoveFileW FindNextFileW','FALSE','filesystem',True)
+    group('kernel32','CreateFileW FindFirstFileW','INVALID_HANDLE_VALUE','filesystem',True)
+    group('kernel32','GetFileAttributesW','INVALID_FILE_ATTRIBUTES','filesystem',True)
     group('msvcrt','fclose','EOF','filesystem')
     group('netapi32','Netbios','NRC_BRIDGE')
     group('ole32','CoInitialize','FAILED(hr)')
@@ -764,10 +783,12 @@ def _maple_isolated_contracts():
 _MAPLE_ISOLATED=_maple_isolated_contracts()
 
 
-def annotate_maple_isolated(row):
+def annotate_maple_isolated(row,*,partial=False):
     """Describe reviewed guest entry points only after their suite has matched."""
     contract=_MAPLE_ISOLATED.get((row['dll'],row['api']))
-    if not contract or row['project']!='ReMaple' or not row.get('calls'):
+    if not contract or row['project']!='ReMaple':
+        return
+    if not row.get('calls') and not partial:
         return
     if not row.get('isolated') or row.get('status')=='conflict':
         raise ValueError('missing isolated handler '+row['api'])

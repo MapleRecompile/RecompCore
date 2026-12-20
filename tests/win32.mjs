@@ -912,3 +912,32 @@ import {coreConsole} from '../web/console.mjs'
     assert.deepEqual(pending(),{lastError:6,value:0})
     assert.equal(terminal.detach(),1)
 }
+
+import {readFileSync} from 'node:fs'
+import {coreLocaleInfo} from '../web/locale.mjs'
+{
+    const header=readFileSync(new URL('../runtime/nls_locale.hpp',import.meta.url),'utf8')
+    const fields=[...header.matchAll(/\{(0x[0-9a-f]+),(\d+),"([^"]*)","([^"]*)"\}/g)]
+    assert.equal(new Set(fields.map(r=>r[1])).size,41)
+    const view=new DataView(new ArrayBuffer(96))
+    let last
+    for(const [,key,radix,us,gb] of fields)for(const id of [0x409,0x809]){
+        const text=(id===0x409?us:gb).replace('\\xa3','£')
+        const info=(type,n)=>coreLocaleInfo(view,id,type,5,n,e=>last=e)
+        const need=text.length+1
+        assert.equal(info(+key,0),need)
+        if(need>1){
+            assert.equal(info(+key,need-1),0)
+            assert.equal(last,122)
+        }
+        assert.equal(info(+key,need),need)
+        assert.equal(Buffer.from(view.buffer,5,need).toString('latin1'),text+'\0')
+        if(+radix){
+            assert.equal(info(+key|0x20000000,4),4)
+            assert.equal(view.getUint32(5,true),parseInt(text,+radix))
+        }else{
+            assert.equal(info(+key|0x20000000,4),0)
+            assert.equal(last,1004)
+        }
+    }
+}
