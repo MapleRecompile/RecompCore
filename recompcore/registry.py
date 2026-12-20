@@ -223,7 +223,7 @@ def startup_contracts():
             table.register(dll,api,Contract(cc,words,'',returns,failure,blocking,browser=browser))
 
     k='kernel32.dll'
-    group(k,'HANDLE','NULL','CreateThread:6')
+    group(k,'HANDLE','NULL','CreateThread:6 OpenProcess:3')
     group(k,'BOOL','FALSE','GetExitCodeThread:2 SetThreadPriority:2 GetProcessAffinityMask:3 SetProcessAffinityMask:2')
     group(k,'BOOL','FALSE','GetVersionExA:1 SetConsoleCtrlHandler:2 VirtualLock:2')
     group(k,'BOOL','FALSE','FreeLibrary:1',blocking=None)
@@ -293,6 +293,10 @@ def startup_contracts():
     group('user32.dll','BOOL','FALSE','SetForegroundWindow:1 SystemParametersInfoA:4 UpdateWindow:1',browser='window',blocking=None)
     group('user32.dll','BOOL','previous visibility','ShowWindow:2',browser='window',blocking=None)
     group('user32.dll','int','unknown','wsprintfA:... wsprintfW:...',cc='cdecl')
+    group('ole32.dll','int','0','StringFromGUID2:3')
+    group('psapi.dll','WINBOOL','FALSE','EnumProcesses:3 GetProcessMemoryInfo:3 GetPerformanceInfo:2')
+    group('dbghelp.dll','WINBOOL','FALSE','EnumerateLoadedModules:3',blocking=None)
+    group('dinput8.dll','HRESULT','FAILED(hr)','DirectInput8Create:5',browser='input')
     group('dsound.dll','HRESULT','FAILED(hr)','#1:3 #2:2 #6:3 #7:2 #9:2',browser='audio',blocking=None)
     def audio(result,error,names):
         group('bf2openal.dll',result,error,names,cc='cdecl',browser='audio')

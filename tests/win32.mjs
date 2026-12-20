@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {coreFileTime,coreSeek32,coreDigit,coreSpace} from '../web/win32.mjs'
+import {coreGuidString,coreFileTime,coreSeek32,coreDigit,coreSpace} from '../web/win32.mjs'
 import {signal} from '../web/wait.mjs'
 assert.equal(coreFileTime(0),116444736000000000n)
 const f={f:{size:9},pos:1}
@@ -374,4 +374,15 @@ assert.throws(()=>coreAllocBstr(heap,()=>{throw Error('unexpected backend failur
     assert.equal(vm.virtualFree(base,0,0x8000),1)
     assert.equal(released,1)
     assert.equal(vm.regions.size,0)
+}
+
+{
+    const memory=new Uint8Array(100).fill(0xcc)
+    memory.set(Array.from({length:16},(_,i)=>i),1)
+    for(const args of [[1,22,38],[1,22,-1],[85,22,39],[1,23,39],[0,22,39]]){
+        assert.equal(coreGuidString(memory,...args),0)
+        assert(memory.subarray(17).every(v=>v===0xcc))
+    }
+    assert.equal(coreGuidString(memory,1,22,39),39)
+    assert.equal(Buffer.from(memory.subarray(22)).toString('utf16le'),'{03020100-0504-0706-0809-0A0B0C0D0E0F}\0')
 }

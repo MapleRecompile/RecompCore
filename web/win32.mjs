@@ -465,3 +465,20 @@ export function coreCopyVariant(guest,dst,src,indirect,{alloc,release,interfaces
     guest.set(bytes,dst)
     return 0
 }
+
+export function coreGuestRange(guest,p,size){
+    return Number.isInteger(p)&&p>0&&Number.isInteger(size)&&size>=0&&p<=guest.length-size
+}
+
+// StringFromGUID2 counts UTF-16 units including the terminator.
+export function coreGuidString(guest,src,out,capacity){
+    if((capacity|0)<39||!coreGuestRange(guest,src,16)||!coreGuestRange(guest,out,78))return 0
+    const order=[3,2,1,0,5,4,7,6,8,9,10,11,12,13,14,15]
+    const digits=order.map(i=>guest[src+i].toString(16).padStart(2,'0')).join('').toUpperCase()
+    const id='{'+digits.replace(/^(........)(....)(....)(....)(.*)$/,'$1-$2-$3-$4-$5')+'}\0'
+    for(let i=0;i<id.length;i++){
+        guest[out+2*i]=id.charCodeAt(i)
+        guest[out+2*i+1]=0
+    }
+    return id.length
+}
