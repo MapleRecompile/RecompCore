@@ -173,3 +173,24 @@ import {coreTransfer} from '../web/win32.mjs'
     fs.write=()=>{throw Error('unexpected failure')}
     assert.throws(()=>transfer(true),/unexpected failure/)
 }
+
+import {coreCloseHandle} from '../web/win32.mjs'
+const closeTests=new Map([[1,{kind:'thread'}],[2,{process:1}],[3,{f:{}}],
+    [4,{f:{},stream:true}],[5,[]],[6,{installationPath:'key'}],[7,{proc:1}]])
+const event=coreOpenSync(closeTests,()=>8,'CreateEventA','event',()=>({}),assertZero)
+function assertZero(code){assert.equal(code,0)}
+const flushed=[]
+for(const [id,api] of [[1,'CloseHandle'],[2,'CloseHandle'],[3,'CloseHandle'],[4,'fclose'],
+        [5,'FindClose'],[6,null],[7,null],[event,'CloseHandle']]){
+    const close=kind=>coreCloseHandle(closeTests,id,kind,h=>flushed.push(h))
+    for(const other of ['CloseHandle','FindClose','fclose'])if(other!==api){
+        assert.equal(close(other),false)
+        assert(closeTests.has(id))
+    }
+    if(api){
+        assert.equal(close(api),true)
+        assert.equal(close(api),false)
+    }
+}
+assert.deepEqual(flushed,[{f:{}},{f:{},stream:true}])
+assert.deepEqual([...closeTests.keys()],[6,7])

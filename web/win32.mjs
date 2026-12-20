@@ -261,3 +261,18 @@ export function coreTransfer(file,buffer,count,out,overlapped,write,{fs,guest,vi
     if(out)view.setUint32(out,transferred,true)
     return 1
 }
+
+// One process map also contains HWNDs, registry keys and CRT streams. Each
+// close API must refuse other object types before it runs any finalizer.
+export function coreCloseHandle(handles,id,api,flush){
+    const object=handles.get(id)
+    if(!object)return false
+    if(api==='FindClose')return Array.isArray(object)&&handles.delete(id)
+    if(api==='CloseHandle'){
+        if(coreCloseSync(handles,id))return true
+        if(object.kind==='thread'||object.process===1)return handles.delete(id)
+        if(!object.f||object.stream)return false
+    }else if(api!=='fclose'||!object.f||!object.stream)return false
+    flush(object)
+    return handles.delete(id)
+}
