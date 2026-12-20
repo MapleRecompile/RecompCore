@@ -1200,3 +1200,15 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   PcTermModule、IsRenderFlash 和 ReleaseFlash 仅证实无清栈的返回，仍需独立声明。
 - 126 项 Core 单测和 ReBF2 两项路径测试通过。boot_evidence 复核 99 个接口、86,756 次直接调用、
   10 次恢复。覆盖状态未变。回退可恢复 Core `0abfaee` 和 ReBF2 `3623448` 的相关文件。
+
+### S11.3、S11.6 堆原址调整
+
+- Core `bd34d7b`、本地 ReMaple `4ab732b` 在 V083_CORE_HEAP 路径执行
+  [HeapReAlloc](https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heaprealloc)
+  的 0x10 标志。扩展无法原址完成时在申请新块之前返回零，已有 CRT 调用仍允许移动。
+- `tests/maple_kernel.py ../MapleStory_v083_Recompile --heap` 及追加 `--browser` 均通过。
+  原生和 Wasm 覆盖进程堆、私有堆、邻块阻挡、对齐余量、合并扩展、清零、缩小和失败保留。
+  离线 ec41b364、6a497ec8 及对照回放各 9,420 次堆调用一致，调用频次及解析无差异。
+  127 项单测通过。浏览器未单独统计 0x10 的使用次数，未复跑音频及四转。
+  创建容量限制仍未覆盖。关闭 V083_CORE_HEAP 可回退，默认保持关闭。
+- 更新固定版本后重跑 wait 对照和候选的原生及 Wasm 测试。覆盖表和返回清单再生成无变化。
