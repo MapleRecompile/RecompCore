@@ -2,7 +2,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools.bf_guest_calls import BASELINE,HIDDEN,attach,collect
+from tools.bf_guest_calls import BASELINE,HIDDEN,attach,collect,SUITES
+from tools.python_signatures import annotate,FILE,DLL
+from tools.api_ledger import check_called_shape
 
 
 class GuestCalls(unittest.TestCase):
@@ -11,7 +13,7 @@ class GuestCalls(unittest.TestCase):
         self.fixture={'wasm':self.report['d3dx']['wasm'],'import_kinds':{}}
         self.tables={}
         self.rows={}
-        for suite in ('msvcp','d3dx','memory'):
+        for suite in SUITES:
             result=self.report[suite]
             dll=result['dll']
             self.fixture['import_kinds'][dll]={'data':[],'forwarded':[]}
@@ -23,12 +25,26 @@ class GuestCalls(unittest.TestCase):
                                     guest_export='guest export '+dll+'!'+api,words=words,
                                     argument_bits=[32]*words,convention=e['cc'],returns='this',calls={})
 
+        python=json.loads(FILE.read_text())
+        for name in python['functions']:
+            row=self.rows[name]
+            for key in ('argument_bits','words','returns'):
+                del row[key]
+        for name,e in self.report['python']['objects'].items():
+            self.rows[name]=dict(project='ReBF2',dll=DLL,api=name,owners=e['owners'][:],
+                                 guest_export='guest export '+DLL+'!'+name,calls={},
+                                 declaration='i386 PE data export (non-executable section)')
+            self.tables[DLL][name]=e['rva']
+        kinds=self.fixture['import_kinds'][DLL]
+        kinds.update(data=list(python['data']),total=47,python='2.3.4')
+        annotate(self.rows.values(),python,kinds)
+
     def apply_report(self):
         attach(self.rows.values(),self.report,self.tables,self.fixture)
 
     def test_actual_stack(self):
         self.apply_report()
-        self.assertEqual(len(self.rows),186)
+        self.assertEqual(len(self.rows),233)
         for api,row in self.rows.items():
             self.assertTrue(row['isolated'] and row['scope'] and not row['calls'])
             if api in HIDDEN:
@@ -63,3 +79,42 @@ class GuestCalls(unittest.TestCase):
         with patch('subprocess.check_output',side_effect=[b'{}',b'{"calls":1}']):
             with self.assertRaisesRegex(ValueError,'divergent'):
                 collect(None)
+
+    def test_python_data_and_varargs(self):
+        self.apply_report()
+        for row in self.rows.values():
+            if row['dll']==DLL:
+                check_called_shape(row,partial=True)
+        obj=self.rows['PyFloat_Type']
+        for change in [dict(returns='void'),dict(convention='cdecl'),dict(words=0),
+                       dict(calls={'node-startup':1}),dict(declaration='')]:
+            with self.assertRaisesRegex(ValueError,'data ABI'):
+                check_called_shape(dict(obj,**change),partial=True)
+        with self.assertRaisesRegex(ValueError,'fixed words'):
+            check_called_shape(dict(self.rows['PyErr_Format'],argument_bits=[64]),partial=True)
+
+    def test_python_shape_drift(self):
+        self.report['python']['entries']['PyObject_CallMethod']['words']=3
+        with self.assertRaisesRegex(ValueError,'varargs'):
+            self.apply_report()
+
+    def test_python_data_drift(self):
+        self.report['python']['objects']['Py_NoSiteFlag']['rva']=0
+        with self.assertRaisesRegex(ValueError,'invalid Python object'):
+            self.apply_report()
+
+    def test_python_missing_object(self):
+        del self.report['python']['objects']['PyExc_RuntimeError']
+        with self.assertRaisesRegex(ValueError,'incomplete Python object'):
+            self.apply_report()
+
+    def test_python_object_alias(self):
+        objects=self.report['python']['objects']
+        objects['Py_NoSiteFlag']['rva']=self.tables[DLL]['Py_NoSiteFlag']=objects['Py_VerboseFlag']['rva']
+        with self.assertRaisesRegex(ValueError,'aliased Python'):
+            self.apply_report()
+
+    def test_python_import_count(self):
+        self.report['python']['entries']['PyErr_Clear']['calls']-=1
+        with self.assertRaisesRegex(ValueError,'Python import count'):
+            self.apply_report()

@@ -2007,12 +2007,419 @@
     "trace": "b7f0ce71173e49d9959bc93e23d1c63577fe085fbda1c79838311cd2a07a59e7",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
+  "python": {
+    "calls": 147,
+    "dll": "dice_py.dll",
+    "entries": {
+      "PyCFunction_NewEx": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 373552,
+        "words": 3
+      },
+      "PyCObject_AsVoidPtr": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 253760,
+        "words": 1
+      },
+      "PyCObject_FromVoidPtr": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 253568,
+        "words": 2
+      },
+      "PyCallable_Check": {
+        "calls": 5,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 388160,
+        "words": 1
+      },
+      "PyClass_New": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 230160,
+        "words": 3
+      },
+      "PyDict_GetItemString": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 282256,
+        "words": 2
+      },
+      "PyDict_New": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 269552,
+        "words": 0
+      },
+      "PyErr_Clear": {
+        "calls": 11,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 113264,
+        "words": 0
+      },
+      "PyErr_Format": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 115104,
+        "words": 3
+      },
+      "PyErr_Occurred": {
+        "calls": 34,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 112240,
+        "words": 0
+      },
+      "PyErr_Print": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 202400,
+        "words": 0
+      },
+      "PyErr_SetString": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 112144,
+        "words": 2
+      },
+      "PyFloat_AsDouble": {
+        "calls": 4,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 300432,
+        "words": 1
+      },
+      "PyFloat_FromDouble": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 299424,
+        "words": 2
+      },
+      "PyImport_ImportModule": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 150464,
+        "words": 1
+      },
+      "PyInt_AsLong": {
+        "calls": 11,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 321200,
+        "words": 1
+      },
+      "PyInt_FromLong": {
+        "calls": 7,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 320816,
+        "words": 1
+      },
+      "PyList_GetItem": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 331840,
+        "words": 2
+      },
+      "PyList_Size": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 331760,
+        "words": 1
+      },
+      "PyMethod_New": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 250304,
+        "words": 3
+      },
+      "PyModule_GetDict": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 376272,
+        "words": 1
+      },
+      "PyObject_CallFunction": {
+        "calls": 4,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 222576,
+        "words": 3
+      },
+      "PyObject_CallMethod": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 222832,
+        "words": 4
+      },
+      "PyObject_CallObject": {
+        "calls": 5,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 222416,
+        "words": 2
+      },
+      "PyObject_GetAttrString": {
+        "calls": 11,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 384784,
+        "words": 2
+      },
+      "PyObject_SetAttrString": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 385024,
+        "words": 3
+      },
+      "PyRun_SimpleString": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 202208,
+        "words": 1
+      },
+      "PyString_AsString": {
+        "calls": 5,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 400576,
+        "words": 1
+      },
+      "PyString_FromString": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 395744,
+        "words": 1
+      },
+      "PyTuple_GetItem": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 430160,
+        "words": 2
+      },
+      "PyTuple_New": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 429664,
+        "words": 1
+      },
+      "PyTuple_SetItem": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 430272,
+        "words": 3
+      },
+      "PyTuple_Size": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 430080,
+        "words": 1
+      },
+      "PyType_IsSubtype": {
+        "calls": 2,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 439648,
+        "words": 2
+      },
+      "Py_Finalize": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 198992,
+        "words": 0
+      },
+      "Py_InitModule4": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 175072,
+        "words": 5
+      },
+      "Py_Initialize": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 198176,
+        "words": 0
+      },
+      "Py_IsInitialized": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 198160,
+        "words": 0
+      }
+    },
+    "objects": {
+      "PyCObject_Type": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 943872
+      },
+      "PyExc_RuntimeError": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 1537756
+      },
+      "PyFloat_Type": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 960656
+      },
+      "PyInt_Type": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 967520
+      },
+      "PyString_Type": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 988104
+      },
+      "PyTuple_Type": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 990632
+      },
+      "Py_NoSiteFlag": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 1537724
+      },
+      "Py_VerboseFlag": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 1537708
+      },
+      "_Py_NoneStruct": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 975784
+      }
+    },
+    "trace": "5aea1bcc7caf6129ab9ad95769919aa82ef328c5ad9476e0e7a7c127423063d5",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "sources": {
     "tests/d3dx_exports.mjs": "9ce9be98ff2e84c7d9ff09aee4df22d75447fce7b18520071075f74fae6101d5",
     "tests/guest_dispatch.mjs": "deb1059548b67210ab68304bda71117090698d606fa6fef2d6c3a5f03e6c8d13",
-    "tests/guest_exports.mjs": "9917879d541633454f17712369bc02f448f76d40613fbefb6d9d7174a1bcffdb",
+    "tests/guest_exports.mjs": "6f4fd141b436afafa7b85d3f5da8b11c12f3652be92122653fa5a1d962d66217",
     "tests/memory_exports.mjs": "02d4da86a885636dee26f9212f8afbbf239456416f678ff0d14b21b465225014",
     "tests/msvcp_exports.mjs": "c3b6c04f1fa9c3cb0a72544189da0ef003dc97c10dce2f2dc1dfb3c12deaae03",
+    "tests/python_exports.mjs": "197c09066e793ed57adba9556a711278133c6a5b10ef116fcb816e7431a4b4e5",
     "web/strings.mjs": "ad34964fa197e6f00eff1708359ae40642ec739f9b0fb9339a852cd8b10b9cc2"
   }
 }

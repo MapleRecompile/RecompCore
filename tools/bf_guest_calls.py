@@ -8,7 +8,7 @@ import subprocess
 
 BASELINE=Path(__file__).resolve().parents[1]/'docs/baselines/bf-guest-calls.json'
 SUITES={'d3dx':('d3dx9_25.dll',25,55),'msvcp':('msvcp71.dll',157,333),
-        'memory':('memory.dll',4,18)}
+        'memory':('memory.dll',4,18),'python':('dice_py.dll',38,147)}
 # VC7 virtual base constructors take a trailing most-derived flag absent from the name.
 STREAM='??0?$basic_{}stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@'
 INITIAL='ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z'
@@ -29,6 +29,79 @@ def collect(project):
         reports[suite]=small
     reports['sources']={f:hashlib.sha256((project/f).read_bytes()).hexdigest() for f in files}
     return reports
+
+
+PY_VARARGS={'PyErr_Format':2,'PyObject_CallFunction':2,'PyObject_CallMethod':3}
+PY_DATA={'Py_NoSiteFlag':'int','Py_VerboseFlag':'int','PyExc_RuntimeError':'PyObject *',
+         '_Py_NoneStruct':'PyObject',**{'Py'+t+'_Type':'PyTypeObject' for t in ('Int','String','Float','Tuple','CObject')}}
+
+
+def valid_python_object(row):
+    name=row['api']
+    return (row['project']=='ReBF2' and row['dll']=='dice_py.dll' and name in PY_DATA
+            and not row.get('calls') and not row.get('convention') and row.get('words') is None
+            and not row.get('argument_bits') and not row.get('returns')
+            and row.get('guest_export')=='guest export dice_py.dll!'+name
+            and row.get('declaration')=='i386 PE data export (non-executable section) CPython 2.3.4 '+PY_DATA[name])
+
+
+def attach_objects(index,objects,tables,kinds):
+    dll='dice_py.dll'
+    if set(objects)!=set(kinds['data']) or set(objects)!=set(PY_DATA):
+        raise ValueError('incomplete Python object coverage')
+    if len({e['rva'] for e in objects.values()})!=len(objects):
+        raise ValueError('aliased Python objects')
+    for name,e in objects.items():
+        row=index.get((dll,name))
+        if (not row or not valid_python_object(row) or row.get('abi_only') or row.get('isolated') or row.get('candidate')
+                or row.get('status') in ('stub','conflict') or name in kinds['forwarded']
+                or tables[dll].get(name)!=e['rva'] or not e['owners'] or sorted(row['owners'])!=e['owners']):
+            raise ValueError('invalid Python object '+name)
+        detail={'Py_NoSiteFlag':'Set before initialization and verify retained value.',
+                'Py_VerboseFlag':'Write, read and restore before initialization.',
+                'PyExc_RuntimeError':'Compare exception indicator and sys.last_type with exported pointer.',
+                '_Py_NoneStruct':'Compare list element identity and NoneType name.'}
+        row.update(isolated='python_exports.mjs (data)',thread='guest',browser='none',blocking=False,
+                   error='not applicable',scope=detail.get(name,'Check type name and instance type pointer.'))
+
+
+def python_scope(api):
+    detail={
+        'PyInt_AsLong':'Signed limits, valid -1 and invalid None distinguished by exception state.',
+        'PyString_AsString':'Read string buffer and reject integer.',
+        'PyCObject_AsVoidPtr':'Recover original pointer and reject integer.',
+        'PyErr_Format':'RuntimeError formatted with one decimal argument and fetched.',
+        'PyErr_Print':'Clear error and verify sys.last_type and sys.last_value. No console capture.',
+        'PyErr_Occurred':'Indicator after failing indexes and missing attribute, and after clear.',
+        'PyErr_Clear':'Clear exception state and resume calls.',
+        'PyErr_SetString':'Set RuntimeError and check exception identity.',
+        'PyFloat_AsDouble':'x87 return including negative zero and failed None conversion.',
+        'PyFloat_FromDouble':'Two stack words and object type, round trip through x87.',
+        'PyRun_SimpleString':'In-memory list and function definitions, verify through __main__.',
+        'PyObject_CallFunction':'Integer or string vararg, including failed callback lookup.',
+        'PyObject_CallMethod':'String find and missing method.',
+        'PyObject_CallObject':'Tuple arguments, classic class construction bound method and missing argument.',
+        'PyObject_GetAttrString':'Module and method attributes, absent name sets exception.',
+        'PyObject_SetAttrString':'Set, read back and delete module attribute.',
+        'Py_InitModule4':'API version 1012, module doc and METH_O callback.',
+        'PyCFunction_NewEx':'METH_O calling linked attribute getter with module as self.',
+        'PyClass_New':'Classic class with empty dictionary and no bases.',
+        'PyMethod_New':'Method metadata and invocation with bound instance.',
+        'PyCallable_Check':'Integer, Python function, bound method and C callable.',
+        'PyType_IsSubtype':'Identical and distinct built-in types.',
+        'PyImport_ImportModule':'Existing in-memory modules only.',
+        'PyModule_GetDict':'Read back list in __main__ after script execution.',
+    }
+    for prefix,scope in [('PyInt_','Signed 32-bit limits and -1 without exception.'),
+                         ('PyString_','Copied NUL-terminated ASCII and buffer access.'),
+                         ('PyTuple_','Tuple construction, inserted references, borrowed reads and index error.'),
+                         ('PyList_','List from script, borrowed items, None and index error.'),
+                         ('PyDict_','Classic class dictionary or module name lookup, missing name without exception.'),
+                         ('PyCObject_','Opaque guest pointer round trip without destructor.'),
+                         ('Py_','Embedded interpreter startup without site and shutdown state.')]:
+        if api.startswith(prefix):
+            detail.setdefault(api,scope)
+    return detail[api]
 
 
 def scope(api,suite):
@@ -86,11 +159,29 @@ def attach(rows,report,tables,fixture):
                     raise ValueError('unexpected stream constructor '+api)
                 row.update(words=n+1,argument_bits=[32]*(n+1),
                            declaration=f'llvm-undname i686 thiscall/{n} + observed virtual base flag ({n+1} slots)')
-            if row['words']!=e['words']:
+            if suite=='python' and api in PY_VARARGS:
+                fixed=PY_VARARGS[api]
+                if (row['words'] is not None or row['argument_bits']!=[32]*fixed
+                        or row['declaration']!=f'CPython 2.3.4 i686 cdecl/{fixed}+...' or e['words']!=fixed+1):
+                    raise ValueError('invalid Python varargs '+api)
+            elif row['words']!=e['words']:
                 raise ValueError('invalid guest stack '+api)
-            detail,error=scope(api,suite)
+            if suite=='python':
+                errors={'PyInt_AsLong':'-1 with exception','PyFloat_AsDouble':'-1.0 with exception',
+                       'PyErr_Occurred':'NULL if clear','PyErr_Format':'NULL with exception',
+                       'PyDict_GetItemString':'NULL if absent','PyRun_SimpleString':'nonzero',
+                       'PyType_IsSubtype':'predicate','PyCallable_Check':'predicate','Py_IsInitialized':'predicate'}
+                fallback='none' if row['returns']=='void' else 'NULL' if '*' in row['returns'] else '-1'
+                detail=python_scope(api)
+                error=errors.get(api,fallback)
+            else:
+                detail,error=scope(api,suite)
             row.update(isolated=f"{suite}_exports.mjs ({e['calls']})",scope=detail,
                        thread='guest',browser='none',blocking=api.startswith('??0_Lockit'),error=error)
+        if suite=='python':
+            if sum(e['calls'] for e in entries.values())!=total-2:  # PyErr_Fetch and PyObject_Str
+                raise ValueError('invalid Python import count')
+            attach_objects(index,result['objects'],tables,kinds)
 
 
 if __name__=='__main__':

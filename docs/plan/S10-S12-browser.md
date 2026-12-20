@@ -1700,3 +1700,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - `node tests/win32.mjs` 在恢复句柄后逐一对照 95 个可打印 ASCII 字符的掩码和两种 DIB 写入结果。ReBF2 的 `node tests/system_dispatch.mjs` 检查实际客户调用、返回值和寄存器。系统组从 71 项 299 次增至 79 项 377 次。以 ReBF2 `3d5d8e9` 和 Core `9095182` 的冻结夹具[对照 8 组分派](../baselines/bf-dispatch-pair.json)，2,757 次共同调用一致。可通过恢复旧版 boot.mjs 和配套 Core 引用回退。
 - ReMaple 本地 `18d0a49` 通过真实注册表查找 9 个接口并核对参数数目。原生和 Wasm 均验证矩形重叠复制、反向缩放、ANSI 字体参数、模拟宽字符绘制、默认声音设备枚举和 ACM 驱动、格式回调。未改变 ReMaple 运行时。
 - 本轮 17 项仅计隔离测试。未复跑完整游戏场景。ReBF2 部分验证 882 项、未验证 342 项。ReMaple 部分验证 530 项、未验证 240 项，另有 4 项 XP 可选 FLS 缺失。
+
+### S11.2、S11.5–6 内嵌 CPython 导出
+
+- ReBF2 `5a3b681` 的 `node tests/python_exports.mjs` 通过客户 IAT 验证 dice_py.dll 的 38 个函数和 9 个数据导出。每轮执行 145 次导入调用，另用 PyErr_Fetch 和 PyObject_Str 各一次核对异常内容。使用内存脚本，关闭 site 加载。
+- 覆盖 CPython 2.3.4 初始化、退出、容器、绑定方法、模块和 METH_O 回调。区分正常返回的负一与转换失败，检查 x87 负零、异常清除和恢复。三个可变参数函数各测试一个附加字。五个类型、两个标志、None 和 RuntimeError 单独核对地址和内容，不计入栈检查。
+- 在 Core 运行 `python3 -B tools/bf_guest_calls.py ../Battlefield2_Recompile`，对照步长 1 和 4096 的[调用记录](../baselines/bf-guest-calls.json)。47 项仅计隔离验证，未运行完整游戏或性能测试。ReBF2 部分验证 929 项、未验证 295 项。ReMaple 部分验证 530 项、未验证 240 项，另有 4 项 XP 可选 FLS 缺失。

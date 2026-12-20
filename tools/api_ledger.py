@@ -1443,6 +1443,11 @@ def checked_blocking(row,*,partial=False):
 def check_called_shape(row,*,partial=False):
     if not row.get('calls') and not partial:
         return
+    if row.get('isolated')=='python_exports.mjs (data)':
+        from tools.bf_guest_calls import valid_python_object
+        if not valid_python_object(row):
+            raise ValueError('invalid data ABI '+row['api'])
+        return
     words=row.get('words')
     convention=row.get('convention')
     widths=row.get('argument_bits',[])
@@ -1450,7 +1455,11 @@ def check_called_shape(row,*,partial=False):
            and convention in ('cdecl','stdcall','thiscall','x87') and row.get('status')!='conflict'
            and all(type(n) is int and n>0 and n%32==0 for n in widths))
     if words is None:
-        prefix=f'MinGW i686 cdecl/{sum(widths)//32}+...'
+        from tools.bf_guest_calls import PY_VARARGS
+        python=(row.get('project')=='ReBF2' and row['dll']=='dice_py.dll' and row['api'] in PY_VARARGS)
+        if python and widths!=[32]*PY_VARARGS[row['api']]:
+            raise ValueError('invalid Python fixed words')
+        prefix=('CPython 2.3.4' if python else 'MinGW')+f' i686 cdecl/{sum(widths)//32}+...'
         valid=valid and convention=='cdecl' and bool(widths) and row.get('declaration')==prefix
     else:
         valid=valid and type(words) is int and sum(widths)==32*words
@@ -1573,6 +1582,8 @@ if __name__=='__main__':
     from tools.guest_stack import annotate as annotate_guest_stack, collect
     annotate_guest_stack(rows,collect(args.bf,args.maple))
     annotate_data(rows,fixture['import_kinds'])
+    from tools.python_signatures import annotate as annotate_python
+    annotate_python(rows,json.loads((baseline/'python234-x86.json').read_text()),fixture['import_kinds']['dice_py.dll'])
     from tools.bf_guest_calls import collect as guest_calls,attach as attach_guest_calls
     guest_report=guest_calls(args.bf)
     if guest_report!=json.loads((baseline/'bf-guest-calls.json').read_text()):
@@ -1580,8 +1591,6 @@ if __name__=='__main__':
     attach_guest_calls(rows,guest_report,bf_tables,fixture)
     from tools.legacy_crt import annotate as annotate_legacy_crt
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
-    from tools.python_signatures import annotate as annotate_python
-    annotate_python(rows,json.loads((baseline/'python234-x86.json').read_text()),fixture['import_kinds']['dice_py.dll'])
     from tools.maple_stacks import attach as attach_maple_stacks, fingerprints, return_matrix
     offline=json.loads((baseline/'maple-stack.json').read_text())
     if offline['sources']!=fingerprints(args.maple):
