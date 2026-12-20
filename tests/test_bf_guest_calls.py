@@ -44,9 +44,9 @@ class GuestCalls(unittest.TestCase):
 
     def test_actual_stack(self):
         self.apply_report()
-        self.assertEqual(len(self.rows),233)
+        self.assertEqual(len(self.rows),291)
         for api,row in self.rows.items():
-            self.assertTrue(row['isolated'] and row['scope'] and not row['calls'])
+            self.assertTrue((row.get('isolated') or row.get('abi_only')) and row['scope'] and not row['calls'])
             if api in HIDDEN:
                 self.assertEqual(row['argument_bits'],[32]*(HIDDEN[api]+1))
                 self.assertEqual(row['words'],HIDDEN[api]+1)
@@ -118,3 +118,14 @@ class GuestCalls(unittest.TestCase):
         self.report['python']['entries']['PyErr_Clear']['calls']-=1
         with self.assertRaisesRegex(ValueError,'Python import count'):
             self.apply_report()
+
+    def test_release_hooks_and_failure_only(self):
+        self.apply_report()
+        hooks=[r for r in self.rows.values() if r.get('abi_only')]
+        self.assertEqual(len(hooks),9)
+        self.assertTrue(all(r['dll']=='memory.dll' and 'isolated' not in r for r in hooks))
+        failures=[r for r in self.rows.values() if 'failure only' in r['scope'].lower()]
+        self.assertEqual(len(failures),22)
+        self.assertTrue(all(r['dll']=='d3dx9_25.dll' for r in failures))
+        self.assertEqual(self.rows['D3DXCreateBox']['error'],'D3DERR_INVALIDCALL')
+        self.assertEqual(self.rows['D3DXCreateEffectCompiler']['error'],'E_FAIL')

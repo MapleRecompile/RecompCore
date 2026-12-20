@@ -7,12 +7,14 @@ import re
 import subprocess
 
 BASELINE=Path(__file__).resolve().parents[1]/'docs/baselines/bf-guest-calls.json'
-SUITES={'d3dx':('d3dx9_25.dll',25,55),'msvcp':('msvcp71.dll',157,333),
-        'memory':('memory.dll',4,18),'python':('dice_py.dll',38,147)}
+SUITES={'d3dx':('d3dx9_25.dll',49,100),'msvcp':('msvcp71.dll',174,382),
+        'memory':('memory.dll',14,36),'pcregexp':('pcregexp.dll',7,38),
+        'python':('dice_py.dll',38,147)}
 # VC7 virtual base constructors take a trailing most-derived flag absent from the name.
 STREAM='??0?$basic_{}stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@'
 INITIAL='ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z'
 HIDDEN={STREAM.format(k)+'H@Z':1 for k in ('o','')}
+HIDDEN[(STREAM.format('')+INITIAL).replace('@D@','@G@').replace('DU?','GU?')]=2
 HIDDEN.update({STREAM.format(k)+INITIAL:2 for k in ('i','')})
 
 
@@ -104,12 +106,37 @@ def python_scope(api):
     return detail[api]
 
 
+MEMORY_ABI={'addMemoryName','get_total_bytes_allocated','get_total_allocation_call_count',
+            'get_accumulated_bytes_allocated','get_accumulated_allocation_call_count',
+            'register_err_callback','memory_update_modules','nextPhysicFrame','nextVisualFrame'}
+D3DX_FAILURE={'D3DX'+name for name in (
+    'ComputeNormals ConvertMeshSubsetToSingleStrip CreateBox CreateCylinder CreateFontA '
+    'CreateLine CreateMesh CreateMeshFVF CreatePolygon CreateRenderToSurface CreateSphere CreateTexture '
+    'CreateTextureFromFileExA CreateTextureFromFileInMemory CreateTorus DisassembleEffect FillTexture '
+    'FilterTexture GetImageInfoFromFileA LoadSurfaceFromMemory SaveSurfaceToFileA '
+    'SaveTextureToFileA').split()}
+
+
 def scope(api,suite):
+    if suite=='pcregexp':
+        return 'Both VC7 pattern constructors, two offsets, captures and markers, no match, reset and reuse.', 'zero on no match' if api.startswith('?match@') else 'invalid pattern untested'
     if suite=='memory':
+        if api.startswith('?getStatus@'):
+            return 'Check Final build version and date in returned string.', 'invalid input untested'
+        if api[1:].split('@')[0] in MEMORY_ABI:
+            return 'Final build returns zero or immediately returns. No accounting or callback behavior.', 'none'
         if 'max_alloc_size' in api:
             return 'Read back changed and default allocation limits.', 'none'
         return 'Allocate distinct blocks, check sizes and contents, release in reverse order.', 'allocation failure untested'
     if suite=='d3dx':
+        if api in D3DX_FAILURE:
+            if api=='D3DXCreateTextureFromFileExA':
+                return 'Missing virtual file, output untouched. Failure only.', 'D3DXERR_INVALIDDATA'
+            return 'Null input, output slots checked. Failure only, no rendering.', 'D3DERR_INVALIDCALL'
+        if api=='D3DXAssembleShader':
+            return 'VS 1.1 tokens and syntax error buffer, COM release.', 'D3DXERR_INVALIDDATA'
+        if api=='D3DXCreateEffectCompiler':
+            return 'Effect descriptor and compiler error buffer, COM release.', 'E_FAIL'
         if api=='D3DXGetImageInfoFromFileInMemory':
             return 'Uncompressed RGB BMP and ARGB DDS metadata only.', 'HRESULT'
         if api.startswith('D3DXCreate'):
@@ -123,6 +150,14 @@ def scope(api,suite):
         if api.startswith('D3DXCompute'):
             return 'Three vertices with 16-byte stride.', 'HRESULT'
         return 'Fixed numeric fixtures in guest memory, no rendering.', 'invalid input untested'
+    if api.startswith(('?_Getcat@','?_Incref@','?is@')):
+        return 'VC7 ctype creation and reuse, reference count or wide character masks.', 'invalid input untested'
+    if api.startswith(('?getloc@','??1locale@','?_Getfacet@')):
+        return 'Default stream locale, absent facet slot and locale destruction.', 'custom locale untested'
+    if api.startswith(('?clear@','?widen@')):
+        return 'Narrow and wide streams, state readback or ASCII widening.', 'exception path untested'
+    if 'P6AAAV01@AAV01@@Z' in api:
+        return 'Guest manipulator callback for whitespace or newline on string stream.', 'exception path untested'
     if '_Lockit' in api:
         return 'Uncontended constructor and destructor only.', 'contention untested'
     if 'complex' in api:
@@ -176,7 +211,9 @@ def attach(rows,report,tables,fixture):
                 error=errors.get(api,fallback)
             else:
                 detail,error=scope(api,suite)
-            row.update(isolated=f"{suite}_exports.mjs ({e['calls']})",scope=detail,
+            abi_only=suite=='memory' and api[1:].split('@')[0] in MEMORY_ABI
+            row['abi_only' if abi_only else 'isolated']=f"{suite}_exports.mjs ({e['calls']})"
+            row.update(scope=detail,
                        thread='guest',browser='none',blocking=api.startswith('??0_Lockit'),error=error)
         if suite=='python':
             if sum(e['calls'] for e in entries.values())!=total-2:  # PyErr_Fetch and PyObject_Str

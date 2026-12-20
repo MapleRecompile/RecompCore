@@ -1706,3 +1706,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `5a3b681` 的 `node tests/python_exports.mjs` 通过客户 IAT 验证 dice_py.dll 的 38 个函数和 9 个数据导出。每轮执行 145 次导入调用，另用 PyErr_Fetch 和 PyObject_Str 各一次核对异常内容。使用内存脚本，关闭 site 加载。
 - 覆盖 CPython 2.3.4 初始化、退出、容器、绑定方法、模块和 METH_O 回调。区分正常返回的负一与转换失败，检查 x87 负零、异常清除和恢复。三个可变参数函数各测试一个附加字。五个类型、两个标志、None 和 RuntimeError 单独核对地址和内容，不计入栈检查。
 - 在 Core 运行 `python3 -B tools/bf_guest_calls.py ../Battlefield2_Recompile`，对照步长 1 和 4096 的[调用记录](../baselines/bf-guest-calls.json)。47 项仅计隔离验证，未运行完整游戏或性能测试。ReBF2 部分验证 929 项、未验证 295 项。ReMaple 部分验证 530 项、未验证 240 项，另有 4 项 XP 可选 FLS 缺失。
+
+### S11.2、S11.4–6 正则、VC7 流和 D3DX 编译
+
+- ReBF2 `aeca1b2` 新增 58 项客户导入检查。运行 `python3 -B tools/bf_guest_calls.py ../Battlefield2_Recompile` 对照步长 1 和 4096 的[调用记录](../baselines/bf-guest-calls.json)。五组共 282 个函数，每轮含辅助调用共 703 次。运行时未变，回退时一并还原两端测试、基线和账本。
+- PCRE 的 7 项覆盖两种构造、偏移匹配、捕获文本和区间、无匹配、重置复用和析构。VC7 新增 17 项，检查虚基类参数、宽字符流、窄字符流操纵器回调、状态、区域设置和字符分类引用计数。memory.dll 核对版本字符串，另有 9 个发布版固定返回或空操作只记 ABI，仍未验证功能。
+- D3DX 新增 24 项。汇编成功时逐字核对 VS 1.1 指令，效果编译器核对描述符，语法错误检查诊断缓冲和释放。另 22 项仅验证失败路径的 HRESULT 和输出区，未验证渲染。由宿主接管的 D3DXCreateEffect 和 D3DXLoadSurfaceFromSurface 未计入。
+- 新增 49 项部分验证。ReBF2 部分验证 978 项、未验证 246 项。ReMaple 部分验证 530 项、未验证 240 项，另有 4 项 XP 可选 FLS 缺失。未复跑完整浏览器场景或性能测试。

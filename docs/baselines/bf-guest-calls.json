@@ -1,8 +1,17 @@
 {
   "d3dx": {
-    "calls": 55,
+    "calls": 100,
     "dll": "d3dx9_25.dll",
     "entries": {
+      "D3DXAssembleShader": {
+        "calls": 2,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 963444,
+        "words": 7
+      },
       "D3DXComputeBoundingBox": {
         "calls": 1,
         "cc": "stdcall",
@@ -21,6 +30,33 @@
         "rva": 387902,
         "words": 5
       },
+      "D3DXComputeNormals": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 532427,
+        "words": 2
+      },
+      "D3DXConvertMeshSubsetToSingleStrip": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 536526,
+        "words": 5
+      },
+      "D3DXCreateBox": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 832351,
+        "words": 6
+      },
       "D3DXCreateBuffer": {
         "calls": 2,
         "cc": "stdcall",
@@ -29,6 +65,24 @@
         ],
         "rva": 170693,
         "words": 2
+      },
+      "D3DXCreateCylinder": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 835619,
+        "words": 8
+      },
+      "D3DXCreateEffectCompiler": {
+        "calls": 2,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 1020170,
+        "words": 7
       },
       "D3DXCreateEffectPool": {
         "calls": 1,
@@ -39,6 +93,133 @@
         "rva": 1019004,
         "words": 1
       },
+      "D3DXCreateFontA": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 169327,
+        "words": 12
+      },
+      "D3DXCreateLine": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 169177,
+        "words": 2
+      },
+      "D3DXCreateMesh": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 457457,
+        "words": 6
+      },
+      "D3DXCreateMeshFVF": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 481741,
+        "words": 6
+      },
+      "D3DXCreatePolygon": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 834326,
+        "words": 5
+      },
+      "D3DXCreateRenderToSurface": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 168912,
+        "words": 7
+      },
+      "D3DXCreateSphere": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 836792,
+        "words": 6
+      },
+      "D3DXCreateTexture": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 849905,
+        "words": 8
+      },
+      "D3DXCreateTextureFromFileExA": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 863030,
+        "words": 14
+      },
+      "D3DXCreateTextureFromFileInMemory": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 863464,
+        "words": 4
+      },
+      "D3DXCreateTorus": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 833279,
+        "words": 7
+      },
+      "D3DXDisassembleEffect": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 983429,
+        "words": 3
+      },
+      "D3DXFillTexture": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 850259,
+        "words": 3
+      },
+      "D3DXFilterTexture": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 858089,
+        "words": 4
+      },
       "D3DXFloat32To16Array": {
         "calls": 1,
         "cc": "stdcall",
@@ -47,6 +228,15 @@
         ],
         "rva": 253720,
         "words": 3
+      },
+      "D3DXGetImageInfoFromFileA": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 856569,
+        "words": 2
       },
       "D3DXGetImageInfoFromFileInMemory": {
         "calls": 2,
@@ -74,6 +264,15 @@
         ],
         "rva": 965911,
         "words": 1
+      },
+      "D3DXLoadSurfaceFromMemory": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 847706,
+        "words": 10
       },
       "D3DXMatrixInverse": {
         "calls": 2,
@@ -192,6 +391,25 @@
         "rva": 267956,
         "words": 3
       },
+      "D3DXSaveSurfaceToFileA": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 848166,
+        "words": 5
+      },
+      "D3DXSaveTextureToFileA": {
+        "calls": 1,
+        "cc": "stdcall",
+        "owners": [
+          "RendDX9.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 862931,
+        "words": 4
+      },
       "D3DXVec3Normalize": {
         "calls": 2,
         "cc": "stdcall",
@@ -229,13 +447,28 @@
         "words": 3
       }
     },
-    "trace": "5aa6935b35dd91ff9283c89abd53bfd442f6be38c1add9cb07d716e5d417ab3b",
+    "trace": "f27482c564f6c3804c7a805045fef97e25fc9ea7e946b676d2a09db02eda6a30",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "memory": {
-    "calls": 18,
+    "calls": 36,
     "dll": "memory.dll",
     "entries": {
+      "?addMemoryName@memory@hfe@dice@@YAHPBD@Z": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 8752,
+        "words": 1
+      },
       "?bf_free@memory@hfe@dice@@YAXPAX@Z": {
         "calls": 4,
         "cc": "cdecl",
@@ -266,6 +499,87 @@
         "rva": 7952,
         "words": 2
       },
+      "?getStatus@memory@hfe@dice@@YAPADPBD@Z": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8560,
+        "words": 1
+      },
+      "?get_accumulated_allocation_call_count@memory@hfe@dice@@YAHXZ": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8944,
+        "words": 0
+      },
+      "?get_accumulated_bytes_allocated@memory@hfe@dice@@YA_JXZ": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8912,
+        "words": 0
+      },
+      "?get_total_allocation_call_count@memory@hfe@dice@@YAHXZ": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8928,
+        "words": 0
+      },
+      "?get_total_bytes_allocated@memory@hfe@dice@@YAHXZ": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8896,
+        "words": 0
+      },
+      "?memory_update_modules@memory@hfe@dice@@YAXPBD@Z": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8576,
+        "words": 1
+      },
+      "?nextPhysicFrame@memory@hfe@dice@@YAXXZ": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8736,
+        "words": 0
+      },
+      "?nextVisualFrame@memory@hfe@dice@@YAXXZ": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8720,
+        "words": 0
+      },
+      "?register_err_callback@memory@hfe@dice@@YAXP6AX_NPBD@Z@Z": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 8832,
+        "words": 1
+      },
       "?reset_max_alloc_size@memory@hfe@dice@@YAXXZ": {
         "calls": 1,
         "cc": "cdecl",
@@ -285,11 +599,11 @@
         "words": 1
       }
     },
-    "trace": "0f4cf4d6fa7a07b93efc0920a2082264765d1349f74eb8e2fb6b2608fc356f18",
+    "trace": "50ae5b76d92f2cc9a48a9c5e858e0c8973cff551a88c584bf89ac1b7841542fc",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "msvcp": {
-    "calls": 333,
+    "calls": 382,
     "dll": "msvcp71.dll",
     "entries": {
       "??$?5DU?$char_traits@D@std@@@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@0@AAV10@AAD@Z": {
@@ -528,7 +842,7 @@
         "words": 3
       },
       "??0?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z": {
-        "calls": 12,
+        "calls": 13,
         "cc": "thiscall",
         "owners": [
           "AIDLL.dll",
@@ -649,7 +963,7 @@
         "words": 2
       },
       "??0?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAE@PBG@Z": {
-        "calls": 1,
+        "calls": 2,
         "cc": "thiscall",
         "owners": [
           "BF2.exe",
@@ -703,6 +1017,15 @@
         "rva": 100859,
         "words": 2
       },
+      "??0?$basic_stringstream@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAE@ABV?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@1@H@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 101456,
+        "words": 3
+      },
       "??0_Lockit@std@@QAE@H@Z": {
         "calls": 2,
         "cc": "thiscall",
@@ -718,7 +1041,7 @@
         "words": 1
       },
       "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ": {
-        "calls": 29,
+        "calls": 30,
         "cc": "thiscall",
         "owners": [
           "AIDLL.dll",
@@ -734,7 +1057,7 @@
         "words": 0
       },
       "??1?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAE@XZ": {
-        "calls": 6,
+        "calls": 7,
         "cc": "thiscall",
         "owners": [
           "BF2.exe",
@@ -757,6 +1080,20 @@
           "TextureAtlasBuilder.dll"
         ],
         "rva": 11383,
+        "words": 0
+      },
+      "??1locale@std@@QAE@XZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 13626,
         "words": 0
       },
       "??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@ABV01@@Z": {
@@ -893,6 +1230,15 @@
         "rva": 83245,
         "words": 1
       },
+      "??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@P6AAAV01@AAV01@@Z@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 9153,
+        "words": 1
+      },
       "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@F@Z": {
         "calls": 1,
         "cc": "thiscall",
@@ -977,6 +1323,19 @@
         ],
         "rva": 64376,
         "words": 2
+      },
+      "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@P6AAAV01@AAV01@@Z@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 9153,
+        "words": 1
       },
       "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@PBX@Z": {
         "calls": 1,
@@ -1107,7 +1466,7 @@
         "words": 0
       },
       "??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ": {
-        "calls": 12,
+        "calls": 13,
         "cc": "thiscall",
         "owners": [
           "AIDLL.dll",
@@ -1130,6 +1489,68 @@
         "rva": 79312,
         "words": 0
       },
+      "??_D?$basic_stringstream@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEXXZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 79350,
+        "words": 0
+      },
+      "?_Getcat@?$ctype@D@std@@SAIPAPBVfacet@locale@2@@Z": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 16954,
+        "words": 1
+      },
+      "?_Getcat@?$ctype@G@std@@SAIPAPBVfacet@locale@2@@Z": {
+        "calls": 3,
+        "cc": "cdecl",
+        "owners": [
+          "BF2.exe",
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 17187,
+        "words": 1
+      },
+      "?_Getfacet@locale@std@@QBEPBVfacet@12@I@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 173317,
+        "words": 1
+      },
+      "?_Incref@facet@locale@std@@QAEXXZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 7036,
+        "words": 0
+      },
       "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z": {
         "calls": 1,
         "cc": "thiscall",
@@ -1144,6 +1565,17 @@
         "rva": 20494,
         "words": 1
       },
+      "?_Ipfx@?$basic_istream@GU?$char_traits@G@std@@@std@@QAE_N_N@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 21059,
+        "words": 1
+      },
       "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ": {
         "calls": 1,
         "cc": "thiscall",
@@ -1155,6 +1587,16 @@
           "RendDX9.dll",
           "SwiffPlayer.dll",
           "TextureAtlasBuilder.dll"
+        ],
+        "rva": 21422,
+        "words": 0
+      },
+      "?_Osfx@?$basic_ostream@GU?$char_traits@G@std@@@std@@QAEXXZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
         ],
         "rva": 21422,
         "words": 0
@@ -1255,7 +1697,7 @@
         "words": 1
       },
       "?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ": {
-        "calls": 49,
+        "calls": 50,
         "cc": "thiscall",
         "owners": [
           "RendDX9.dll",
@@ -1294,6 +1736,21 @@
         ],
         "rva": 61205,
         "words": 0
+      },
+      "?clear@ios_base@std@@QAEXH_N@Z": {
+        "calls": 4,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 174802,
+        "words": 2
       },
       "?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHABV12@@Z": {
         "calls": 2,
@@ -1474,6 +1931,16 @@
         "rva": 8038,
         "words": 0
       },
+      "?flush@?$basic_ostream@GU?$char_traits@G@std@@@std@@QAEAAV12@XZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 8038,
+        "words": 0
+      },
       "?get@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV12@AAD@Z": {
         "calls": 1,
         "cc": "thiscall",
@@ -1512,6 +1979,20 @@
         "rva": 87159,
         "words": 3
       },
+      "?getloc@ios_base@std@@QBE?AVlocale@2@XZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 7212,
+        "words": 1
+      },
       "?insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@IABV12@@Z": {
         "calls": 1,
         "cc": "thiscall",
@@ -1528,6 +2009,17 @@
           "RendDX9.dll"
         ],
         "rva": 22720,
+        "words": 2
+      },
+      "?is@?$ctype@G@std@@QBE_NFG@Z": {
+        "calls": 4,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 35490,
         "words": 2
       },
       "?length@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ": {
@@ -1872,7 +2364,7 @@
         "words": 1
       },
       "?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ": {
-        "calls": 12,
+        "calls": 13,
         "cc": "thiscall",
         "owners": [
           "AIDLL.dll",
@@ -1974,6 +2466,27 @@
         "rva": 169904,
         "words": 0
       },
+      "?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QBEDD@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 8221,
+        "words": 1
+      },
+      "?widen@?$basic_ios@GU?$char_traits@G@std@@@std@@QBEGD@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 9779,
+        "words": 1
+      },
       "?ws@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@1@AAV21@@Z": {
         "calls": 1,
         "cc": "cdecl",
@@ -2004,7 +2517,78 @@
         "words": 2
       }
     },
-    "trace": "b7f0ce71173e49d9959bc93e23d1c63577fe085fbda1c79838311cd2a07a59e7",
+    "trace": "7d799f862de76c80527289f5dc6a9c67db3c3da48d05ab6006331c3ee68980ad",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
+  "pcregexp": {
+    "calls": 38,
+    "dll": "pcregexp.dll",
+    "entries": {
+      "??0PME@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 36768,
+        "words": 2
+      },
+      "??0PME@@QAE@PBDABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 37200,
+        "words": 2
+      },
+      "??1PME@@QAE@XZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 36256,
+        "words": 0
+      },
+      "??APME@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z": {
+        "calls": 12,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 36208,
+        "words": 2
+      },
+      "?getMarkers@PME@@QAEPAU?$pair@HH@std@@I@Z": {
+        "calls": 12,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 42096,
+        "words": 1
+      },
+      "?match@PME@@QAEHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z": {
+        "calls": 8,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 37632,
+        "words": 2
+      },
+      "?reset@PME@@QAEXXZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 36368,
+        "words": 0
+      }
+    },
+    "trace": "0306146b11b9a1c8e6e2c0461ba0a48dd3b04950d89e75a658849b18e3d96212",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "python": {
@@ -2414,11 +2998,12 @@
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "sources": {
-    "tests/d3dx_exports.mjs": "9ce9be98ff2e84c7d9ff09aee4df22d75447fce7b18520071075f74fae6101d5",
+    "tests/d3dx_exports.mjs": "cf5fa9c214f9fbe83adb80c27f5a90c3c7eeb2c697dbe86d60c72813d2edce15",
     "tests/guest_dispatch.mjs": "deb1059548b67210ab68304bda71117090698d606fa6fef2d6c3a5f03e6c8d13",
     "tests/guest_exports.mjs": "6f4fd141b436afafa7b85d3f5da8b11c12f3652be92122653fa5a1d962d66217",
-    "tests/memory_exports.mjs": "02d4da86a885636dee26f9212f8afbbf239456416f678ff0d14b21b465225014",
-    "tests/msvcp_exports.mjs": "c3b6c04f1fa9c3cb0a72544189da0ef003dc97c10dce2f2dc1dfb3c12deaae03",
+    "tests/memory_exports.mjs": "e19333d73a6d87548a0401c68e6a4e9791b40aed4159921f23a0f1da20d1eb2c",
+    "tests/msvcp_exports.mjs": "24e9924e533f7c4903cef673e57ac31c9eb4b3badee2ff2ebd9c9952edb1f0b3",
+    "tests/pcregexp_exports.mjs": "20f0dd316868a0d1136e2e90ecda4d61eb1ab83d31cdc19e0e179e5b847b7e7d",
     "tests/python_exports.mjs": "197c09066e793ed57adba9556a711278133c6a5b10ef116fcb816e7431a4b4e5",
     "web/strings.mjs": "ad34964fa197e6f00eff1708359ae40642ec739f9b0fb9339a852cd8b10b9cc2"
   }
