@@ -1,0 +1,108 @@
+// Synthetic VC8 stack with an inner cleanup and a live outer catch checkpoint.
+// The guest callbacks and scheduler hooks below are observations, not an OS.
+#define GUEST_SIZE 65536u
+#include "guest.h"
+#include "imports.h"
+#include <cassert>
+#include <cstring>
+#include <cstdio>
+#include <cstdlib>
+#include <setjmp.h>
+#include <vector>
+
+alignas(16) static uint8_t arena[GUEST_SIZE];
+uint8_t *g_mem=arena;
+uint32_t g_watch_len,g_watch_base,g_dirty_count;
+RecompDirty g_dirty[RECOMP_DIRTY_SLOTS];
+void recomp_watch_hit(uint32_t,uint32_t,uint64_t){assert(false);}
+static X86 cpu{};
+constexpr uint32_t outer=8192,inner=6144,stack=8000,teb=128,object=2048;
+static uint32_t hooks,depth;
+static std::vector<uint32_t> actions;
+const char *imports_describe(uint32_t pc){
+    return pc==405||pc==505?"msvcr80.dll!__CxxFrameHandler3":nullptr;
+}
+uint32_t recomp_callback_depth(){return depth;}
+void recomp_callback_truncate(uint32_t d){assert(!d);hooks|=1;}
+static uint32_t recomp_profile_depth(){return 7;}
+static void recomp_profile_truncate(uint32_t d){assert(d==7);hooks|=2;}
+static void mods_hooks_unwind_to_esp(uint32_t p){assert(p==stack);hooks|=4;}
+static void sched_atomic_unwind_to_esp(uint32_t p){assert(p==stack);hooks|=8;}
+static void recomp_seh_callback_leave(X86 *c,uint32_t d){assert(c==&cpu&&d==1);hooks|=16;}
+static void recomp_seh_capture_context(X86*,uint32_t){assert(false);}
+static uint32_t heap_alloc(uint32_t,bool){std::abort();}
+static void heap_free(uint32_t){std::abort();}
+static void recomp_msvc_unwind_to_esp(X86*,uint32_t);
+[[noreturn]] static void fail(const char *why,uint32_t address=0){
+    std::fprintf(stderr,"%s at %x\n",why,address);
+    std::abort();
+}
+#include "unwind.inc"
+
+static bool reference;
+uint32_t guest_call(X86 *c,uint32_t fn,const uint32_t *,int n){
+    assert(!n && c==&cpu);
+    actions.push_back(fn);
+    ++depth;
+    if(fn==3100||fn==3104){
+        assert(state.unwinding==1 && c->r[R_EBP]==inner+12);
+        assert(rd32(inner+8)==(fn==3100?0:END));
+    }else if(fn==3108){
+        assert(state.unwinding==1 && c->r[R_EBP]==outer+12 && !rd32(outer+8));
+    }else if(fn==3112){
+        assert(!state.unwinding && c->r[R_EBP]==outer+12 && rd32(teb)==outer);
+        assert(state.catches.size()==1 && state.catches.back()->callback_depth==depth);
+        assert(rd32(outer+28)==(reference?object:rd32(object)));
+    }else{
+        assert(fn==3116 && state.unwinding==1 && c->r[R_ECX]==object);
+    }
+    --depth;
+    return 4096;
+}
+
+static void exercise(){
+    actions.clear();
+    hooks=0;
+    cpu.fs_base=teb;
+    wr32(teb,outer);wr32(teb+4,12000);wr32(teb+8,4096);
+    for(auto reg:{outer,inner}){
+        bool top=reg==outer;
+        uint32_t handler=top?400:500,info=top?600:700,map=top?800:900;
+        wr32(reg,top?END:outer);wr32(reg+4,handler);wr32(reg+8,1);
+        wr8(handler,0xb8);wr32(handler+1,info);
+        wr32(info,0x19930522);wr32(info+4,2);wr32(info+8,map);
+        wr32(map,END);wr32(map+4,top?0:3104);
+        wr32(map+8,0);wr32(map+12,top?3108:3100);
+    }
+    // One typed outer handler, with a four-byte by-value or reference catch.
+    wr32(612,1);wr32(616,1000);wr32(1004,1);wr32(1012,1);wr32(1016,1100);
+    wr32(1100,reference?8:0);wr32(1104,1200);wr32(1108,16);wr32(1112,3112);
+    std::memcpy(gm_ptr(1208),".H",3);
+    wr32(1304,3116);wr32(1312,1400);wr32(1400,1);wr32(1404,1500);
+    wr32(1500,1);wr32(1504,1200);wr32(1512,END);wr32(1520,4);
+    wr32(object,0x12345678);
+    cpu.r[R_ESP]=stack;cpu.r[R_EBP]=outer+12;
+    cpu.r[R_EBX]=11;cpu.r[R_ESI]=12;cpu.r[R_EDI]=13;
+    auto *env=recomp_msvc_frame_enter(&cpu,400,600);
+    if(!setjmp(*env)){
+        wr32(teb,inner);
+        cpu.r[R_EBP]=inner+12;cpu.r[R_ESP]=6000;
+        cpu.r[R_EBX]=cpu.r[R_ESI]=cpu.r[R_EDI]=0;
+        wr32(6004,object);wr32(6008,1300);
+        throw_exception(&cpu);
+        std::abort();
+    }
+    assert(recomp_msvc_frame_land(&cpu)==4096 && cpu.eip==4096 && cpu.r[R_EAX]==4096);
+    assert(cpu.r[R_EBP]==outer+12 && cpu.r[R_ESP]==stack && rd32(teb)==outer);
+    assert(cpu.r[R_EBX]==11 && cpu.r[R_ESI]==12 && cpu.r[R_EDI]==13);
+    assert(hooks==31 && (actions==std::vector<uint32_t>{3100,3104,3108,3112,3116}));
+    wr32(teb,END);
+    recomp_msvc_frame_leave(&cpu);
+    assert(state.frames.empty() && state.catches.empty() && !state.unwinding && !state.landing);
+}
+int main(){
+    exercise();
+    reference=true;
+    exercise();
+    std::puts("VC8 two frames: value, reference, cleanup order and landing OK");
+}
