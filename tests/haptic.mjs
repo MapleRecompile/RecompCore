@@ -25,3 +25,25 @@ for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
     guest[1023]=65
     assert.throws(()=>coreHaptic(view,'?GetVarType@EnvelopeEffectParams@NovintHFX@@UBEDPBDPAH@Z',obj,sp),/range/)
 }
+
+import {coreHapticObjects} from '../web/haptic.mjs'
+{
+    const guest=new Uint8Array(8192),view=new DataView(guest.buffer)
+    const freed=[],base=2048,sp=1024,obj=64
+    const symbols={get:api=>api.startsWith('novinthfx.dll!')?0xff00100:0}
+    const host=coreHapticObjects(guest,view,base,symbols,p=>freed.push(p),0xfff0050)
+    const ctor='??0EnvelopeEffectParams@NovintHFX@@QAE@XZ'
+    assert.throws(()=>host.invoke(ctor,guest.length-63),/object range/)
+    assert(guest.every(x=>x===0))
+    view.setUint32(obj-4,2,true)
+    for(const p of [obj,obj+64]){
+        assert.equal(host.invoke(ctor,p).value,p)
+        view.setUint32(p+20,p+512,true)
+    }
+    assert.equal(host.deleting(2,obj,2),obj-4)
+    assert.deepEqual(freed,[obj+64+512,obj+512])
+    view.setUint32(obj-4,0xffffffff,true)
+    assert.throws(()=>host.deleting(2,obj,3),/object range/)
+    assert.equal(freed.length,2)
+    assert.equal(host.invoke('unrelated',obj,sp),undefined)
+}

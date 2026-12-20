@@ -40,3 +40,22 @@ class HapticContracts(unittest.TestCase):
         self.sample['reject'][0]=self.rows[0]['api']
         with self.assertRaises(ValueError):
             attach(self.rows,self.sample,self.wasm)
+
+    def test_parameter_objects(self):
+        from tools.haptic import object_methods,attach_objects
+        fixture=json.loads((ROOT/'bf-import-parity.json').read_text())
+        table=json.loads((ROOT/'msvc-imports.json').read_text())
+        report=fixture['haptic_objects']
+        rows=[]
+        for name in object_methods():
+            cc,bits,result=signature(name,table[name])
+            rows.append(dict(project='ReBF2',dll='novinthfx.dll',owners=['fixture'],api=name,
+                             convention=cc,words=sum(bits)//32,argument_bits=bits,returns=result,
+                             declaration='llvm-undname i686'))
+        attach_objects(copy.deepcopy(rows),report,self.wasm)
+        for field,value in [('layouts',''),('trace',''),('methods',{})]:
+            with self.assertRaises(ValueError):
+                attach_objects(copy.deepcopy(rows),dict(report,**{field:value}),self.wasm)
+        rows[-1]['argument_bits']=[32]
+        with self.assertRaises(ValueError):
+            attach_objects(rows,report,self.wasm)

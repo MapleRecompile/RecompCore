@@ -1957,7 +1957,8 @@ if __name__=='__main__':
     msvc=json.loads((baseline/'msvc-imports.json').read_text())
     annotate_msvc(rows,msvc)
     annotate_returns(rows,msvc,fixture['cpp_returns'])
-    from tools.haptic import attach as attach_haptic
+    from tools.haptic import attach as attach_haptic,attach_objects
+    attach_objects(rows,fixture['haptic_objects'],fixture['wasm'])
     attach_haptic(rows,fixture['haptic'],fixture['wasm'])
     from tools.guest_exports import annotate as annotate_exports, bf_exports, maple_exports, annotate_data
     bf_tables=bf_exports((args.bf/'generated/client/src/initializers/modules.inc').read_text())

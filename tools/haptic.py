@@ -96,3 +96,51 @@ def attach(rows,report,wasm):
                    declaration=row['declaration']+' ECX, pinned cleanup')
     if expected:
         raise ValueError('missing haptic bindings')
+
+
+def object_methods():
+    specs={
+        '??1BaseEffectParams@NovintHFX@@UAE@XZ':(0,3,'Release owned name and replace derived vptr. No base virtual calls.'),
+        '?SetVar@BaseEffectParams@NovintHFX@@UAE_NPBD0@Z':(2,10,'Scalar text conversion, unknown names and first double before a comma on built-in classes.'),
+        '?RunSetCommand@BaseEffectParams@NovintHFX@@UAE_NPAD@Z':(1,8,'Mutable scalar and indexed commands, delimiters and malformed input.'),
+    }
+    for cls in CLASSES:
+        suffix=cls+'EffectParams@NovintHFX@@'
+        specs['??0'+suffix+'QAE@XZ']=(0,4,'Pinned initial stores including padding, guest slots 0-41 and scalar/array deletion.')
+        specs['?StandardEffectName@'+suffix+'UBEPBDXZ']=(0,3,'Shared Anchor fallback and object-owned name override.')
+        specs['?GetStaticInfoClass@'+suffix+'UAEPAUParamsStaticClass@2@XZ']=(0,2,'Stable descriptor, field vector, names, type and count. No descriptor virtual calls.')
+    return specs
+
+
+def object_evidence(project,locked):
+    report=json.loads(subprocess.check_output(['node','tests/haptic_objects.mjs'],cwd=project))
+    layouts=json.dumps(report.pop('objects'),sort_keys=True).encode()
+    actual=subprocess.check_output([sys.executable,'-B','tests/haptic_layout.py'],cwd=project,input=layouts)
+    if actual.decode().strip()!=locked:
+        raise ValueError('wrong Novint object runtime')
+    from hashlib import sha256
+    report['layouts']=sha256(layouts).hexdigest()
+    return report
+
+
+def attach_objects(rows,report,wasm):
+    specs=object_methods()
+    if (report['wasm']!=wasm or report['methods'].keys()!=specs.keys()
+            or not all(re.fullmatch('[0-9a-f]{64}',report[k]) for k in ('layouts','trace'))):
+        raise ValueError('invalid haptic object report')
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReBF2' or row['dll']!='novinthfx.dll' or api not in report['methods']:
+            continue
+        n,count,scope=specs.pop(api)
+        if (row.get('convention')!='thiscall' or row.get('words')!=n or row.get('argument_bits')!=[32]*n
+                or not row['owners'] or row.get('duplicate') or row.get('status') in ('conflict','stub')
+                or row.get('isolated') or row.get('abi_only') or not row.get('declaration','').startswith('llvm-undname')
+                or report['methods'][api]!={'words':n,'count':count}):
+            raise ValueError('invalid haptic object binding '+api)
+        row.update(candidate='web/boot.mjs',thread='guest',blocking=False,browser='input',
+                   error='zero on mismatch' if n else 'invalid guest range',
+                   isolated=f'haptic_objects.mjs ({count})',scope=scope,
+                   declaration=row['declaration']+' ECX, linked cleanup')
+    if specs:
+        raise ValueError('missing haptic object bindings')

@@ -1036,6 +1036,61 @@
       "?SetVar@EnvelopeEffectParams@NovintHFX@@UAE_NPBD_N@Z": 2
     }
   },
+  "haptic_objects": {
+    "layouts": "8aa3f40b6b1580f09d2288ef58c06e609c42470e8a4418a05f554afe09a74f58",
+    "methods": {
+      "??0ConstantEffectParams@NovintHFX@@QAE@XZ": {
+        "count": 4,
+        "words": 0
+      },
+      "??0ControlBoxEffectParams@NovintHFX@@QAE@XZ": {
+        "count": 4,
+        "words": 0
+      },
+      "??0EnvelopeEffectParams@NovintHFX@@QAE@XZ": {
+        "count": 4,
+        "words": 0
+      },
+      "??1BaseEffectParams@NovintHFX@@UAE@XZ": {
+        "count": 3,
+        "words": 0
+      },
+      "?GetStaticInfoClass@ConstantEffectParams@NovintHFX@@UAEPAUParamsStaticClass@2@XZ": {
+        "count": 2,
+        "words": 0
+      },
+      "?GetStaticInfoClass@ControlBoxEffectParams@NovintHFX@@UAEPAUParamsStaticClass@2@XZ": {
+        "count": 2,
+        "words": 0
+      },
+      "?GetStaticInfoClass@EnvelopeEffectParams@NovintHFX@@UAEPAUParamsStaticClass@2@XZ": {
+        "count": 2,
+        "words": 0
+      },
+      "?RunSetCommand@BaseEffectParams@NovintHFX@@UAE_NPAD@Z": {
+        "count": 8,
+        "words": 1
+      },
+      "?SetVar@BaseEffectParams@NovintHFX@@UAE_NPBD0@Z": {
+        "count": 10,
+        "words": 2
+      },
+      "?StandardEffectName@ConstantEffectParams@NovintHFX@@UBEPBDXZ": {
+        "count": 3,
+        "words": 0
+      },
+      "?StandardEffectName@ControlBoxEffectParams@NovintHFX@@UBEPBDXZ": {
+        "count": 3,
+        "words": 0
+      },
+      "?StandardEffectName@EnvelopeEffectParams@NovintHFX@@UBEPBDXZ": {
+        "count": 3,
+        "words": 0
+      }
+    },
+    "trace": "ce391386dd27267a8df60d2c6850e7468a9ddf394a69405d63e9a9513f4e1e0d",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "import_kinds": {
     "bf2voipserver.dll": {
       "data": [],
