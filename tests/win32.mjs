@@ -144,3 +144,32 @@ assert.equal(coreClearVariant(heap,98,()=>{}),0x80070057)
 view.setUint16(4,8,true)
 view.setUint32(12,0xffffffff,true)
 assert.equal(clear(),0x80070057)
+import {coreTransfer} from '../web/win32.mjs'
+{
+    const guest=new Uint8Array(24),view=new DataView(guest.buffer)
+    const file={f:{},pos:0},data=Uint8Array.of(10,20,30)
+    const fs={
+        readInto(h,n,g,p){
+            const row=data.subarray(h.pos,h.pos+n)
+            g.set(row,p);h.pos+=row.length;return row.length
+        },
+        write(){throw Object.assign(Error('denied'),{win32Error:5})}
+    }
+    const transfer=(write=false,buffer=8,n=8,out=4,overlap=0,h=file)=>
+        coreTransfer(h,buffer,n,out,overlap,write,{guest,view,fs,error:n=>error=n})
+    assert(transfer())
+    assert.deepEqual([...guest.slice(8,11)],[10,20,30])
+    assert.equal(view.getUint32(4,true),3)
+    assert(transfer())
+    assert.equal(view.getUint32(4,true),0)
+    assert.equal(file.pos,3)
+    for(const [args,expected] of [[[true],5],[[false,22],998],[[true,8,1,22],998],
+        [[false,8,1,4,4],50],[[false,8,1,4,0,null],6]]){
+        assert.equal(transfer(...args),0)
+        assert.equal(error,expected)
+        assert.equal(file.pos,3)
+    }
+    assert(transfer(true,0,0))
+    fs.write=()=>{throw Error('unexpected failure')}
+    assert.throws(()=>transfer(true),/unexpected failure/)
+}
