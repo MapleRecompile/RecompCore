@@ -567,3 +567,16 @@ Core `ac20c3d`，ReBF2 `140dc46`、`f52816e`。使用原 Wasm 隔离回放阿曼
   去掉 `--stepped` 后普通时钟严格对照失败。关、开、关分别为 12,076,625、12,076,634、
   12,076,685 条，调用和解析仍一致，差异原因未定位。保留严格判定和默认关闭配置。
 - 回退时同步恢复对应两端实现、测试、注册检查和派发清单。仅停用可选设备时关闭 CMake 开关即可。
+
+### S12.4 设备失效至替代设备就绪之间的清理
+
+ReBF2 `ce3c83c`。旧实现等待尚未结束的 work 时无法取消检查点，旧队列也会继续请求
+新设备的检查点。在 ReBF2 用 Node 分别运行 tests 下的 retired_readbacks.mjs、present_queue.mjs、
+shader_retirement.mjs、replay_readbacks.mjs。前两项在修复前分别停在未完成的 await 和缺少预期拒绝，
+修复后四项通过。队列按设备代次隔离，失效立即释放资源、回读等待及事件监听，重复验证时续开错误作用域。
+
+在 Core 运行 `python3 -B tests/gpu_browser.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile`。
+Chrome 中对已映射但未返回的读回和永不完成的 work 分别触发设备销毁，在调用 recover 前检查
+失败响应、等待队列及设备资源引用。三代设备均通过，每代连续验证两次，托管纹理像素保持一致，
+游戏端 Reset 和 Worker 恢复各两次。仅验证主动销毁与重建，不代表物理设备故障或长期资源统计。
+回退时同步恢复 ReBF2 上述提交及 Core 的 gpu_browser.js。

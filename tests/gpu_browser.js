@@ -331,6 +331,10 @@ try{
                 await Promise.race([mapped,read.then(()=>{throw Error('readback did not map')})])
                 previous.destroy()
                 await previous.lost
+                if(ex.device||ex.adapter||ex.gpuErrors||ex.pipelineCache.device||ex.samplerCache.size||
+                   ex.devices.size||ex.resources.size||ex.backBufferTexture||ex.variantHints||ex.pendingReadbacks.size)
+                    throw Error('retained GPU state while waiting for replacement')
+                if(answers.at(-1)!==i+'/2/16')throw Error('guest still waiting for replacement')
                 await Promise.all([host.recover(),host.recover()])
                 if(answers.at(-1)!==i+'/2/16')throw Error('missing cancellation '+answers)
                 await read
@@ -449,11 +453,22 @@ try{
         const executor=resumed.executor
         if(i){
             const old=executor.device
+            executor.work=new Promise(()=>{})
+            const drain=resumed.drain().then(()=>{throw Error('old drain survived device loss')},e=>{
+                if(!e.message.includes('closed or lost'))throw e
+            })
+            await Promise.resolve()
+            await Promise.resolve()
+            if(!executor.readbackCancels.size)throw Error('missing pending checkpoint')
             old.destroy()
             await old.lost
+            await drain
+            if(executor.pipelineCache.deviceWaiters.size||executor.readbackCancels.size)
+                throw Error('retained drain waiter before recovery')
             if(call(device,3)!==0x88760868||call(device,16,pp)!==0x88760868)
                 throw Error('lost device was usable')
             await executor.host.recover()
+            if(executor.readbackCancels.size)throw Error('retained old checkpoint')
             if(call(device,3)!==0x88760869||call(device,17,0,0,0,0)!==0x88760868)
                 throw Error('missing D3D9 reset notification')
             ok(device,16,pp)
@@ -470,8 +485,10 @@ try{
         const bytes=await pixels(executor.device,live)
         if(bytes.length!==16384||bytes.some((v,j)=>v!==[18,52,86,255][j%4]))
             throw Error('managed texture contents changed '+bytes.slice(0,4))
-        const report=await resumed.verify()
-        if(report.errors.length)throw Error(report.errors.join(','))
+        for(let pass=0;pass<2;pass++){
+            const report=await resumed.verify()
+            if(report.errors.length)throw Error(report.errors.join(','))
+        }
     }
     if(JSON.stringify(notices)!=='[[0,true],[1,false],[1,true],[2,false]]')throw Error('unexpected device notifications')
 }finally{resumed.close()}
