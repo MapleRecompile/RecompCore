@@ -26,6 +26,9 @@ with tempfile.TemporaryDirectory() as folder:
     trace='--tls-calls' in sys.argv or paired
     clear='--reference-clear' in sys.argv
     compare_wait_only='--compare-wait' in sys.argv
+    resume='--resume-wait' in sys.argv
+    if resume and not compare_wait_only:
+        raise ValueError('--resume-wait requires --compare-wait')
     if compare_wait_only and (trace or '--wait' not in sys.argv or '--browser' not in sys.argv):
         raise ValueError('--compare-wait requires --browser --wait without TLS tracing')
     if paired and ('--tls-calls' in sys.argv or not clear):
@@ -40,9 +43,12 @@ with tempfile.TemporaryDirectory() as folder:
         legacy=(project/'tools/vendor/recomp-kit/runtime/kernel32.cpp').read_text()
         kernel.write_text(instrument(shadow_mutations(shadow_getters(code,legacy),legacy)))
     if compare_wait_only:
-        from wait_trace import instrument_wait
+        from wait_trace import instrument_wait,resume_fixture
+        def observed(source):
+            instrumented=instrument_wait(source)
+            return resume_fixture(instrumented) if resume else instrumented
         code=kernel.read_text()
-        kernel.write_text(instrument_wait(code))
+        kernel.write_text(observed(code))
     commands=json.loads((build/'compile_commands.json').read_text())
     objects=[]
     suffixes=['recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o']
@@ -106,7 +112,7 @@ with tempfile.TemporaryDirectory() as folder:
             reference=kernel.read_text()
             if 'core_tls_mutex' not in reference or 'core_try_wait(' in reference or 'core_signal_waiters(' in reference:
                 raise ValueError('wait control did not preserve TLS or restore the original waits')
-            kernel.write_text(instrument_wait(reference))
+            kernel.write_text(observed(reference))
         elif 'core_tls_mutex' in kernel.read_text():
             raise ValueError('TLS switch did not restore the reference kernel')
         if trace:
@@ -121,4 +127,4 @@ with tempfile.TemporaryDirectory() as folder:
         subprocess.run(args,cwd=entry['directory'],env=env,check=True)
         compare(project,build,objects,os.environ.get('MAPLE_EVENTS'),
                 reference_dir=control,replay_clock=True,tls_calls=trace,paired_inputs=paired,
-                wait_calls=compare_wait_only)
+                wait_calls=compare_wait_only,resume=resume)

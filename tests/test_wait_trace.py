@@ -72,9 +72,34 @@ class WaitTrace(unittest.TestCase):
             return dict(self.guest,waits=rows)
         with contextlib.redirect_stdout(io.StringIO()):
             transient=changed(0,'eax')
-            compare_wait_replay(self.guest,transient,transient)
+            with self.assertRaises(ValueError):
+                compare_wait_replay(self.guest,transient,transient)
             with self.assertRaises(ValueError):
                 compare_wait_replay(self.guest,transient,self.guest)
             for drift in [changed(1,'error'),changed(7,'eax'),changed(2,'eax')]:
                 with self.assertRaises(ValueError):
                     compare_wait_replay(self.guest,drift,drift)
+
+    def test_verified_tick_requires_both_call_site_and_source(self):
+        import contextlib
+        import io
+        from wait_trace import compare_wait_replay
+        def trace(pc,origin,eax):
+            rows=self.guest['waits'].copy()
+            for i in (0,1):
+                parts=rows[i].split()
+                parts[3+FIELDS.index('return')]=pc
+                if i==0:
+                    parts[3+FIELDS.index('tick_input')]=origin
+                    parts[3+FIELDS.index('eax')]=eax
+                rows[i]=' '.join(parts)
+            return dict(self.guest,waits=rows)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for pc,origin in [('104afa7b','00000001'),('104afa7c','00000001'),('104afa7b','00000000')]:
+                a=trace(pc,origin,'00000010')
+                b=trace(pc,origin,'00000011')
+                if pc=='104afa7b' and origin=='00000001':
+                    compare_wait_replay(a,b,a)
+                else:
+                    with self.assertRaises(ValueError):
+                        compare_wait_replay(a,b,b)

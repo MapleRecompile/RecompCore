@@ -103,7 +103,7 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False):
+def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -178,6 +178,13 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         if wait_calls:
             from wait_trace import compare_wait_replay
             compare_wait_replay(old,new,repeat)
+            if resume:
+                from wait_trace import verify
+                for guest in (old,new,repeat):
+                    returned=[op for op,phase,_ in verify(guest) if phase=='out' and op.startswith('Wait')]
+                    if returned!=['WaitForSingleObject','WaitForMultipleObjects',
+                                  'WaitForMultipleObjects','WaitForSingleObject']:
+                        raise ValueError(('missing resumed waits',returned))
     if errors:
         raise ValueError(errors)
     if changed or repeated:

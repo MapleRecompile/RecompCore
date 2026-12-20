@@ -10,7 +10,7 @@ HANDLERS={
     'k_WaitForMultipleObjects':('WaitForMultipleObjects',4),
 }
 FIELDS=('thread handle teb tls suspended finished blocked kind count deadline result '
-        'error eip eax ecx edx ebx esp ebp esi edi return').split()
+        'error eip eax ecx edx ebx esp ebp esi edi return tick_input').split()
 
 PROBE=r'''
 std::mutex s11_wait_lock;
@@ -29,6 +29,13 @@ void s11_wait_state(X86 *c, const char *op, unsigned words, unsigned phase,
     add(t->has_deadline); add(t->wait_result); add(get_last_error()); add(c->eip);
     for (unsigned i=0; i<8; ++i) add(c->r[i]);
     add(rd32(c->r[R_ESP]));
+    // nmconew saves GetTickCount into [ebp-0x14] then pushes four null
+    // arguments. Prove the source independently on each side of the replay.
+    bool tick=!phase && !mode && rd32(c->r[R_ESP])==0x104afa7b &&
+              s11_tick_valid && s11_tick==c->r[R_EAX] &&
+              gm_valid(c->r[R_EBP]-0x14,4) && rd32(c->r[R_EBP]-0x14)==s11_tick;
+    add(tick);
+    if (!phase) s11_tick_valid=false;
     for (unsigned i=0; i<words; ++i) add(arg(c,i));
     auto object=[&](uint32_t h) {
         add(h);
@@ -57,6 +64,16 @@ void s11_wait_state(X86 *c, const char *op, unsigned words, unsigned phase,
 '''
 
 def instrument_wait(code):
+    clock='void k_GetTickCount(X86 *c) {'
+    if code.count(clock)!=1:
+        raise ValueError('unknown GetTickCount boundary')
+    end=code.index('\n}',code.index(clock))
+    code=code[:end]+'''
+    s11_tick_valid=rd32(c->r[R_ESP])==0x104afa6a;
+    s11_tick=c->r[R_EAX];'''+code[end:]
+    code=code.replace(clock,'''static thread_local bool s11_tick_valid;
+static thread_local uint32_t s11_tick;
+'''+clock)
     anchor='void k_WaitForSingleObject(X86 *c) {'
     if code.count(anchor)!=1:
         raise ValueError('unknown wait declaration')
@@ -180,7 +197,7 @@ def verify(guest):
             caller,before,inputs=stack[tid].pop()
             if op.startswith('Wait') and inputs!=ids:
                 raise ValueError('wait changed guest handle array')
-            if caller!=op or before[2:4]!=values[2:4] or before[14:size]!=values[14:size]:
+            if caller!=op or before[2:4]!=values[2:4] or before[14:FIELDS.index('tick_input')]!=values[14:FIELDS.index('tick_input')] or before[len(FIELDS):size]!=values[len(FIELDS):size]:
                 raise ValueError(('wait changed guest frame or thread context',op))
             actual[op]+=1
         records.append((op,phase,values))
@@ -207,8 +224,7 @@ def compare_wait_calls(left,right):
 
 
 def compare_wait_replay(reference,candidate,repeat):
-    # Keep raw register comparisons strict. Separately identify transient
-    # non-argument EAX inputs also seen in the independent control replay.
+    # Preserve raw drift reports even when the caller and source are known.
     observations=[]
     for label,guest in [('candidate',candidate),('control',repeat)]:
         try:
@@ -223,15 +239,40 @@ def compare_wait_replay(reference,candidate,repeat):
     if not any(observations):
         return
     changes,control=observations
-    if changes!=control or any((op,phase,diff)!=('CreateEvent','in',['eax'])
-                               for _,op,phase,diff in changes):
-        raise ValueError(('unexplained wait state changes',observations))
-    # The stdcall arguments are on the stack. Successful creation overwrites
-    # EAX. Require an actual matching handle and an immediate matching return.
     records=verify(reference)
-    for i,_,_,_ in changes:
-        if i+1>=len(records) or records[i+1][:2]!=('CreateEvent','out') or not int(
-                records[i+1][2][FIELDS.index('eax')],16):
-            raise ValueError('unresolved CreateEvent input')
+    for i,op,phase,diff in changes+control:
+        entry=dict(zip(FIELDS,records[i][2]))
+        if ((op,phase,diff)!=('CreateEvent','in',['eax'])
+                or entry['return']!='104afa7b' or entry['tick_input']!='00000001'
+                or i+1>=len(records) or records[i+1][:2]!=('CreateEvent','out')
+                or not int(records[i+1][2][FIELDS.index('eax')],16)):
+            raise ValueError(('unexplained wait state changes',observations))
+    print('verified GetTickCount inputs at nmconew CreateEventW',len(changes),len(control),flush=True)
     print('matching sync returns and pending waits',dict(Counter((op,phase)
           for op,phase,_ in records if phase!='in')),flush=True)
+
+
+def resume_fixture(code):
+    from pathlib import Path
+    # Deliver a signal only after the real guest_block has handed control
+    # to the scheduler. Never force the result or bypass sched_expire_locked.
+    start='void sched_expire_locked() {'
+    hook='void k_CreateEventA(X86 *c) {'
+    if code.count(start)!=1 or code.count(hook)!=1:
+        raise ValueError('unexpected scheduler fixture boundary')
+    code=code.replace(hook,'void s11_resume(X86 *);\n'+hook+'\n    s11_resume(c);')
+    fixture=Path(__file__).with_name('wait_resume.inc').read_text()
+    return code.replace(start,'''static unsigned s11_resume_mode;
+'''+fixture+start+'''
+    if (s11_resume_mode) {
+        GuestThread *t=cur_thread();
+        if (t->blocked && t->wait_kind==W_OBJECTS) {
+            const auto mode=s11_resume_mode;
+            if (t->wait_n!=((mode==2 || mode==3) ? 2u : 1u) ||
+                t->wait_all!=(mode==3) || t->has_deadline!=(mode==4)) std::abort();
+            if (mode==4) t->deadline=0;
+            if (mode==1 || mode==3) handle_get(t->wait_h[0],H_EVENT)->signalled=true;
+            if (mode==2 || mode==3) handle_get(t->wait_h[1],H_EVENT)->signalled=true;
+            s11_resume_mode=0;
+        }
+    }''')
