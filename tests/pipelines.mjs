@@ -85,3 +85,34 @@ for(const rejected of [true,false]){
     cache.bind({})
     assert.notEqual(await cache.request('render','scene',build),old)
 }
+
+// Coalescing must preserve the cancellation contract of each caller.
+for(const optionalFirst of [true,false])for(const outcome of ['loss','failure','success']){
+    const cache=new CorePipelines().bind({})
+    let finish,attempts=0
+    const create=()=>new Promise((resolve,reject)=>{attempts++;finish={resolve,reject}})
+    const required=()=>cache.request('render','shared',create)
+    const optional=()=>cache.compile('["render","shared"]',create,()=>{})
+    const first=optionalFirst?optional():required()
+    const draw=required(),hint=optional()
+    assert.equal(first,optionalFirst?hint:draw)
+    await Promise.resolve()
+    assert.equal(attempts,1)
+    const pipeline=make()
+    if(outcome==='loss'){
+        cache.bind(null)
+        await assert.rejects(draw,/retired/)
+        assert.equal(await hint,undefined)
+        finish.resolve(pipeline)
+    }else if(outcome==='failure'){
+        finish.reject(Error('compiler'))
+        await Promise.all([assert.rejects(draw,/compiler/),assert.rejects(hint,/compiler/)])
+    }else{
+        finish.resolve(pipeline)
+        assert.equal(await draw,pipeline)
+        assert.equal(await hint,pipeline)
+    }
+    assert.equal(cache.pending.size,0)
+    assert.equal(cache.size,+(outcome==='success'))
+    assert.equal(cache.stats.failed,+(outcome!=='success'))
+}

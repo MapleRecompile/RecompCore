@@ -80,16 +80,28 @@ export class CorePipelines {
         if(this.device===null)return prepare?Promise.resolve():Promise.reject(Error("retired pipeline"))
         if(this.pending.has(key)){
             this.stats.coalesced++
-            return this.pending.get(key).promise
+            return this.pending.get(key).wait(!!prepare)
         }
         // Retire waiters even if the browser never settles its compile.
         // A late result must not clear a replacement with the same signature.
         const job={}
         let accept,fail
         job.promise=new Promise((resolve,reject)=>{accept=resolve;fail=reject})
+        // One compile can serve both an optional warmup and a required
+        // request. Only the optional waiter may ignore device retirement.
+        job.wait=optional=>{
+            if(!optional){
+                job.required=true
+                return job.promise
+            }
+            return job.optional??=job.promise.catch(error=>{
+                if(!job.cancelled)throw error
+            })
+        }
+        const result=job.wait(!!prepare)
         job.cancel=()=>{
-            if(prepare)return accept()
-            this.stats.failed++
+            job.cancelled=true
+            if(job.required)this.stats.failed++
             fail(Error('retired pipeline'))
         }
         const current=()=>this.pending.get(key)===job
@@ -113,6 +125,6 @@ export class CorePipelines {
             }
         }
         start()
-        return job.promise
+        return result
     }
 }
