@@ -65,6 +65,22 @@ export function coreSeek(file,low,high,origin){
     return {pos}
 }
 
+// The optional high word is both input and output. Validate it before any
+// mutation, including when the low word happens to equal INVALID_SET_FILE_POINTER.
+export function coreSetFilePointer(file,low,highPtr,origin,view,error){
+    const fail=code=>{error(code);return 0xffffffff}
+    if(!file?.f)return fail(6)
+    if(highPtr && (highPtr<0||highPtr+4>view.byteLength))return fail(998)
+    const high=highPtr?view.getUint32(highPtr,true):null
+    const result=coreSeek(file,low,high,origin)
+    if(result.error)return fail(result.error)
+    if(highPtr)view.setUint32(highPtr,Math.floor(result.pos/4294967296),true)
+    file.pos=result.pos
+    const value=result.pos>>>0
+    if(value===0xffffffff)error(0)
+    return value
+}
+
 export function coreRegString(bytes,type,data,size,{get,put,guest}){
     if(data&&!size)return 87
     const required=bytes.length+1,capacity=size&&get(size)

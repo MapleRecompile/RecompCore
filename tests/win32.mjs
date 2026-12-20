@@ -216,3 +216,24 @@ assert.equal(access(null,true),1)
 assert.equal(attrs.getUint32(4,true),16)
 assert.equal(attrs.getBigUint64(24,true),0n)
 assert.equal(attrs.getBigUint64(32,true),0n)
+
+import {coreSetFilePointer} from '../web/win32.mjs'
+{
+    const io=new DataView(new ArrayBuffer(12)),file={f:{size:0x100000002},pos:3}
+    let last=123
+    const seek=(low,ptr,origin)=>coreSetFilePointer(file,low,ptr,origin,io,n=>last=n)
+    io.setUint32(8,0xffffffff,true)
+    assert.equal(seek(-3,8,2),0xffffffff)
+    assert.deepEqual([last,file.pos,io.getUint32(8,true)],[0,0xffffffff,0])
+    assert.equal(seek(1,8,1),0)
+    assert.deepEqual([file.pos,io.getUint32(8,true)],[0x100000000,1])
+    for(const ptr of [9,0xffffffff,-1]){
+        assert.equal(seek(1,ptr,0),0xffffffff)
+        assert.deepEqual([last,file.pos,io.getUint32(8,true)],[998,0x100000000,1])
+    }
+    io.setUint32(8,0xffffffff,true)
+    assert.equal(seek(-1,8,0),0xffffffff)
+    assert.deepEqual([last,file.pos,io.getUint32(8,true)],[131,0x100000000,0xffffffff])
+    assert.equal(seek(-1,0,1),0xffffffff)
+    assert.deepEqual([last,file.pos],[0,0xffffffff])
+}
