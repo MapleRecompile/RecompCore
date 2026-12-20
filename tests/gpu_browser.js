@@ -20,8 +20,8 @@ try{
             old.destroy()
             await old.lost
             if(cache.size||cache.device)throw Error('stale device')
-            try{
-                await view.compute({offset:4})
+            for(const batch of [{offset:4,an:4},{offset:0,an:0}])try{
+                await view.compute(batch)
                 throw Error('accepted partial atlas')
             }catch(e){if(!e.message.includes('full atlas'))throw e}
         }
@@ -77,6 +77,41 @@ try{
 await devices.at(-1).lost
 if(errors.length||cache.size)throw Error('GPU validation: '+errors.join(','))
 const generations=devices.length
+// Force a failed initialization and close a presenter while its replacement
+// is still compiling. Neither device may become the next canvas owner.
+const createCompute=GPUDevice.prototype.createComputePipelineAsync
+try{
+    GPUDevice.prototype.createComputePipelineAsync=async()=>{throw Error('injected compute failure')}
+    const surface=document.createElement('canvas')
+    try{
+        await presenter(surface)
+        throw Error('expected compute failure')
+    }catch(e){if(e.message!=='injected compute failure')throw e}
+    await devices.at(-1).lost
+    GPUDevice.prototype.createComputePipelineAsync=createCompute
+    const closing=await presenter(surface)
+    const old=devices.at(-1)
+    old.destroy()
+    await old.lost
+    let release,started
+    const wait=new Promise(resolve=>{release=resolve})
+    const compiling=new Promise(resolve=>{started=resolve})
+    GPUDevice.prototype.createComputePipelineAsync=async function(...args){
+        started()
+        await wait
+        return createCompute.apply(this,args)
+    }
+    const operation=closing.compute({offset:0,an:0})
+    await compiling
+    closing.close()
+    closing.close()
+    release()
+    try{
+        await operation
+        throw Error('close was ignored')
+    }catch(e){if(e.message!=='Presenter closed')throw e}
+    await devices.at(-1).lost
+}finally{GPUDevice.prototype.createComputePipelineAsync=createCompute}
 const {initialize}=await import('./bf/gpu.mjs')
 const {pixels}=await import('./bf/replay.mjs')
 const canvas=document.createElement('canvas')
