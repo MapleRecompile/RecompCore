@@ -57,6 +57,16 @@ class Stops(unittest.TestCase):
             with self.assertRaises(ValueError):
                 decode(dict(raw,**patch),[],'b'*64,'test',1)
 
+    def test_snapshot_shapes(self):
+        raw=dict(reason='guest fault 6',regs=[0]*8+[4104])
+        for invalid in (None,{},dict(raw,regs='000000008'),dict(raw,regs=None),
+                        dict(raw,callers={}),dict(raw,callers=['08']),dict(raw,callers=[None])):
+            with self.subTest(record=invalid), self.assertRaises(ValueError):
+                decode(invalid,[],'a'*64,'boot',0)
+        raw['callers']=[[i,4104] for i in range(16)]+[None]
+        fault=decode(raw,[Module('a','b'*64,4096,1024)],'a'*64,'boot',0)
+        self.assertEqual(fault.stack,tuple((i,4104) for i in range(16)))
+
     def test_stop_context_cannot_mix_threads_or_transfers(self):
         from recompcore.diagnostics import last_stop
         log='S3_STOP unknown_indirect_call 00001008 00001004\n'

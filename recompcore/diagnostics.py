@@ -112,6 +112,8 @@ def transfer_kind(reason,provided=None):
 def decode(raw, modules, build, scenario, step, seed=0):
     if isinstance(raw,str):
         raw=last_stop(raw)
+    if not isinstance(raw,dict) or 'reason' not in raw:
+        raise ValueError('invalid stop record')
     modules=tuple(modules)
     if not isinstance(scenario,str) or not scenario.strip() or len(scenario)>160:
         raise ValueError('invalid scenario')
@@ -133,7 +135,12 @@ def decode(raw, modules, build, scenario, step, seed=0):
         raise ValueError('invalid import observation')
     if not re.fullmatch(r'[a-zA-Z0-9_ ]{1,96}',reason):
         raise ValueError('invalid stop reason')
-    regs = tuple(word(n) for n in raw.get('regs',[])[:9])
+    registers=raw.get('regs',())
+    callers=raw.get('callers',())
+    # A string is sliceable too, but its ninth character is never a guest EIP.
+    if not isinstance(registers,(list,tuple)) or not isinstance(callers,(list,tuple)):
+        raise ValueError('invalid stop snapshot')
+    regs=tuple(word(n) for n in registers[:9])
     # For S3, EIP may be the caller. Only BF2 stops use EIP as the target.
     if 'target' not in raw and not (bf_stop and len(regs)==9):
         raise ValueError('missing guest target')
@@ -149,8 +156,13 @@ def decode(raw, modules, build, scenario, step, seed=0):
     category = CATEGORIES.get(reason,'unknown')
     if reason in MISSING:
         category = 'candidate' if m and target else 'memory'
-    stack = tuple((word(i),word(pc)) for i,pc in raw.get('callers',[])[:16]
-                  if any(mod.base<=word(pc)<mod.base+mod.size for mod in modules))
+    stack=[]
+    for pair in callers[:16]:
+        if not isinstance(pair,(list,tuple)) or len(pair)!=2:
+            raise ValueError('invalid stack observation')
+        index,pc=map(word,pair)
+        if any(mod.base<=pc<mod.base+mod.size for mod in modules):
+            stack.append((index,pc))
     transfer=transfer_kind(reason,raw.get('transfer'))
     thread=raw.get('thread')
     instructions=raw.get('instructions',raw.get('steps'))
@@ -161,7 +173,7 @@ def decode(raw, modules, build, scenario, step, seed=0):
         caller=None
     return Fault(build,m.digest if m else '',m.name if m else '',m.rva(target) if m else None,
                  category,reason,target,caller,
-                 scenario,step,word(thread) if thread is not None else None,regs,stack,seed,transfer,instructions,interface)
+                 scenario,step,word(thread) if thread is not None else None,regs,tuple(stack),seed,transfer,instructions,interface)
 
 
 def record_fault(folder, fault):
