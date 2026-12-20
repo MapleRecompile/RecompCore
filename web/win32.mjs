@@ -135,6 +135,7 @@ export function coreMemory(guest,{alloc,release},error){
         catch(e){if(!e.message.startsWith('heap exhausted'))throw e;return 0}
     }
     return {
+        regions,blocks,
         heapAlloc(heap,flags,n){
             if(heap!==0x100||flags&~9)return fail(87)
             const ptr=reserve(Math.max(1,n))
