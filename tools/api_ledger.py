@@ -268,6 +268,7 @@ SYSTEM_SCOPE={
     'dbghelp.dll!EnumerateLoadedModules':'One module, simulated callback stop and continue, invalid callback and closed process.',
     'ole32.dll!StringFromGUID2':'Mixed-endian GUID, UTF-16 terminator, short capacity and invalid ranges.',
     'dinput8.dll!DirectInput8Create':'ANSI root object and vtable, invalid version, IID, output and aggregation.',
+    'dsound.dll!#2':'Null callback, guest stop and continue, primary and Web Audio descriptors, callback context and return stack.',
     'dsound.dll!#1':'Playback unavailable, null output handle and invalid output address.',
     'dsound.dll!#6':'Capture unavailable, null output handle and invalid output address.',
     'dsound.dll!#7':'Empty capture list only. Reject null callback.',
@@ -322,7 +323,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             or sample['counts'].keys()!=sample['words'].keys()
             or not re.fullmatch('[0-9a-f]{64}',sample['trace'])):
         raise ValueError(f'invalid {suite} evidence')
-    audited={(dll.lower(),api) for dll,api in (k.split('!',1) for k in probe['audited'])}
+    audited={(dll.lower(),'#'+api if api.isdecimal() else api) for dll,api in (k.split('!',1) for k in probe['audited'])}
     for key,n in sample['counts'].items():
         row=index.get(key)
         words=sample['words'][key]
@@ -364,6 +365,8 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
+        elif suite=='system' and (dll,api) in audited:
+            row.update(scope=f'system_dispatch.mjs ({n}) '+scopes[key])
         elif (dll,api) not in audited:
             row.update(isolated=f'{suite}_dispatch.mjs ({n})',
                        scope=scopes.get(key if suite in ('system','optional') else api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))

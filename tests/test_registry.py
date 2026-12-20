@@ -27,6 +27,38 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'missing OpenAL'):
             annotate_declaration(base,{})
 
+    def test_ordinal_declarations_and_bindings(self):
+        import json
+        from pathlib import Path
+        from recompcore.registry import annotate_declaration, ORDINAL_NAMES
+        from tools.api_matrix import check_ordinal_bindings
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/win32-x86.json').read_text())
+        bindings={}
+        for (dll,api),name in ORDINAL_NAMES.items():
+            row=dict(dll=dll,api=api)
+            annotate_declaration(row,declarations)
+            self.assertTrue(row['declaration'].endswith(' via '+name))
+            if dll=='oleaut32.dll':
+                bindings[dll,api]=[dict(alias_of=dll+'!'+name)]
+        ws='ws2_32.dll'
+        for api in ('#115','WSAStartup'):
+            bindings[ws,api]=[dict(handler='startup',source='winsock.cpp',arguments='2')]
+        check_ordinal_bindings(bindings)
+        bindings[ws,'#115'][0]['handler']='other'
+        with self.assertRaisesRegex(ValueError,'ordinal binding mismatch'):
+            check_ordinal_bindings(bindings)
+        bindings[ws,'#115'][0]['handler']='startup'
+        bindings['oleaut32.dll','#11']=bindings['oleaut32.dll','#10']
+        with self.assertRaisesRegex(ValueError,'ordinal binding mismatch'):
+            check_ordinal_bindings(bindings)
+        for change in [dict(words=3),dict(convention='cdecl'),dict(returns='void')]:
+            row=dict(dll='dsound.dll',api='#2',**change)
+            annotate_declaration(row,declarations)
+            self.assertEqual(row['status'],'conflict')
+        unrelated=dict(dll='other.dll',api='#2')
+        annotate_declaration(unrelated,declarations)
+        self.assertNotIn('declaration',unrelated)
+
     def test_stack(self):
         r = Registry()
         c = Contract('stdcall', 2, 'wait')

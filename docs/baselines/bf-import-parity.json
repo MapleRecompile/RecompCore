@@ -425,6 +425,7 @@
       "dbghelp.dll!EnumerateLoadedModules": 4,
       "dinput8.dll!DirectInput8Create": 5,
       "dsound.dll!#1": 2,
+      "dsound.dll!#2": 3,
       "dsound.dll!#6": 2,
       "dsound.dll!#7": 2,
       "dsound.dll!#9": 4,
@@ -441,12 +442,13 @@
       "winmm.dll!mixerOpen": 5,
       "winmm.dll!mixerSetControlDetails": 4
     },
-    "trace": "fc40fd525d32f1e982c387e52fedc899eefeb162a7e16a5d3de1c0513e91c55c",
+    "trace": "8a3b748e51b845956644773dbb089a003e451201a244f349325130c04e7edef1",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "dbghelp.dll!EnumerateLoadedModules": 3,
       "dinput8.dll!DirectInput8Create": 5,
       "dsound.dll!#1": 3,
+      "dsound.dll!#2": 2,
       "dsound.dll!#6": 3,
       "dsound.dll!#7": 2,
       "dsound.dll!#9": 2,

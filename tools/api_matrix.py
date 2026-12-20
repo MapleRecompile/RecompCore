@@ -136,6 +136,22 @@ def maple_winmm(row,bindings,*,enabled=False):
             row['opt_in']='V083_CORE_WINMM'
 
 
+def check_ordinal_bindings(bindings):
+    from recompcore.registry import ORDINAL_NAMES
+    for (dll,ordinal),name in ORDINAL_NAMES.items():
+        if dll=='dsound.dll':
+            continue
+        entries=bindings.get((dll,ordinal),[])
+        if dll=='oleaut32.dll':
+            valid=len(entries)==1 and entries[0].get('alias_of')==dll+'!'+name
+        else:
+            named=bindings.get((dll,name),[])
+            valid=(len(entries)==len(named)==1 and all(entries[0].get(k) and entries[0][k]==named[0].get(k)
+                   for k in ('source','handler','arguments')))
+        if not valid:
+            raise ValueError('ordinal binding mismatch '+dll+'!'+ordinal)
+
+
 def enrich(rows, bf, maple):
     import sys
     from dataclasses import asdict
@@ -164,6 +180,7 @@ def enrich(rows, bf, maple):
     winmm_registration(maple, maple/'tools/vendor/recomp-kit')
     winmm_enabled=winmm_default((maple/'runtime/CMakeLists.txt').read_text())
     overrides = maple_bindings(maple)
+    check_ordinal_bindings(overrides)
     shared = startup_contracts()
     handler=('msvcr80.dll','__CxxFrameHandler3')
     seh=(root/'vendor/recomp-kit/runtime/seh.cpp').read_text()

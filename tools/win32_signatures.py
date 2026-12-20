@@ -5,8 +5,12 @@ import csv
 import json
 import re
 import subprocess
+import sys
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from recompcore.registry import ORDINAL_NAMES
+
 D3D9="""#include <d3d9.h>
 #define D3DX_SDK_VERSION 25
 #include <d3dx9.h>"""
@@ -148,6 +152,7 @@ def extract(include,keys,*,legacy=False):
     # Direct3D 8 and 9 declare conflicting types in a single translation unit.
     headers=HEADERS.format(direct3d='#include <d3d8.h>' if legacy else D3D9)
     keys={(dll,api) for dll,api in keys if (dll=='d3d8.dll')==legacy}
+    keys.update((dll,name) for (dll,ordinal),name in ORDINAL_NAMES.items() if (dll,ordinal) in keys)
     aliases={}
     for dll,api in keys:
         if '::' in api and dll in ('d3d8.dll','dinput8.dll','dsound.dll'):
@@ -163,7 +168,7 @@ def extract(include,keys,*,legacy=False):
     for line in declarations.splitlines():
         if 'FunctionDecl ' not in line:
             continue
-        match=re.search(r" (\w+) '([^'()]+)\(([^'()]*)\) __attribute__\(\(stdcall\)\)'",line)
+        match=re.search(r" (\w+) '([^'()]+)\(([^'()]*)\) (?:__attribute__\(\(noreturn\)\) )?__attribute__\(\(stdcall\)\)'",line)
         if not match or match[1] not in wanted:
             continue
         api=match[1]
@@ -216,12 +221,26 @@ def extract(include,keys,*,legacy=False):
     return rows
 
 
+def verify_ordinals(folder):
+    import pefile
+    for dll in ('oleaut32.dll','ws2_32.dll'):
+        with pefile.PE(str(folder/dll),fast_load=True) as pe:
+            pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_EXPORT']])
+            exports={entry.ordinal:entry.name for entry in pe.DIRECTORY_ENTRY_EXPORT.symbols}
+            for (owner,ordinal),name in ORDINAL_NAMES.items():
+                if owner==dll and exports.get(int(ordinal[1:]))!=name.encode('ascii'):
+                    raise ValueError('unexpected export '+dll+'!'+ordinal)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('include',type=Path)
     parser.add_argument('--verify',action='store_true')
     parser.add_argument('--openal',action='store_true',help='use the Emscripten system/include directory for OpenAL only')
+    parser.add_argument('--xp-exports',type=Path,help='verify OLE Automation and Winsock export ordinals in local XP fixtures')
     args=parser.parse_args()
+    if args.xp_exports:
+        verify_ordinals(args.xp_exports)
     with (ROOT/'docs/plan/api-ledger.csv').open() as stream:
         keys={(row['dll'],row['api']) for row in csv.DictReader(stream)}
     if args.openal:

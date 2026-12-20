@@ -859,3 +859,16 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   首个 ALC 错误保留至读取。解绑后 alGetError 返回 0xa004，恢复时仍能读取原 AL 错误 0xa003。
 - 83 项单测、1,123 条 MinGW 声明、25 条 OpenAL 声明和双项目清单复核通过。
   774 条实调记录中声明列空白从 66 降至 41。接口行为覆盖等级不变。
+
+### S11.2、S11.5 序号导入和播放设备回调
+
+- 注册表按 DLL 与序号查找命名原型，再核对 stdcall、返回类型和栈槽。ReMaple 五个 OLE 别名逐项检查目标，
+  Winsock 同时核对按名和按序号注册的源文件、处理函数和参数数。用本地 XP 导出表复查这六项，
+  在原 MinGW 复核命令末尾加 `--xp-exports ../MapleStory_v083_Recompile/tools/bin/s3/xp`，需要 pefile。
+  ReBF2 的五项映射参考 [Wine DirectSound 导出表](https://raw.githubusercontent.com/wine-mirror/wine/master/dlls/dsound/dsound.spec)。
+- ReBF2 c85e8ba 在进入播放设备枚举前拒绝空回调，错误值参考
+  [Wine 的 DirectSoundEnumerateA 实现](https://github.com/wine-mirror/wine/blob/master/dlls/dsound/dsound_main.c)。
+  system_dispatch 经 Wasm 调度三次，验证空回调、首项停止、继续到第二项、上下文、返回栈及 LastError。
+  设备为模拟端点，回调由测试宿主代答。启动对照的两次调用单独保留。
+- 声明提取支持 noreturn 与 stdcall 并存，补入 ExitProcess 和 ExitThread。
+  实调 774 条中声明空白由 41 降至 29，接口行为等级不变。

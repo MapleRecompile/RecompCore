@@ -159,9 +159,23 @@ def annotate(row, contracts):
                thread=contract.thread,browser=contract.browser)
 
 
+# DLL-scoped export aliases. Never infer an ordinal from an import library hint.
+ORDINAL_NAMES={
+    ('oleaut32.dll','#8'):'VariantInit', ('oleaut32.dll','#9'):'VariantClear',
+    ('oleaut32.dll','#10'):'VariantCopy', ('oleaut32.dll','#11'):'VariantCopyInd',
+    ('oleaut32.dll','#12'):'VariantChangeType', ('ws2_32.dll','#115'):'WSAStartup',
+    ('dsound.dll','#1'):'DirectSoundCreate', ('dsound.dll','#2'):'DirectSoundEnumerateA',
+    ('dsound.dll','#6'):'DirectSoundCaptureCreate', ('dsound.dll','#7'):'DirectSoundCaptureEnumerateA',
+    ('dsound.dll','#9'):'GetDeviceID',
+}
+
+
 def annotate_declaration(row, declarations):
     """Cross-check a candidate handler without overwriting conflicting evidence."""
-    identity=row['dll']+'!'+row['api']
+    target=ORDINAL_NAMES.get((row['dll'],row['api']))
+    identity=row['dll']+'!'+(target or row['api'])
+    if target and identity not in declarations:
+        raise ValueError('missing ordinal prototype '+identity)
     openal=row['dll']=='bf2openal.dll'
     if identity not in declarations:
         if openal:
@@ -192,6 +206,11 @@ def annotate_declaration(row, declarations):
         offset=[]
     source='Emscripten OpenAL' if openal else 'MinGW'
     row['declaration']=f'{source} i686 {convention}/{words}'
+    if target:
+        row['declaration']+=' via '+target
+        if offset or convention!='stdcall' or row.get('returns','unknown') not in ('unknown',result):
+            row['status']='conflict'
+            return
     if variadic:
         row['declaration']+='+...'
         words=None
