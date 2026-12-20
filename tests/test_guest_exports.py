@@ -19,7 +19,9 @@ class GuestExports(unittest.TestCase):
         called=dict(row,calls={'test':1})
         annotate([host,lookup,called,row],tables)
         self.assertEqual(host['candidate'],'host')
-        for skipped in (lookup,called):
-            self.assertNotIn('candidate',skipped)
+        for skipped in (lookup,called,host):
+            self.assertNotIn('guest_export',skipped)
+        self.assertIn('guest_export',row)
+        self.assertNotIn('candidate',row)
         self.assertEqual((row['convention'],row['words']),('stdcall',2))
         self.assertNotIn('argument_bits',row)

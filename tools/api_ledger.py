@@ -674,6 +674,8 @@ def generate(rows, audited, out):
                 locations.append('alias '+entry['alias_of'])
             else:
                 locations.append(entry['source']+'::'+entry['handler'])
+        if row.get('guest_export'):
+            locations.append(row['guest_export'])
         if row.get('implementation') or row.get('candidate'):
             locations.append(row.get('implementation') or row['candidate'])
         if row['calls'] and not any(location and location!='unknown' and not location.endswith('::nullptr')

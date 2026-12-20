@@ -54,7 +54,7 @@ def annotate(rows,modules):
             continue
         if name not in modules[row['project']].get(dll,{}):
             continue
-        row['candidate']='guest export '+dll+'!'+name
+        row['guest_export']='guest export '+dll+'!'+name
         if row.get('convention') or row.get('declaration'):
             continue
         if dll=='mss32.dll' and (match:=re.fullmatch(r'_AIL_\w+@(\d+)',name)):
