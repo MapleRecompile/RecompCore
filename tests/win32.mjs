@@ -48,3 +48,23 @@ assert.equal(guest[2],3)
 assert.equal(guest[8],0)
 assert.equal(coreRegString(bytes,1,8,2,io),0)
 assert.deepEqual([...guest.slice(8,11)],[65,66,0])
+import {CoreApartments,coreAllocBstr,coreClearVariant} from '../web/win32.mjs'
+const com=new CoreApartments()
+assert.equal(com.init(1,2),0)
+assert.equal(com.init(1,2),1)
+assert.equal(com.init(2,0),0)
+com.uninit(1)
+assert.equal(com.init(1,0),0x80010106)
+com.uninit(1)
+assert.equal(com.init(1,0),0)
+const heap=new Uint8Array(100),view=new DataView(heap.buffer)
+heap.set([65,0,0,0,66,0],60)
+const addr=coreAllocBstr(heap,()=>32,60,3)
+assert.deepEqual([...heap.slice(addr-4,addr+8)],[6,0,0,0,65,0,0,0,66,0,0,0])
+const freed=[]
+for(const type of [0x4008,8,0]){
+    view.setUint16(4,type,true)
+    view.setUint32(12,addr,true)
+    assert.equal(coreClearVariant(heap,4,p=>freed.push(p)),0)
+}
+assert.deepEqual(freed,[32])

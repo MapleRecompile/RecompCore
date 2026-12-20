@@ -78,3 +78,50 @@ export function coreRegString(bytes,type,data,size,{get,put,guest}){
     }
     return 0
 }
+
+export class CoreApartments {
+    constructor(){this.threads=new Map()}
+    init(id,flags){
+        if(flags&~14)return 0x80070057
+        const mode=flags&2, prior=this.threads.get(id)
+        if(prior){
+            if(prior.mode!==mode)return 0x80010106
+            prior.refs++
+            return 1
+        }
+        this.threads.set(id,{mode,refs:1})
+        return 0
+    }
+    uninit(id){
+        const prior=this.threads.get(id)
+        if(prior && !--prior.refs)this.threads.delete(id)
+    }
+    exit(id){this.threads.delete(id)}
+}
+
+export function coreAllocBstr(guest,alloc,src,chars){
+    if(chars>0x7ffffffc||chars<0)return 0
+    const n=chars*2
+    if(src && src+n>guest.length)return 0
+    const raw=alloc(n+6)
+    if(!raw)return 0
+    new DataView(guest.buffer,guest.byteOffset,guest.length).setUint32(raw,n,true)
+    if(src)guest.copyWithin(raw+4,src,src+n)
+    else guest.fill(0,raw+4,raw+4+n)
+    guest.fill(0,raw+4+n,raw+6+n)
+    return raw+4
+}
+
+export function coreClearVariant(guest,p,release){
+    const view=new DataView(guest.buffer,guest.byteOffset,guest.length)
+    const type=view.getUint16(p,true)
+    // By-reference variants borrow their pointee.
+    if(type===8){
+        const bstr=view.getUint32(p+8,true)
+        if(bstr)release(bstr-4)
+    }else if(!(type&0x4000) && ![0,1,2,3,4,5,6,7,10,11,14,16,17,18,19,20,21,22,23].includes(type)){
+        return 0x80020008
+    }
+    guest.fill(0,p,p+16)
+    return 0
+}
