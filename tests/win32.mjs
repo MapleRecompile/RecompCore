@@ -965,3 +965,44 @@ import {coreProcessError,coreProcessStatus,coreMessageChoice} from '../web/win32
     assert.equal(coreMessageChoice(0x304),6)
     assert.equal(coreMessageChoice(15),1)
 }
+
+import {corePeResources} from '../web/pe_resources.mjs'
+{
+    const view=new DataView(new ArrayBuffer(0x40000)),base=0x10000
+    const words=JSON.parse(readFileSync(new URL('./pe_image.json',import.meta.url)))
+    for(const [off,v] of words)view.setUint32(base+off,v,true)
+    let last, image={base,size:4096,rva:512,bytes:256}
+    const ansi=Array.from({length:128},(_,i)=>String.fromCharCode(i+128)).join('')
+    const lookup=corePeResources(view,()=>image,ansi,code=>last=code)
+    const find=lang=>lookup('FindResourceW',0,1,16,lang)
+    assert.equal(find(),base+672)
+    assert.equal(find(2057),base+688)
+    assert.equal(find(1041),0)
+    assert.equal(last,1815)
+    const name=0x30000,type=name+48,mem=new Uint8Array(view.buffer)
+    for(const [suffix,enc] of [['A','latin1'],['W','utf16le']]){
+        mem.set(Buffer.from('Émap\0',enc),name)
+        mem.set(Buffer.from('src\0',enc),type)
+        assert.equal(lookup('FindResource'+suffix,0,name,type),base+656)
+    }
+    assert.equal(lookup('SizeofResource',0,base+656),3)
+    const data=lookup('LoadResource',0,base+656)
+    assert.equal(data,base+1024)
+    assert.equal(lookup('FreeResource',data),0)
+    assert.equal(lookup('LockResource',data),data)
+    for(const off of [524,528,532,588,636,672,676,704]){
+        const old=view.getUint32(base+off,true)
+        view.setUint32(base+off,0xffffffff,true)
+        assert.equal(find(),0,'offset '+off)
+        assert.equal(last,1812)
+        view.setUint32(base+off,old,true)
+    }
+    image.bytes=4096
+    assert.equal(find(),0)
+    assert.equal(last,1812)
+    image=null
+    assert.equal(find(),0)
+    assert.equal(last,126)
+    assert.equal(lookup('LockResource',data),0)
+    assert.equal(last,1812)
+}

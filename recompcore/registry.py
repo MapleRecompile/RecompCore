@@ -571,6 +571,11 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    for api,words,result in [('FindResourceA',3,'HRSRC'),('FindResourceW',3,'HRSRC'),
+                             ('LoadResource',2,'HGLOBAL'),('LockResource',1,'LPVOID'),
+                             ('SizeofResource',2,'DWORD'),('FreeResource',1,'BOOL')]:
+        error='always FALSE (image-backed)' if api=='FreeResource' else 'zero'
+        add('kernel32.dll',api,'stdcall',words,result,error)
     add('kernel32.dll','GetExitCodeProcess','stdcall',2,'BOOL','FALSE')
     add('kernel32.dll','TerminateProcess','stdcall',2,'BOOL','FALSE or nonlocal exit')
     add('user32.dll','MessageBoxA','stdcall',4,'int','zero','window')
@@ -702,6 +707,7 @@ def _maple_isolated_contracts():
     group('kernel32','GetACP GetCommandLineA GetProcessHeap GetVersion SetHandleCount','none')
     group('kernel32','SetErrorMode SetUnhandledExceptionFilter','previous value')
     group('kernel32','ExitProcess ExitThread FatalAppExitA','nonlocal exit')
+    group('kernel32','FindResourceA FindResourceW FindResourceExW LoadResource LockResource SizeofResource','zero')
     group('kernel32','OpenProcess','NULL')
     group('kernel32','GetExitCodeProcess SetConsoleCtrlHandler','FALSE')
     group('kernel32','TerminateProcess TerminateThread','FALSE or nonlocal exit')
