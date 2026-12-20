@@ -6,7 +6,7 @@ class TlsTrace(unittest.TestCase):
     def setUp(self):
         ops=['Alloc','GetValue','SetValue']
         self.guest=dict(counts=['S8_API kernel32.dll!Tls'+op+' 1' for op in ops],
-                        tls=['S11_TLS '+op+' 00000000'*15 for op in ops])
+                        tls=['S11_TLS '+op+' 00000000'*17 for op in ops])
 
     def test_coverage(self):
         lines=verify(self.guest)
@@ -42,3 +42,44 @@ class TlsTrace(unittest.TestCase):
         rows[1]=rows[1][:-1]+'1'
         with self.assertRaisesRegex(ValueError,'did not clear'):
             audit_shadow(self.guest)
+
+    def test_instruction_source_is_part_of_the_comparison(self):
+        from tls_trace import track_inputs
+        hook='void s3_instruction(X86 *c, uint32_t pc, uint32_t size, uint64_t low, uint64_t high)\n{'
+        for invalid in ('',hook+hook):
+            with self.assertRaises(ValueError):
+                track_inputs(invalid)
+        self.assertIn('s11_writer=s11_previous',track_inputs(hook+'\n}\nstatic void encode_pointer(X86 *c)\n{\n}'))
+        lines=self.guest['tls'].copy()
+        row=lines[1].split()
+        row[-4]='00401000'
+        lines[1]=' '.join(row)
+        with self.assertRaisesRegex(ValueError,'ecx_writer'):
+            compare_tls(self.guest,dict(self.guest,tls=lines))
+
+    def test_process_local_input_needs_matching_origin(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        def guest(**edits):
+            lines=self.guest['tls'].copy()
+            row=lines[1].split()
+            row[5]='00f38d18'
+            row[-4]='00f3c0ad'
+            row[-3]='00000005'
+            for k,value in edits.items():
+                row[int(k)]=value
+            lines[1]=' '.join(row)
+            return dict(self.guest,tls=lines)
+        left=guest()
+        with redirect_stdout(StringIO()):
+            right=guest(**{'8':'00000001'})
+            with self.assertRaisesRegex(ValueError,'ecx'):
+                compare_tls(left,right)
+            compare_tls(left,right,paired_inputs=True)
+            for k in ('-4','-3','-2','-1','2','5','7','11'):
+                with self.assertRaises(ValueError):
+                    compare_tls(left,guest(**{'8':'00000001',k:'00000002'}),paired_inputs=True)
+            for k in ('-3','-4'):
+                with self.assertRaises(ValueError):
+                    compare_tls(guest(**{k:'00000000'}),guest(**{k:'00000000','8':'00000001'}),
+                                paired_inputs=True)

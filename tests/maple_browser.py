@@ -28,7 +28,12 @@ def clock_probe(glue,script,trace):
     hook="""const clock=[], replay=TRACE
             globalThis.s11Clock=(kind,live)=>{
                 const at=clock.length
-                if(at>=8192 || (replay && replay[at]?.[0]!==kind)) throw Error('clock divergence '+at+' expected '+replay?.[at]?.[0]+' got '+kind)
+                if(at>=8192 || (replay && replay[at]?.[0]!==kind)){
+                    const error='clock divergence '+at+' expected '+replay?.[at]?.[0]+' got '+kind
+                    // A C++ abort may otherwise hide the first import error.
+                    postMessage({error:error+' '+new Error().stack})
+                    throw Error(error)
+                }
                 const value=replay ? replay[at][1] : live()
                 if(!Number.isFinite(value)) throw Error('invalid clock value')
                 clock.push([kind,value])
@@ -97,7 +102,7 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False):
+def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -151,24 +156,28 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         print('resolution differences',len(Counter(left['lookups'])-Counter(right['lookups'])),
               len(Counter(right['lookups'])-Counter(left['lookups'])),flush=True)
         return x!=y or sorted(left['lookups'])!=sorted(right['lookups']) or left['milestones']!=right['milestones']
+    errors=[]
+    def tls_differences(label,other):
+        if tls_calls:
+            from tls_trace import compare_tls
+            try:
+                compare_tls(old,other,paired_inputs=paired_inputs)
+            except ValueError as error:
+                errors.append((label,error.args))
+                print(label,error,flush=True)
     changed=differences(old,new)
+    tls_differences('candidate',new)
     if events:
         Path(events).write_text('\n'.join(new['lookups']+new['counts'])+'\n')
+    repeated=False
     if changed or replay_clock:
         repeat=launch(project,build/'repeat',reference,trace=trace)
         repeated=differences(old,repeat)
-        if tls_calls:
-            from tls_trace import compare_tls
-            errors=[]
-            for label,other in [('control replay',repeat),('candidate',new)]:
-                try:
-                    compare_tls(old,other)
-                except ValueError as error:
-                    errors.append((label,error.args))
-            if errors:
-                raise ValueError(errors)
-        if repeated or changed:
-            raise ValueError('offline traces differ')
+        tls_differences('control replay',repeat)
+    if errors:
+        raise ValueError(errors)
+    if changed or repeated:
+        raise ValueError('offline traces differ')
 
 
 def audio_route(project,build):

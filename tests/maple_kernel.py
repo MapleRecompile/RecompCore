@@ -22,17 +22,20 @@ with tempfile.TemporaryDirectory() as folder:
                     '-DS4_NATIVE_MEDIA=OFF','-DV083_CORE_TLS=ON','-DV083_CORE_WAIT=ON' if '--wait' in sys.argv else '-DV083_CORE_WAIT=OFF','-DCMAKE_C_FLAGS=-pthread',
                     '-DCMAKE_CXX_FLAGS=-pthread -fwasm-exceptions -Wno-error'],env=env,check=True)
     kernel=build/'generated/s4_kernel32.cpp'
-    trace='--tls-calls' in sys.argv
+    paired='--tls-paired' in sys.argv
+    trace='--tls-calls' in sys.argv or paired
     clear='--reference-clear' in sys.argv
+    if paired and ('--tls-calls' in sys.argv or not clear):
+        raise ValueError('use --tls-paired with --reference-clear, separately from raw --tls-calls')
     if clear and not trace:
         raise ValueError('--reference-clear requires --tls-calls')
     if trace:
-        from tls_trace import instrument,clear_reference,shadow_getters
+        from tls_trace import instrument,clear_reference,shadow_getters,shadow_mutations
         if '--browser' not in sys.argv:
             raise ValueError('--tls-calls requires --browser')
         code=kernel.read_text()
         legacy=(project/'tools/vendor/recomp-kit/runtime/kernel32.cpp').read_text()
-        kernel.write_text(instrument(shadow_getters(code,legacy)))
+        kernel.write_text(instrument(shadow_mutations(shadow_getters(code,legacy),legacy)))
     commands=json.loads((build/'compile_commands.json').read_text())
     objects=[]
     suffixes=['recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o']
@@ -41,7 +44,15 @@ with tempfile.TemporaryDirectory() as folder:
     for suffix in suffixes:
         entry, = [x for x in commands if x['output'].endswith(suffix)]
         objects.append(entry['output'])
-        subprocess.run(shlex.split(entry['command']),cwd=entry['directory'],env=env,check=True)
+        args=shlex.split(entry['command'])
+        if trace and suffix.endswith('/startup.cpp.o'):
+            from tls_trace import track_inputs
+            original=project/'runtime/startup.cpp'
+            copy=build/'startup.cpp'
+            copy.write_text(track_inputs(original.read_text()))
+            args[args.index(str(original))]=str(copy)
+            args[1:1]=['-iquote',str(original.parent)]
+        subprocess.run(args,cwd=entry['directory'],env=env,check=True)
     if trace:
         kernel.write_text(code)
     code=kernel.read_text()
@@ -92,4 +103,4 @@ with tempfile.TemporaryDirectory() as folder:
         args[args.index('-o')+1]=str(control/objects[0])
         subprocess.run(args,cwd=entry['directory'],env=env,check=True)
         compare(project,build,objects,os.environ.get('MAPLE_EVENTS'),
-                reference_dir=control,replay_clock=True,tls_calls=trace)
+                reference_dir=control,replay_clock=True,tls_calls=trace,paired_inputs=paired)

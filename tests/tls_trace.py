@@ -20,7 +20,7 @@ def instrument(code):
         for op in operations:
             name=prefix+'Tls'+op
             signature=f'{kind} {name}(X86 *c)'
-            original,=re.findall('^'+re.escape(signature)+r' \{.*?^\}',code,re.M|re.S)
+            original,=re.findall('^'+re.escape(signature)+r' \{.*?^\}$',code,re.M|re.S)
             impl=original.replace(name+'(', 'observed_'+name+'(',1)
             invoke=f'observed_{name}(c);'
             tid='cur_thread_id()'
@@ -31,7 +31,7 @@ def instrument(code):
             value='arg(c,1)' if op=='SetValue' else '0u'
             # Post-handler, before the trampoline pops the guest return and arguments.
             fields=[tid,index,value,'rd32(sp)','c->eip',*[f'c->r[{i}]' for i in range(8)],
-                    'prior','get_last_error()']
+                    's11_ecx_writer()','s11_ecx_origin(c->r[R_ECX])','prior','get_last_error()']
             trace=f'''{signature} {{
     const uint32_t sp=c->r[R_ESP], prior=get_last_error();
     uint32_t preserved[7];
@@ -42,7 +42,7 @@ def instrument(code):
     {'return true;' if kind=='bool' else ''}
 }}'''
             code=code.replace(original,impl+'\n'+trace)
-    return code
+    return 'extern "C" unsigned s11_ecx_writer(); extern "C" unsigned s11_ecx_origin(unsigned);\n'+code
 
 
 def verify(guest):
@@ -52,7 +52,7 @@ def verify(guest):
             expected[m[1]]+=int(m[2])
     actual=Counter()
     for line in guest['tls']:
-        if not re.fullmatch(r'S11_TLS (Alloc|Free|GetValue|SetValue)( [0-9a-f]{8}){15}',line):
+        if not re.fullmatch(r'S11_TLS (Alloc|Free|GetValue|SetValue)( [0-9a-f]{8}){17}',line):
             raise ValueError('malformed TLS observation')
         actual[line.split()[1]]+=1
     if not all(expected[op] for op in ('Alloc','GetValue','SetValue')) or expected!=actual:
@@ -60,27 +60,41 @@ def verify(guest):
     return guest['tls']
 
 
-def compare_tls(left,right):
+def compare_tls(left,right,*,paired_inputs=False):
     a,b=verify(left),verify(right)
     mismatches=Counter()
     first=None
-    ecx_samples=[]
+    ecx_sources=Counter()
+    paired=0
     for i,(x,y) in enumerate(zip(a,b)):
         if x!=y:
             fields=['marker','op','thread','slot','value','return','eip','eax','ecx','edx',
-                    'ebx','esp','ebp','esi','edi','prior_error','last_error']
+                    'ebx','esp','ebp','esi','edi','ecx_writer','ecx_origin','prior_error','last_error']
             diff=[key for key,u,v in zip(fields,x.split(),y.split()) if u!=v]
+            # Compare the identity of a process-specific input separately from
+            # raw equality. Both Workers must independently observe a register
+            # preserved by the handler and the same encoded result at the POP.
+            row=x.split()
+            if (diff==['ecx'] and row[1]=='GetValue' and row[-3]!='00000000'
+                    and row[5] in ('00f38d18','00f38d2f','00f38d31')
+                    and row[-4] in ('00f3c0ad','00f38d7e','00f3f25c')):
+                paired+=1
+                if paired_inputs:
+                    continue
             if first is None:
                 first=(i,x.split()[1],diff)
             mismatches.update(diff)
-            if 'ecx' in diff and len(ecx_samples)<3:
-                ecx_samples.append((i,x.split()[5]))
+            if 'ecx' in diff:
+                ecx_sources[x.split()[5],x.split()[-4],y.split()[-4]]+=1
             if x.split()[1]=='GetValue' and 'last_error' in diff:
                 old,new=x.split(),y.split()
                 if old[-1]==old[-2] and new[-1]=='00000000':
                     mismatches['legacy_preserved_new_cleared']+=1
+    if paired or ecx_sources:
+        print('ECX from matching EncodePointer calls and POP sites',paired,
+              'mode','paired inputs' if paired_inputs else 'raw',flush=True)
     if first is not None:
-        raise ValueError(('TLS state mismatch',first,mismatches,len(a),len(b),ecx_samples))
+        raise ValueError(('TLS state mismatch',first,mismatches,len(a),len(b),ecx_sources))
     if len(a)!=len(b):
         raise ValueError('different TLS call counts')
     print('TLS returns compared',len(a),flush=True)
@@ -91,7 +105,7 @@ def shadow_getters(code,legacy):
     for prefix,kind,base in [('k_','void','cur_tls_base()'),('kf_','bool','t_me->tls')]:
         name=prefix+'TlsGetValue'
         signature=f'{kind} {name}(X86 *c)'
-        pattern='^'+re.escape(signature)+r' \{.*?^\}'
+        pattern='^'+re.escape(signature)+r' \{.*?^\}$'
         old,=re.findall(pattern,legacy,re.M|re.S)
         new,=re.findall(pattern,code,re.M|re.S)
         # Only call the pinned, read-only body on the clone. Its LastError
@@ -139,4 +153,114 @@ def audit_shadow(guest):
                 raise ValueError('read did not clear LastError')
             reads+=1
             changes+=int(words[-2]!=0)
-    print('same-input TLS reads',reads,'cleared nonzero LastError',changes,flush=True)
+    print('paired TLS calls',Counter(line.split()[1] for line in rows),'reads',reads,'cleared nonzero LastError',changes,flush=True)
+
+
+def shadow_mutations(code,legacy):
+    """Run legacy operations on a copied bitmap and capture their write intent.
+
+    Do not write twice to the live guest. The new body executes under its own
+    lock and is checked before releasing it, including early returns.
+    """
+    def function(source, signature):
+        body,=re.findall('^'+re.escape(signature)+r' \{(.*?)^\}',source,re.M|re.S)
+        return body
+
+    reserve=function(legacy,'uint32_t tls_reserve_slot()')
+    clear='void tls_clear_slot_everywhere(uint32_t i)'
+    clear_body=function(code,clear)
+    marker='        wr32(t->tls + 4 * i, 0);'
+    if clear_body.count(marker)!=1:
+        raise ValueError('unexpected TLS clearing loop')
+    code=code.replace(clear_body,clear_body.replace(marker,'''        {
+            wr32(t->tls + 4 * i, 0);
+            if (rd32(t->tls + 4 * i)!=0) std::abort();
+        }'''))
+    for op in ('k_TlsAlloc','k_TlsFree','k_TlsSetValue','kf_TlsSetValue'):
+        fast=op.startswith('kf_')
+        kind='bool' if fast else 'void'
+        signature=f'{kind} {op}(X86 *c)'
+        old=function(legacy,signature)
+        new=function(code,signature)
+        boundary=('if (!held || i >= TLS_SLOTS || !g_tls_used[i]) return false;' if fast
+                  else 'std::lock_guard<std::mutex> held(core_tls_mutex);')
+        if new.count(boundary)!=1 or (fast and 'core_tls_mutex' not in new):
+            raise ValueError('unprotected TLS mutation')
+        start,body=new.split(boundary)
+        # Only the configured legacy functions may run here. Their mutable
+        # dependencies are shadowed inside the reference lambda.
+        write='wr32(' if op.endswith('SetValue') else 'tls_clear_slot_everywhere('
+        if old.count(write)!=1 or body.count(write)!=1:
+            raise ValueError('unexpected TLS write count')
+        action='''auto wr32=[&](uint32_t address,uint32_t value){
+            if (!pending || address!=target || value!=data) std::abort();
+            pending=false;
+            ::wr32(address,value);
+            if (rd32(address)!=value) std::abort();
+        };''' if op.endswith('SetValue') else '''auto actual_clear=[&](uint32_t slot){
+            if (!pending || target!=slot) std::abort();
+            pending=false;
+            tls_clear_slot_everywhere(slot);
+        };'''
+        if not op.endswith('SetValue'):
+            body=body.replace(write,'actual_clear(')
+        begin='if (!' if fast else ''
+        end=') std::abort();' if fast else ';'
+        paired=f'''{start}{boundary}
+    X86 copy=*c;
+    bool bitmap[TLS_SLOTS];
+    for(unsigned n=0;n<TLS_SLOTS;++n) bitmap[n]=g_tls_used[n];
+    uint32_t error=get_last_error(), target=0, data=0;
+    bool pending=false;
+    auto reference=[&](X86 *c)->{kind}{{
+        auto &g_tls_used=bitmap;
+        auto set_last_error=[&](uint32_t e){{error=e;}};
+        auto tls_reserve_slot=[&]()->uint32_t{{{reserve}}};
+        auto tls_clear_slot_everywhere=[&](uint32_t slot){{target=slot;pending=true;}};
+        auto wr32=[&](uint32_t address,uint32_t value){{target=address;data=value;pending=true;}};
+        {old}
+    }};
+    {begin}reference(&copy){end}
+    auto actual=[&]()->{kind}{{
+        {action}
+        {body}
+    }};
+    {begin}actual(){end}
+    if (pending || get_last_error()!=error || copy.eip!=c->eip ||
+        std::memcmp(copy.r,c->r,sizeof c->r)) std::abort();
+    for(unsigned n=0;n<TLS_SLOTS;++n) if (bitmap[n]!=g_tls_used[n]) std::abort();
+    {'return true;' if fast else ''}
+'''
+        code=code.replace(signature+' {'+new+'}',signature+' {'+paired+'}')
+    return code
+
+
+def track_inputs(startup):
+    """Remember the preceding translated instruction at each ECX change."""
+    marker='void s3_instruction(X86 *c, uint32_t pc, uint32_t size, uint64_t low, uint64_t high)\n{'
+    if startup.count(marker)!=1:
+        raise ValueError('unknown guest instruction hook')
+    # Correlate only within this Worker, with the unmodified host return.
+    # Never export the pointer input, random source or process cookie.
+    entry='static void encode_pointer(X86 *c)\n{'
+    if startup.count(entry)!=1:
+        raise ValueError('unknown guest pointer adapter')
+    end=startup.index('\n}',startup.index(entry))
+    startup=startup[:end]+'''
+    s11_opaque=c->r[R_EAX];
+    ++s11_sequence;'''+startup[end:]
+    return startup.replace(marker,'''static thread_local uint32_t s11_writer, s11_opaque, s11_sequence;
+extern "C" uint32_t s11_ecx_origin(uint32_t ecx){
+    return (s11_writer==0xf3c0ad || s11_writer==0xf38d7e || s11_writer==0xf3f25c)
+           && ecx==s11_opaque ? s11_sequence : 0;
+}
+extern "C" uint32_t s11_ecx_writer(){return s11_writer;}
+'''+marker+'''
+    static thread_local X86 *s11_cpu;
+    static thread_local uint32_t s11_previous, s11_ecx;
+    if (c!=s11_cpu) s11_writer=0;
+    else if (s11_ecx!=c->r[R_ECX]) s11_writer=s11_previous;
+    s11_cpu=c;
+    s11_ecx=c->r[R_ECX];
+    s11_previous=pc;
+''')
