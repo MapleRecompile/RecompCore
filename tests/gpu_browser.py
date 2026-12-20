@@ -1,0 +1,43 @@
+"""Serve only the selected renderer sources with cross-origin isolation."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+import sys
+from threading import Thread
+from chrome import ROOT, browser
+
+bf,maple = [Path(path)/'web' for path in sys.argv[1:]]
+files = {'/gpu.mjs': maple/'gpu.mjs','/tiles.mjs': maple/'tiles.mjs',
+         '/state.js': bf/'gpu/d9wg_pipeline_state.js','/cache.mjs': ROOT/'web/pipelines.mjs'}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/':
+            body = ('<!doctype html><body><script type=module>window.result=(async()=>{\n'
+                    + (ROOT/'tests/gpu_browser.js').read_text()+'\n})();</script>').encode()
+            mime = 'text/html'
+        elif self.path in files:
+            body = files[self.path].read_bytes()
+            mime = 'text/javascript'
+        else:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header('Content-Type',mime)
+        self.send_header('Cross-Origin-Opener-Policy','same-origin')
+        self.send_header('Cross-Origin-Embedder-Policy','require-corp')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self,*args):
+        pass
+
+
+with HTTPServer(('127.0.0.1',0),Handler) as server:
+    thread = Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        print(browser('',url=f'http://127.0.0.1:{server.server_port}/'))
+    finally:
+        server.shutdown()
+        thread.join()

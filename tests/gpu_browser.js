@@ -1,0 +1,79 @@
+const {presenter}=await import('./gpu.mjs')
+const {checkTiles}=await import('./tiles.mjs')
+const {CorePipelines}=await import('./cache.mjs')
+await import('./state.js')
+if(!navigator.gpu)throw Error('WebGPU unavailable')
+const devices=[],errors=[]
+const request=GPUAdapter.prototype.requestDevice
+GPUAdapter.prototype.requestDevice=async function(...args){
+    const device=await request.apply(this,args)
+    device.addEventListener('uncapturederror',e=>errors.push(e.error.message))
+    devices.push(device)
+    return device
+}
+const view=await presenter(document.createElement('canvas'))
+const cache=new CorePipelines()
+try{
+    for(let i=0;i<3;i++){
+        if(i){
+            const old=devices.at(-1)
+            old.destroy()
+            await old.lost
+            if(cache.size||cache.device)throw Error('stale device')
+            try{
+                await view.compute({offset:4})
+                throw Error('accepted partial atlas')
+            }catch(e){if(!e.message.includes('full atlas'))throw e}
+        }
+        if(devices.length!==i+1)throw Error('device rebuild count')
+        const device=devices[i]
+        device.pushErrorScope('validation')
+        for(const [width,bpp] of [[3,16],[3,32],[5,32],[3,16]]){
+            const pitch=width*bpp/8
+            const frame=Uint8Array.from({length:pitch*2},(_,j)=>j*43+7).buffer
+            await view.draw({width,height:2,pitch,bpp,frame},true)
+        }
+        await checkTiles(batch=>view.compute(batch))
+        const target={device,pipelineCache:cache.bind(device),stats:{pipelineHits:0,pipelineCreations:0},
+            gpuErrors:{scoped:(_,make)=>({object:make(),checked:Promise.resolve()})},objectId:()=>1,
+            ...D9WGPipelineState.createMethods({SHADER_STAGE_VERTEX:1,SHADER_STAGE_FRAGMENT:2,isBlendableGPUFormat:()=>true})}
+        const module=device.createShaderModule({code:`
+            @vertex fn d9_vs_main(@builtin(vertex_index) i:u32)->@builtin(position) vec4f {
+                return vec4f(array(vec2f(-1,-1),vec2f(3,-1),vec2f(-1,3))[i],0,1);}
+            @fragment fn d9_ps_main()->@location(0) vec4f {return vec4f(1,0,0,1);}`})
+        const program={vertexKey:'vs',fragmentKey:'ps',vertexBuffers:[],samplerIndices:[],
+            vertexModule:module,fragmentModule:module}
+        const pipeline=mask=>target.pipelineFor(program,{stencilFront:{},stencilBack:{},extraWriteMasks:[],
+            colorFormats:['rgba8unorm'],writeMask:mask},'triangle-list')
+        const first=pipeline(15)
+        if(first!==pipeline(15)||first===pipeline(1))throw Error('D9WG state mismatch')
+        const uniform=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM})
+        const read=device.createBuffer({size:4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})
+        const texture=device.createTexture({size:[1,1],format:'rgba8unorm',
+            usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC})
+        try{
+            const group=device.createBindGroup({layout:first.getBindGroupLayout(0),
+                entries:[{binding:0,resource:{buffer:uniform}}]})
+            for(const mask of [15,1,15]){
+                const encoder=device.createCommandEncoder()
+                const pass=encoder.beginRenderPass({colorAttachments:[{view:texture.createView(),
+                    loadOp:'clear',clearValue:[0,0,1,1],storeOp:'store'}]})
+                pass.setPipeline(pipeline(mask))
+                pass.setBindGroup(0,group,[0])
+                pass.draw(3)
+                pass.end()
+                encoder.copyTextureToBuffer({texture},{buffer:read},[1,1])
+                device.queue.submit([encoder.finish()])
+                await read.mapAsync(GPUMapMode.READ)
+                const pixel=new Uint8Array(read.getMappedRange()).join(',')
+                read.unmap()
+                if(pixel!==(mask===15?'255,0,0,255':'255,0,255,255'))throw Error('D9WG pixel '+pixel)
+            }
+        }finally{texture.destroy();read.destroy();uniform.destroy()}
+        const error=await device.popErrorScope()
+        if(error)throw Error(error.message)
+    }
+}finally{view.close()}
+await devices.at(-1).lost
+if(errors.length||cache.size)throw Error('GPU validation: '+errors.join(','))
+return {generations:devices.length,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}
