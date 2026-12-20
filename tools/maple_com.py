@@ -17,6 +17,21 @@ def check(kit,declarations,generated=None):
             wrapper='void IF_D3DTEXTURE8_AddDirtyRect(X86 *c) { shared(c, IF_D3DTEXTURE9, "AddDirtyRect"); }'
             if wrapper not in ' '.join(source.split()):
                 raise ValueError('missing generated dirty rectangle forwarding')
+        if generated and filename in ('d3d8.cpp','dsound.cpp'):
+            dll,api,words,fn,export=(
+                ('d3d8.dll','Direct3DCreate8',1,'D8_Create','exports') if filename=='d3d8.cpp'
+                else ('dsound.dll','DirectSoundCreate',3,'DirectSoundCreate','g_dsound_exports'))
+            key=dll+'!'+api
+            if key in declarations:
+                compact=''.join(source.split())
+                table=compact.partition('constImportShim'+export+'[]={')[2].partition('};')[0]
+                entries=re.findall(r'\{"([^"]+)","([^"]+)",(\d+),(\w+)\}',table)
+                targets=[(n,f) for lib,name,n,f in entries if lib.lower()==dll and name==api]
+                if (targets!=[(str(words),fn)] or table.count('"'+api+'"')!=1
+                        or f'imports_register({export},std::size({export}));' not in compact
+                        or declarations[key][2]!=[32]*words):
+                    raise ValueError('unexpected generated factory '+key)
+                verified[key]=location+'::'+fn
         tables=dict(re.findall(r'ComMethod\s+(\w+)\[\]\s*=\s*\{(.*?)\};',source,re.S))
         define=r'com_define\(\w+,\s*"([^"]+)",\s*"(\w+)",\s*(\w+),\s*std::size\(\3\)\)'
         for dll,owner,table in re.findall(define,source):
@@ -41,6 +56,8 @@ def check(kit,declarations,generated=None):
     if generated:
         pinned=check(kit,declarations)
         for key,entry in verified.items():
+            if '::' not in key:
+                continue
             handler=pinned[key].split('::',1)[1]
             if re.fullmatch(r'dsound.dll!IDirectSound(?:3DBuffer|Buffer|Notify)::QueryInterface',key):
                 handler=handler.replace('=com_QueryInterface','=buffer_query_interface')

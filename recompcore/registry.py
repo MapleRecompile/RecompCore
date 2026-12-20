@@ -196,6 +196,55 @@ def annotate_declaration(row, declarations):
         row['returns']=result
 
 
+# Newly observed methods need a separate review for guest waits and callbacks.
+_MAPLE_REVIEWED={
+    'd3d8.dll':set("""AddRef Release CheckDeviceFormat CreateDevice EnumAdapterModes
+        GetAdapterDisplayMode GetAdapterModeCount BeginScene Clear CreateTexture
+        CreateVertexBuffer DrawPrimitiveUP EndScene GetDeviceCaps GetDirect3D
+        GetDisplayMode Present SetRenderState SetTexture SetTextureStageState
+        SetTransform SetVertexShader TestCooperativeLevel LockRect UnlockRect
+        AddDirtyRect GetSurfaceLevel""".split()),
+    'dsound.dll':set("""AddRef Release CreateSoundBuffer Initialize SetCooperativeLevel
+        GetCaps GetCurrentPosition GetFormat GetStatus GetVolume Lock Play QueryInterface
+        Restore SetCurrentPosition SetFormat SetVolume Stop Unlock SetNotificationPositions""".split()),
+    'dinput8.dll':{'Release'},
+}
+
+
+def annotate_maple_method(row,source):
+    """Only for dispatch entries cross-checked by maple_com.check."""
+    dll,api=row['dll'],row['api']
+    path,owner,browser={
+        'd3d8.dll':('build/wasm/generated/s4_d3d8.cpp','IDirect3D','WebGPU'),
+        'dsound.dll':('build/wasm/generated/s4_dsound.cpp','IDirectSound','audio'),
+        'dinput8.dll':('dx/dinput.cpp','IDirectInput8A','input'),
+    }[dll]
+    unit,_,entry=source.partition('::')
+    valid=(row.get('project')=='ReMaple' and row.get('convention')=='stdcall'
+           and row.get('status')!='conflict' and unit==path)
+    receiver,sep,method=api.partition('::')
+    if sep:
+        slot=re.fullmatch(r'\w+\[(\d+)\]=\w+',entry)
+        valid=(valid and receiver.startswith(owner) and method in _MAPLE_REVIEWED[dll]
+               and slot and row.get('declaration','').endswith(' slot '+slot[1]))
+        result=('ULONG' if method in ('AddRef','Release') else
+                'UINT' if method=='GetAdapterModeCount' else 'HRESULT')
+        if method=='AddRef':
+            browser='none'
+    else:
+        result='IDirect3D8 *' if api=='Direct3DCreate8' else 'HRESULT'
+        valid=valid and (dll,api,entry) in {
+            ('d3d8.dll','Direct3DCreate8','D8_Create'),
+            ('dsound.dll','DirectSoundCreate','DirectSoundCreate')}
+    if not valid or row.get('returns')!=result:
+        raise ValueError('unverified ReMaple dispatch '+dll+'!'+api)
+    # Tile flushes can collect earlier GPU work via Atomics.wait in the worker.
+    # Sound notification setup stores events, the waiter runs separately.
+    wait=dll=='d3d8.dll' and method in ('Clear','DrawPrimitiveUP','LockRect','Present')
+    failure={'HRESULT':'FAILED(hr)','IDirect3D8 *':'NULL'}.get(result,'none')
+    row.update(candidate=source,thread='guest',browser=browser,blocking=wait,error=failure)
+
+
 def annotate_bf_method(row,source):
     """Attach host semantics only after bf_com verified the receiver, slot and ABI."""
     dll,api=row['dll'],row['api']
@@ -436,3 +485,61 @@ def bf_contracts():
         ('?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z',9,'VRESULT')]:
         add('bf2voipserver.dll',api,'thiscall',n,result,browser='audio',blocking=None)
     return table
+
+
+def _maple_isolated_contracts():
+    table={}
+    def group(lib,names,error,browser='none',wait=False):
+        for name in names.split():
+            key=lib+'.dll',name
+            if key in table:
+                raise ValueError('duplicate isolated contract '+name)
+            table[key]=(error,browser,wait)
+    group('advapi32','OpenProcessToken','FALSE')
+    group('advapi32','RegDeleteValueA RegEnumValueA','nonzero LSTATUS')
+    group('gdi32','CreateDIBSection CreateFontIndirectA CreateFontIndirectW','NULL','graphics')
+    group('gdi32','ExtTextOutW GetTextExtentPoint32A GetTextExtentPoint32W GetTextMetricsW','FALSE','graphics')
+    group('gdi32','SetTextAlign','GDI_ERROR','graphics')
+    group('imm32','ImmAssociateContext','NULL or no previous context','input')
+    group('imm32','ImmCreateContext','NULL','input')
+    group('imm32','ImmDestroyContext ImmNotifyIME','FALSE','input')
+    group('imm32','ImmGetProperty','zero or unsupported property','input')
+    group('iphlpapi','GetAdaptersInfo','87 invalid length or 232 no data')
+    group('kernel32','DecodePointer EncodePointer lstrcmpA lstrcmpiA','none')
+    group('kernel32','InitializeCriticalSectionAndSpinCount IsWow64Process','FALSE')
+    group('kernel32','GetProfileStringA','zero or empty default','filesystem')
+    # These ACM calls decode locally. Driver registration and enumeration
+    # have callbacks and are intentionally outside this list.
+    group('msacm32','acmDriverClose acmDriverID acmDriverOpen acmStreamClose acmStreamConvert '
+          'acmStreamOpen acmStreamPrepareHeader acmStreamSize acmStreamUnprepareHeader','nonzero MMRESULT')
+    group('msvcrt','abs towlower wcsncpy','none')
+    group('msvcrt','cos fmod sin','NaN on domain error')
+    group('msvcrt','_beginthreadex','zero and errno','none',None)
+    group('ole32','CoCreateGuid','FAILED(hr)','random')
+    group('shlwapi','PathAppendW PathRemoveFileSpecW','FALSE')
+    group('user32','CallNextHookEx','hook result','input',None)
+    group('user32','DialogBoxParamA','-1','window',True)
+    group('user32','EndDialog KillTimer','FALSE','window')
+    group('user32','SetTimer GetWindowThreadProcessId','zero','window')
+    group('user32','GetTopWindow GetWindow','NULL or no window','window')
+    group('user32','IsWindow InSendMessage','predicate','window')
+    group('user32','EqualRect IsRectEmpty PtInRect','predicate')
+    group('user32','IntersectRect UnionRect','FALSE on empty or invalid rectangle')
+    group('user32','OffsetRect SetRectEmpty','FALSE')
+    group('user32','MsgWaitForMultipleObjects','WAIT_FAILED','window',True)
+    group('user32','SetWindowsHookExA','NULL','input')
+    return table
+
+
+_MAPLE_ISOLATED=_maple_isolated_contracts()
+
+
+def annotate_maple_isolated(row):
+    """Describe reviewed guest entry points only after their suite has matched."""
+    contract=_MAPLE_ISOLATED.get((row['dll'],row['api']))
+    if not contract or row['project']!='ReMaple' or not row.get('calls'):
+        return
+    if not row.get('isolated') or row.get('status') in ('stub','conflict'):
+        raise ValueError('missing isolated handler '+row['api'])
+    error,browser,wait=contract
+    row.update(error=error,browser=browser,blocking=wait,thread='guest')

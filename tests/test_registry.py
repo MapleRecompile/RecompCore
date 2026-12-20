@@ -286,6 +286,74 @@ class Declarations(unittest.TestCase):
         with self.assertRaises(ValueError):
             annotate_declaration(row,data)
 
+    def test_maple_dispatch_metadata(self):
+        from recompcore.registry import annotate_maple_method
+        row=dict(project='ReMaple',dll='dsound.dll',api='IDirectSoundBuffer::Lock',
+                 convention='stdcall',declaration='MinGW i686 stdcall/8 slot 11',returns='HRESULT')
+        src='build/wasm/generated/s4_dsound.cpp::g_dsbuffer[11]=Buffer_Lock'
+        for bad in [dict(project='ReBF2'),dict(declaration=''),dict(status='conflict'),
+                    dict(api='IDirectSoundBuffer::Other'),dict(returns='ULONG'),
+                    dict(api='IDirect3D8::Lock')]:
+            with self.assertRaises(ValueError):
+                annotate_maple_method(dict(row,**bad),src)
+        for bad in [src.replace('11','12'),src.replace('dsound','d3d8')]:
+            with self.assertRaises(ValueError):
+                annotate_maple_method(row,bad)
+        annotate_maple_method(row,src)
+        self.assertEqual((row['error'],row['browser'],row['blocking']),('FAILED(hr)','audio',False))
+
+    def test_maple_isolated_metadata(self):
+        from recompcore.registry import annotate_maple_isolated
+        row=dict(project='ReMaple',dll='user32.dll',api='DialogBoxParamA',calls={'cold':1})
+        with self.assertRaises(ValueError):
+            annotate_maple_isolated(row)
+        row['isolated']='ui::dialog_box'
+        for patch in [dict(project='ReBF2'),dict(calls={}),dict(dll='other.dll')]:
+            other=dict(row,**patch)
+            annotate_maple_isolated(other)
+            self.assertNotIn('thread',other)
+        annotate_maple_isolated(row)
+        self.assertEqual((row['thread'],row['blocking'],row['error']),('guest',True,'-1'))
+        row.update(api='CallNextHookEx',isolated='input::next_keyboard_hook_proc')
+        annotate_maple_isolated(row)
+        self.assertIsNone(row['blocking'])
+
+    def test_maple_tile_waits(self):
+        import json
+        from pathlib import Path
+        from recompcore.registry import annotate_declaration, annotate_maple_method
+        from tools.maple_com import check
+        root=Path(__file__).resolve().parents[1]
+        data=json.loads((root/'docs/baselines/win32-x86.json').read_text())
+        methods=check(root/'vendor/recomp-kit',data)
+        for name in ['Clear','DrawPrimitiveUP','Present','LockRect','UnlockRect','BeginScene']:
+            owner='IDirect3DSurface8' if name.endswith('Rect') else 'IDirect3DDevice8'
+            row=dict(project='ReMaple',dll='d3d8.dll',api=owner+'::'+name)
+            annotate_declaration(row,data)
+            entry=methods['d3d8.dll!'+row['api']].split('::',1)[1]
+            annotate_maple_method(row,'build/wasm/generated/s4_d3d8.cpp::'+entry)
+            self.assertEqual(row['blocking'],name not in ('UnlockRect','BeginScene'))
+
+    def test_maple_generated_factory(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from tools.maple_com import check
+        kit=Path(__file__).resolve().parents[1]/'vendor/recomp-kit'
+        key='d3d8.dll!Direct3DCreate8'
+        data={key:['IDirect3D8 *',['UINT'],[32]]}
+        with TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            (folder/'s4_dsound.cpp').write_text('')
+            path=folder/'s4_d3d8.cpp'
+            raw=(kit/'dx/d3d8.cpp').read_text()
+            path.write_text(raw)
+            self.assertTrue(check(kit,data,folder)[key].endswith('::D8_Create'))
+            for bad in [raw.replace('1, D8_Create}', '2, D8_Create}'),
+                        raw.replace('imports_register(', 'other(')]:
+                path.write_text(bad)
+                with self.assertRaisesRegex(ValueError,'factory'):
+                    check(kit,data,folder)
+
     def test_maple_generated_dispatch(self):
         import json
         from pathlib import Path

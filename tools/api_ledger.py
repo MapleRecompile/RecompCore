@@ -504,7 +504,7 @@ if __name__=='__main__':
                          replay_evidence(baseline)))
     rows=list(enrich(rows,args.bf,args.maple))
     from tools.bf_com import check as check_com
-    from recompcore.registry import annotate_bf_method
+    from recompcore.registry import annotate_bf_method, annotate_maple_method
     check_audio(args.bf)
     from tools.maple_com import check as check_maple
     declarations=json.loads((baseline/'win32-x86.json').read_text())
@@ -518,13 +518,18 @@ if __name__=='__main__':
             if row['project']=='ReBF2':
                 annotate_bf_method(row,source)
             else:
-                row['candidate']=source
+                annotate_maple_method(row,source)
     from tools.boot_evidence import parity
     fixture=json.loads((baseline/'bf-import-parity.json').read_text())
     if fixture!=parity(args.bf):
         raise ValueError('changed ReBF2 parity result')
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     attach_contracts(rows,args.maple.resolve(),baseline)
+    from recompcore.registry import annotate_maple_isolated
+    for row in rows:
+        annotate_maple_isolated(row)
+        if row['calls'] and row.get('thread') in (None,'','unknown'):
+            raise ValueError('missing calling thread '+row['dll']+'!'+row['api'])
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from io import StringIO
     ledger,summary=StringIO(),StringIO()
