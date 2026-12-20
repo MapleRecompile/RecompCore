@@ -148,12 +148,21 @@ try{
         if(report.errors.length)throw Error(report.errors.join(','))
     }
 }finally{
-    ex.variantHints?.dispose()
-    ex.detachLossHandler()
-    host.context?.unconfigure()
-    host.device?.destroy()
-    V86GPUHost.reset(canvas)
+    const last=host.device
+    gpu.close()
+    gpu.close()
+    await last.lost
 }
-await host.device.lost
-if(errors.length||ex.pipelineCache.size||ex.pipelineCache.device)throw Error('final device cleanup '+errors.join(','))
+if(errors.length||host.device||host.deviceLostHandlers.size||ex.pipelineCache.size||ex.pipelineCache.device||
+   ex.device||ex.backBufferTexture||ex.devices.size||ex.resources.size||ex.variantHints)
+    throw Error('final device cleanup '+errors.join(','))
+const reopened=await initialize(canvas)
+try{
+    gpu.create({width:42,height:42})
+    throw Error('closed presenter accepted commands')
+}catch(e){if(e.message!=='D9WG executor closed')throw e}
+if(canvas.width!==64)throw Error('retired presenter resized canvas')
+const replacement=reopened.executor.device
+reopened.close()
+await replacement.lost
 return {generations,rebuilt:ex.stats.deviceRecoveries,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}
