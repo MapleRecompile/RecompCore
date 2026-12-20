@@ -124,6 +124,10 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    'getenv':'Explicit guest environment, case-insensitive lookup, pointer shared with envp, absent and null name.',
+    '_getpid':'Configured guest PID only. No host process data.',
+    '_tzset':'Reload a fixed offset after changing the guest TZ string. No DST rule syntax.',
+    'localtime':'Signed x86 time_t, fixed offset year rollover, invalid input, per-thread storage and exit cleanup.',
     'qsort':'Guest cdecl callback and return stack with simulated integer comparator. Four elements with duplicates.',
     'fflush':'In-memory overlay, all streams, one stream and invalid handle. No persistent storage.',
     'ungetc':'Same byte and EOF only.',
@@ -193,6 +197,25 @@ USER_SCOPE={
     'LoadImageA':'Simulated cursor resource and unsupported bitmap.',
     'LoadCursorFromFileA':'Missing file only.',
     'InflateRect':'Signed deltas and truncated rectangle.',
+}
+
+
+OPTIONAL_SCOPE={
+    'bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ':'Offline voice object initialization and adjacent guards.',
+    'bf2voipserver.dll!??1CBF2VoipServer@BF2VoipServer@@QAE@XZ':'Clear the disabled voice object state word.',
+    'bf2voipserver.dll!?Shutdown@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ':'Clear the disabled voice state, no server.',
+    'bf2voipserver.dll!?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z':
+        'Offline failure only. Inline and owned string cleanup, invalid output and result reference.',
+    'novinthfx.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z':'Overlapping double references, signed zero and invalid range.',
+    'novinthfx.dll!??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ':'Constructor fields, padding and end guard only.',
+    'binkw32.dll!_BinkOpen@8':'MediaUnavailable event with guest path. No video decoding.',
+    'binkw32.dll!_BinkClose@4':'Null close and rejection of unknown handles only.',
+}
+OPTIONAL_ABI_ONLY={
+    'bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z',
+    'bf2voipserver.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ',
+    'novinthfx.dll!?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z',
+    'binkw32.dll!_BinkSetSoundSystem@8',
 }
 
 
@@ -269,6 +292,10 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         expected=row.get('words')
         if suite=='kernel':
             valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
+        elif suite=='optional':
+            cc='stdcall' if dll=='binkw32.dll' else 'thiscall'
+            valid=((key in scopes or key in OPTIONAL_ABI_ONLY) and row.get('convention')==cc
+                   and expected==words and row['candidate']=='web/boot.mjs')
         elif suite=='system':
             valid=(key in scopes and row.get('convention')=='stdcall' and expected==words
                    and row['candidate']=='web/boot.mjs')
@@ -292,9 +319,11 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
         if not valid:
             raise ValueError(f'invalid {suite} case '+key)
-        if (dll,api) not in audited:
+        if suite=='optional' and key in OPTIONAL_ABI_ONLY:
+            row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
+        elif (dll,api) not in audited:
             row.update(isolated=f'{suite}_dispatch.mjs ({n})',
-                       scope=scopes.get(key if suite=='system' else api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
+                       scope=scopes.get(key if suite in ('system','optional') else api,'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
 
 
 def attach_parity(rows,probe,fixture,checks,methods):
@@ -318,6 +347,7 @@ def attach_parity(rows,probe,fixture,checks,methods):
     attach_dispatch(index,probe,fixture,'winsock',WINSOCK_SCOPE)
     attach_dispatch(index,probe,fixture,'codec',CODEC_SCOPE)
     attach_dispatch(index,probe,fixture,'system',SYSTEM_SCOPE)
+    attach_dispatch(index,probe,fixture,'optional',OPTIONAL_SCOPE)
     for (key,suite),n in sorted(checks.items()):
         if key not in methods:
             continue
@@ -349,6 +379,8 @@ def classify(row, audited):
         return 'missing','lookup-only'
     if row['status']=='stub' and not bindings:
         return 'missing','null-shim'
+    if 'abi_only' in row:
+        return 'unverified','ABI only '+row['abi_only']
     if 'isolated' in row:
         return 'partial','isolated '+row['isolated']
     suites = sorted({b['isolated']['test'] for b in bindings if b.get('isolated')})

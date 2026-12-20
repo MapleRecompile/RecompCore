@@ -42,21 +42,21 @@ ReBF2,bf2openal.dll,alcGetError,,oman-cold=2|oman-warm=2,,,partial,isolated audi
 ReBF2,bf2openal.dll,alcGetString,,oman-cold=1|oman-warm=1,,,partial,isolated audio_dispatch.mjs (1),web/audio.mjs,cdecl,2,32|32,const ALCchar*,NULL,False,guest,audio,,Default software device name.,,,
 ReBF2,bf2openal.dll,alcMakeContextCurrent,,oman-cold=1|oman-warm=1,,,partial,isolated audio_dispatch.mjs (2),web/audio.mjs,cdecl,1,32,ALCboolean,FALSE,False,guest,audio,,Valid and invalid context selection.,,,
 ReBF2,bf2openal.dll,alcOpenDevice,,oman-cold=1|oman-warm=1,,,partial,isolated audio_dispatch.mjs (1),web/audio.mjs,cdecl,1,32,ALCdevice*,NULL,False,guest,audio,,Single simulated device. Default name only.,,,
-ReBF2,bf2voipserver.dll,??0CBF2VoipServer@BF2VoipServer@@QAE@XZ,BF2.exe,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,thiscall,0,,this,unknown,,guest,audio,,,,,ReBF2 dispatcher this=ECX
-ReBF2,bf2voipserver.dll,??1CBF2VoipServer@BF2VoipServer@@QAE@XZ,BF2.exe,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,thiscall,0,,void,unknown,,guest,audio,,,,,ReBF2 dispatcher this=ECX
-ReBF2,bf2voipserver.dll,?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,thiscall,9,32|224|32,VRESULT,unknown,,guest,audio,,,,,ReBF2 dispatcher this=ECX
-ReBF2,bf2voipserver.dll,?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,thiscall,1,32,VRESULT,unknown,,guest,audio,,,,,ReBF2 dispatcher this=ECX
-ReBF2,bf2voipserver.dll,?Shutdown@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,thiscall,0,,VRESULT,unknown,,guest,audio,,,,,ReBF2 dispatcher this=ECX
-ReBF2,bf2voipserver.dll,?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ,BF2.exe,oman-cold=1213|oman-warm=1358,,,unverified,,web/boot.mjs,thiscall,0,,VRESULT,unknown,,guest,audio,,,,,ReBF2 dispatcher this=ECX
-ReBF2,binkw32.dll,_BinkClose@4,RendDX9.dll,oman-cold=8|oman-warm=8,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,video,,,,,
+ReBF2,bf2voipserver.dll,??0CBF2VoipServer@BF2VoipServer@@QAE@XZ,BF2.exe,oman-cold=2|oman-warm=2,,,partial,isolated optional_dispatch.mjs (1),web/boot.mjs,thiscall,0,,this,unknown,,guest,audio,,Offline voice object initialization and adjacent guards.,,,ReBF2 dispatcher this=ECX
+ReBF2,bf2voipserver.dll,??1CBF2VoipServer@BF2VoipServer@@QAE@XZ,BF2.exe,oman-cold=2|oman-warm=2,,,partial,isolated optional_dispatch.mjs (1),web/boot.mjs,thiscall,0,,void,unknown,,guest,audio,,Clear the disabled voice object state word.,,,ReBF2 dispatcher this=ECX
+ReBF2,bf2voipserver.dll,?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated optional_dispatch.mjs (2),web/boot.mjs,thiscall,9,32|224|32,VRESULT,unknown,,guest,audio,,"Offline failure only. Inline and owned string cleanup, invalid output and result reference.",,,ReBF2 dispatcher this=ECX
+ReBF2,bf2voipserver.dll,?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,ABI only optional_dispatch.mjs (1),web/boot.mjs,thiscall,1,32,VRESULT,unknown,,guest,audio,,Guest stack and fixed unavailable result only.,,,ReBF2 dispatcher this=ECX
+ReBF2,bf2voipserver.dll,?Shutdown@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated optional_dispatch.mjs (1),web/boot.mjs,thiscall,0,,VRESULT,unknown,,guest,audio,,"Clear the disabled voice state, no server.",,,ReBF2 dispatcher this=ECX
+ReBF2,bf2voipserver.dll,?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ,BF2.exe,oman-cold=1213|oman-warm=1358,,,unverified,ABI only optional_dispatch.mjs (1),web/boot.mjs,thiscall,0,,VRESULT,unknown,,guest,audio,,Guest stack and fixed unavailable result only.,,,ReBF2 dispatcher this=ECX
+ReBF2,binkw32.dll,_BinkClose@4,RendDX9.dll,oman-cold=8|oman-warm=8,,,partial,isolated optional_dispatch.mjs (1),web/boot.mjs,stdcall,1,32,void,none,False,guest,video,,Null close and rejection of unknown handles only.,,,
 ReBF2,binkw32.dll,_BinkCopyToBuffer@28,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,binkw32.dll,_BinkDoFrame@4,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,binkw32.dll,_BinkGetSummary@8,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,binkw32.dll,_BinkNextFrame@4,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,binkw32.dll,_BinkOpen@8,RendDX9.dll,oman-cold=16|oman-warm=16,,,unverified,,web/boot.mjs,stdcall,2,32|32,pointer,NULL,,guest,video,,,,,
+ReBF2,binkw32.dll,_BinkOpen@8,RendDX9.dll,oman-cold=16|oman-warm=16,,,partial,isolated optional_dispatch.mjs (1),web/boot.mjs,stdcall,2,32|32,pointer,NULL,,guest,video,,MediaUnavailable event with guest path. No video decoding.,,,
 ReBF2,binkw32.dll,_BinkOpenDirectSound@4,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,binkw32.dll,_BinkPause@8,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,binkw32.dll,_BinkSetSoundSystem@8,RendDX9.dll,oman-cold=5|oman-warm=5,,,unverified,,web/boot.mjs,stdcall,2,32|32,int,zero,,guest,audio,,,,,
+ReBF2,binkw32.dll,_BinkSetSoundSystem@8,RendDX9.dll,oman-cold=5|oman-warm=5,,,unverified,ABI only optional_dispatch.mjs (1),web/boot.mjs,stdcall,2,32|32,int,zero,,guest,audio,,Guest stack and fixed unavailable result only.,,,
 ReBF2,binkw32.dll,_BinkWait@4,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,crypt32.dll,CryptProtectData,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
 ReBF2,crypt32.dll,CryptUnprotectData,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
@@ -755,7 +755,7 @@ ReBF2,msvcr71.dll,_ftime,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_gcvt,RendDX9.dll|SwiffPlayer.dll,oman-cold=6651|oman-warm=6697,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,4,64|32|32,pointer,none,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,_get_osfhandle,dice_py.dll,,,,unverified,,,cdecl,1,32,intptr_t,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_getcwd,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated crt_dispatch.mjs (2),web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,filesystem,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,_getpid,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,int,none,False,guest,none,,,,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,_getpid,dice_py.dll,oman-cold=1|oman-warm=1,,,partial,isolated crt_dispatch.mjs (2),web/boot.mjs,cdecl,0,,int,none,False,guest,none,,Configured guest PID only. No host process data.,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_hypot,dice_py.dll,,,,unverified,,,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,_initterm,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=9|oman-cold=13|oman-warm=13,,,partial,compare_boot.py@bf65766 (9),web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,2,7,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_iob,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -786,7 +786,7 @@ ReBF2,msvcr71.dll,_sys_errlist,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_sys_nerr,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_timezone,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_tzname,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_tzset,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,void,none,False,guest,clock,,,,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,_tzset,dice_py.dll,oman-cold=1|oman-warm=1,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,0,,void,none,False,guest,clock,,Reload a fixed offset after changing the guest TZ string. No DST rule syntax.,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_unlock,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_vsnprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=273|oman-cold=19317|oman-warm=19976,,,partial,compare_boot.py@bf65766 (273),web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,273,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,_vsnwprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=573|oman-warm=651,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/4
@@ -837,7 +837,7 @@ ReBF2,msvcr71.dll,fsetpos,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,2,32|32,
 ReBF2,msvcr71.dll,ftell,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=10|oman-cold=16|oman-warm=16,,,partial,compare_boot.py@bf65766 (10),web/boot.mjs,cdecl,1,32,long,-1,False,guest,filesystem,,,10,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,fwrite,BF2.exe|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=4|oman-warm=4,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,"In-memory overlay, full volume and invalid source span.",,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,getc,dice_py.dll,oman-cold=161249|oman-warm=161249,,,partial,isolated import_parity.mjs (6),web/boot.mjs,cdecl,1,32,int,EOF,,guest,filesystem,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,getenv,dice_py.dll,oman-cold=29|oman-warm=29,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL if absent,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,getenv,dice_py.dll,oman-cold=29|oman-warm=29,,,partial,isolated crt_dispatch.mjs (4),web/boot.mjs,cdecl,1,32,pointer,NULL if absent,False,guest,none,,"Explicit guest environment, case-insensitive lookup, pointer shared with envp, absent and null name.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,gmtime,dice_py.dll,,,,unverified,,,cdecl,1,32,struct tm *,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,isalnum,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=3557|oman-cold=115995|oman-warm=115995,,,partial,isolated import_parity.mjs (10),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,isalpha,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=823|oman-cold=56681|oman-warm=56605,,,partial,isolated import_parity.mjs (10),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
@@ -852,7 +852,7 @@ ReBF2,msvcr71.dll,isupper,BF2.exe|PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold
 ReBF2,msvcr71.dll,isxdigit,PCRegExp.dll|dice_py.dll,oman-cold=45|oman-warm=45,,,partial,isolated import_parity.mjs (17),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,ldexp,BF2Audio.dll|dice_py.dll|msvcp71.dll,oman-cold=142|oman-warm=168,,,partial,isolated crt_dispatch.mjs (7),web/boot.mjs,cdecl,3,64|32,double,errno,False,guest,none,,"Exact round trips, overflow and underflow errno.",,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,localeconv,msvcp71.dll,node-startup=16|oman-cold=123599|oman-warm=123663,,,partial,compare_boot.py@bf65766 (16),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,16,,MinGW i686 cdecl/0
-ReBF2,msvcr71.dll,localtime,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,struct tm *,,,,,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,localtime,BF2.exe|dice_py.dll,,,,partial,isolated crt_dispatch.mjs (6),web/boot.mjs,cdecl,1,32,struct tm *,NULL,False,guest,clock,,"Signed x86 time_t, fixed offset year rollover, invalid input, per-thread storage and exit cleanup.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,log,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,log10,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,malloc,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=303192|oman-cold=8671374|oman-warm=8688191,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
@@ -986,13 +986,13 @@ ReBF2,msvcrt.dll,wcstombs,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,
 ReBF2,novinthfx.dll,??0ConstantEffectParams@NovintHFX@@QAE@XZ,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,??0ControlBoxEffectParams@NovintHFX@@QAE@XZ,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,??0EnvelopeEffectParams@NovintHFX@@QAE@XZ,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,novinthfx.dll,??0Vect3@NovintHFX@@QAE@ABN00@Z,BF2.exe,oman-cold=139|oman-warm=149,,,unverified,,web/boot.mjs,thiscall,3,32|32|32,this,unknown,False,guest,input,,,,,ReBF2 dispatcher this=ECX
-ReBF2,novinthfx.dll,??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,thiscall,0,,this,unknown,False,guest,input,,,,,ReBF2 dispatcher this=ECX
+ReBF2,novinthfx.dll,??0Vect3@NovintHFX@@QAE@ABN00@Z,BF2.exe,oman-cold=139|oman-warm=149,,,partial,isolated optional_dispatch.mjs (1),web/boot.mjs,thiscall,3,32|32|32,this,unknown,False,guest,input,,"Overlapping double references, signed zero and invalid range.",,,ReBF2 dispatcher this=ECX
+ReBF2,novinthfx.dll,??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ,BF2.exe,oman-cold=1|oman-warm=1,,,partial,isolated optional_dispatch.mjs (1),web/boot.mjs,thiscall,0,,this,unknown,False,guest,input,,"Constructor fields, padding and end guard only.",,,ReBF2 dispatcher this=ECX
 ReBF2,novinthfx.dll,??1BaseEffectParams@NovintHFX@@UAE@XZ,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,??4Vect3@NovintHFX@@QAEAAU01@ABU01@@Z,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,??AVect3@NovintHFX@@QAEAANH@Z,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,??DVect3@NovintHFX@@QBE?AU01@ABN@Z,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,novinthfx.dll,?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,thiscall,1,32,bool,unknown,False,guest,input,,,,,ReBF2 dispatcher this=ECX
+ReBF2,novinthfx.dll,?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,ABI only optional_dispatch.mjs (1),web/boot.mjs,thiscall,1,32,bool,unknown,False,guest,input,,Guest stack and fixed unavailable result only.,,,ReBF2 dispatcher this=ECX
 ReBF2,novinthfx.dll,?ConnectedDeviceCount@HapticsSystem@NovintHFX@@QBEHXZ,BF2.exe,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,?CreateNewEffect@Stack@NovintHFX@@QAE_NPBDPAUIHapticEffectParam@@0PAPAVIHapticEffect@@@Z,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,novinthfx.dll,?CreateStandardEffect@BaseEffectParams@NovintHFX@@UAE_NPAVDevice@2@PBDPAPAVIHapticEffect@@@Z,BF2.exe,,,,unverified,,,,,,,,,,,,,,,

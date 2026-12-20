@@ -266,7 +266,7 @@ class Declarations(unittest.TestCase):
                 self.assertEqual('checked_handler' in row,valid)
 
     def test_bf_parity_provenance(self):
-        from tools.api_ledger import attach_parity,attach_stacks
+        from tools.api_ledger import attach_parity,attach_stacks,classify
         from tools.boot_evidence import REFERENCE
         key='MSVCR71.dll!strlen'
         probe=dict(wasm='a'*64,audited={},calls={key:4})
@@ -314,7 +314,18 @@ class Declarations(unittest.TestCase):
         cases=[row,kernel,crt,audio,user,socket,codec]
         with self.assertRaisesRegex(ValueError,'invalid system case'):
             attach_parity([dict(r) for r in cases]+[dict(system,candidate='web/input.mjs')],probe,fixture,{},{})
-        attach_parity(cases+[system],probe,fixture,{},{})
+        cases.append(system)
+        vector='novinthfx.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z'
+        bink='binkw32.dll!_BinkSetSoundSystem@8'
+        ctor=dict(row,dll='novinthfx.dll',api=vector.split('!')[1],convention='thiscall',words=3)
+        stub=dict(row,dll='binkw32.dll',api=bink.split('!')[1],convention='stdcall',words=2,
+                  status='candidate',absent={},resolved={},calls={})
+        fixture['optional']=dict(wasm=probe['wasm'],trace='4'*64,counts={vector:1,bink:1},words={vector:3,bink:2})
+        with self.assertRaisesRegex(ValueError,'invalid optional case'):
+            attach_parity([dict(r) for r in cases]+[dict(ctor,convention='cdecl'),stub],probe,fixture,{},{})
+        attach_parity(cases+[ctor,stub],probe,fixture,{},{})
+        self.assertIn('optional_dispatch.mjs',ctor['isolated'])
+        self.assertEqual(classify(stub,{}),('unverified','ABI only optional_dispatch.mjs (1)'))
         self.assertIn('system_dispatch.mjs',system['isolated'])
         self.assertIn('codec_dispatch.mjs',codec['isolated'])
         self.assertIn('winsock_dispatch.mjs',socket['isolated'])
