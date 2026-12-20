@@ -12,6 +12,11 @@ import tempfile
 root=Path(__file__).resolve().parents[1]
 project=Path(sys.argv[1]).resolve()
 src=project/'generated/v083'
+default_wait='--default-wait' in sys.argv
+if default_wait and ('--wait' not in sys.argv or '--compare-wait' not in sys.argv):
+    raise ValueError('--default-wait requires --wait --compare-wait')
+options=[] if default_wait else ['-DV083_CORE_TLS=ON',
+    '-DV083_CORE_WAIT=ON' if '--wait' in sys.argv else '-DV083_CORE_WAIT=OFF']
 env=dict(os.environ,RECOMP_CORE_ROOT=str(root),PYTHONDONTWRITEBYTECODE='1')
 with tempfile.TemporaryDirectory() as folder:
     build=Path(folder).resolve()
@@ -19,7 +24,7 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,'-G','Ninja',
                     '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON','-DREMAPLE_SOURCE_BUILD=ON',f'-DS3_GAME_DIR={src}/wasm',f'-DSEED_DIR={src}/src',
                     '-DV083_STRICT_AOT=OFF','-DV083_SIZE_TRIAL=OFF','-DV083_WRITE_GUARD=OFF',
-                    '-DS4_NATIVE_MEDIA=OFF','-DV083_CORE_TLS=ON','-DV083_CORE_WAIT=ON' if '--wait' in sys.argv else '-DV083_CORE_WAIT=OFF','-DCMAKE_C_FLAGS=-pthread',
+                    '-DS4_NATIVE_MEDIA=OFF',*options,'-DCMAKE_C_FLAGS=-pthread',
                     '-DCMAKE_CXX_FLAGS=-pthread -fwasm-exceptions -Wno-error'],env=env,check=True)
     kernel=build/'generated/s4_kernel32.cpp'
     paired='--tls-paired' in sys.argv
@@ -80,25 +85,34 @@ with tempfile.TemporaryDirectory() as folder:
     if "--wait" in sys.argv:
         from maple_wait import compare_wait
         compare_wait(build,env,(project/"tools/vendor/recomp-kit/runtime/kernel32.cpp").read_text(),code)
-    def extract(signature):
-        matches=re.findall('^'+re.escape(signature)+r' \{.*?^\}',code,re.M|re.S)
-        if len(matches)!=1:
-            raise ValueError('unexpected TLS function '+signature)
-        return matches[0]
-    state='std::atomic<bool> g_tls_used[TLS_SLOTS]{};\nstd::mutex core_tls_mutex;'
-    if code.count(state)!=1:
-        raise ValueError('missing TLS state')
-    functions=[extract(s) for s in ['void set_last_error(uint32_t code)','uint32_t get_last_error()',
-        'uint32_t tls_reserve_slot()', 'void tls_clear_slot_everywhere(uint32_t i)',
-        'void k_TlsAlloc(X86 *c)','void k_TlsFree(X86 *c)','void k_TlsGetValue(X86 *c)',
-        'void k_TlsSetValue(X86 *c)','bool kf_TlsGetValue(X86 *c)','bool kf_TlsSetValue(X86 *c)']]
-    (build/'tls.inc').write_text(state+'\n'+'\n'.join(functions))
-    flags=['-std=c++20','-pthread','-UNDEBUG','-I',build,'-I',project/'tools/vendor/recomp-kit/runtime',
-           root/'tests/tls_driver.cpp']
-    for compiler,options,command in [('c++',[],[build/'native']),
-            ('em++',['-sENVIRONMENT=node','-sPTHREAD_POOL_SIZE=1'],['node',build/'test.js'])]:
-        subprocess.run([compiler,*flags,*options,'-o',command[-1]],check=True,env=env,cwd=build)
-        subprocess.run(command,check=True,timeout=30,cwd=build)
+    if default_wait:
+        cache=(build/'CMakeCache.txt').read_text().splitlines()
+        for option in ['TLS:BOOL=OFF','WAIT:BOOL=ON','WINMM:BOOL=ON']:
+            if 'V083_CORE_'+option not in cache:
+                raise ValueError('unexpected default '+option)
+        if 'core_tls_mutex' in code:
+            raise ValueError('unexpected TLS migration')
+        print('fresh Wasm configuration: WAIT and WINMM on, legacy TLS',flush=True)
+    else:
+        def extract(signature):
+            matches=re.findall('^'+re.escape(signature)+r' \{.*?^\}',code,re.M|re.S)
+            if len(matches)!=1:
+                raise ValueError('unexpected TLS function '+signature)
+            return matches[0]
+        state='std::atomic<bool> g_tls_used[TLS_SLOTS]{};\nstd::mutex core_tls_mutex;'
+        if code.count(state)!=1:
+            raise ValueError('missing TLS state')
+        functions=[extract(s) for s in ['void set_last_error(uint32_t code)','uint32_t get_last_error()',
+            'uint32_t tls_reserve_slot()', 'void tls_clear_slot_everywhere(uint32_t i)',
+            'void k_TlsAlloc(X86 *c)','void k_TlsFree(X86 *c)','void k_TlsGetValue(X86 *c)',
+            'void k_TlsSetValue(X86 *c)','bool kf_TlsGetValue(X86 *c)','bool kf_TlsSetValue(X86 *c)']]
+        (build/'tls.inc').write_text(state+'\n'+'\n'.join(functions))
+        flags=['-std=c++20','-pthread','-UNDEBUG','-I',build,'-I',project/'tools/vendor/recomp-kit/runtime',
+               root/'tests/tls_driver.cpp']
+        for compiler,options,command in [('c++',[],[build/'native']),
+                ('em++',['-sENVIRONMENT=node','-sPTHREAD_POOL_SIZE=1'],['node',build/'test.js'])]:
+            subprocess.run([compiler,*flags,*options,'-o',command[-1]],check=True,env=env,cwd=build)
+            subprocess.run(command,check=True,timeout=30,cwd=build)
 
     if '--browser' in sys.argv:
         from maple_browser import compare
@@ -114,7 +128,7 @@ with tempfile.TemporaryDirectory() as folder:
                        check=True,env=env)
         if compare_wait_only:
             reference=kernel.read_text()
-            if 'core_tls_mutex' not in reference or 'core_try_wait(' in reference or 'core_signal_waiters(' in reference:
+            if ('core_tls_mutex' in reference)==default_wait or 'core_try_wait(' in reference or 'core_signal_waiters(' in reference:
                 raise ValueError('wait control did not preserve TLS or restore the original waits')
             kernel.write_text(observed(reference))
         elif 'core_tls_mutex' in kernel.read_text():

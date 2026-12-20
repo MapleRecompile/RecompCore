@@ -1029,3 +1029,17 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - 旧版 `8953f614`、新版 `3459b75d` 和旧版回放均通过。新增 5 次等待返回，原有 18 次创建返回和
   4 次阻塞等待不变。仅原有 GetTickCount 输入差异。97 项单测通过。仅覆盖上述线程交错，
   没有穷举调度顺序。移除 --peer-wait 可复跑原场景，回退测试可恢复 Core `7d70354`。
+
+### S11.3、S11.6 ReMaple 新建 Wasm 配置
+
+- ReMaple 本地提交 `506c428` 固定 Core `2e588c3`。安装 Core 后新建 Wasm 配置启用 WAIT 和 WINMM，
+  TLS 仍用旧路径。未安装 Core 的独立导出、旧缓存中没有 WAIT 选项的构建及显式关闭的配置保留原路径。
+  重链按缓存解析三项布尔值。可通过 `-DV083_CORE_WAIT=OFF` 关闭。若回退整个接入，恢复 ReMaple
+  `e9cfab6` 的对应文件并运行 Core `python3 -B tools/install.py ../MapleStory_v083_Recompile` 恢复原固定版本。
+- Core `tests/maple_kernel.py ../MapleStory_v083_Recompile --wait --browser --compare-wait --peer-wait --default-wait`
+  不传入这三个 CMake 选项，检查新缓存并只在旧版对照中关闭 WAIT。旧版 `9d38ce53`、新版
+  `51b10b22`、旧版回放均通过双线程唤醒及退出、导入计数和动态解析检查，仅已确认的时钟输入不同。
+- ReMaple `RECOMP_CORE_ROOT="$PWD/../RecompCore" RECOMP_KIT_ROOT="$PWD/tools/vendor/recomp-kit" python3 -B tests/entry_relink.py --browser --fresh-kernel`
+  私有 Wasm `d9ee0185469817b034a402603eb4b7479498e028ad5852197c53c816ca93c187` 通过 ABI 检查，
+  音频冷、热各 6 步和四转冷、热各 5 步均通过。共享输入哈希一致。安装固定版本后，去掉路径覆盖，
+  bootstrap 检查及 13 项 ReMaple 测试通过。Core 97 项单测及 API 清单复核通过。尚未将场景检查视为完整 API 逐调用对照。
