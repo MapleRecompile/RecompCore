@@ -12,6 +12,31 @@ from tempfile import TemporaryDirectory
 SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout intro'.split()
 
 
+def winmm_registration(project,kit):
+    """Compile the consumer table and the pinned late-registration path together."""
+    imports=(kit/'runtime/imports.cpp').read_text()
+    misc=(kit/'runtime/misc.cpp').read_text()
+    miles=(project/'backends/audio/miles.cpp').read_text()
+    startup=(project/'runtime/startup.cpp').read_text()
+    install='imports_register(winmm_devices, sizeof winmm_devices / sizeof winmm_devices[0]);'
+    legacy='{"WINMM.dll", "mixerOpen", 6, m_mixerNoDriver}'
+    gate='#if V083_CORE_WINMM\n    '+install+'\n#else\n    imports_register(winmm_devices, 1);\n#endif'
+    if (miles.split('void s4_start_miles_output(',1)[1].count(gate)!=1 or
+            'winmm_devices[] = {\n    {"winmm.dll", "mixerOpen", 5, mixer_no_driver}' not in miles or
+            startup.count('s4_start_miles_output(nullptr);')!=1 or misc.count(legacy)!=1):
+        raise ValueError('WinMM registration changed')
+    def function(source,signature):
+        start=source.index(signature)
+        return source[start:source.index('\n}',start)+2]
+    parts=[function(imports,s) for s in ('std::map<std::string, ImportShim> &registry()',
+        'std::set<std::string> &registered_dlls()', 'std::string lower_dll(', 'std::string key_of(',
+        'void imports_register(')]
+    parts.extend([function(misc,'void m_mixerNoDriver('),'const ImportShim legacy='+legacy+';',
+                  miles[miles.index('void mixer_no_driver('):miles.index('void enumerate_default_sound(')],
+                  'void install(){binding::'+install+'}'])
+    return '\n'.join(parts).encode()
+
+
 def run(project,suite,verify=False):
     tools=project/'tools/s8'
     src=tools/(suite+'.test.cpp')
@@ -41,6 +66,8 @@ def run(project,suite,verify=False):
         name='contract' if suite=='contracts' else suite
         files={name+'-bodies.inc':subprocess.check_output(
             [sys.executable,'-B',tools/extractor,*flags],cwd=project,env=env)}
+    if suite=='waveout':
+        files['winmm-bodies.inc']=winmm_registration(project,kit)
     if not all(code.strip() for code in files.values()):
         raise ValueError('empty guest fixture')
     hashes=dict(bodies=hashlib.sha256(b'\0'.join(files.values())).hexdigest(),
@@ -50,8 +77,8 @@ def run(project,suite,verify=False):
         env['EMCC_CORES']='1'
         folder=Path(tmp)
         (folder/"tools/bin/s8/semantics").mkdir(parents=True)
-        if suite!='waveout':
-            for name,data in files.items():
+        for name,data in files.items():
+            if name.endswith('.inc'):
                 (folder/name).write_bytes(data)
         options=['-std=c++20','-UNDEBUG','-iquote',folder,'-iquote',tools]
         for base in ['backends','tools/bin/s3/gen','tools/vendor/recomp-kit/runtime',

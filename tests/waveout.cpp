@@ -2,6 +2,9 @@
 #include "dx/waveout.cpp"
 #include <cassert>
 #include <iostream>
+#include <set>
+#include <algorithm>
+#include <cstring>
 
 alignas(16) static uint8_t arena[16384];
 uint8_t *g_mem=arena;
@@ -58,8 +61,52 @@ static uint32_t call(const char *name,std::initializer_list<uint32_t> args){
     return cpu.r[R_EAX];
 }
 
+namespace binding {
+struct Tramp { void (*fn)(X86*); unsigned argc; };
+static std::map<std::string,unsigned> slots;
+static std::vector<Tramp> entries;
+static auto& index(){return slots;}
+static auto& tramps(){return entries;}
+static void free_slot_update(unsigned i,const std::string&){assert(i<entries.size());}
+static void leaf_slot_update(unsigned i){assert(i<entries.size());}
+#include "winmm-bodies.inc"
+
+void check(){
+    binding::imports_register(&legacy,1);
+    const auto mixer=key_of("WINMM.dll","mixerOpen");
+    assert(registry().at(mixer).argc_stdcall==6);
+    slots[mixer]=0;
+    entries.push_back({legacy.fn,legacy.argc_stdcall});
+    install();
+    assert(entries[0].argc==5 && entries[0].fn==mixer_no_driver);
+    assert(registry().size()==std::size(winmm_devices));
+    for(const auto &row:winmm_devices){
+        const auto key=key_of("WINMM.dll",row.name);
+        const auto &bound=registry().at(key);
+        assert(bound.fn==row.fn && bound.argc_stdcall==row.argc_stdcall);
+        assert(registered.emplace(row.name,bound).second);
+    }
+    wr32(64,0x12345678);
+    assert(call("mixerOpen",{64,0,0,0,0})==6 && rd32(64)==0x12345678);
+    assert(call("waveOutGetNumDevs",{})==1);
+    assert(call("waveOutGetDevCapsA",{0,768,52})==0);
+    const auto formats=rd32(808);
+    unsigned bit=0;
+    for(unsigned hz:{11025,22050,44100,48000,96000})
+        for(unsigned bits:{8,16})for(unsigned channels:{1,2}){
+            unsigned align=channels*bits/8;
+            wr16(128,1);wr16(130,channels);wr32(132,hz);wr32(136,hz*align);
+            wr16(140,align);wr16(142,bits);
+            assert(formats&(1u<<bit++));
+            assert(!call("waveOutOpen",{64,0,128,0,0,1}) && !allocated);
+        }
+    assert(formats==(1u<<bit)-1);
+}
+}
+
 int main(){
     waveout_register();
+    binding::check();
     constexpr uint32_t out=64, fmt=128, hdr=256, pcm=512;
     wr16(fmt,1);wr16(fmt+2,1);wr32(fmt+4,8000);wr32(fmt+8,8000);
     wr16(fmt+12,1);wr16(fmt+14,8);

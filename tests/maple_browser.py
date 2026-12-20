@@ -62,7 +62,7 @@ def launch(project,folder,binary):
     return guest
 
 
-def compare(project,build,objects,events=None):
+def compare(project,build,objects,events=None,*,reference_dir=None):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -81,11 +81,13 @@ def compare(project,build,objects,events=None):
     reference=build/'reference'
     reference.mkdir()
     legacy=args.copy()
-    legacy[legacy.index(str(build/objects[0]))]=objects[0]
+    references=([reference_dir/obj for obj in objects] if reference_dir else [base/objects[0]])
+    for obj,path in zip(objects,references):
+        legacy[legacy.index(str(build/obj))]=str(path)
     legacy[legacy.index('-o')+1]=str(reference/'v083-startup.js')
-    kernel=digest(base/objects[0])
+    baseline_objects=[digest(path) for path in references]
     subprocess.run(legacy,cwd=base,check=True,env=dict(os.environ,BINARYEN_CORES='1'))
-    if before!=inputs() or kernel!=digest(base/objects[0]):
+    if before!=inputs() or baseline_objects!=[digest(path) for path in references]:
         raise ValueError('objects changed during reference link')
     old=launch(project,build/'old',reference)
     new=launch(project,build/'new',build)
@@ -117,16 +119,62 @@ def compare(project,build,objects,events=None):
         raise ValueError('offline traces differ')
 
 
+def winmm_compare(project,build,stepped=False):
+    # Recompile exactly the two gated units for both configurations.
+    # Neither side writes to Ninja's build or dependency database.
+    base=project/'build/wasm'
+    commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
+    objects=[]
+    for source in ('backends/audio/miles.cpp','runtime/startup.cpp'):
+        line,=[line for line in commands.splitlines() if line.endswith(' -c '+str(project/source))]
+        args=shlex.split(line)
+        if Path(args[0]).name!='em++' or args[-2]!='-c':
+            raise ValueError('unexpected compilation rule')
+        obj=Path(args[args.index('-o')+1])
+        if obj.is_absolute() or '..' in obj.parts or obj.suffix!='.o':
+            raise ValueError('unexpected compilation output')
+        if stepped and source=='runtime/startup.cpp':
+            text=(project/source).read_text()
+            hook='int main(int argc, char **argv)\n{'
+            if text.count(hook)!=1:
+                raise ValueError('unknown startup entry')
+            clock='\n    host_set_time_source([]() -> uint32_t { static std::atomic<uint32_t> ms{1000}; return ms.fetch_add(1); });'
+            copy=build/'startup.cpp'
+            copy.write_text(text.replace(hook,hook+clock))
+            args[-1]=str(copy)
+            args[1:1]=['-iquote',str(project/'runtime'),'-include','atomic']
+        for enabled,folder in [(0,build/'control'),(1,build)]:
+            (folder/obj).parent.mkdir(parents=True,exist_ok=True)
+            command=args.copy()
+            for flag,suffix in [('-MT',''),('-MF','.d'),('-o','')]:
+                i=command.index(flag)+1
+                if command[i]!=str(obj)+suffix:
+                    raise ValueError('unexpected dependency output')
+                command[i]=str(folder/obj)+suffix
+            command[1:1]=['-UV083_CORE_WINMM',f'-DV083_CORE_WINMM={enabled}']
+            subprocess.run(command,cwd=base,check=True,env=dict(os.environ,TMPDIR=str(build),
+                           EMCC_CORES='1',BINARYEN_CORES='1'))
+        objects.append(str(obj))
+    compare(project,build,objects,reference_dir=build/'control')
+
+
 if __name__=='__main__':
     import argparse
     import tempfile
     parser=argparse.ArgumentParser(description='Verify an isolated ReMaple Worker boot and loaded Wasm digest.')
     parser.add_argument('project',type=Path)
-    parser.add_argument('--binary',type=Path,help='directory with the paired startup JS and Wasm')
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--winmm',action='store_true',help='compare offline startup after an isolated media relink')
+    group.add_argument('--binary',type=Path,help='directory with the paired startup JS and Wasm')
+    parser.add_argument('--stepped',action='store_true',help='advance guest milliseconds per clock read in both temporary WinMM builds')
     args=parser.parse_args()
+    if args.stepped and not args.winmm:parser.error('--stepped requires --winmm')
     project=args.project.resolve()
     binary=(args.binary or project/'build/wasm/bin').resolve()
     with tempfile.TemporaryDirectory(prefix='core-maple-diagnostic-') as private:
+        if args.winmm:
+            winmm_compare(project,Path(private),args.stepped)
+            raise SystemExit(0)
         result=launch(project,Path(private)/'client',binary)
         for marker in ['S3_MILESTONE pe_entry ','S3_MILESTONE winmain ','S3_COUNTER instructions=']:
             if not any(line.startswith(marker) for line in result['milestones']):
