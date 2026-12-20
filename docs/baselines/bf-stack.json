@@ -99,5 +99,10 @@
     "MSVCR71.dll!_initterm": 7,
     "msvcrt.dll!_initterm": 1
   },
+  "resumed": {
+    "KERNEL32.dll!LoadLibraryA": 2,
+    "MSVCR71.dll!_initterm": 7,
+    "msvcrt.dll!_initterm": 1
+  },
   "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
 }

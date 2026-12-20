@@ -37,12 +37,17 @@ def probe(tree):
         if source.count(hook)!=1:
             raise ValueError('unexpected host binding')
         stack=(root/'tests/stack_audit.js').read_text().replace('__CORE_POP_TABLE__',json.dumps(pop))
-        source=source.replace(hook,stack+hook)
+        attach='r[0]=base;r[4]=sp+cleanup;r[8]=ret'
+        host='    function host(){'
+        if source.count(attach)!=1 or source.count(host)!=1 or '0xfff0020' in source:
+            raise ValueError('unexpected continuation boundary')
+        source=source.replace(hook,stack+hook).replace(attach,attach+';checkedResume(false)')
+        source=source.replace(host,host+'\n        if(r[8]===0xfff0020)return checkedResume(true)')
         audit=(root/'tests/import_audit.js').read_text()
-        boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.checked={};globalThis.deferred={};globalThis.audit=[]\n"+
+        boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.resumed={};globalThis.checked={};globalThis.deferred={};globalThis.audit=[]\n"+
                         source.replace(marker,audit+marker.replace('hostSlow','originalSlow')))
         tool=tree/'tools/probe.mjs'
-        tool.write_text(tool.read_text().replace('JSON.stringify({','JSON.stringify({checked:globalThis.checked,deferred:globalThis.deferred,audit:globalThis.audit,'))
+        tool.write_text(tool.read_text().replace('JSON.stringify({','JSON.stringify({resumed:globalThis.resumed,checked:globalThis.checked,deferred:globalThis.deferred,audit:globalThis.audit,'))
     raw = subprocess.check_output(['node','--import',root/'tests/fixed_clock.mjs','tools/probe.mjs',
                                    'msvcp71.dll','Memory.dll','dice_py.dll','BF2.exe'],
                                   env=dict(os.environ,BF2_D3DX='1',BF2_TRACE='',BF2_CHECKPOINT='',BF2_RESOLUTIONS='1'),
@@ -50,6 +55,8 @@ def probe(tree):
     data = json.loads(raw)
     if [r['reason'] for r in data['records']] != ['returned']*3+['CreateDevice requires WebGPU']:
         raise ValueError('unexpected stop')
+    if args.audit and data['resumed']!=data['deferred']:
+        raise ValueError('incomplete callback returns')
     return data
 
 

@@ -1,4 +1,4 @@
-project,dll,api,owners,calls,resolved,absent,coverage,evidence,location_or_candidate,convention,stack_words,argument_bits,returns,failure,blocking,thread,browser,duplicate,isolated_scope,stack_checked,callback_pending
+project,dll,api,owners,calls,resolved,absent,coverage,evidence,location_or_candidate,convention,stack_words,argument_bits,returns,failure,blocking,thread,browser,duplicate,isolated_scope,stack_checked,callback_checked
 ReBF2,advapi32.dll,AdjustTokenPrivileges,BF2.exe,,,,unverified,,,,,,,,,,,,,,
 ReBF2,advapi32.dll,LookupPrivilegeValueA,BF2.exe,,,,unverified,,,,,,,,,,,,,,
 ReBF2,advapi32.dll,OpenProcessToken,BF2.exe,,,,unverified,,,,,,,,,,,,,,

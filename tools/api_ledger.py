@@ -53,6 +53,8 @@ def attach_contracts(rows,project,baseline):
 def attach_stacks(rows,probe,stacks):
     if probe['wasm']!=stacks['wasm']:
         raise ValueError('stack evidence belongs to another Wasm')
+    if stacks['deferred']!=stacks['resumed']:
+        raise ValueError('incomplete callback evidence')
     index={(r['dll'],r['api']):r for r in rows if r['project']=='ReBF2'}
     for field in ('checked','deferred'):
         for name,count in stacks[field].items():
@@ -92,7 +94,7 @@ def generate(rows, audited, out):
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','api','owners','calls','resolved','absent','coverage','evidence',
                      'location_or_candidate','convention','stack_words','argument_bits','returns',
-                     'failure','blocking','thread','browser','duplicate','isolated_scope','stack_checked','callback_pending'])
+                     'failure','blocking','thread','browser','duplicate','isolated_scope','stack_checked','callback_checked'])
     seen=set()
     counts=Counter()
     for row in rows:

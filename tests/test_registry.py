@@ -107,6 +107,9 @@ class RegistryTests(unittest.TestCase):
         from tools.api_ledger import attach_stacks
         row=dict(project='ReBF2',dll='dsound.dll',api='#2',calls={'node-startup':3})
         data=dict(wasm='a',checked={'DSOUND.dll!2':2},deferred={'DSOUND.dll!2':1})
+        with self.assertRaisesRegex(ValueError,'incomplete callback'):
+            attach_stacks([row],data,dict(data,resumed={}))
+        data['resumed']=data['deferred']
         with self.assertRaises(ValueError):
             attach_stacks([row],dict(wasm='b'),data)
         attach_stacks([row],data,data)
