@@ -1,4 +1,4 @@
-string(PREPEND S4_KERNEL_CODE "#include <cstdint>\nbool core_heap_member(uint32_t, uint32_t);\nvoid core_heap_claim(uint32_t, uint32_t);\nvoid core_heap_release(uint32_t);\n")
+string(PREPEND S4_KERNEL_CODE "#include <cstdint>\nuint32_t core_heap_resize(uint32_t, uint32_t, bool, bool);\nbool core_heap_member(uint32_t, uint32_t);\nvoid core_heap_claim(uint32_t, uint32_t);\nvoid core_heap_release(uint32_t);\n")
 snapshot_replace([=[    handles().erase(arg(c, 0));
     set_eax(c, 1);
 }
@@ -31,3 +31,5 @@ foreach(api IN ITEMS HeapFree HeapReAlloc HeapSize)
         return;
     }")
 endforeach()
+snapshot_replace("    set_eax(c, heap_realloc(ptr, size, (flags & 8) != 0));"
+    "    set_eax(c, core_heap_resize(ptr, size, (flags & 8) != 0, (flags & 0x10) != 0));")

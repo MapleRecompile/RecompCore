@@ -25,6 +25,20 @@ class HeapTrace(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(guest)
 
+    def test_in_place(self):
+        guest=trace()
+        index=list(WORDS).index('HeapReAlloc')
+        fields=guest['heaps'][index].split()
+        fields[10:12]=['00000018','00001000']
+        for result in ('00000000','00001000','00002000'):
+            fields[8]=result
+            guest['heaps'][index]=' '.join(fields)
+            if result=='00002000':
+                with self.assertRaisesRegex(ValueError,'in-place'):
+                    verify(guest)
+            else:
+                verify(guest)
+
     def test_payload(self):
         guest=trace()
         guest['heaps'].reverse()

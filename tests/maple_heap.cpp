@@ -42,6 +42,14 @@ int main(){
     assert(p==HEAP_BASE && q==p+32 && call(k_HeapSize,a,0,p)==23);
     for (unsigned i=0;i<23;i++) assert(!g_mem[p+i]);
     g_mem[p]=42;
+#ifdef OWNED
+    // q blocks expansion. A moving resize would otherwise succeed.
+    assert(!call(k_HeapReAlloc,a,0x18,p,700) && last_error==123);
+    assert(heap_size(p)==23 && g_mem[p]==42 && heap_size(q)==18 && g_mem[q]==0xab);
+    assert(call(k_HeapReAlloc,a,0x18,p,32)==p);
+    for (unsigned i=23;i<32;i++) assert(!g_mem[p+i]);
+    assert(call(k_HeapReAlloc,a,0x10,p,23)==p);
+#endif
     auto moved=call(k_HeapReAlloc,a,8,p,700);
     assert(moved!=p && moved && g_mem[moved]==42 && !heap_owns(p));
     for (unsigned i=23;i<700;i++) assert(!g_mem[moved+i]);
@@ -67,6 +75,21 @@ int main(){
     assert(!call(k_HeapDestroy,proc) && call(k_HeapSize,proc,0,recycled)==17);
     assert(call(k_HeapFree,proc,0,recycled) && call(k_HeapSize,b,0,q)==18);
     assert(call(k_HeapDestroy,b) && !heap_owns(q));
+    // Process and private heaps both permit growth into a free neighbour.
+    auto own=call(k_HeapCreate);
+    for (auto h:{proc,own}) {
+        auto block=call(k_HeapAlloc,h,0,16), guard=call(k_HeapAlloc,h,0,16);
+        g_mem[block]=71;
+        assert(!call(k_HeapReAlloc,h,0x10,block,64));
+        assert(call(k_HeapFree,h,0,guard));
+        std::memset(g_mem+block+16,0xab,48);
+        assert(call(k_HeapReAlloc,h,0x18,block,64)==block);
+        assert(call(k_HeapSize,h,0,block)==64 && g_mem[block]==71);
+        for (unsigned i=16;i<64;i++) assert(!g_mem[block+i]);
+        assert(call(k_HeapReAlloc,h,0x10,block,1)==block);
+        assert(call(k_HeapFree,h,0,block));
+    }
+    assert(call(k_HeapDestroy,own));
     for (unsigned i=1;i<=16;++i) {
         auto h=call(k_HeapCreate);
         auto fresh=call(k_HeapAlloc,h,0,i);

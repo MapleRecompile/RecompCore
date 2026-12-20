@@ -29,3 +29,15 @@ void core_heap_release(uint32_t owner) {
 }
 
 HeapStats heap_stats() {]=])
+# Preserve the three-argument CRT entry point. Win32 can forbid the move
+# fallback while retaining shrink, aligned slack and free-neighbour growth.
+s5_update_heap("uint32_t heap_realloc(uint32_t addr, uint32_t new_size, bool zero) {"
+    "uint32_t core_heap_resize(uint32_t addr, uint32_t new_size, bool zero, bool in_place) {")
+s5_update_heap("    uint32_t fresh = heap_alloc(new_size, false);" [=[    if (in_place)
+        return 0;
+    uint32_t fresh = heap_alloc(new_size, false);]=])
+s5_update_heap("bool core_heap_member(uint32_t owner, uint32_t p) {" [=[uint32_t heap_realloc(uint32_t addr, uint32_t new_size, bool zero) {
+    return core_heap_resize(addr, new_size, zero, false);
+}
+
+bool core_heap_member(uint32_t owner, uint32_t p) {]=])

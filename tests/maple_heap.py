@@ -82,6 +82,10 @@ def verify(guest):
         if (marker!='S11_HEAP' or op not in WORDS or len(fields)!=7+WORDS[op] or
                 any(not re.fullmatch('[0-9a-f]{8}',field) for field in fields)):
             raise ValueError('malformed heap call')
+        if op=='HeapReAlloc':
+            result,flags,original=(int(fields[i],16) for i in (6,8,9))
+            if flags&0x10 and result not in (0,original):
+                raise ValueError('in-place heap resize moved')
         actual[op]+=1
     if counts!=actual or any(not counts[op] for op in WORDS if op!='HeapDestroy'):
         raise ValueError(('incomplete heap trace',counts,actual))
