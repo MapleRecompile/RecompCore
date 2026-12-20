@@ -385,7 +385,32 @@ try{
     }
     const verify=reopened.verify()
     await waiting
-    reopened.close()
+    // Keep a submitted snapshot waiting for mapAsync while its device closes.
+    const captureTarget=replacement.createTexture({size:[3,1],format:'rgba8unorm',
+        usage:GPUTextureUsage.COPY_SRC|GPUTextureUsage.RENDER_ATTACHMENT})
+    let mappedBuffer,destroyed=0
+    const destroy=GPUBuffer.prototype.destroy
+    try{
+        GPUBuffer.prototype.mapAsync=function(){
+            mappedBuffer=this
+            return new Promise(()=>{})
+        }
+        GPUBuffer.prototype.destroy=function(){
+            if(this===mappedBuffer)destroyed++
+            return destroy.call(this)
+        }
+        const snapshot=pixels(replacement,captureTarget)
+        if(!mappedBuffer)throw Error('missing pending capture')
+        verify.catch(()=>{})
+        reopened.close()
+        await snapshot.then(()=>{throw Error('snapshot survived loss')},e=>{
+            if(!e.message.includes('capture device lost'))throw e
+        })
+        if(destroyed!==1)throw Error('capture buffer destroyed '+destroyed+' times')
+    }finally{
+        GPUBuffer.prototype.mapAsync=mapping
+        GPUBuffer.prototype.destroy=destroy
+    }
     await verify.then(()=>{throw Error('verification survived shutdown')},e=>{
         if(!e.message.includes('closed or lost'))throw e
     })
