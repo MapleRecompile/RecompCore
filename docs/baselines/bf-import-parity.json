@@ -140,6 +140,124 @@
     "msvcrt.dll!memmove": 2,
     "msvcrt.dll!tolower": 17
   },
+  "cpp_returns": {
+    "msvcp71.dll": {
+      "entries": {
+        "??$?DM@std@@YA?AV?$complex@M@0@ABV10@0@Z": {
+          "pop": 0,
+          "reads": 3
+        },
+        "??$?GM@std@@YA?AV?$complex@M@0@ABV10@0@Z": {
+          "pop": 0,
+          "reads": 3
+        },
+        "??$?GM@std@@YA?AV?$complex@M@0@ABV10@@Z": {
+          "pop": 0,
+          "reads": 2
+        },
+        "??$?HM@std@@YA?AV?$complex@M@0@ABV10@0@Z": {
+          "pop": 0,
+          "reads": 3
+        },
+        "??$?KM@std@@YA?AV?$complex@M@0@ABV10@ABM@Z": {
+          "pop": 0,
+          "reads": 3
+        },
+        "??$pow@M@std@@YA?AV?$complex@M@0@ABV10@ABM@Z": {
+          "pop": 0,
+          "reads": 3
+        },
+        "??$sqrt@M@std@@YA?AV?$complex@M@0@ABV10@@Z": {
+          "pop": 0,
+          "reads": 2
+        },
+        "?begin@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AViterator@12@XZ": {
+          "pop": 4
+        },
+        "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AViterator@12@XZ": {
+          "pop": 4
+        },
+        "?getloc@ios_base@std@@QBE?AVlocale@2@XZ": {
+          "pop": 4
+        },
+        "?rbegin@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$reverse_iterator@Viterator@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@XZ": {
+          "pop": 4
+        },
+        "?rend@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$reverse_iterator@Viterator@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@XZ": {
+          "pop": 4
+        },
+        "?seekoff@strstreambuf@std@@MAE?AV?$fpos@H@2@JHH@Z": {
+          "pop": 16
+        },
+        "?seekpos@strstreambuf@std@@MAE?AV?$fpos@H@2@V32@H@Z": {
+          "pop": 32
+        },
+        "?setiosflags@std@@YA?AU?$_Smanip@H@1@H@Z": {
+          "pop": 0,
+          "reads": 2
+        },
+        "?setprecision@std@@YA?AU?$_Smanip@H@1@H@Z": {
+          "pop": 0,
+          "reads": 2
+        },
+        "?setw@std@@YA?AU?$_Smanip@H@1@H@Z": {
+          "pop": 0,
+          "reads": 2
+        },
+        "?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ": {
+          "pop": 4
+        },
+        "?str@?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ": {
+          "pop": 4
+        },
+        "?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z": {
+          "pop": 12
+        },
+        "?substr@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QBE?AV12@II@Z": {
+          "pop": 12
+        }
+      },
+      "sha256": "df96156f6a548fd6fe5672918de5ae4509d3c810a57bffd2a91de45a3ed5b23b"
+    },
+    "msvcr71.dll": {
+      "entries": {
+        "?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z": {
+          "pop": 0
+        }
+      },
+      "sha256": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe"
+    },
+    "novinthfx.dll": {
+      "entries": {
+        "??DVect3@NovintHFX@@QBE?AU01@ABN@Z": {
+          "pop": 8
+        },
+        "?Normalize@Vect3@NovintHFX@@QBE?AU12@XZ": {
+          "pop": 4
+        }
+      },
+      "sha256": "0a7c44754963d63fa3db8793ea6f605a56b8523911c9c390330069f7a73a0595"
+    },
+    "pcregexp.dll": {
+      "entries": {
+        "??APME@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z": {
+          "pop": 8
+        }
+      },
+      "sha256": "3d58b7b7625f71511528f15698381a1d2e6aaed3b7fc8b4b232867d76d1f161d"
+    },
+    "textureatlasbuilder.dll": {
+      "entries": {
+        "?create@ITextureAtlas@textureatlas@@SIPAV12@PAUIDirect3DDevice9@@@Z": {
+          "pop": 0
+        },
+        "?create@ITextureAtlasConfiguration@textureatlas@@SIPAV12@XZ": {
+          "pop": 0
+        }
+      },
+      "sha256": "23f3f1366477003b8a7d40356871985a20cf03b46d2972efc508fa0073e094a8"
+    }
+  },
   "crt": {
     "counts": {
       "msvcr71.dll!_CIfmod": 5,
@@ -404,6 +522,7 @@
         "_Py_NoneStruct"
       ],
       "forwarded": [],
+      "python": "2.3.4",
       "sha256": "a7febf8b95f31715590a9ccbbccf13cf8d80c402184155cde0d4f5d01f14341e",
       "total": 47
     },

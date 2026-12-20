@@ -1,0 +1,420 @@
+{
+  "archive": "5a667e58cbbe20bcd3897be3e2051530ec2589734402ceaaca8cdf2f337dba46",
+  "data": {
+    "PyCObject_Type": "PyTypeObject",
+    "PyExc_RuntimeError": "PyObject *",
+    "PyFloat_Type": "PyTypeObject",
+    "PyInt_Type": "PyTypeObject",
+    "PyString_Type": "PyTypeObject",
+    "PyTuple_Type": "PyTypeObject",
+    "Py_NoSiteFlag": "int",
+    "Py_VerboseFlag": "int",
+    "_Py_NoneStruct": "PyObject"
+  },
+  "functions": {
+    "PyCFunction_NewEx": {
+      "args": [
+        "PyMethodDef *",
+        "PyObject *",
+        "PyObject *"
+      ],
+      "bits": [
+        32,
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyCObject_AsVoidPtr": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "void *",
+      "variadic": false
+    },
+    "PyCObject_FromVoidPtr": {
+      "args": [
+        "void *",
+        "void (*)(void *)"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyCallable_Check": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "int",
+      "variadic": false
+    },
+    "PyClass_New": {
+      "args": [
+        "PyObject *",
+        "PyObject *",
+        "PyObject *"
+      ],
+      "bits": [
+        32,
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyDict_GetItemString": {
+      "args": [
+        "PyObject *",
+        "const char *"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyDict_New": {
+      "args": [],
+      "bits": [],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyErr_Clear": {
+      "args": [],
+      "bits": [],
+      "result": "void",
+      "variadic": false
+    },
+    "PyErr_Format": {
+      "args": [
+        "PyObject *",
+        "const char *"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": true
+    },
+    "PyErr_Occurred": {
+      "args": [],
+      "bits": [],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyErr_Print": {
+      "args": [],
+      "bits": [],
+      "result": "void",
+      "variadic": false
+    },
+    "PyErr_SetString": {
+      "args": [
+        "PyObject *",
+        "const char *"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "void",
+      "variadic": false
+    },
+    "PyFloat_AsDouble": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "double",
+      "variadic": false
+    },
+    "PyFloat_FromDouble": {
+      "args": [
+        "double"
+      ],
+      "bits": [
+        64
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyImport_ImportModule": {
+      "args": [
+        "char *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyInt_AsLong": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "long",
+      "variadic": false
+    },
+    "PyInt_FromLong": {
+      "args": [
+        "long"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyList_GetItem": {
+      "args": [
+        "PyObject *",
+        "int"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyList_Size": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "int",
+      "variadic": false
+    },
+    "PyMethod_New": {
+      "args": [
+        "PyObject *",
+        "PyObject *",
+        "PyObject *"
+      ],
+      "bits": [
+        32,
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyModule_GetDict": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyObject_CallFunction": {
+      "args": [
+        "PyObject *",
+        "char *"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": true
+    },
+    "PyObject_CallMethod": {
+      "args": [
+        "PyObject *",
+        "char *",
+        "char *"
+      ],
+      "bits": [
+        32,
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": true
+    },
+    "PyObject_CallObject": {
+      "args": [
+        "PyObject *",
+        "PyObject *"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyObject_GetAttrString": {
+      "args": [
+        "PyObject *",
+        "char *"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyObject_SetAttrString": {
+      "args": [
+        "PyObject *",
+        "char *",
+        "PyObject *"
+      ],
+      "bits": [
+        32,
+        32,
+        32
+      ],
+      "result": "int",
+      "variadic": false
+    },
+    "PyRun_SimpleString": {
+      "args": [
+        "const char *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "int",
+      "variadic": false
+    },
+    "PyString_AsString": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "char *",
+      "variadic": false
+    },
+    "PyString_FromString": {
+      "args": [
+        "const char *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyTuple_GetItem": {
+      "args": [
+        "PyObject *",
+        "int"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyTuple_New": {
+      "args": [
+        "int"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "PyTuple_SetItem": {
+      "args": [
+        "PyObject *",
+        "int",
+        "PyObject *"
+      ],
+      "bits": [
+        32,
+        32,
+        32
+      ],
+      "result": "int",
+      "variadic": false
+    },
+    "PyTuple_Size": {
+      "args": [
+        "PyObject *"
+      ],
+      "bits": [
+        32
+      ],
+      "result": "int",
+      "variadic": false
+    },
+    "PyType_IsSubtype": {
+      "args": [
+        "PyTypeObject *",
+        "PyTypeObject *"
+      ],
+      "bits": [
+        32,
+        32
+      ],
+      "result": "int",
+      "variadic": false
+    },
+    "Py_Finalize": {
+      "args": [],
+      "bits": [],
+      "result": "void",
+      "variadic": false
+    },
+    "Py_InitModule4": {
+      "args": [
+        "char *",
+        "PyMethodDef *",
+        "char *",
+        "PyObject *",
+        "int"
+      ],
+      "bits": [
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "result": "PyObject *",
+      "variadic": false
+    },
+    "Py_Initialize": {
+      "args": [],
+      "bits": [],
+      "result": "void",
+      "variadic": false
+    },
+    "Py_IsInitialized": {
+      "args": [],
+      "bits": [],
+      "result": "int",
+      "variadic": false
+    }
+  }
+}

@@ -102,6 +102,75 @@ def annotate(rows,table):
                        declaration=f'llvm-undname i686 {cc}/{words}')
 
 
+def extended(name,text):
+    if signature(name,text):
+        return None
+    text=re.sub(r'^(?:public|protected|private): (?:static |virtual )?','',text)
+    if text=='int (__cdecl * __cdecl _set_new_handler(int (__cdecl *)(unsigned int)))(unsigned int)':
+        return ('cdecl',[32],'int (__cdecl *)(unsigned int)','callback pointer')
+    m=re.fullmatch(r'([^()]+?) __(thiscall|cdecl|fastcall) [^()]+\(([^()]*)\)(?: const)?',text)
+    if not m:
+        return None
+    result,cc,args=m.groups()
+    if cc=='fastcall':
+        if name.startswith('?create@ITextureAtlas') and args in ('void','struct IDirect3DDevice9 *'):
+            return (cc,[],result,'ECX=IDirect3DDevice9 *' if args!='void' else 'no arguments')
+        return None
+    if not result.startswith(('class ','struct ')) or width(result):
+        return None
+    widths=[32]
+    for arg in parameters(args):
+        if arg=='class std::fpos<int>' and name.startswith('?seekpos@strstreambuf@'):
+            # The checked RET 32 covers sret, the by-value fpos and one int.
+            widths.append(192)
+        elif width(arg):
+            widths.append(width(arg))
+        else:
+            return None
+    return cc,widths,result,'leading result pointer'
+
+
+def return_evidence(project,locks):
+    from tools.api_matrix import bf_imports
+    texts=json.loads(FILE.read_text())
+    requests={}
+    for _,dll,name in bf_imports(project):
+        if name in texts and extended(name,texts[name]):
+            requests.setdefault(dll.lower(),set()).add(name)
+    evidence=json.loads(subprocess.check_output([sys.executable,'-B','tests/cpp_returns.py'],
+        input=json.dumps({dll:sorted(names) for dll,names in requests.items()}),cwd=project,text=True))
+    locked={dll.lower():sha for dll,sha in locks.items()}
+    if not requests or requests.keys()!=evidence.keys():
+        raise ValueError('incomplete C++ fixture')
+    for dll,group in evidence.items():
+        if group['sha256']!=locked[dll] or group['entries'].keys()!=requests[dll]:
+            raise ValueError('unexpected C++ exports '+dll)
+    return evidence
+
+
+def annotate_returns(rows,table,evidence):
+    remaining={(dll,name):entry for dll,group in evidence.items() for name,entry in group['entries'].items()}
+    for row in rows:
+        name=row['api']
+        if row['project']!='ReBF2' or name not in table:
+            continue
+        spec=extended(name,table[name])
+        if not spec:
+            continue
+        key=row['dll'],name
+        entry=remaining.pop(key,None)
+        cc,bits,result,detail=spec
+        words=sum(bits)//32
+        if (not entry or type(entry['pop']) is not int or entry['pop']!=(4*words if cc=='thiscall' else 0)
+                or (cc=='cdecl' and bits[0:1]==[32] and detail=='leading result pointer' and entry.get('reads')!=words)
+                or row.get('convention') or row.get('calls') or not row['owners']):
+            raise ValueError(('unverified C++ stack',key))
+        row.update(convention=cc,argument_bits=bits,words=words,returns=result,
+                   declaration=f'llvm-undname i686 {cc}/{words} + pinned RET {entry["pop"]}, {detail}')
+    if remaining:
+        raise ValueError('unmatched C++ evidence')
+
+
 if __name__=='__main__':
     sys.path.insert(0,str(ROOT))
     from tools.api_matrix import bf_imports,maple_imports

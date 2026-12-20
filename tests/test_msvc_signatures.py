@@ -37,3 +37,17 @@ class MsvcImports(unittest.TestCase):
                 annotate([dict(row,**change)],table)
         with self.assertRaises(ValueError):
             annotate([row],{})
+
+    def test_hidden_result(self):
+        from tools.msvc_signatures import annotate_returns
+        table={'?f':'class T __thiscall X::f(int) const','?g':'class T __cdecl g(double const &)'}
+        rows=[dict(project='ReBF2',dll='a.dll',api=k,owners=['client']) for k in table]
+        def apply(pop,reads):
+            evidence={'a.dll':{'entries':{'?f':dict(pop=pop),'?g':dict(pop=0,reads=reads)}}}
+            result=[dict(r) for r in rows]
+            annotate_returns(result,table,evidence)
+            return result
+        self.assertEqual([r['argument_bits'] for r in apply(8,2)],[[32,32],[32,32]])
+        for args in [(4,2),(8,1)]:
+            with self.assertRaises(ValueError):
+                apply(*args)

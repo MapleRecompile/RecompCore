@@ -205,6 +205,14 @@ def enrich(rows, bf, maple):
             or 'C("_ftol", ftol)' not in math or 'fpop(c)' not in body or 'set_eax64(c, bits)' not in body):
         raise ValueError('unexpected x87 conversion shim')
     kit.register('msvcr80.dll','_ftol',Contract('x87',0,'crt_math.cpp::ftol',returns='EDX:EAX'))
+    for op in ('Acos','Asin','Pow','Fmod'):
+        kind='Unary' if op in ('Acos','Asin') else 'Binary'
+        if (f'C("_CI" name, {kind.lower()}<{kind}::op, true>)' not in math
+                or f'{kind[0]}("{op.lower()}", {op})' not in math):
+            raise ValueError(f'unexpected x87 intrinsic shim {op}')
+        kit.register('msvcr80.dll','_CI'+op.lower(),Contract('x87',0,
+            f'crt_math.cpp::{kind.lower()}<{kind}::{op},true>',returns='ST(0)',
+            error='errno and x87 status',blocking=False,browser='none'))
     bind_dx_shims(kit,root/'vendor/recomp-kit')
     from tools.maple_contracts import winmm_registration
     winmm_registration(maple, maple/'tools/vendor/recomp-kit')
@@ -261,7 +269,7 @@ def enrich(rows, bf, maple):
                         if kit[target].convention=='x87':
                             annotate(row,{key:kit[target]})
                             row['candidate']=kit[target].implementation
-                            row['declaration']='kit ST(0)'
+                            row['declaration']='kit ST(0), ST(1)' if target[1] in ('_CIpow','_CIfmod') else 'kit ST(0)'
                         if target in contracts:
                             annotate(row,{key:contracts[target]})
                 elif entry['arguments'].isdigit():

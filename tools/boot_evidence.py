@@ -36,6 +36,8 @@ def parity(project):
     result['optional_exports']=optional_exports(project,locks)
     from tools.guest_exports import import_kinds
     result['import_kinds']=import_kinds(project,locks)
+    from tools.msvc_signatures import return_evidence
+    result['cpp_returns']=return_evidence(project,locks)
     locked=locks['msvcr71.dll']
     if locale!={'runtime':locked,'stack_inputs':0}:
         raise ValueError('unexpected locale ABI')

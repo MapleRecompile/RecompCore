@@ -1170,3 +1170,19 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   117 项 Core 单测通过。ReBF2 部分验证 500 项、未验证 724 项，ReMaple 部分验证
   379 项、未验证 387 项、缺失 8 项。排除已识别的 28 个数据导出，仍有 138 行缺少
   调用约定。回退可恢复 Core `ab04550`、ReBF2 `fe225f7` 和本地 ReMaple `c8025e4` 的相关文件。
+
+### S11.2、S11.4 Python、VC71 和 x87 导入
+
+- ReBF2 `3623448` 核对 dice_py.dll 版本及导出类型。用
+  [Python 2.3.4 官方源码](https://www.python.org/downloads/release/python-234/)
+  的 PC/pyconfig.h 与 Include 头文件验证 38 个函数和 9 个数据对象。
+  复核命令为 `python3 -B tools/python_signatures.py ../Battlefield2_Recompile Python-2.3.4.tgz "$MINGW_I686_INCLUDE"`。
+  可变参数仅记录固定前缀。另有 27 个 C++ 导入通过修饰名、返回路径清栈量和必要的参数读取检查。
+  `tools/boot_evidence.py` 复核固定输入，包括 getloc 共享返回路径。以上静态证据不代表游戏语义已验证。
+- 本地 ReMaple `b810d52` 新增 6 个别名。hot 与 registration 原生及 Wasm 测试覆盖
+  57 个注册项，以及 x87 操作数顺序、栈保留、异常和转换。用 `tests/maple_stack.py`
+  离线对比 1366a859 与 7a6bd35a，136 个槽、36,308 次正常返回与原记录一致，
+  7 次未正常返回。新别名仅有隔离测试，未重跑游戏场景。
+- Core 120 项单测通过。ReBF2 部分验证 500 项、未验证 724 项，ReMaple 部分验证
+  385 项、未验证 381 项、缺失 8 项。排除已识别数据导出后，缺少调用约定的条目从 138 降到 67。
+  回退可恢复 Core `5142bed`、ReBF2 `0daf185`、本地 ReMaple `2b612de` 的相关文件。

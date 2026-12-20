@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout nls intro wait'.split()
+SUITES='contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout nls intro wait'.split()
 
 
 def winmm_registration(project,kit):
@@ -58,7 +58,7 @@ def run(project,suite,verify=False):
     src=tools/(suite+'.test.cpp')
     extractor='contract_sources.py'
     flags=['--'+suite] if suite!='contracts' else []
-    if suite in ('ui','factory','io'):
+    if suite in ('ui','factory','io','registration'):
         extractor=suite+'_sources.py'
         flags=[]
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',BINARYEN_CORES='1')

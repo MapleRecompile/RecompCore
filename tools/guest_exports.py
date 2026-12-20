@@ -96,6 +96,8 @@ def import_kinds(project,locks):
         data[dll]=dict(sha256=locked[dll],total=len(exports),
                        data=sorted(k for k,v in exports.items() if v[0]=='data'),
                        forwarded=sorted(k for k,v in exports.items() if v[0]=='forwarded'))
+        if dll=='dice_py.dll':
+            data[dll]['python']=group['python']
     return data
 
 

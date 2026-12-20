@@ -755,12 +755,16 @@ if __name__=='__main__':
     for row in rows:
         annotate_maple_isolated(row)
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
-    from tools.msvc_signatures import annotate as annotate_msvc
-    annotate_msvc(rows,json.loads((baseline/'msvc-imports.json').read_text()))
+    from tools.msvc_signatures import annotate as annotate_msvc,annotate_returns
+    msvc=json.loads((baseline/'msvc-imports.json').read_text())
+    annotate_msvc(rows,msvc)
+    annotate_returns(rows,msvc,fixture['cpp_returns'])
     from tools.guest_exports import annotate as annotate_exports, bf_exports, maple_exports, annotate_data
     annotate_exports(rows,{'ReBF2':bf_exports((args.bf/'generated/client/src/initializers/modules.inc').read_text()),
                            'ReMaple':maple_exports(args.maple)})
     annotate_data(rows,fixture['import_kinds'])
+    from tools.python_signatures import annotate as annotate_python
+    annotate_python(rows,json.loads((baseline/'python234-x86.json').read_text()),fixture['import_kinds']['dice_py.dll'])
     from tools.maple_stacks import attach as attach_maple_stacks, fingerprints, return_matrix
     offline=json.loads((baseline/'maple-stack.json').read_text())
     if offline['sources']!=fingerprints(args.maple):
