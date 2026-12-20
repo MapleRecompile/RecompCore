@@ -16,6 +16,7 @@ bool log_once(const char*,const char*,...){return true;}
 void log_msg(int,const char*,...){assert(false);}
 
 static bool allocated;
+static int applied=123;
 static uint32_t played;
 static std::vector<uint8_t> samples;
 int32_t dx_alloc_audio_channel(){
@@ -27,6 +28,7 @@ void dx_free_audio_channel(int32_t ch){assert(ch==1 && allocated);allocated=fals
 void host_audio_stop(int32_t ch){assert(ch==1);played=0;samples.clear();}
 void host_audio_play(const HostAudioPlay *p){
     assert(p->sample_rate==8000 && p->bits==8 && p->channels==1 && p->channel==1);
+    applied=p->volume;
     auto ptr=static_cast<const uint8_t*>(p->pcm);
     samples.assign(ptr,ptr+p->bytes);
 }
@@ -38,7 +40,10 @@ int32_t host_audio_queue(int32_t,const void *data,uint32_t n){
     samples.insert(samples.end(),p,p+n);
     return n;
 }
-void host_audio_set_volume(int32_t,int32_t){assert(false);}
+void host_audio_set_volume(int32_t channel,int32_t v){
+    assert(allocated && channel==1);
+    applied=v;
+}
 
 static std::map<std::string,ImportShim> registered;
 void imports_register(const ImportShim *rows,size_t n){
@@ -116,6 +121,22 @@ void check(){
     }
     wr32(64,0x12345678);
     assert(call("mixerOpen",{64,0,0,0,0})==6 && rd32(64)==0x12345678);
+    for(const auto &entry:absent_devices){
+        assert(slots.emplace(key_of(entry.dll,entry.name),entries.size()).second);
+        entries.push_back({entry.fn,entry.argc_stdcall});
+    }
+    install_mix();
+    unsigned count=0;
+    auto routes=v083_pcm_routes(count);
+    assert(count==7);
+    for(unsigned i=0;i<count;i++){
+        auto &entry=routes[i];
+        auto key=key_of(entry.dll,entry.name);
+        auto &slot=entries.at(slots.at(key));
+        assert(slot.fn==entry.fn && slot.argc==entry.argc_stdcall);
+        assert(registry().at(key).fn==entry.fn);
+        registered.at(entry.name)=registry().at(key);
+    }
     for(auto name:{"auxGetDevCapsA","waveInGetDevCapsA"}) assert(call(name,{0,64,48})==2);
     for(auto name:{"auxGetVolume","auxSetVolume"}) assert(call(name,{0,64})==2);
     assert(!call("waveInGetNumDevs",{}));
@@ -140,6 +161,61 @@ void check(){
 }
 }
 
+constexpr unsigned line=2048,request=2304,records=2400,value=2800,handle_flag=0x80000000;
+static unsigned control(unsigned h,unsigned id,unsigned x,bool set=true){
+    for(auto i:{0,4,8,12,16,20})wr32(request+i,0);
+    wr32(request,24);wr32(request+4,id);wr32(request+8,1);
+    wr32(request+16,4);wr32(request+20,value);
+    wr32(value,x);wr32(value+4,0xdead);
+    auto status=call(set?"mixerSetControlDetails":"mixerGetControlDetailsA",{h,request,handle_flag});
+    assert(rd32(value+4)==0xdead);
+    return status;
+}
+static unsigned mixer_test(unsigned wave){
+    assert(call("mixerGetNumDevs",{})==1);
+    assert(call("mixerOpen",{GUEST_SIZE-3,0,0,0,0})==11);
+    assert(call("mixerOpen",{64,1,0,0,0})==2);
+    assert(call("mixerOpen",{64,0,0,0,0x30000})==10);
+    assert(call("mixerOpen",{64,0,0,0,0x90000000})==5);
+    assert(!call("mixerOpen",{64,wave,0,0,0x90000000}));
+    auto h=rd32(64);
+    assert(!call("mixerOpen",{64,0,0,0,0}));
+    auto other=rd32(64);
+    assert(h && other && h!=other);
+    auto info=[&](unsigned query){return call("mixerGetLineInfoA",{h,line,handle_flag|query});};
+    wr32(line,167);
+    assert(info(0)==11);
+    wr32(line,168);wr32(line+168,123);
+    assert(!info(0) && rd32(line+24)==4 && rd32(line+32)==1 && rd32(line+36)==2);
+    auto dest=rd32(line+12);
+    wr32(line+8,1);assert(info(1)==1024);
+    wr32(line+8,0);
+    assert(!info(1) && rd32(line+24)==0x1008 && rd32(line+120)==1 && rd32(line+168)==123);
+    auto src=rd32(line+12);
+    assert(src!=dest && !info(2) && !info(3) && !info(4));
+    wr32(line+24,123);assert(info(3)==1024);
+    wr32(line+12,dest);assert(!info(2));
+    auto query=[&](unsigned flags){return call("mixerGetLineControlsA",{h,request,handle_flag|flags});};
+    wr32(request,24);wr32(request+4,dest);wr32(request+12,2);
+    wr32(request+16,148);wr32(request+20,GUEST_SIZE-295);
+    assert(query(0)==11);
+    wr32(request+20,records);wr32(records+296,456);
+    assert(!query(0) && rd32(records+296)==456 && rd32(records+4)==1);
+    assert(rd32(records+8)==0x50030001 && rd32(records+104)==65535);
+    assert(rd32(records+148+8)==0x20010002 && rd32(records+148+104)==1);
+    wr32(request+12,1);wr32(request+8,3);
+    assert(!query(1) && rd32(request+4)==src && rd32(records+4)==3);
+    wr32(request+8,0x20010002);assert(!query(2) && rd32(records+4)==4);
+    wr32(request+8,42);assert(query(2)==1025);
+    assert(control(h,5,0)==1025 && control(h,2,2)==1026);
+    assert(!control(h,1,32768) && !control(other,1,0,false) && rd32(value)==32768);
+    assert(control(other,1,65536)==1026 && applied==123);
+    wr32(request+8,2);assert(call("mixerSetControlDetails",{h,request,handle_flag})==11);
+    assert(!call("mixerClose",{other}) && call("mixerClose",{other})==5);
+    assert(control(other,1,0)==5);
+    return h;
+}
+
 int main(){
     waveout_register();
     binding::check();
@@ -159,12 +235,19 @@ int main(){
     assert(call("waveOutGetID",{h,0})==11 && call("waveOutGetID",{h,GUEST_SIZE-3})==11);
     assert(call("waveOutGetID",{0,80})==5 && rd32(80)==99);
     assert(!call("waveOutGetID",{h,80}) && !rd32(80) && rd32(76)==123 && rd32(84)==456);
+    auto mixer=mixer_test(h);
     wr32(hdr,pcm);wr32(hdr+4,4);wr32(pcm,0x04030201);
     assert(call("waveOutWrite",{h,hdr,32})==34);
     assert(call("waveOutPrepareHeader",{h,hdr,31})==11);
     assert(call("waveOutPrepareHeader",{h,hdr,32})==0 && rd32(hdr+16)==2);
     assert(call("waveOutWrite",{h,hdr,32})==0 && rd32(hdr+16)==18);
-    assert(samples==std::vector<uint8_t>({1,2,3,4}));
+    assert(samples==std::vector<uint8_t>({1,2,3,4}) && applied==-602);
+    assert(!control(mixer,3,32768) && applied==-1204);
+    assert(!control(mixer,4,1) && applied==-10000);
+    assert(!call("waveOutSetVolume",{h,0x80008000}) && applied==-10000);
+    assert(!control(mixer,4,0) && applied==-1806);
+    assert(!control(mixer,2,1) && applied==-10000);
+    assert(!control(mixer,2,0) && applied==-1806);
     assert(call("waveOutWrite",{h,hdr,32})==33);
     assert(call("waveOutUnprepareHeader",{h,hdr,32})==33);
     assert(call("waveOutClose",{h})==33);
@@ -178,5 +261,11 @@ int main(){
     assert(call("waveOutGetID",{h,80})==5 && rd32(80)==98);
     assert(call("waveOutClose",{h})==5);
     assert(call("waveOutReset",{h})==5);
+    assert(!control(mixer,3,0,false) && rd32(value)==32768);
+    waveout_shutdown();
+    assert(call("mixerClose",{mixer})==5);
+    assert(!call("mixerOpen",{64,0,0,0,0}));
+    assert(!control(rd32(64),1,0,false) && rd32(value)==65535);
+    assert(!call("mixerClose",{rd32(64)}));
     std::cout<<"waveOut PCM lifecycle OK\n";
 }

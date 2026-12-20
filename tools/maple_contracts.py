@@ -41,8 +41,9 @@ def winmm_registration(project,kit):
     miles=(project/'backends/audio/miles.cpp').read_text()
     startup=(project/'runtime/startup.cpp').read_text()
     install='imports_register(winmm_devices, sizeof winmm_devices / sizeof winmm_devices[0]);'
+    mix='unsigned count=0;\n    const auto *routes=v083_pcm_routes(count);\n    imports_register(routes,count);'
     legacy='{"WINMM.dll", "mixerOpen", 6, m_mixerNoDriver}'
-    gate='#if V083_CORE_WINMM\n    '+install+'\n#else\n    imports_register(winmm_devices, 1);\n#endif'
+    gate='#if V083_CORE_WINMM\n    '+install+'\n    '+mix+'\n#else\n    imports_register(winmm_devices, 1);\n#endif'
     if (miles.split('void s4_start_miles_output(',1)[1].count(gate)!=1 or
             'winmm_devices[] = {\n    {"winmm.dll", "mixerOpen", 5, mixer_no_driver}' not in miles or
             startup.count('s4_start_miles_output(nullptr);')!=1 or misc.count(legacy)!=1):
@@ -73,7 +74,8 @@ def winmm_registration(project,kit):
     parts.extend([function(misc,'void m_mixerNoDriver('),'const ImportShim legacy='+legacy+';',
                   'const ImportShim absent_devices[] = {'+''.join(absent)+'};',
                   miles[miles.index('void mixer_no_driver('):miles.index('void enumerate_default_sound(')],
-                  'void install(){binding::'+install+'}'])
+                  'void install(){binding::'+install+'}',
+                  'void install_mix(){'+mix.replace('imports_register(', 'binding::imports_register(')+'}'])
     return '\n'.join(parts).encode()
 
 
@@ -81,6 +83,9 @@ def wave_source(project,kit,env):
     cmake=project/'backends/audio/wave-device.cmake'
     if cmake.read_bytes()!=(Path(__file__).resolve().parents[1]/'runtime/wave-device.cmake').read_bytes():
         raise ValueError('wave device adapter differs from Core')
+    mixer=cmake.with_name('wave-mixer.inc').read_bytes()
+    if mixer!=(Path(__file__).resolve().parents[1]/'runtime/wave-mixer.inc').read_bytes():
+        raise ValueError('PCM mixer differs from Core')
     dx=(project/'backends/directx.cmake').read_text()
     patch=dx[dx.index('if(V083_CORE_WINMM)'):dx.index('list(REMOVE_ITEM S4_DX_SOURCES "d3d8.cpp"')]
     if 'set_property(TARGET recomp_dx PROPERTY SOURCES\n    "${S4_DX_SOURCES};' not in dx:
@@ -98,7 +103,18 @@ endif()
 """)
         subprocess.run(['cmake','-S',work,'-B',work/'build','-DPOP_ROOT='+str(kit)],
                        env=env,check=True,stdout=subprocess.DEVNULL)
-        return (work/'build/generated/s4_waveout.cpp').read_bytes()
+        generated=(work/'build/generated/s4_waveout.cpp').read_bytes()
+        if __package__:
+            from .winmm_routes import PCM_MIXER,AUDIO_PROBES
+        else:
+            from winmm_routes import PCM_MIXER,AUDIO_PROBES
+        for api,(handler,_) in PCM_MIXER.items():
+            entry='{"WINMM.dll","'+api+'",'+str(AUDIO_PROBES[api][0])+','+handler+'}'
+            if mixer.count(entry.encode())!=1:
+                raise ValueError('wrong PCM mixer binding '+api)
+        if mixer not in generated:
+            raise ValueError('missing PCM mixer')
+        return generated
 
 
 def run(project,suite,verify=False):

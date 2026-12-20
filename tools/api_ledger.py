@@ -393,14 +393,7 @@ WINDOW_ROUTES={
 }
 
 
-AUDIO_PROBES={
-    'auxGetNumDevs':(0,'m_auxGetNumDevs',0),
-    'mixerGetNumDevs':(0,'m_mixerGetNumDevs',0),
-    'mciSendCommandA':(4,'m_mciSendCommandA',266),
-    'mixerOpen':(5,'mixer_no_driver',6),
-    'mixerClose':(1,'m_mixerNoDriver',6),
-    **{api:(3,'m_mixerNoDriver',6) for api in
-       ('mixerGetControlDetailsA','mixerGetLineControlsA','mixerGetLineInfoA','mixerSetControlDetails')}}
+from tools.winmm_routes import AUDIO_PROBES, PCM_MIXER
 
 
 def attach_wave_routes(rows):
@@ -425,13 +418,19 @@ def attach_wave_routes(rows):
                 or row.get('status') in ('stub','conflict')):
             raise ValueError('unexpected WinMM probe '+api)
         row.update(blocking=False,thread='guest',browser='audio')
-        if api=='waveOutGetID':
+        if api in PCM_MIXER:
+            name,scope=PCM_MIXER[api]
+            row.pop('abi_only',None)
+            row.update(mixer_location='generated/s4_waveout.cpp::pcm_mixer::'+name,
+                       isolated='waveout::pcm_mixer::'+name,error='none' if api=='mixerGetNumDevs' else 'MMRESULT',
+                       scope='Fresh Core Wasm, simulated host audio. '+scope)
+        elif api=='waveOutGetID':
             row.update(implementation='generated/s4_waveout.cpp::wave_device_id',
                        isolated='waveout::wave_device_id',error='MMRESULT',
                        scope='Fresh Core Wasm. PCM device zero, invalid or closed handles, output bounds and guards.')
         else:
             row.update(abi_only='waveout::'+handler,error='none' if not result else str(result),
-                       scope=f'Fixed result {result} with no auxiliary or mixer device or MCI backend. No hardware behavior.')
+                       scope=f'Fixed result {result} with no auxiliary device or MCI backend. No hardware behavior.')
     if pending:
         raise ValueError('missing WinMM probes '+str(sorted(pending)))
 
@@ -1800,7 +1799,7 @@ def generate(rows, audited, out):
         if partial and not row.get('scope','').strip():
             raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('crt_location','file_location','socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
+        locations=[row[k] for k in ('mixer_location','crt_location','file_location','socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

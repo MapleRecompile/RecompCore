@@ -1,6 +1,6 @@
 import unittest
 
-from tools.guest_stack import attach,caller_words
+from tools.guest_stack import attach,caller_words,miles_sites
 
 
 class GuestStack(unittest.TestCase):
@@ -30,3 +30,21 @@ class GuestStack(unittest.TestCase):
         attach(row,dict(pop=0,entry='558bec',ebp_reads=[8]))
         self.assertEqual(row['convention'],'cdecl')
         self.assertNotIn('words',row)
+
+    def test_miles(self):
+        api='_AIL_quick_unload@4'
+        call=bytes.fromhex('ff1534120000')
+        code=bytes.fromhex('ff7620')+call+b'\x50'+call
+        self.assertEqual(miles_sites(code,0x1234,api),2)
+        for bad in (code[:-1],code+call,code.replace(b'\x50',b'\x51')):
+            with self.assertRaises(ValueError):
+                miles_sites(bad,0x1234,api)
+        row=dict(project='ReMaple',dll='mss32.dll',api=api,guest_export=True,words=1,convention='stdcall')
+        for bad in [dict(words=2),dict(calls=1),dict(convention='cdecl'),dict(guest_export=False)]:
+            with self.assertRaises(ValueError):
+                attach(dict(row,**bad),dict(pop=4,sites=2))
+        with self.assertRaises(ValueError):
+            attach(row,dict(pop=8,sites=2))
+        attach(row,dict(pop=4,sites=2))
+        self.assertIn('IAT stack setup',row['declaration'])
+        self.assertNotIn('argument_bits',row)

@@ -129,8 +129,8 @@
     "test": "d34569cbf39422bea85ab20a46cdd774a5d66381d178adb06a61101387e32976"
   },
   "waveout": {
-    "bodies": "ef60362afb98db5e69d7b560daa78839cb5bcfafb85f6dcd50e104ba18be8d84",
-    "inputs": "9fe4947e6658fb59493ec0ece5bba5c59766facabbc4ad224aa558fa28623cd9",
-    "test": "e58173e1b9c2d935b0fb446ad379e7ac52da762bcfaca3bca0ccf5b8148e5edf"
+    "bodies": "a500ae3c4f4d3514857d57e34558fa868c4024abd8c992b998d629befe13a8aa",
+    "inputs": "8810b60e55240fc2eb1327b739bdb8b8e435c05b40b89b0509ac595bfe592947",
+    "test": "a87508bfdac50e97962de9679577f7d267c5f55f3f9efa7b944a084063278d5b"
   }
 }

@@ -6,7 +6,25 @@ import subprocess
 import sys
 
 BF={'BF2Audio.dll':['getSoundEngine'],'RendDX9.dll':['initDll']}
+# Exact instructions before direct IAT calls in the pinned client. Each
+# group starts with a push for one stack slot, including scratch pushes
+# overwritten by fstp in set_volume. Slots do not prove C argument types.
+MILES={
+    '_AIL_quick_play@8':['6a01 ff762003c8894e04'],
+    '_AIL_quick_shutdown@0':[],  # no direct caller
+    '_AIL_set_redist_directory@4':['6838dbaf00'],
+    '_AIL_quick_startup@20':['6a01 6a08 6844ac0000 6a01 6a01'],
+    '_AIL_quick_status@4':['ff7620'],
+    '_AIL_quick_ms_position@4':['ff7620'],
+    '_AIL_quick_set_ms_position@8':['57 ff7620'],
+    '_AIL_quick_unload@4':['ff7620','50'],
+    '_AIL_quick_load_mem@8':['50 ff75f0'],
+    '_AIL_quick_halt@4':['50'],
+    '_AIL_quick_set_volume@12':['51d9eed91c24d9442408 51d91c24 50'],
+    '_AIL_quick_ms_length@4':['5069ffe8030000','ff76208bd02bd789550c'],
+}
 MAPLE={
+    'mss32.dll':list(MILES),
     'ijl15.dll':['ijlFree','ijlInit','ijlRead','ijlWrite'],
     'MapleStory.exe':['ZtlTaskMemAllocImp','ZtlTaskMemFreeImp','ZtlTaskMemReallocImp'],
     'nmcogame.dll':['NMCO_'+n for n in ('CallNMFunc','MemoryFree','SetLocale','SetLocaleAndRegion',
@@ -35,6 +53,17 @@ def caller_words(code,address):
     return widths.pop()
 
 
+def miles_sites(code,address,api):
+    prefixes=code.split(b'\xff\x15'+struct.pack('<I',address))[:-1]
+    patterns=MILES[api]
+    if len(prefixes)!=len(patterns):
+        raise ValueError('unexpected Miles caller count '+api)
+    for prefix,pattern in zip(prefixes,patterns):
+        if len(pattern.split())*4!=int(api.split('@')[1]) or not prefix.endswith(bytes.fromhex(pattern)):
+            raise ValueError('unexpected Miles stack setup '+api)
+    return len(prefixes)
+
+
 def collect(bf,maple):
     import pefile
     base=maple/'tools/bin/s3'
@@ -59,11 +88,26 @@ def collect(bf,maple):
         for entry in lib.imports:
             key='nmcogame.dll!'+entry.name.decode()
             result[key]['caller_words']=caller_words(code,entry.address)
+        lib,=[lib for lib in image.DIRECTORY_ENTRY_IMPORT if lib.dll.lower()==b'mss32.dll']
+        if sorted(e.name.decode() for e in lib.imports)!=sorted(MILES):
+            raise ValueError('unexpected Miles imports')
+        for entry in lib.imports:
+            api=entry.name.decode()
+            result['mss32.dll!'+api]['sites']=miles_sites(code,entry.address,api)
     return result
 
 
 def attach(row,record):
     dll,api=row['dll'],row['api']
+    if dll=='mss32.dll':
+        if (api not in MILES or row['project']!='ReMaple' or not row.get('guest_export')
+                or row.get('calls') or row.get('convention')!='stdcall'
+                or record['pop']!=int(api.split('@')[1]) or record['pop']!=4*row['words']
+                or record['sites']!=len(MILES[api])):
+            raise ValueError('unexpected Miles binding '+api)
+        row['declaration']='i386 export suffix + '+('callee cleanup + IAT stack setup' if record['sites']
+                                                    else 'plain RET, no direct IAT caller')
+        return
     if row.get('convention') or row.get('calls') or not row.get('guest_export'):
         raise ValueError('unexpected guest binding '+api)
     pop,reads,entry=record['pop'],record['ebp_reads'],record['entry']
