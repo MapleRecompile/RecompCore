@@ -103,3 +103,25 @@ class WaitTrace(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         compare_wait_replay(a,b,b)
+
+    def test_peer_handoff(self):
+        import contextlib
+        import io
+        from wait_trace import verify_peer
+        def handoff(child=2,main=1,exit_status=128):
+            waits=self.guest['waits'][:4]
+            counts=self.guest['counts'][:2]+['S8_API kernel32.dll!WaitForSingleObject 4',
+                                             'S8_API kernel32.dll!WaitForMultipleObjects 1']
+            for index,tid in enumerate([child,child,main,child,main]):
+                for line in self.guest['waits'][6:8] if index==4 else self.guest['waits'][4:6]:
+                    fields=line.split()
+                    fields[3+FIELDS.index('thread')]=f'{tid:08x}'
+                    if index==4 and fields[2]=='out':
+                        fields[3+FIELDS.index('eax')]=f'{exit_status:08x}'
+                    waits.append(' '.join(fields))
+            return dict(counts=counts,waits=waits)
+        with contextlib.redirect_stdout(io.StringIO()):
+            verify_peer(handoff())
+            for invalid in (handoff(child=1),handoff(exit_status=0),self.guest):
+                with self.assertRaises(ValueError):
+                    verify_peer(invalid)

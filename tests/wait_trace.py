@@ -276,3 +276,37 @@ def resume_fixture(code):
             s11_resume_mode=0;
         }
     }''')
+
+
+def peer_fixture(code):
+    from pathlib import Path
+    entry='void k_CreateEventA(X86 *c) {'
+    spawn='    return guest_block("wait");'
+    body='        result = guest_call(&t->ctx, start, param);'
+    anchor='uint32_t sched_wait_objects(const uint32_t *handles_,'
+    for marker in (entry,spawn,body,anchor):
+        if code.count(marker)!=1:
+            raise ValueError('unknown peer fixture boundary '+marker)
+    fixture=Path(__file__).with_name('wait_peer.inc').read_text()
+    code=code.replace(entry,'void s11_start_peer(X86 *);\n'+entry+'\n    s11_start_peer(c);')
+    code=code.replace(anchor,fixture+'\n'+anchor)
+    code=code.replace(spawn,'    s11_spawn_if_waiting();\n'+spawn)
+    return code.replace(body,'''        if (t->handle==s11_peer.thread && start==0 && param==s11_peer.ready)
+            result=s11_worker(t);
+        else
+    '''+body)
+
+
+def verify_peer(guest):
+    calls=[(op,phase,dict(zip(FIELDS,values))) for op,phase,values in verify(guest)
+           if op.startswith('Wait') and phase=='out']
+    if len(calls)!=5:
+        raise ValueError(('unexpected peer wait count',len(calls)))
+    child=calls[0][2]['thread']
+    main=calls[2][2]['thread']
+    if child==main or [(op,state['thread'],int(state['eax'],16)) for op,_,state in calls]!=[
+            ('WaitForSingleObject',child,0),('WaitForSingleObject',child,0),
+            ('WaitForSingleObject',main,0),('WaitForSingleObject',child,0),
+            ('WaitForMultipleObjects',main,128)]:
+        raise ValueError('peer wake, exit or abandonment order changed')
+    print('peer handoff, recursive abandonment and thread exit verified',flush=True)

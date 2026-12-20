@@ -1015,3 +1015,17 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   旧版 `0922ddc1`、新版 `5b303745` 和旧版回放均通过寄存器、返回 PC、ESP、栈及数组内容、错误码和等待状态检查。
   该组含 22 次返回及 4 次原场景未结束等待。未模拟其他工作线程在运行中发信号。95 项单测通过。
   仅改测试，恢复 Core `8f59a62` 的对应文件可回退。
+
+### S11.3、S11.6 浏览器双线程唤醒与退出
+
+- ReMaple `e9cfab6`。在 Core 执行 `RECOMP_KIT_ROOT="$PWD/../MapleStory_v083_Recompile/tools/vendor/recomp-kit" python3 -B tests/maple_kernel.py ../MapleStory_v083_Recompile --wait --browser --compare-wait --peer-wait`。
+  仅在临时内核中用 guest_runtime_thread_create 启动一个工作线程，线程体为测试代码。
+  通过 imports_dispatch 让工作线程递归获取互斥量两次，再用两个自动重置事件与主线程双向唤醒。
+  主线程等待线程退出及互斥量，核对退出清理、退出码 42、WAIT_ABANDONED、接管后的递归计数 1 和最终释放。
+  核对 TEB、TLS 地址隔离、LastError、通用寄存器、ESP、返回地址、栈区及句柄数组。
+- 首次回放因真实线程启动轮询改变时钟调用数而失败。限测试段用实时钟后，已结束的线程仍在调度表中，
+  后续时钟序列仍有差异。现在退出清理并交还调度权后仅移除测试槽，工作线程存储保留至私有 VM 退出。
+  两个边界标记及测试段外的时钟输入均严格回放。未修改发布内核。
+- 旧版 `8953f614`、新版 `3459b75d` 和旧版回放均通过。新增 5 次等待返回，原有 18 次创建返回和
+  4 次阻塞等待不变。仅原有 GetTickCount 输入差异。97 项单测通过。仅覆盖上述线程交错，
+  没有穷举调度顺序。移除 --peer-wait 可复跑原场景，回退测试可恢复 Core `7d70354`。

@@ -26,7 +26,16 @@ def clock_probe(glue,script,trace):
     if script.count(anchor)!=1 or script.count('postMessage({exit,')!=1:
         raise ValueError('missing Worker clock boundary')
     hook="""const clock=[], replay=TRACE
+            // The private peer fixture creates a real pthread. Host polling
+            // while it starts cannot be driven by another run's wait count.
+            let peerLive=false
+            globalThis.s11Peer=begin=>{
+                if(peerLive===begin)throw Error('bad peer clock boundary')
+                peerLive=begin
+                globalThis.s11Clock(begin?'peer_begin':'peer_end',()=>0)
+            }
             globalThis.s11Clock=(kind,live)=>{
+                if(peerLive && kind!=='peer_begin')return live()
                 const at=clock.length
                 if(at>=8192 || (replay && replay[at]?.[0]!==kind)){
                     const error='clock divergence '+at+' expected '+replay?.[at]?.[0]+' got '+kind
@@ -69,6 +78,10 @@ def launch(project,folder,binary,*,record=False,trace=None):
     worker=folder/'web/worker.js'
     script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[],tls=[],waits=[]
         const print = line => {
+            if(line==='S11_PEER begin'||line==='S11_PEER end'){
+                globalThis.s11Peer(line==='S11_PEER begin')
+                return
+            }
             if(line.startsWith('S11_WAIT ')){waits.push(line);return}
             if(line.startsWith('S11_TLS ')){tls.push(line);return}
             if(line.startsWith('S11_RESOLVE '))lookups.push(line)
@@ -103,7 +116,7 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False):
+def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False,peer=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -132,6 +145,8 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         raise ValueError('objects changed during reference link')
     old=launch(project,build/'old',reference,record=replay_clock)
     trace=old.get('clock')
+    if peer and [kind for kind,_ in trace if kind.startswith('peer_')]!=['peer_begin','peer_end']:
+        raise ValueError('missing peer clock boundary')
     if replay_clock:
         print('clock inputs',Counter(name for name,_ in trace),flush=True)
     new=launch(project,build/'new',build,trace=trace)
@@ -178,6 +193,10 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         if wait_calls:
             from wait_trace import compare_wait_replay
             compare_wait_replay(old,new,repeat)
+            if peer:
+                from wait_trace import verify_peer
+                for guest in (old,new,repeat):
+                    verify_peer(guest)
             if resume:
                 from wait_trace import verify
                 for guest in (old,new,repeat):

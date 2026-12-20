@@ -27,6 +27,9 @@ with tempfile.TemporaryDirectory() as folder:
     clear='--reference-clear' in sys.argv
     compare_wait_only='--compare-wait' in sys.argv
     resume='--resume-wait' in sys.argv
+    peer='--peer-wait' in sys.argv
+    if peer and (not compare_wait_only or resume):
+        raise ValueError('--peer-wait requires --compare-wait without --resume-wait')
     if resume and not compare_wait_only:
         raise ValueError('--resume-wait requires --compare-wait')
     if compare_wait_only and (trace or '--wait' not in sys.argv or '--browser' not in sys.argv):
@@ -43,9 +46,10 @@ with tempfile.TemporaryDirectory() as folder:
         legacy=(project/'tools/vendor/recomp-kit/runtime/kernel32.cpp').read_text()
         kernel.write_text(instrument(shadow_mutations(shadow_getters(code,legacy),legacy)))
     if compare_wait_only:
-        from wait_trace import instrument_wait,resume_fixture
+        from wait_trace import instrument_wait,resume_fixture,peer_fixture
         def observed(source):
             instrumented=instrument_wait(source)
+            if peer: return peer_fixture(instrumented)
             return resume_fixture(instrumented) if resume else instrumented
         code=kernel.read_text()
         kernel.write_text(observed(code))
@@ -127,4 +131,4 @@ with tempfile.TemporaryDirectory() as folder:
         subprocess.run(args,cwd=entry['directory'],env=env,check=True)
         compare(project,build,objects,os.environ.get('MAPLE_EVENTS'),
                 reference_dir=control,replay_clock=True,tls_calls=trace,paired_inputs=paired,
-                wait_calls=compare_wait_only,resume=resume)
+                wait_calls=compare_wait_only,resume=resume,peer=peer)
