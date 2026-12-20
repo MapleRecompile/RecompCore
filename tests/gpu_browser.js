@@ -11,6 +11,47 @@ GPUAdapter.prototype.requestDevice=async function(...args){
     devices.push(device)
     return device
 }
+// Implicit bind group layouts are exclusive to their pipeline. Even an
+// unchanged WGSL declaration must not resurrect a previous pipeline's group.
+async function automaticLayouts(device){
+    const local=new CorePipelines().bind(device)
+    const code='@group(0) @binding(0) var<storage,read_write> outData:array<u32>;'+
+        'override value:u32; @compute @workgroup_size(1) fn main(){outData[0]=value;}'
+    const module=local.resource('shader',code,()=>device.createShaderModule({code}))
+    const build=value=>local.request('compute',[code,'main',value],()=>
+        device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main',constants:{value}}}))
+    const a=await build(1),b=await build(2)
+    if(a===b||await build(1)!==a)throw Error('compute specialization mismatch')
+    const buffer=device.createBuffer({size:4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC})
+    const read=device.createBuffer({size:4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})
+    try{
+        const group=pipeline=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),
+            entries:[{binding:0,resource:{buffer}}]})
+        const first=group(a),second=group(b)
+        for(const [pipeline,bindings,expected] of [[a,first,1],[b,first,null],[b,second,2],[a,first,1]]){
+            device.pushErrorScope('validation')
+            const encoder=device.createCommandEncoder()
+            const pass=encoder.beginComputePass()
+            pass.setPipeline(pipeline)
+            pass.setBindGroup(0,bindings)
+            pass.dispatchWorkgroups(1)
+            pass.end()
+            encoder.copyBufferToBuffer(buffer,0,read,0,4)
+            const command=encoder.finish()
+            const error=await device.popErrorScope()
+            if(expected===null){
+                if(!error)throw Error('cross-pipeline automatic layout accepted')
+                continue
+            }
+            if(error)throw Error(error.message)
+            device.queue.submit([command])
+            await read.mapAsync(GPUMapMode.READ)
+            const result=new Uint32Array(read.getMappedRange())[0]
+            read.unmap()
+            if(result!==expected)throw Error('wrong compute specialization')
+        }
+    }finally{buffer.destroy();read.destroy();local.bind(null)}
+}
 const view=await presenter(document.createElement('canvas'))
 const cache=new CorePipelines()
 try{
@@ -28,6 +69,7 @@ try{
         if(devices.length!==i+1)throw Error('device rebuild count')
         const device=devices[i]
         device.pushErrorScope('validation')
+        await automaticLayouts(device)
         for(const [width,bpp] of [[3,16],[3,32],[5,32],[3,16]]){
             const pitch=width*bpp/8
             const frame=Uint8Array.from({length:pitch*2},(_,j)=>j*43+7).buffer
