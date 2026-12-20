@@ -81,10 +81,10 @@ def run(project):
             if use_browser:
                 script=(root/'web/scenarios.mjs').read_text().replace('export async','async')
                 script+='\n'+(root/'tests/replay_browser.js').read_text()
-                modes=browser(script,data=base64.b64encode((dest/'app.wasm').read_bytes()).decode(),
+                from recompcore.candidate import check_replay
+                rows=browser(script,scene=event.scenario,seed=event.seed,data=base64.b64encode((dest/'app.wasm').read_bytes()).decode(),
                               expected=expected,injection=injection,sha=digest(dest/'app.wasm'),pc=pc)
-                if modes!=['cold','warm']:
-                    raise ValueError('incomplete browser replay')
+                check_replay(rows,event.scenario,event.seed,event.step,digest(dest/'app.wasm'))
                 return 'browser'
             return 'fixture'
         def observe(active):

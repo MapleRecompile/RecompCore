@@ -22,7 +22,8 @@ export async function replay(scenario, launch, expected) {
                 if(step.until) await bounded(()=>session.waitFor(step.until))
                 const state=await bounded(()=>session.observe())
                 if(!await bounded(()=>step.check(state))) throw Error('assertion failed at step '+index)
-                results.push({mode,index,elapsed:performance.now()-start,state})
+                results.push({mode,index,build:sha,scene:scenario.name,seed:scenario.seed??0,
+                    passed:true,browser:typeof window!=='undefined'&&typeof document!=='undefined',elapsed:performance.now()-start,state})
             }
         } finally {
             clearTimeout(timer)

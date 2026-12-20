@@ -4,7 +4,7 @@ canvas.width=canvas.height=1
 document.body.append(canvas)
 const ctx=canvas.getContext('2d')
 let compiled
-const results=await replay({timeoutMs:inputs.injection==='timeout'?100:10000,steps:[{
+const results=await replay({name:inputs.scene,seed:inputs.seed,timeoutMs:inputs.injection==='timeout'?100:10000,steps:[{
     input:[{type:'keydown',key:'Enter'},{type:'mousedown',button:0}],
     check:s=>s.value===inputs.expected && s.pixel===(inputs.expected+(inputs.injection==='pixel'?1:0))%256 && s.audio
 }]},async(mode,signal,fault)=>{
@@ -39,4 +39,4 @@ const results=await replay({timeoutMs:inputs.injection==='timeout'?100:10000,ste
         close(){oscillator.disconnect()}
     }
 },inputs.sha)
-return results.map(r=>r.mode)
+return results
