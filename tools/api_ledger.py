@@ -723,6 +723,18 @@ def attach_parity(rows,probe,fixture,checks,methods):
         row['isolated']=' + '.join(filter(None,[row.get('isolated'),evidence]))
         if key=='idirectinput8a!EnumDevices':
             row['scope']='Simulated mouse and keyboard enumeration callbacks and rejection of null callback.'
+        elif key=='idirectinputdevice8a!GetDeviceData':
+            row['scope']='Keyboard and mouse queues, 16/20-byte records, repeated key, short tap, peek, partial read, overflow sequence, blur and reacquire.'
+        elif key=='idirectinputdevice8a!Acquire':
+            row['scope']='Acquire keyboard and mouse, reject cooperative level changes while acquired, reacquire after focus.'
+        elif key=='idirectinputdevice8a!Unacquire':
+            row['scope']='Release acquisition twice and reject subsequent state read.'
+        elif key=='idirectinputdevice8a!GetCapabilities':
+            row['scope']='Reject invalid sizes and address, check flags, device type and axis/button counts.'
+        elif key=='idirectinputdevice8a!SetDataFormat':
+            row['scope']='Keyboard 256 bytes and mouse 20 bytes. No custom format mapping.'
+        elif key=='idirectinputdevice8a!SetProperty':
+            row['scope']='Reject truncated property, set and query three-entry event queue.'
         elif key=='idirectinputdevice8a!SetCooperativeLevel':
             row['scope']='Before and after acquisition only. No native window ownership or exclusivity.'
         else:
@@ -941,6 +953,11 @@ if __name__=='__main__':
     from io import StringIO
     ledger,summary,returns=StringIO(),StringIO(),StringIO()
     return_matrix(rows,baseline,offline,returns)
+    from tools.input_evidence import route_sites,attach_sites,compare_join
+    observed=json.loads((baseline/'bf-oman-input.json').read_text())
+    control=json.loads((baseline/'bf-oman-input-sync.json').read_text())
+    compare_join(round_data,control,observed)
+    attach_sites(rows,route_sites(observed,(args.bf/'generated/client/src/initializers/modules.inc').read_text()))
     check_observed_scopes(rows)
     print(generate(rows,audits,ledger))
     report(rows,summary)

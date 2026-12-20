@@ -1,4 +1,5 @@
 """Capture import counts for an isolated, validated ReBF2 offline round."""
+import argparse
 import json
 from pathlib import Path
 import re
@@ -60,7 +61,16 @@ def compare_rounds(reference,candidate):
 
 
 if __name__=='__main__':
-    bf=Path(sys.argv[1]).resolve()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('project',type=Path)
+    parser.add_argument('output',type=Path)
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--input',action='store_true',help='observe keyboard delivery in a disposable copy')
+    mode.add_argument('--sync-input',action='store_true',help='also await DOM dispatch on scripted key frames')
+    args=parser.parse_args()
+    if args.output.exists():
+        parser.error('output already exists')
+    bf=args.project.resolve()
     sys.path.insert(0,str(bf/'tools'))
     from core_scene import digest,run,ROUTES
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -68,10 +78,18 @@ if __name__=='__main__':
     web=bf/'build/web'
     build=digest(web/'bf2fx.wasm')
     calls={}
-    rows=run(web,'return-menu',1,build,observe_calls=calls.update)
+    sync=args.sync_input
+    observations={}
+    def observe(mode,trace,keyboard):
+        observations[mode]=dict(trace=trace,keyboard=keyboard)
+    options=dict(observe_input=observe,sync_input=sync) if sync or args.input else {}
+    rows=run(web,'return-menu',1,build,observe_calls=calls.update,**options)
     replay_frames(rows,'return-menu',1,build,'web/bf2fx.wasm',ROUTES['return-menu'])
     data=dict(scene='return-menu',wasm=build,calls=calls,
               frames={row['mode']+'/'+row['state']:row['hash'] for row in rows})
+    if observations:
+        data['input']=observations
+        data['sync_input']=sync
     print(len(list(events(data))),'observations')
     if digest(web/'bf2fx.wasm')!=build:
         raise ValueError('browser build changed')
@@ -80,6 +98,14 @@ if __name__=='__main__':
     for mode,delta in changes.items():
         print(mode,'missing',delta['missing'],'added',delta['added'],
               'frequency changes',len(delta['counts']),'matching frames',delta['matching_frames'])
-    with Path(sys.argv[2]).open('x') as out:
+    with args.output.open('x') as out:
         json.dump(data,out,indent=2,sort_keys=True)
         out.write('\n')
+
+    if options:
+        from tools.input_evidence import checked_walk
+        if set(observations)!={'cold','warm'}:
+            raise ValueError('missing keyboard capture')
+        for mode,sample in observations.items():
+            result=checked_walk(sample,calls[mode])
+            print(mode,'movement read frames',[f for f,key,_ in result['reads'] if key=='KeyW'])
