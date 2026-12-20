@@ -22,3 +22,37 @@ class Stops(unittest.TestCase):
         self.assertEqual((fault.target,fault.caller),(4104,4100))
         self.assertEqual(fault.stack,((1,4108),))
         self.assertEqual(fault.registers,(*range(1,9),4100))
+
+    def test_journal(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import json
+        import tempfile
+        from pathlib import Path
+        from recompcore.diagnostics import record_fault
+        mod=Module('a','a'*64,4096,1024)
+        log=('S3_STOP unknown_indirect_jump 00001008 00001004\nS3_THREAD 12\n'
+             'S3_STACK 00001004 12345678\nS3_COUNTER instructions=1099511627776 fallback=0')
+        first=decode(log,[mod],'b'*64,'login',3,123)
+        with tempfile.TemporaryDirectory() as folder:
+            with ThreadPoolExecutor(2) as pool:
+                outputs=list(pool.map(lambda _:record_fault(folder,first),range(4)))
+            self.assertEqual(len(set(outputs)),1)
+            self.assertEqual(list(Path(folder).iterdir()),[outputs[0]])
+            data=json.loads(outputs[0].read_text())
+            self.assertEqual(data['transfer'],'indirect_jump')
+            self.assertEqual(data['thread'],12)
+            self.assertEqual(data['instructions'],2**40)
+            self.assertEqual(data['stack'],[[0,4100]])
+            self.assertEqual(data['seed'],123)
+            other=decode(log,[mod],'c'*64,'login',3)
+            self.assertNotEqual(record_fault(folder,other),outputs[0])
+            stop=decode(log+'\nS3_STOP changed_or_unmapped_code 00001008',[mod],'b'*64,'login',4)
+            self.assertEqual(stop.category,'memory')
+            self.assertIsNone(stop.thread)
+            self.assertNotEqual(record_fault(folder,stop),outputs[0])
+
+    def test_invalid_observations(self):
+        raw=dict(reason='guest fault 6',regs=[0]*8+[4104])
+        for patch in ({'target':4100},{'build':'a'*64},{'thread':-1},{'transfer':'guessed'}):
+            with self.assertRaises(ValueError):
+                decode(dict(raw,**patch),[],'b'*64,'test',1)
