@@ -161,6 +161,18 @@ class Declarations(unittest.TestCase):
         for api in ('_CIpow','_snprintf','sscanf'):
             self.assertNotIn('msvcr71.dll!'+api,declarations)
 
+    def test_checked_bf_method(self):
+        from recompcore.registry import annotate_bf_method
+        row=dict(project='ReBF2',dll='idirect3dquery9',api='GetData',returns='HRESULT',
+                 convention='stdcall',declaration='MinGW i686 stdcall/4 slot 7')
+        for bad in [dict(project='ReMaple'),dict(declaration=''),dict(status='conflict')]:
+            with self.assertRaises(ValueError):
+                annotate_bf_method(dict(row,**bad),'web/d3d9.mjs')
+        with self.assertRaises(ValueError):
+            annotate_bf_method(row,'web/input.mjs')
+        annotate_bf_method(row,'web/d3d9.mjs')
+        self.assertEqual((row['error'],row['browser'],row['blocking']),('FAILED(hr)','WebGPU',True))
+
     def test_gameplay_dispatch(self):
         from recompcore.registry import bf_contracts
         table=bf_contracts()

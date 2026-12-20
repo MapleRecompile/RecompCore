@@ -258,7 +258,12 @@ def attach_parity(rows,probe,fixture,checks,methods):
             raise ValueError('invalid COM check '+key)
         evidence=f'{suite}.mjs ({n})'
         row['isolated']=' + '.join(filter(None,[row.get('isolated'),evidence]))
-        row['scope']='Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.'
+        if key=='idirectinput8a!EnumDevices':
+            row['scope']='Simulated mouse and keyboard enumeration callbacks and rejection of null callback.'
+        elif key=='idirectinputdevice8a!SetCooperativeLevel':
+            row['scope']='Before and after acquisition only. No native window ownership or exclusivity.'
+        else:
+            row['scope']='Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.'
 
 
 def classify(row, audited):
@@ -341,6 +346,7 @@ if __name__=='__main__':
                          replay_evidence(baseline)))
     rows=list(enrich(rows,args.bf,args.maple))
     from tools.bf_com import check as check_com
+    from recompcore.registry import annotate_bf_method
     check_audio(args.bf)
     from tools.maple_com import check as check_maple
     declarations=json.loads((baseline/'win32-x86.json').read_text())
@@ -350,7 +356,11 @@ if __name__=='__main__':
     for row in rows:
         identity=row['dll']+'!'+row['api']
         if identity in methods[row['project']]:
-            row['candidate']=methods[row['project']][identity]
+            source=methods[row['project']][identity]
+            if row['project']=='ReBF2':
+                annotate_bf_method(row,source)
+            else:
+                row['candidate']=source
     from tools.boot_evidence import parity
     fixture=json.loads((baseline/'bf-import-parity.json').read_text())
     if fixture!=parity(args.bf):

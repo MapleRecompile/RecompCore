@@ -187,6 +187,31 @@ def annotate_declaration(row, declarations):
         row['returns']=result
 
 
+def annotate_bf_method(row,source):
+    """Attach host semantics only after bf_com verified the receiver, slot and ABI."""
+    dll,api=row['dll'],row['api']
+    if (row.get('project')!='ReBF2' or row.get('convention')!='stdcall'
+            or ' slot ' not in row.get('declaration','') or row.get('status')=='conflict'):
+        raise ValueError('unverified COM method '+dll+'!'+api)
+    if dll.startswith('idirectinput'):
+        browser='input'
+    elif dll.startswith('idirect3d'):
+        browser='WebGPU'
+    elif dll.startswith('idxdiag'):
+        browser='none'
+    else:
+        raise ValueError('unknown COM owner '+dll)
+    if source!=('web/input.mjs' if browser=='input' else 'web/d3d9.mjs'):
+        raise ValueError('wrong COM handler '+source)
+    # The guest can be suspended on readback, presentation, or a query.
+    # Callback duration depends on the guest enumerator.
+    wait=api in ('GetData','GetRenderTargetData','Present')
+    if api in ('EnumDevices','Lock','LockRect','Reset','CreateDevice'):
+        wait=None
+    row.update(candidate=source,thread='guest',browser=browser,blocking=wait,
+               error='FAILED(hr)' if row['returns']=='HRESULT' else 'none')
+
+
 def startup_contracts():
     """Declaration evidence for x86 guest calls. COM counts include the object pointer."""
     table=kernel_contracts()
