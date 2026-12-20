@@ -10,11 +10,11 @@ SCOPE={
     VC+'_XcptFilter':(2,2,'Default delegation to the top-level filter. No installed signal handlers.'),
     VC+'__CppXcptFilter':(2,2,'VC exception delegation and non-C++ continue-search result.'),
     VC+'_local_unwind2':(2,1,'Partial SEH3 unwind to a specified scope, published state and caller EBP.'),
-    VC+'_CxxThrowException':(2,2,'Noncontinuable VC71 record, two SEH3 frames and uncaught exit. No typed catches or rethrow.'),
+    VC+'_CxxThrowException':(2,14,'VC71 record, SEH3 and typed transfers, destructor and uncaught exit. No rethrow.'),
 }
 for dll in (VC,'msvcrt.dll!'):
     SCOPE[dll+'_except_handler3']=(4,3,'SEH3 filters, exception pointers, EBP and nested finally actions. Simulated funclets.')
-    SCOPE[dll+'__CxxFrameHandler']=(4,2,'FuncInfo in EAX, cleanup map with skipped empty action and no-catch search. Simulated funclets.')
+    SCOPE[dll+'__CxxFrameHandler']=(4,8,'FuncInfo in EAX, cleanup, typed value/reference, virtual base, copy and catch-all fallback. Simulated funclets.')
 
 
 def attach(rows,sample,wasm):

@@ -1267,7 +1267,7 @@
         "words": 1
       },
       "msvcr71.dll!_CxxThrowException": {
-        "count": 2,
+        "count": 14,
         "words": 2
       },
       "msvcr71.dll!_XcptFilter": {
@@ -1279,7 +1279,7 @@
         "words": 2
       },
       "msvcr71.dll!__CxxFrameHandler": {
-        "count": 2,
+        "count": 8,
         "words": 4
       },
       "msvcr71.dll!_except_handler3": {
@@ -1291,7 +1291,7 @@
         "words": 2
       },
       "msvcrt.dll!__CxxFrameHandler": {
-        "count": 2,
+        "count": 8,
         "words": 4
       },
       "msvcrt.dll!_except_handler3": {
@@ -1299,7 +1299,7 @@
         "words": 4
       }
     },
-    "trace": "4358381dac987455a68de26036dafe30771ccaa0cc7e6db337e6da9274c43d92",
+    "trace": "d12a8c2ad609777afe76dec0a2983a11883ac4333f0b75d37c6d6fd8079e52c7",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "system": {

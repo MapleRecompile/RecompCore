@@ -63,28 +63,129 @@ export function coreSeh({guest,r,get,put,teb,callback,continuations,terminate}){
         }
         step()
     }
+    function typeName(type){
+        check(type,9)
+        let name=''
+        for(let p=type+8;p<type+520;p++){
+            const byte=guest[check(p,1)]
+            if(!byte)return name
+            name+=String.fromCharCode(byte)
+        }
+        throw Error('unterminated C++ type name')
+    }
+    function matchType(ti,h){
+        const type=get(h+4),name=type&&typeName(type)
+        if(!name)return end
+        const flags=get(h),array=check(get(ti+12),4),n=get(array)
+        if(!n||n>4096)throw Error('invalid C++ type count')
+        check(array,4+n*4)
+        for(let i=1;i<=n;i++){
+            const ct=check(get(array+4*i),28)
+            if((get(ct)&2)&&!(flags&8))continue
+            if((flags&8)&&(get(ti)&3&~flags))continue
+            if(typeName(get(ct+4))===name)return ct
+        }
+        return 0
+    }
+    function findCatch(info,state,count,ti){
+        const n=get(info+12),table=get(info+16)
+        if(n>4096||!table)throw Error('invalid C++ catch map')
+        check(table,n*20)
+        let best
+        for(let i=0;i<n;i++){
+            const entry=table+20*i,low=get(entry),high=get(entry+4)
+            if(low>high||high>=count)throw Error('invalid C++ try range')
+            if(state<low||state>high||(best&&best.span<=high-low))continue
+            const size=get(entry+12),handlers=get(entry+16)
+            if(!size||size>4096)throw Error('invalid C++ handler count')
+            check(handlers,size*16)
+            for(let j=0;j<size;j++){
+                const h=handlers+16*j,ct=matchType(ti,h)
+                if(!ct)continue
+                best={low,span:high-low,h,ct,pc:check(get(h+12),1)}
+                break
+            }
+        }
+        return best
+    }
+    function adjust(object,ct){
+        const vb=get(ct+12)|0
+        if(vb>=0){
+            const base=check(object+vb,4),table=check(get(base),4)
+            object=base+(get(check(table+(get(ct+16)|0),4))|0)
+        }
+        return check(object+(get(ct+8)|0),1)
+    }
+    function buildCatch({h,ct},object,frame,target,done){
+        const offset=get(h+8)|0
+        if(ct===end||!offset)return done()
+        const props=get(ct),size=get(ct+20),ref=get(h)&8
+        if(!size||size>0x1000000)throw Error('invalid C++ object size')
+        const dest=frame+12+offset,bytes=ref?4:size
+        if(dest<target||dest+bytes>frame-4)throw Error('invalid C++ catch slot')
+        const source=check(props&1?object:adjust(object,ct),size)
+        if(ref)put(dest,source)
+        else if(props&1){
+            if(size===4&&(get(ct+8)||(get(ct+12)|0)>=0)&&get(source))put(dest,adjust(get(source),ct))
+            else guest.copyWithin(dest,source,source+size)
+        }else if(get(ct+24)){
+            invoke(get(ct+24),props&4?[source,1]:[source],done,frame+12,true)
+            r[1]=dest
+            return
+        }else guest.copyWithin(dest,source,source+size)
+        done()
+    }
     function cppFrame(record,frame,info,done){
         check(record,80);stack(frame,12);check(info,20)
         const magic=get(info)&0x1fffffff,count=get(info+4),map=get(info+8)
         let state=get(frame+8)|0
         if(magic<0x19930520||magic>0x19930522||count>4096||state< -1||state>=count)
             throw Error('invalid FuncInfo')
-        if(!(get(record+4)&6)){
-            if(get(record)===cpp && get(info+12))throw Error('unsupported C++ catch map')
-            return done(1)
+        const unwinding=get(record+4)&6
+        let hit,object,target,dtor
+        if(!unwinding){
+            if(get(record)!==cpp||!get(info+12)||state<0)return done(1)
+            const ti=check(get(record+28),16)
+            hit=findCatch(info,state,count,ti)
+            if(!hit)return done(1)
+            if(active?.record!==record)throw Error('unsupported foreign C++ transfer')
+            object=check(get(record+24),1)
+            dtor=get(ti+4)
+            if(dtor)check(dtor,1)
+            target=stack(get(stack(frame-4,4)),4)
+            if(target>frame-4||target<record+804)throw Error('invalid C++ landing stack')
         }
+        const stop=hit?.low??-1,path=[]
         if(count)check(map,count*8)
+        while(state>stop){
+            const entry=map+8*state,next=get(entry)|0,action=get(entry+4)
+            if(next<stop||next>=state)throw Error('invalid C++ unwind map')
+            if(action)check(action,1)
+            path.push({next,action})
+            state=next
+        }
+        let i=0
         function step(){
-            while(state>=0){
-                const entry=map+8*state,next=get(entry)|0,action=get(entry+4)
-                if(next< -1||next>=state)throw Error('invalid C++ unwind map')
-                state=next
-                put(frame+8,state)
+            while(i<path.length){
+                const {next,action}=path[i++]
+                put(frame+8,next)
                 if(action)return invoke(action,[],step,frame+12)
             }
-            done(1)
+            if(!hit)return done(1)
+            invoke(hit.pc,[],pc=>{
+                check(pc,1)
+                function land(){
+                    continuations.length=active.depth
+                    active=undefined
+                    r[4]=target;r[5]=frame+12;r[8]=r[0]=pc
+                }
+                if(!dtor)return land()
+                invoke(dtor,[],land)
+                r[1]=object
+            },frame+12)
         }
-        step()
+        if(unwinding)return step()
+        buildCatch(hit,object,frame,target,()=>outer(record,frame,record+80,step))
     }
     function outer(record,frame,context,done){
         const flags=get(record+4)
