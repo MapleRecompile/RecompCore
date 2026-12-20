@@ -164,13 +164,16 @@ def audio_route(project,build):
         print('audio',sha,len(frames),sum(f.get('sound',False) for f in frames),flush=True)
 
 
-def winmm_compare(project,build,stepped=False,replay_clock=False):
-    # Recompile exactly the two gated units for both configurations.
+def profile_compare(project,build,stepped=False,replay_clock=False,calendar=False):
+    # Recompile the gated units for both configurations.
     # Neither side writes to Ninja's build or dependency database.
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     objects=[]
-    for source in ('backends/audio/miles.cpp','runtime/startup.cpp'):
+    sources=['backends/audio/miles.cpp','runtime/startup.cpp']
+    if calendar:
+        sources.append('runtime/nls.cpp')
+    for source in sources:
         line,=[line for line in commands.splitlines() if line.endswith(' -c '+str(project/source))]
         args=shlex.split(line)
         if Path(args[0]).name!='em++' or args[-2]!='-c':
@@ -197,7 +200,12 @@ def winmm_compare(project,build,stepped=False,replay_clock=False):
                 if command[i]!=str(obj)+suffix:
                     raise ValueError('unexpected dependency output')
                 command[i]=str(folder/obj)+suffix
-            command[1:1]=['-UV083_CORE_WINMM',f'-DV083_CORE_WINMM={enabled}']
+            if calendar:
+                command[1:1]=['-UV083_CORE_WINMM','-DV083_CORE_WINMM=1','-UV083_LEGACY_DATE']
+                if not enabled:
+                    command.insert(4,'-DV083_LEGACY_DATE=1')
+            else:
+                command[1:1]=['-UV083_CORE_WINMM',f'-DV083_CORE_WINMM={enabled}']
             subprocess.run(command,cwd=base,check=True,env=dict(os.environ,TMPDIR=str(build),
                            EMCC_CORES='1',BINARYEN_CORES='1'))
         objects.append(str(obj))
@@ -211,6 +219,7 @@ if __name__=='__main__':
     parser.add_argument('project',type=Path)
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--winmm',action='store_true',help='compare offline startup after an isolated media relink')
+    group.add_argument('--calendar',action='store_true',help='compare legacy and active date/time shims with WinMM enabled and clock replay')
     group.add_argument('--binary',type=Path,help='directory with the paired startup JS and Wasm')
     parser.add_argument('--audio',action='store_true',help='follow offline parity with cold and warm private audio routes')
     clocks=parser.add_mutually_exclusive_group()
@@ -222,8 +231,8 @@ if __name__=='__main__':
     project=args.project.resolve()
     binary=(args.binary or project/'build/wasm/bin').resolve()
     with tempfile.TemporaryDirectory(prefix='core-maple-diagnostic-') as private:
-        if args.winmm:
-            winmm_compare(project,Path(private),args.stepped,args.replay_clock)
+        if args.winmm or args.calendar:
+            profile_compare(project,Path(private),args.stepped,args.replay_clock or args.calendar,args.calendar)
             if args.audio:audio_route(project,Path(private))
             raise SystemExit(0)
         result=launch(project,Path(private)/'client',binary)

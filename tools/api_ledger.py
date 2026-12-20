@@ -40,6 +40,8 @@ def attach_contracts(rows,project,baseline):
     from tools.maple_bindings import isolated_handlers
     isolated_handlers(rows,project,ROOT/'vendor/recomp-kit')
     mapping['load_intro']=['intro','Guest loader order, teardown cancellation, no self-join, poll and close once with simulated waits, registers and LastError.']
+    mapping['date_format_ansi']=['nls','English Gregorian dates, leap day, weekday, local defaults, ANSI picture, length and guest error paths.']
+    mapping['time_format_ansi']=['nls','English time, clock failure, field suppression, AM/PM, ANSI picture, length and guest error paths.']
     mapping['throw_exception']=['throw','Entry checks and dispatch choice only. No guest unwinding.']
     for row in rows:
         if row['project']!='ReMaple' or row['status']=='conflict':

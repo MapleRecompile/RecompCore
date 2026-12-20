@@ -306,6 +306,7 @@ def startup_contracts():
     group(k,'BOOL','FALSE','SystemTimeToTzSpecificLocalTime:3 FileTimeToLocalFileTime:2',browser='clock')
     group(k,'LONG','none','CompareFileTime:2')
     group(k,'void','none','GetLocalTime:1 GetSystemTime:1',browser='clock')
+    group(k,'int','zero','GetDateFormatA:6 GetTimeFormatA:6',browser='clock')
     group(k,'BOOL','FALSE','QueryPerformanceCounter:1 QueryPerformanceFrequency:1',browser='clock')
     group(k,'DWORD','0','GetCurrentDirectoryW:2 GetCurrentDirectoryA:2 GetFullPathNameA:4')
     group(k,'UINT','0','GetSystemDirectoryA:2 GetWindowsDirectoryA:2')

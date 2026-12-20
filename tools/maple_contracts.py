@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout intro'.split()
+SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout nls intro'.split()
 
 
 def winmm_registration(project,kit):
@@ -61,6 +61,13 @@ def run(project,suite,verify=False):
         kit=project/'tools/vendor/recomp-kit'
         files={Path(name).name:(kit/name).read_bytes() for name in (
             'dx/waveout.cpp','runtime/imports.h','runtime/guest.h','runtime/x86.h','dx/host_api.h')}
+    elif suite=='nls':
+        core=Path(__file__).resolve().parents[1]
+        src=core/'tests/nls_guest.cpp'
+        header=(core/'runtime/nls_datetime.hpp').read_bytes()
+        if header!=(project/'runtime/nls_datetime.hpp').read_bytes():
+            raise ValueError('outdated calendar implementation')
+        files={'nls_datetime.hpp':header}
     elif suite=='intro':
         src=Path(__file__).resolve().parents[1]/'tests/intro.cpp'
         source=(project/'runtime/resources/lazy-wz.cpp').read_bytes()
@@ -95,7 +102,7 @@ def run(project,suite,verify=False):
                      'tools/vendor/recomp-kit','runtime','platforms/wasm']:
             options.extend(['-I',project/base])
         options.append(src)
-        if suite in ('compat','io'):
+        if suite in ('compat','io','nls'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])
         if suite=='sound':
             options.extend([project/'tools/bin/s7/build/generated/s7_mixer.cpp',
