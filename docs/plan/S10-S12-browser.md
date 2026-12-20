@@ -89,7 +89,7 @@ ReMaple 验证 16/32 位切换、尺寸、计算、空图集拒绝、计算初�
 
 | 项目 | 去重后全部键 | 静态 | 完整实现已验证 | 部分验证 | 缺失 | 未验证 |
 |---|---:|---:|---:|---:|---:|---:|
-| ReBF2 | 1224 | 1066 | 0 | 469 | 0 | 755 |
+| ReBF2 | 1224 | 1066 | 0 | 470 | 0 | 754 |
 | ReMaple | 774 | 549 | 0 | 357 | 23 | 394 |
 
 分母按项目、大小写归一的 DLL、区分大小写的名称或序号合并。包括运行时接口及查询失败的可选项。
@@ -620,3 +620,19 @@ Core `39ad042`、`15b53a1`，ReBF2 `81c6fc8`，ReMaple 本地 `4163a83`。
   后两轮各 6 步、338 个实调接口。未替换旧版归档或正式游戏。
 - 回退时同步撤销双方场景声明、种子传递和 Core 校验。此次未以真实新缺失入口发布版本，
   未操作运行中游戏的 current 指针。
+
+### S11.2–3、S11.6 客户线程结束与可变参数
+
+- Core `18e27d4`、ReBF2 `4bbcce2`。普通退出和 TerminateThread 共用协作式客户线程清理。
+  按目标线程 ID 清除等待、寄存器及 TEB 副本、TLS、COM 状态、strtok 游标及临时缓冲区，
+  释放其递归互斥量，保留可供其他线程等待和查询的退出码。主入口不支持强制结束。
+  不终止宿主线程，不模拟完整 DLL 退出回调。ReMaple 同名导入仍缺失。
+- Core 的 tests/wait.mjs、tests/win32.mjs 和 ReBF2 的 tests/threads.mjs、tests/strings.mjs、
+  tests/kernel_dispatch.mjs 通过。含挂起、阻塞、自终止、重复终止、回收栈槽、多个等待者和无效句柄。
+  内核组 53 项 198 次，启动 99 项 86,766 次返回与基线一致。原版 Wasm 阿曼湾两轮 22 步均通过，
+  均有音频、6 次 CreateThread 和退出码查询，无 TerminateThread 实调。实调部分验证仍为 427/434。
+- MinGW i686 声明增至 1,072 项。编译器对照含省略号的原型和固定参数宽度，清单中
+  cdecl/N+... 表示固定前缀占 N 个栈字，argument_bits 仅列该前缀，stack_words 留空。
+  实调的 _snprintf、sprintf、sscanf、wsprintfA 属于此类。剩余 ___setlc_active_func、
+  ___unguarded_readlc_active_add_func 和 __CxxFrameHandler3 仍不推定参数数目。
+- 回退时同步恢复线程实现、内嵌副本、测试和派发摘要。声明提取、注册表与清单需一同回退。

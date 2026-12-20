@@ -168,7 +168,7 @@ def enrich(rows, bf, maple):
         if row['project']=='ReBF2':
             if row['dll'] in ('idirect3d9','idxdiagprovider','idxdiagcontainer') and key in contracts:
                 row['candidate']='web/d3d9.mjs'
-            if key in game and key not in shared:
+            if key in game and key not in shared and 'declaration' not in row:
                 row['declaration']='ReBF2 dispatcher'
                 if row['convention']=='thiscall':
                     row['declaration']+=' this=ECX'

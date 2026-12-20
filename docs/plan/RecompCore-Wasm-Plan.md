@@ -179,7 +179,7 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ### S11 · Win32 兼容层统一
 
-当前证据区分声明、实际调用、隔离语义检查和逐调用对照。ReBF2 的 434 个和 ReMaple 的 340 个已调用接口均已标注调用约定，7 个仍缺固定栈字数。WinMM 的 mixerOpen 已在 ReMaple 适配层补正，清单保留被覆盖的套件 6 槽签名。完整 L1/L2 验收保持开放。
+当前证据区分声明、实际调用、隔离语义检查和逐调用对照。ReBF2 的 434 个和 ReMaple 的 340 个已调用接口均已标注调用约定，4 个可变参数接口已核对固定前缀，另有 3 个参数数量未确定。WinMM 的 mixerOpen 已在 ReMaple 适配层补正，清单保留被覆盖的套件 6 槽签名。完整 L1/L2 验收保持开放。
 
 **覆盖范围**　L1 覆盖 ReBF2 和 ReMaple 所需的全部已确认 API，包括动态解析的实际目标。L2 补齐这些 API 的主要行为、错误路径及线程语义。L3 面向其他 Windows x86 应用的扩展留待后续。v1.0 验收以 L1 和 L2 为准。
 

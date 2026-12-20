@@ -771,7 +771,7 @@ ReBF2,msvcr71.dll,_mkdir,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i6
 ReBF2,msvcr71.dll,_onexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=3164|oman-cold=3169|oman-warm=3169,,,partial,compare_boot.py@bf65766 (3164),web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,3164,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_purecall,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_setmode,dice_py.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,_snprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=940|oman-warm=982,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,,,int,negative,False,guest,none,,"Single hex conversion. Short, exact and terminated output.",,,ReBF2 dispatcher
+ReBF2,msvcr71.dll,_snprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=940|oman-warm=982,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,,32|32|32,int,negative,False,guest,none,,"Single hex conversion. Short, exact and terminated output.",,,MinGW i686 cdecl/3+...
 ReBF2,msvcr71.dll,_splitpath,BF2.exe,oman-cold=11|oman-warm=11,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,5,32|32|32|32|32,void,none,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/5
 ReBF2,msvcr71.dll,_stat,dice_py.dll,oman-cold=58|oman-warm=58,,,partial,isolated crt_dispatch.mjs (2),web/boot.mjs,cdecl,2,32|32,int,-1,,guest,filesystem,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,_strcmpi,RendDX9.dll|SwiffPlayer.dll,oman-cold=600|oman-warm=600,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/2
@@ -824,14 +824,14 @@ ReBF2,msvcr71.dll,fgetwc,msvcp71.dll,,,,unverified,,,cdecl,1,32,wint_t,,,,,,,,,M
 ReBF2,msvcr71.dll,floor,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=8808044|oman-warm=8856670,,,partial,isolated import_parity.mjs (7),web/boot.mjs,cdecl,2,64,double,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fmod,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,fopen,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=10|oman-cold=206|oman-warm=206,,,partial,compare_boot.py@bf65766 (10),web/boot.mjs,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,10,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,fprintf,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,fprintf,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,cdecl,,32|32,int,,,,,,,,,MinGW i686 cdecl/2+...
 ReBF2,msvcr71.dll,fputc,SwiffPlayer.dll|dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fputs,BF2.exe|dice_py.dll,oman-cold=4|oman-warm=4,,,partial,isolated crt_dispatch.mjs (2),web/boot.mjs,cdecl,2,32|32,int,EOF,,guest,filesystem,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fputwc,msvcp71.dll,,,,unverified,,,cdecl,2,32|32,wint_t,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fread,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2874390|oman-cold=3884188|oman-warm=3884188,,,partial,isolated import_parity.mjs (3),web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,free,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=1118|oman-cold=695019|oman-warm=696506,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,frexp,BF2Audio.dll|dice_py.dll,oman-cold=18|oman-warm=18,,,partial,isolated crt_dispatch.mjs (5),web/boot.mjs,cdecl,3,64|32,double,none,False,guest,none,,"Signed zero, normal, minimum subnormal and maximum finite.",,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,fscanf,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,fscanf,BF2.exe,,,,unverified,,,cdecl,,32|32,int,,,,,,,,,MinGW i686 cdecl/2+...
 ReBF2,msvcr71.dll,fseek,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=61840|oman-cold=106743|oman-warm=106743,,,partial,compare_boot.py@bf65766 (61840),web/boot.mjs,cdecl,3,32|32|32,int,nonzero,True,guest,filesystem,,,61840,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,fsetpos,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,ftell,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=10|oman-cold=16|oman-warm=16,,,partial,compare_boot.py@bf65766 (10),web/boot.mjs,cdecl,1,32,long,-1,False,guest,filesystem,,,10,,MinGW i686 cdecl/1
@@ -866,7 +866,7 @@ ReBF2,msvcr71.dll,mktime,dice_py.dll,,,,unverified,,,cdecl,1,32,time_t,,,,,,,,,M
 ReBF2,msvcr71.dll,modf,BF2.exe|dice_py.dll,oman-cold=7634|oman-warm=9272,,,partial,isolated crt_dispatch.mjs (4),web/boot.mjs,cdecl,3,64|32,double,none,False,guest,none,,"Signed zero, negative integer and fraction, infinity.",,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,perror,BF2Audio.dll,,,,unverified,,,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,pow,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
-ReBF2,msvcr71.dll,printf,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
+ReBF2,msvcr71.dll,printf,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,cdecl,,32,int,,,,,,,,,MinGW i686 cdecl/1+...
 ReBF2,msvcr71.dll,putc,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,qsort,BF2.exe|BF2Audio.dll|Memory.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=1829|oman-warm=1871,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,4,32|32|32|32,void,none,,guest,none,,Guest cdecl callback and return stack with simulated integer comparator. Four elements with duplicates.,,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,rand,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll,oman-cold=54680|oman-warm=54902,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,0,,int,none,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/0
@@ -879,10 +879,10 @@ ReBF2,msvcr71.dll,setvbuf,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,4,32|32|
 ReBF2,msvcr71.dll,signal,dice_py.dll,oman-cold=46|oman-warm=46,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,2,32|32,pointer,SIG_ERR,False,guest,none,,Handler replacement and invalid code. No delivery.,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,sin,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,sinh,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,sprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=181|oman-cold=76681|oman-warm=76683,,,partial,compare_boot.py@bf65766 (181),web/boot.mjs,cdecl,,,int,negative,False,guest,none,,,181,,
+ReBF2,msvcr71.dll,sprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=181|oman-cold=76681|oman-warm=76683,,,partial,compare_boot.py@bf65766 (181),web/boot.mjs,cdecl,,32|32,int,negative,False,guest,none,,,181,,MinGW i686 cdecl/2+...
 ReBF2,msvcr71.dll,sqrt,dice_py.dll|msvcp71.dll,oman-cold=16|oman-warm=12,,,partial,isolated crt_dispatch.mjs (4),web/boot.mjs,cdecl,2,64,double,errno,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,srand,BF2.exe|RendDX9.dll,oman-cold=15|oman-warm=15,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,sscanf,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=2988|oman-warm=2988,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,,,int,EOF or short count,False,guest,none,,Signed decimal and hexadecimal assignments.,,,ReBF2 dispatcher
+ReBF2,msvcr71.dll,sscanf,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=2988|oman-warm=2988,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,,32|32,int,EOF or short count,False,guest,none,,Signed decimal and hexadecimal assignments.,,,MinGW i686 cdecl/2+...
 ReBF2,msvcr71.dll,strcat,dice_py.dll,oman-cold=86|oman-warm=86,,,partial,isolated crt_dispatch.mjs (1),web/boot.mjs,cdecl,2,32|32,pointer,none,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,strchr,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=13991|oman-warm=13991,,,partial,isolated crt_dispatch.mjs (3),web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,Guest dispatcher stack and selected return or memory assertions. Simulated host.,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,strcmp,dice_py.dll|msvcp71.dll,oman-cold=52824|oman-warm=52824,,,partial,isolated import_parity.mjs (2),web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/2
@@ -977,7 +977,7 @@ ReBF2,msvcrt.dll,rand,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdec
 ReBF2,msvcrt.dll,realloc,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,setlocale,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,partial,isolated crt_dispatch.mjs (2),web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,C locale and unsupported locale only.,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,srand,d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,MinGW i686 cdecl/1
-ReBF2,msvcrt.dll,sscanf,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,,,int,EOF or short count,False,guest,none,,,,,ReBF2 dispatcher
+ReBF2,msvcrt.dll,sscanf,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,,32|32,int,EOF or short count,False,guest,none,,,,,MinGW i686 cdecl/2+...
 ReBF2,msvcrt.dll,strchr,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,tolower,d3dx9_24.dll|d3dx9_25.dll,oman-cold=343089|oman-warm=343089,,,partial,isolated import_parity.mjs (17),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcrt.dll,toupper,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
@@ -1631,7 +1631,7 @@ ReMaple,msvcr71.dll,_initterm,WzFlashRenderer.dll,audio-cold=1|audio-warm=1|four
 ReMaple,msvcr71.dll,_iob,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
 ReMaple,msvcr71.dll,_onexit,WzFlashRenderer.dll,,,,unverified,,,cdecl,1,32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/1
 ReMaple,msvcr71.dll,_purecall,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
-ReMaple,msvcr71.dll,_snprintf,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
+ReMaple,msvcr71.dll,_snprintf,WzFlashRenderer.dll,,,,unverified,,,cdecl,,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3+...
 ReMaple,msvcr71.dll,_stricmp,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!_stricmp,cdecl,2,32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/2
 ReMaple,msvcr71.dll,_vsnprintf,WzFlashRenderer.dll,,,,unverified,,,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,,,MinGW i686 cdecl/4
 ReMaple,msvcr71.dll,atof,WzFlashRenderer.dll,,,,unverified,,,cdecl,1,32,double,errno,False,guest,none,,,,,MinGW i686 cdecl/1
@@ -1641,7 +1641,7 @@ ReMaple,msvcr71.dll,exit,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
 ReMaple,msvcr71.dll,fclose,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fclose,cdecl,1,32,int,EOF,,guest,filesystem,,,,,MinGW i686 cdecl/1
 ReMaple,msvcr71.dll,floor,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,64,double,none,False,guest,none,,,,,MinGW i686 cdecl/2
 ReMaple,msvcr71.dll,fopen,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fopen,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,,,MinGW i686 cdecl/2
-ReMaple,msvcr71.dll,fprintf,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
+ReMaple,msvcr71.dll,fprintf,WzFlashRenderer.dll,,,,unverified,,,cdecl,,32|32,int,,,,,,,,,MinGW i686 cdecl/2+...
 ReMaple,msvcr71.dll,fputs,WzFlashRenderer.dll,,,,unverified,,,cdecl,2,32|32,int,EOF,,guest,filesystem,,,,,MinGW i686 cdecl/2
 ReMaple,msvcr71.dll,fread,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!fread,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,MinGW i686 cdecl/4
 ReMaple,msvcr71.dll,free,WzFlashRenderer.dll,audio-cold=2|audio-warm=2|fourth-job-cold=2|fourth-job-warm=2,,,partial,isolated system::free_,alias msvcr80.dll!free|runtime/crt_core.cpp::free_,cdecl,1,32,void,none,False,guest,none,,Successful release and duplicate release with EINVAL.,,,MinGW i686 cdecl/1
@@ -1653,8 +1653,8 @@ ReMaple,msvcr71.dll,malloc,WzFlashRenderer.dll,audio-cold=3|audio-warm=3|fourth-
 ReMaple,msvcr71.dll,memmove,WzFlashRenderer.dll,,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memmove,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Overlapping spans, zero bytes and truncated source.",,,MinGW i686 cdecl/3
 ReMaple,msvcr71.dll,qsort,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!qsort,cdecl,,,,,,,,,,,,
 ReMaple,msvcr71.dll,realloc,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!realloc,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/2
-ReMaple,msvcr71.dll,sprintf,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!sprintf,cdecl,,,int,negative,False,guest,none,,,,,
-ReMaple,msvcr71.dll,sscanf,WzFlashRenderer.dll,,,,unverified,,,,,,,,,,,,,,,
+ReMaple,msvcr71.dll,sprintf,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!sprintf,cdecl,,32|32,int,negative,False,guest,none,,,,,MinGW i686 cdecl/2+...
+ReMaple,msvcr71.dll,sscanf,WzFlashRenderer.dll,,,,unverified,,,cdecl,,32|32,int,,,,,,,,,MinGW i686 cdecl/2+...
 ReMaple,msvcr71.dll,strncmp,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strncmp,cdecl,3,32|32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/3
 ReMaple,msvcr71.dll,strncpy,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strncpy,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
 ReMaple,msvcr71.dll,strstr,WzFlashRenderer.dll,,,,unverified,,alias msvcr80.dll!strstr,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,,,MinGW i686 cdecl/2
@@ -1696,7 +1696,7 @@ ReMaple,msvcrt.dll,memcpy,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.
 ReMaple,msvcrt.dll,memmove,Gr2D_DX8.dll|NameSpace.dll|PCOM.dll,audio-cold=63|audio-warm=63|fourth-job-cold=63|fourth-job-warm=63,,,partial,isolated hot::memory_copy,alias msvcr80.dll!memmove|runtime/crt_core.cpp::memory_copy,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Overlapping spans, zero bytes and truncated source.",,,MinGW i686 cdecl/3
 ReMaple,msvcrt.dll,memset,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,audio-cold=651852|audio-warm=651303|chrome-offline=2|fourth-job-cold=686682|fourth-job-warm=688515,,,partial,isolated hot::memory_set,alias msvcr80.dll!memset|misc_dlls.cpp::crt_memset,cdecl,3,32|32|32,pointer,none,False,guest,none,False,Low byte only; adjacent bytes unchanged.,,,MinGW i686 cdecl/3
 ReMaple,msvcrt.dll,sin,Shape2D.dll,audio-cold=59172|audio-warm=59932|fourth-job-cold=51586|fourth-job-warm=70469,,,partial,isolated hot::unary<Unary::Sin>,alias msvcr80.dll!sin|runtime/crt_math.cpp::unary<Unary::Sin>,cdecl,2,64,double,,,,,,Zero and one radian via guest stack and x87 result.,,,MinGW i686 cdecl/2
-ReMaple,msvcrt.dll,sprintf,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,unverified,,alias msvcr80.dll!sprintf,cdecl,,,int,negative,False,guest,none,,,,,
+ReMaple,msvcrt.dll,sprintf,Canvas.dll|Gr2D_DX8.dll|NameSpace.dll|PCOM.dll|ResMan.dll|Shape2D.dll|Sound_DX8.dll,,,,unverified,,alias msvcr80.dll!sprintf,cdecl,,32|32,int,negative,False,guest,none,,,,,MinGW i686 cdecl/2+...
 ReMaple,msvcrt.dll,sqrt,Canvas.dll,,,,unverified,,,cdecl,2,64,double,errno,False,guest,none,,,,,MinGW i686 cdecl/2
 ReMaple,msvcrt.dll,strcpy,Canvas.dll|Gr2D_DX8.dll|PCOM.dll,audio-cold=2|audio-warm=2|fourth-job-cold=2|fourth-job-warm=2,,,partial,isolated hot::copy<1>,alias msvcr80.dll!strcpy|runtime/crt_strings.cpp::copy<1>,cdecl,2,32|32,pointer,none,False,guest,none,,Byte string including terminator and returned pointer.,,,MinGW i686 cdecl/2
 ReMaple,msvcrt.dll,strlen,Canvas.dll|PCOM.dll,audio-cold=2|audio-warm=2|fourth-job-cold=2|fourth-job-warm=2,,,partial,isolated hot::length<1>,alias msvcr80.dll!strlen|runtime/crt_strings.cpp::length<1>,cdecl,1,32,size_t,none,False,guest,none,,Byte count to terminator.,,,MinGW i686 cdecl/1
@@ -1872,7 +1872,7 @@ ReMaple,user32.dll,UnregisterClassA,nmconew.dll,audio-cold=1|audio-warm=1|chrome
 ReMaple,user32.dll,UnregisterClassW,nmconew.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReMaple,user32.dll,UpdateWindow,,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,partial,isolated input::u_UpdateWindow,user32.cpp::u_UpdateWindow,stdcall,1,32,BOOL,FALSE,,guest,window,False,Painting leaves region pending until validation.,,,MinGW i686 stdcall/1
 ReMaple,user32.dll,ValidateRect,,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,partial,isolated input::u_ValidateRect,user32.cpp::u_ValidateRect,stdcall,2,32|32,WINBOOL,unknown,,guest,unknown,False,Clear pending paint and poll again.,,,MinGW i686 stdcall/2
-ReMaple,user32.dll,wsprintfA,MapleStory.exe|NameSpace.dll|Sound_DX8.dll|mss32.dll|nmcogame.dll|nmconew.dll,audio-cold=1|audio-warm=1|chrome-offline=1|fourth-job-cold=1|fourth-job-warm=1,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,partial,isolated io::format_log_message,runtime/startup.cpp::format_log_message,cdecl,,,int,unknown,False,guest,none,,Date-based log filename and hexadecimal unknown error.,,,
+ReMaple,user32.dll,wsprintfA,MapleStory.exe|NameSpace.dll|Sound_DX8.dll|mss32.dll|nmcogame.dll|nmconew.dll,audio-cold=1|audio-warm=1|chrome-offline=1|fourth-job-cold=1|fourth-job-warm=1,audio-cold=9|audio-warm=9|chrome-offline=2|fourth-job-cold=9|fourth-job-warm=9,,partial,isolated io::format_log_message,runtime/startup.cpp::format_log_message,cdecl,,32|32,int,unknown,False,guest,none,,Date-based log filename and hexadecimal unknown error.,,,MinGW i686 cdecl/2+...
 ReMaple,user32.dll,wvsprintfA,MapleStory.exe,,,,unverified,,user32.cpp::u_wvsprintfA,stdcall,3,32|32|32,int,unknown,,guest,unknown,False,,,,MinGW i686 stdcall/3
 ReMaple,v083.dll,IntroPreload,,audio-cold=1|audio-warm=1|fourth-job-cold=1|fourth-job-warm=1,,,partial,isolated intro::load_intro,runtime/resources/lazy-wz.cpp::load_intro,stdcall,1,,,,,,,,"Guest loader order, teardown cancellation, no self-join, poll and close once with simulated waits, registers and LastError.",,,
 ReMaple,version.dll,GetFileVersionInfoA,MapleStory.exe|nmcogame.dll|nmconew.dll,audio-cold=1|audio-warm=1|chrome-offline=1|fourth-job-cold=1|fourth-job-warm=1,,,partial,isolated io::v_GetFileVersionInfoA,misc.cpp::v_GetFileVersionInfoA,stdcall,4,32|32|32|32,WINBOOL,unknown,,guest,unknown,False,"Reject short buffer, copy resource and reserve conversion area.",,,MinGW i686 stdcall/4

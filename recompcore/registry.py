@@ -169,10 +169,19 @@ def annotate_declaration(row, declarations):
         raise ValueError('invalid MinGW signature '+identity)
     words=sum(widths)//32
     convention='stdcall'
-    if offset==['cdecl'] and row['dll'] in ('msvcrt.dll','msvcr71.dll'):
+    variadic=offset==['cdecl','...']
+    if variadic:
+        if not params or row['dll'] not in ('msvcrt.dll','msvcr71.dll','user32.dll'):
+            raise ValueError('invalid variadic declaration '+identity)
+        convention='cdecl'
+        offset=[]
+    elif offset==['cdecl'] and row['dll'] in ('msvcrt.dll','msvcr71.dll'):
         convention='cdecl'
         offset=[]
     row['declaration']=f'MinGW i686 {convention}/{words}'
+    if variadic:
+        row['declaration']+='+...'
+        words=None
     if offset:
         receiver=row['api'].partition('::')[0].lower() if '::' in row['api'] else row['dll']
         if (len(offset)!=1 or type(offset[0]) is not int or offset[0]<0 or not params

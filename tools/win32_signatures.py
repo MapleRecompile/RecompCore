@@ -100,6 +100,30 @@ def crt_signatures(compile_text,keys):
     return rows
 
 
+def variadic_signatures(compile_text,keys):
+    """Verify the fixed prefix and ellipsis together. No fixed stack total."""
+    crt={'printf':['const char *'], 'fprintf':['FILE *','const char *'],
+         'fscanf':['FILE *','const char *'], 'sscanf':['const char *','const char *'],
+         'sprintf':['char *','const char *'], '_snprintf':['char *','size_t','const char *']}
+    user={'wsprintfA':['LPSTR','LPCSTR'],'wsprintfW':['LPWSTR','LPCWSTR']}
+    source='#include <stdio.h>\n#include <windows.h>\n'
+    rows={}
+    for dll,api in sorted(keys):
+        types=crt if dll in ('msvcr71.dll','msvcrt.dll') else user if dll=='user32.dll' else {}
+        if api not in types:
+            continue
+        params=types[api]
+        name='check_'+dll.split('.')[0]+'_'+api
+        source+=f'#undef {api}\nextern int __cdecl {name}({", ".join(params)}, ...);\n'
+        source+=f'_Static_assert(__builtin_types_compatible_p(__typeof__(&{name}),'
+        source+=f'__typeof__(&{api})), "invalid variadic signature {api}");\n'
+        for param in params:
+            source+=f'_Static_assert(sizeof({param})==4, "unexpected slot width");\n'
+        rows[dll+'!'+api]=['int',params,[32]*len(params),'cdecl','...']
+    compile_text(source,'-fsyntax-only')
+    return rows
+
+
 def extract(include,keys,*,legacy=False):
     # Direct3D 8 and 9 declare conflicting types in a single translation unit.
     headers=HEADERS.replace('<d3d9.h>','<d3d8.h>') if legacy else HEADERS
@@ -168,6 +192,7 @@ def extract(include,keys,*,legacy=False):
             rows[aliases[owner,api]]=[result,params,widths,index]
     if not legacy:
         rows.update(crt_signatures(compile_text,keys))
+        rows.update(variadic_signatures(compile_text,keys))
     return rows
 
 

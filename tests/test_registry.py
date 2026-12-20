@@ -183,8 +183,24 @@ class Declarations(unittest.TestCase):
         bad=dict(dll='msvcr71.dll',api='ldexp',convention='stdcall',words=3)
         annotate_declaration(bad,declarations)
         self.assertEqual(bad['status'],'conflict')
-        for api in ('_CIpow','_snprintf','sscanf'):
-            self.assertNotIn('msvcr71.dll!'+api,declarations)
+        self.assertNotIn('msvcr71.dll!_CIpow',declarations)
+
+    def test_variadic_prefix_does_not_set_total_width(self):
+        import json
+        from pathlib import Path
+        from recompcore.registry import annotate_declaration
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/win32-x86.json').read_text())
+        for dll,api,n in [('msvcr71.dll','_snprintf',3),('msvcr71.dll','sprintf',2),
+                          ('msvcrt.dll','sscanf',2),('user32.dll','wsprintfA',2)]:
+            row=dict(dll=dll,api=api)
+            annotate_declaration(row,declarations)
+            self.assertIsNone(row['words'])
+            self.assertEqual(row['argument_bits'],[32]*n)
+            self.assertEqual(row['declaration'],f'MinGW i686 cdecl/{n}+...')
+            for patch in [dict(words=n),dict(convention='stdcall')]:
+                bad=dict(row,**patch)
+                annotate_declaration(bad,declarations)
+                self.assertEqual(bad['status'],'conflict')
 
     def test_checked_bf_method(self):
         from recompcore.registry import annotate_bf_method
