@@ -134,3 +134,19 @@ class InputSites(unittest.TestCase):
         del changed['calls']['warm']['MSVCR71.dll!fopen']
         with self.assertRaisesRegex(ValueError,'API set'):
             check_registry_round(ref,changed)
+
+    def test_window_round(self):
+        import json
+        from pathlib import Path
+        from tools.input_evidence import check_window_round
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        ref=json.loads((base/'bf-oman-api.json').read_text())
+        run=json.loads((base/'bf-oman-window.json').read_text())
+        check_window_round(ref,run)
+        for mode in ('cold','warm'):
+            changed=deepcopy(run)
+            changed['calls'][mode]['USER32.dll!SetWindowPos']+=1
+            with self.assertRaisesRegex(ValueError,'window call count'):
+                check_window_round(ref,changed)
+        with self.assertRaisesRegex(ValueError,'keyboard delivery'):
+            check_window_round(ref,json.loads((base/'bf-oman-registry.json').read_text()))

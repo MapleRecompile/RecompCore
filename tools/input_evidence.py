@@ -176,22 +176,32 @@ def compare_join(reference,control,candidate):
 
 
 def check_registry_round(reference,run):
-    """Audit the recorded mixed join order separately from full API parity."""
+    stable={'ADVAPI32.dll!RegOpenKeyA','ADVAPI32.dll!RegOpenKeyExA',
+            *('MSVCR71.dll!'+name for name in ('fopen','fclose','fread','fwrite','fputs'))}
+    _check_mixed_round(reference,run,'registry or stream',stable,('held','released'))
+
+
+def check_window_round(reference,run):
+    stable={'USER32.dll!'+name for name in ('CreateWindowExA','GetFocus','SetForegroundWindow',
+                                             'SetWindowPos','ShowWindow','UpdateWindow')}
+    _check_mixed_round(reference,run,'window',stable,('released','held'))
+
+
+def _check_mixed_round(reference,run,group,stable,orders):
+    """Check each captured join order without relaxing the full parity gate."""
     from tools.game_calls import round_differences
     delta=round_differences(reference,run)
     if run.get('sync_input') is not False:
-        raise ValueError('unexpected registry round schedule')
+        raise ValueError('unexpected '+group+' round schedule')
     translation={dll+'!'+name for name,(dll,_) in IMPORTS.items() if name!='sqrt'}
-    stable={'ADVAPI32.dll!RegOpenKeyA','ADVAPI32.dll!RegOpenKeyExA',
-            *('MSVCR71.dll!'+name for name in ('fopen','fclose','fread','fwrite','fputs'))}
-    for mode,order in [('cold','held'),('warm','released')]:
+    for mode,order in zip(('cold','warm'),orders,strict=True):
         sample=run['input'][mode]
         calls=run['calls'][mode]
         checked_walk(sample,calls)
         stats=sample['keyboard']
         if join_order(sample)!=order or stats['dropped'] or stats['queued']!=stats['read']:
-            raise ValueError('registry round keyboard delivery changed')
+            raise ValueError(group+' round keyboard delivery changed')
         if delta[mode]['added'] or set(delta[mode]['missing'])!=(translation if order=='released' else set()):
-            raise ValueError('registry round API set changed')
+            raise ValueError(group+' round API set changed')
         if not stable<=calls.keys() or stable.intersection(delta[mode]['counts']):
-            raise ValueError('registry or stream call count changed')
+            raise ValueError(group+' call count changed')

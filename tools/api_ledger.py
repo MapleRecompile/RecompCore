@@ -592,6 +592,35 @@ CRT_SCOPE={
     'fwrite':'In-memory overlay, full volume and invalid source span.',
     'realloc':'Growth, release and original allocation preserved on exhaustion.',
     'calloc':'Zero initialization and multiplication exceeding guest capacity.',
+    '_atoi64':'Signed decimal prefix, full EDX:EAX, limits, overflow and NULL.',
+    '_wtoi64':'UTF-16 ASCII digits, decimal prefix, full EDX:EAX, limits, overflow and NULL.',
+    'abs':'Signed 32-bit representable results.',
+    'isgraph':'C locale graphic masks, EOF and non-ASCII byte.',
+    'isprint':'C locale printable masks including blank, EOF and high byte.',
+    'ispunct':'C locale ASCII punctuation mask and EOF.',
+    'iscntrl':'ASCII controls including DEL and EOF.',
+    'towlower':'ASCII lowercase mapping, high byte and WEOF.',
+    'towupper':'ASCII uppercase mapping, high byte and WEOF.',
+    'log10':'Positive power, negative input and zero with errno.',
+    'sinh':'Negative zero and negative overflow with errno.',
+    'cosh':'Zero and overflow with errno.',
+    'tanh':'Negative zero and both infinities.',
+    '_hypot':'Large value, signed zero and overflow with errno.',
+    'gmtime':'Epoch in non-UTC zone, shared localtime storage and invalid input.',
+    'mktime':'32-bit fixed zone, leap day normalization, rejected date preserves fields. No explicit DST override.',
+    'ctime':'32-bit local calendar, thread isolation, release on exit and short input.',
+    'asctime':'Shared ctime buffer, padded day, invalid month and short input.',
+    '_get_osfhandle':'Guest stream descriptor identity and stale handle. No host descriptor.',
+    '_lseek':'Signed SEEK_END and 32-bit overflow preservation.',
+    '_lseeki64':'EDX:EAX, signed offsets across 4 GiB, invalid origin, unsafe JS integer and closed handle.',
+    'fgetpos':'Unaligned 64-bit position beyond 4 GiB and short destination.',
+    'fsetpos':'64-bit restore, negative position and short input.',
+    'fgetwc':'Little-endian binary units and EOF only.',
+    'fputwc':'Binary ASCII and non-ASCII UTF-16 units only.',
+    'ungetwc':'Matching binary unit pushback clears EOF. Differing pushback unsupported.',
+    '_mkdir':'Guest directory, missing parent, case-insensitive duplicate.',
+    'remove':'Locked, missing and closed overlay file.',
+    'rename':'Locked source and closed overlay file. Reopen and read moved data.',
     'atan2':'Both argument orders and signed zero on the negative axis.',
     'pow':'Negative integral power, square root and non-real input. No errno check.',
     'fmod':'Fraction, negative dividend, signed zero and zero divisor. No errno check.',
@@ -655,6 +684,13 @@ AUDIO_SCOPE={
 
 
 USER_SCOPE={
+    'GetDesktopWindow':'Virtual desktop handle and 1024x768 bounds through GetWindowInfo.',
+    'GetWindowInfo':'60-byte x86 layout, class atom, virtual desktop, focus, styles, caption and bounds. Synthetic version.',
+    'SetWindowLongA':'Procedure, user data, style, extended style, invalid index and non-window rejection.',
+    'DestroyWindow':'Release focused guest HWND, reject repeated close and preserve foreign handles. No destroy callback.',
+    'SetFocus':'Previous focus, restoration and foreign handle rejection. No synchronous WM_SETFOCUS callback.',
+    'SendInput':'Guest-only virtual and scan code keyboard events, release, translation and invalid batch rejection. No mouse or Unicode packets.',
+    'PostQuitMessage':'Exit code through filtered PeekMessage, preview and removal. No graphics bindings in fixture.',
     'CreateWindowExA':'Registered class atom, client height with and without caption, title and initial focus.',
     'GetSystemMetrics':'Synthetic screen, work area, caption, monitor count and unknown index.',
     'LoadCursorA':'Synthetic nonzero cursor handle only. No resource lookup.',
@@ -1199,11 +1235,12 @@ if __name__=='__main__':
     from io import StringIO
     ledger,summary,returns=StringIO(),StringIO(),StringIO()
     return_matrix(rows,baseline,offline,returns)
-    from tools.input_evidence import route_sites,attach_sites,compare_join,check_registry_round
+    from tools.input_evidence import route_sites,attach_sites,compare_join,check_registry_round,check_window_round
     observed=json.loads((baseline/'bf-oman-input.json').read_text())
     control=json.loads((baseline/'bf-oman-input-sync.json').read_text())
     compare_join(round_data,control,observed)
     check_registry_round(round_data,json.loads((baseline/'bf-oman-registry.json').read_text()))
+    check_window_round(round_data,json.loads((baseline/'bf-oman-window.json').read_text()))
     attach_sites(rows,route_sites(observed,(args.bf/'generated/client/src/initializers/modules.inc').read_text()))
     check_observed_scopes(rows)
     print(generate(rows,audits,ledger))

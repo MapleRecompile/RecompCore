@@ -1482,3 +1482,28 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   MapVirtualKeyExA 和 ToAsciiEx。首次 Escape 冷启动读到按下后才释放，暖启动在读取前释放。
   两轮各收发 8 条键盘记录且无丢弃。两轮均有 114 项频次不同，仅选图及加载画面哈希相同。
   清单生成时独立复核这组差异，保留原完整验收基线。回退时恢复本节开头两版并重装项目固定版本。
+
+### S11.2–6 VC71 文件、时间和窗口状态
+
+- ReBF2 `1ca2f01` 固定 Core `3adbce4`。新增 29 项 VC71 和 7 项 User32 部分验证。
+  ReBF2 共 615 项部分验证、609 项未验证。User32 尚余 MessageBoxA。ReMaple 未更改版本。
+  回退可恢复 ReBF2 `10f9285`、Core `7657e5a` 对应文件，再安装原固定版本。
+- CRT 分发 179 项 741 次。检查 EDX:EAX、x87、errno、整数溢出、ASCII 分类、64 位
+  文件定位、二进制宽字符读写、创建目录、重命名和删除。文件位置限 JS 安全整数，
+  ungetwc 仅支持回退相同单元。校验 GMT 和本地时间复用、闰日、按线程分配及退出释放。
+  使用 32 位 time_t，mktime 暂未支持显式 tm_isdst 覆盖。
+  `python3 -B tests/crt_integer.py ../MapleStory_v083_Recompile` 直接提取套件整数模板并检查
+  _atoi64、_wtoi64 注册，Native、Wasm 分别与 JS 对照 4,224 次，含 UTF-16 非 ASCII 终止符。
+- User32 分发 35 项 147 次。验证 [WINDOWINFO](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-windowinfo)
+  的 60 字节布局、客户区、样式、焦点、窗口过程替换和 WM_QUIT 过滤。DestroyWindow 不再删除
+  其他类型的句柄。固定虚拟桌面及版本字段，未实现完整销毁及焦点回调。SendInput 仅向客户
+  队列投递支持的按键和扫描码，不访问系统输入，不支持鼠标和 Unicode 数据包。
+- `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile` 使用旧版提交中的同一组
+  夹具和同一 Wasm，分别运行旧版和当前 web 目录。[八组对照](../baselines/bf-dispatch-pair.json)
+  共 1,799 次调用，参数槽位、计数和夹具采集的轨迹摘要一致。新增接口由新版夹具单独验证。
+  启动复验 99 项，86,756 次直接返回、10 次恢复返回。保留 55 项 340 次 JS/Wasm 对照。
+- `tools/game_calls.py` 使用 `--input` 采集[窗口回放](../baselines/bf-oman-window.json)。
+  冷暖合计 22 个检查点，创建、焦点查询、前台切换、定位、显示及更新窗口的调用次数均与基线一致。
+  冷启动首次 Escape 先释放再读取，缺 GetKeyboardLayout、GetKeyboardState、MapVirtualKeyExA、
+  ToAsciiEx。暖启动先读取，接口集合完整。两轮各收发 8 条按键记录，无丢弃。频次不同分别
+  112 和 116 项，两轮仅选图和加载画面哈希一致。保留完整回放验收门槛。
