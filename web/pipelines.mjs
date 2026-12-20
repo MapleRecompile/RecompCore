@@ -7,6 +7,16 @@ export class CorePipelines {
         this.epoch=0
         this.stats={hits:0,misses:0,coalesced:0,created:0,failed:0}
     }
+    bind(device){
+        if(this.device===device)return this
+        this.clear()
+        this.device=device
+        const token=this.binding={}
+        device?.lost?.then(()=>{
+            if(this.binding===token)this.bind(null)
+        })
+        return this
+    }
     bucket(kind){
         if(!this.resources.has(kind))this.resources.set(kind,new Map())
         return this.resources.get(kind)
@@ -25,6 +35,7 @@ export class CorePipelines {
         return value
     }
     set(key,value){
+        this.pending.delete(key)
         this.entries.set(key,value)
         this.last={key,value}
         this.stats.created++
