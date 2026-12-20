@@ -606,3 +606,65 @@ for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
         assert.deepEqual(convert(false,0,0,p,n,q,size),[0,87])
     assert.deepEqual(convert(false,99999,0,1,1,300,1),[0,87])
 }
+
+import {coreGdi} from '../web/win32.mjs'
+{
+    const guest=new Uint8Array(new ArrayBuffer(32768),13,32000)
+    const view=new DataView(guest.buffer,guest.byteOffset,guest.length)
+    const put=(p,n)=>view.setUint32(p,n,true)
+    const info=512,out=640,bad=guest.length-3
+    let serial=100,mode='oom'
+    const released=[]
+    function allocate(n){
+        assert.equal(n,4095+48)
+        if(mode==='oom')throw Error('heap exhausted '+n)
+        if(mode==='null')return 0
+        if(mode==='corrupt')throw Error('corrupt heap')
+        if(mode==='short')return bad
+        return 4112
+    }
+    function load(handles){
+        return coreGdi(guest,handles,()=>serial++,allocate,base=>released.push(base))
+    }
+    const handles=new Map(),g=load(handles)
+    const dc=g.createDC(0),old=g.current(dc,7)
+    const size=handles.size
+    put(info,40);put(info+4,5);put(info+8,-3);put(info+12,1|(24<<16))
+    put(out,123)
+    const make=()=>g.section(dc,info,0,out,0,0)
+    for(mode of ['oom','null','short']){
+        assert.equal(make(),0)
+        assert.equal(handles.size,size)
+        assert.equal(view.getUint32(out,true),123)
+    }
+    assert.deepEqual(released,[bad])
+    mode='corrupt'
+    assert.throws(make,/corrupt heap/)
+    mode='ok'
+    for(const [offset,value] of [[0,39],[4,-5],[8,0],[8,0x80000000],[12,1|(8<<16)],[16,1]]){
+        const saved=view.getUint32(info+offset,true)
+        put(info+offset,value)
+        assert.equal(make(),0)
+        put(info+offset,saved)
+    }
+    const bitmap=make()
+    assert.equal(view.getUint32(out,true),8192)
+    assert.equal(g.select(dc,bitmap),old)
+    assert.equal(g.select(dc,bitmap),bitmap)
+    const font=g.createFont(info,true)
+    assert(g.select(dc,font))
+    const snapshot=structuredClone(handles)
+    const resumed=load(snapshot)
+    assert.equal(resumed.current(dc,7),bitmap)
+    assert.equal(resumed.current(dc,6),font)
+    assert.equal(resumed.remove(bitmap),0)
+    assert.equal(resumed.describe(bitmap,84,bad,false),0)
+    assert.equal(resumed.describe(bitmap,84,out,false),84)
+    assert.equal(view.getUint32(out+20,true),8192)
+    assert.equal(resumed.deleteDC(dc),1)
+    assert.equal(resumed.remove(bitmap),1)
+    assert.equal(resumed.remove(bitmap),0)
+    assert.equal(resumed.remove(font),1)
+    assert.deepEqual(released,[bad,4112])
+    assert.equal(g.current(dc,7),bitmap)
+}

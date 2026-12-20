@@ -683,3 +683,141 @@ export function coreConvertText(view,toBytes,page,flags,src,count,out,capacity,f
     if(used)view.setUint32(used,+substituted,true)
     return result.length
 }
+
+// Guest memory DCs only. Keep plain records in the process handle table so
+// save/restore preserves object selections without serializing JS closures.
+export function coreGdi(guest,handles,next,alloc,release){
+    const view=new DataView(guest.buffer,guest.byteOffset,guest.length)
+    const span=(p,n)=>coreGuestRange(guest,p,n)
+    const put=(p,x)=>view.setUint32(p,x,true)
+    const brush=2,font=6,bitmap=7
+    function create(record){
+        const h=next()
+        handles.set(h,record)
+        return h
+    }
+    function stock(type){
+        for(const [h,item] of handles)if(item?.kind==='gdi'&&item.type===type&&item.stock)return h
+        const record=type===brush?{color:0xffffff}:type===font?{header:new Uint8Array(28),face:'System'}:
+            {width:1,height:1,stride:2,bpp:1,bits:0}
+        return create({kind:'gdi',type,stock:true,...record})
+    }
+    const dc=h=>handles.get(h)?.kind==='memoryDC'?handles.get(h):null
+    const object=h=>handles.get(h)?.kind==='gdi'?handles.get(h):null
+    function selected(h){
+        const type=object(h).type
+        for(const item of handles.values())if(item?.kind==='memoryDC'&&item.selected[type]===h)return true
+        return false
+    }
+    function section(h,info,usage,out,file,offset){
+        if((h&&!dc(h))||usage||file||offset||!span(info,40)||!span(out,4))return 0
+        const width=view.getInt32(info+4,true),height=view.getInt32(info+8,true)
+        const bpp=view.getUint16(info+14,true)
+        if(view.getUint32(info,true)!==40||width<=0||!height||view.getUint16(info+12,true)!==1||
+           ![24,32].includes(bpp)||view.getUint32(info+16,true))return 0
+        const stride=Math.ceil(width*bpp/32)*4,size=stride*Math.abs(height)
+        if(!Number.isSafeInteger(size)||size+4095>guest.length)return 0
+        let base
+        try{base=alloc(size+4095)}catch(e){
+            if(!e.message?.startsWith('heap exhausted '))throw e
+            return 0
+        }
+        if(!base)return 0
+        const bits=Math.ceil(base/4096)*4096
+        if(!span(bits,size)){release(base);return 0}
+        guest.fill(0,bits,bits+size)
+        put(out,bits)
+        return create({kind:'gdi',type:bitmap,width,height,stride,bpp,size,base,bits})
+    }
+    function createFont(p,wide){
+        if(!span(p,wide?92:60))return 0
+        let face=''
+        for(let i=0;i<32;i++){
+            const v=wide?view.getUint16(p+28+2*i,true):guest[p+28+i]
+            if(!v)break
+            face+=!wide&&v>=128?coreSingleBytePages[1252][v-128]:String.fromCharCode(v)
+        }
+        return create({kind:'gdi',type:font,header:guest.slice(p,p+28),face})
+    }
+    function describe(h,n,p,wide){
+        const item=object(h)
+        if(!item)return 0
+        const full=item.type===brush?12:item.type===font?(wide?92:60):item.stock?24:84
+        if(!p)return full
+        const size=item.type===bitmap&&n<84?24:full
+        if((n|0)<size||!span(p,size))return 0
+        guest.fill(0,p,p+size)
+        if(item.type===brush)put(p+4,item.color)
+        else if(item.type===font){
+            guest.set(item.header,p)
+            for(let i=0;i<item.face.length;i++){
+                const ch=item.face.charCodeAt(i)
+                if(wide)view.setUint16(p+28+i*2,ch,true)
+                else{
+                    const index=coreSingleBytePages[1252].indexOf(item.face[i])
+                    guest[p+28+i]=ch<128?ch:index<0?63:index+128
+                }
+            }
+        }else{
+            const {width,height,stride,bpp,bits}=item
+            put(p+4,width);put(p+8,Math.abs(height));put(p+12,stride)
+            put(p+16,1|(bpp<<16));put(p+20,bits)
+            if(size===84){
+                put(p+24,40);put(p+28,width);put(p+32,height)
+                put(p+36,1|(bpp<<16));put(p+44,item.size)
+            }
+        }
+        return size
+    }
+    function select(h,value){
+        const target=dc(h),item=object(value)
+        if(!target||!item)return 0
+        const old=target.selected[item.type]
+        if(old!==value&&item.type===bitmap&&!item.stock&&selected(value))return 0
+        target.selected[item.type]=value
+        return old
+    }
+    function remove(h){
+        const item=object(h)
+        if(!item)return 0
+        if(item.stock)return 1
+        if(selected(h))return 0
+        handles.delete(h)
+        if(item.base)release(item.base)
+        return 1
+    }
+    function change(h,field,value){
+        const target=dc(h)
+        if(!target)return field==='backgroundMode'||field==='mapMode'?0:0xffffffff
+        if(field==='backgroundMode'&&value!==1&&value!==2)return 0
+        if(field==='mapMode'&&(value<1||value>8))return 0
+        if(field==='alignment'&&((value&~0x11f)||(value&6)===4||(value&24)===16))return 0xffffffff
+        const old=target[field]
+        target[field]=value
+        return old
+    }
+    return {
+        brush:color=>create({kind:'gdi',type:brush,color}),
+        createDC:h=>h&&!dc(h)?0:create({kind:'memoryDC',selected:{
+            [brush]:stock(brush),[font]:stock(font),[bitmap]:stock(bitmap)},
+            text:0,background:0xffffff,backgroundMode:2,mapMode:1,alignment:0,x:0,y:0}),
+        deleteDC:h=>dc(h)?+handles.delete(h):0,
+        current:(h,type)=>dc(h)?.selected[type]??0,
+        move(h,x,y,out){
+            const target=dc(h)
+            if(!target||(out&&!span(out,8)))return 0
+            if(out){put(out,target.x);put(out+4,target.y)}
+            target.x=x;target.y=y
+            return 1
+        },
+        write(h,n,p){
+            const item=object(h)
+            if(item?.type!==bitmap||!item.bits||(n|0)<=0)return 0
+            const size=Math.min(n,item.size)
+            if(!span(p,size))return 0
+            guest.copyWithin(item.bits,p,p+size)
+            return size
+        },
+        section,createFont,describe,select,remove,change
+    }
+}

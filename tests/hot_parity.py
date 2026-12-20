@@ -1,4 +1,4 @@
-"""Build the generated ReMaple hot handlers in a private native and Wasm fixture."""
+"""Build the generated ReMaple guest handlers in a private native and Wasm fixture."""
 import json
 import os
 from pathlib import Path
@@ -7,15 +7,15 @@ import sys
 import tempfile
 
 
-def capture(project,driver,script,cases):
+def capture(project,driver,script,cases,suite='hot'):
     tools=project/'tools/s8'
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',EMCC_CORES='1',BINARYEN_CORES='1')
     with tempfile.TemporaryDirectory(prefix='rc-hot-') as tmp:
         work=Path(tmp)
         env['TMPDIR']=tmp
-        bodies=subprocess.check_output([sys.executable,'-B',tools/'contract_sources.py','--hot'],cwd=project,env=env)
-        (work/'hot-bodies.inc').write_bytes(bodies)
-        prefix,mark,_=(tools/'hot.test.cpp').read_text().partition('int main(){')
+        bodies=subprocess.check_output([sys.executable,'-B',tools/'contract_sources.py','--'+suite],cwd=project,env=env)
+        (work/(suite+'-bodies.inc')).write_bytes(bodies)
+        prefix,mark,_=(tools/(suite+'.test.cpp')).read_text().partition('int main(){')
         if not mark:
             raise ValueError('missing guest arena harness')
         (work/'driver.cpp').write_text(prefix+driver)

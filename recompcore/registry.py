@@ -526,6 +526,19 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    for result,error,entries in [
+        ('HDC','NULL',{'CreateCompatibleDC':1}),
+        ('HBITMAP','NULL',{'CreateDIBSection':6}),
+        ('HFONT','NULL',{'CreateFontIndirectA':1,'CreateFontIndirectW':1}),
+        ('WINBOOL','FALSE',{'DeleteDC':1,'DeleteObject':1,'MoveToEx':4}),
+        ('HGDIOBJ','NULL',{'SelectObject':2,'GetCurrentObject':2}),
+        ('int','zero',{'GetObjectA':3,'GetObjectW':3,'SetBkMode':2,'SetMapMode':2}),
+        ('LONG','zero',{'SetBitmapBits':3}),
+        ('COLORREF','CLR_INVALID',{'SetBkColor':2,'SetTextColor':2}),
+        ('UINT','GDI_ERROR',{'SetTextAlign':2}),
+    ]:
+        for api,words in entries.items():
+            add('gdi32.dll',api,'stdcall',words,result,error)
     for dll in ('msvcr71.dll','msvcrt.dll'):
         for api in ('_CIacos','_CIasin','_CIsinh','_CIpow','_CIfmod'):
             error={'_CIsinh':'infinity on overflow','_CIpow':'NaN or infinity'}.get(api,'NaN on domain error')
