@@ -96,6 +96,13 @@ def run(project,suite,verify=False):
         dependencies={}
         core=Path(__file__).resolve().parents[1]
         wasm=['-fwasm-exceptions','-sALLOW_MEMORY_GROWTH','-sENVIRONMENT=node','-sNODERAWFS']
+        if suite=='io':
+            # copy_file_named has a 64 KiB local buffer. Use the consumer stack.
+            stack='-sSTACK_SIZE=16777216'
+            if stack not in (project/'platforms/wasm/target.cmake').read_text().split():
+                raise ValueError('ReMaple guest stack changed')
+            wasm.append(stack)
+            hashes['stack_bytes']=16777216
         for compiler in (['c++'],['em++','-fwasm-exceptions']):
             rules=subprocess.check_output([*compiler,*options,'-MM','-MT','test'],
                                           cwd=folder,env=env,text=True,timeout=120)

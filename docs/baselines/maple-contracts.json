@@ -40,9 +40,10 @@
     "test": "4e9f282a553beb3702ed2166decd614cd3cc6ecdd124ccc16b834580bbf8a843"
   },
   "io": {
-    "bodies": "18802cd664c457534e69608f7d40d846e72ae7d8c5c770f77efab4d3ed4cb675",
-    "inputs": "256d4a444332d7a3de61ce5cb5bf4a3861b6bad2907e68fda05947e029b0ab7b",
-    "test": "ee6dd8ae3138db8c7aeba68053b6b173b901d23b8fd6f2b8bc4c9d716a17c451"
+    "bodies": "5c28b556b4855f1380032e521cdf5bc08cfe166440eff0fde9ed372d0ccc2edf",
+    "inputs": "242dbab58bd0e4f38bdd2739f44f861c85693ca07abda0ebee1dbbc0dc6e42a9",
+    "stack_bytes": 16777216,
+    "test": "dbbc7996d20709e81d8214a260051d5ea1040a6eb2c95c32ecc9773b63686ef5"
   },
   "network": {
     "bodies": "af39df0cf6342ad3aec2aaf1c11e4045c8c0f8d697e2f0f8a871a66e5c7ccbdf",
