@@ -55,5 +55,17 @@ if __name__ == '__main__':
     args = parser.parse_args()
     rows = inventory({'ReBF2': bf_imports(args.bf), 'ReMaple': maple_imports(args.maple)},
                      (json.loads(line) for path in args.events for line in path.read_text().splitlines()))
+    import sys
+    from dataclasses import asdict
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from recompcore.registry import kit_registry
+    kit = kit_registry(root/'vendor/recomp-kit/runtime')
+    cases = set(re.findall(r"case '([^']+)'", (args.bf/'web/boot.mjs').read_text()))
     for row in rows:
+        key = row['dll'], row['api']
+        if row['project'] == 'ReMaple' and key in kit:
+            row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
+        if row['project'] == 'ReBF2' and row['api'] in cases:
+            row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
         print(json.dumps(row, sort_keys=True))
