@@ -34,7 +34,7 @@ def maple_imports(root):
 
 
 def inventory(projects, events):
-    rows = collections.defaultdict(lambda: dict(owners=set(), calls=collections.Counter(), status='unverified'))
+    rows = collections.defaultdict(lambda: dict(owners=set(), calls=collections.Counter(), resolved=collections.Counter(), absent=collections.Counter(), status='unverified'))
     for project, imports in projects.items():
         for owner, dll, api in imports:
             rows[project, dll.lower(), api]['owners'].add(owner)
@@ -42,7 +42,12 @@ def inventory(projects, events):
         project, count = event['project'], event['count']
         if project not in projects or type(count) is not int or count < 0 or not event['scene']:
             raise ValueError(event)
-        rows[project, event['dll'].lower(), event['api']]['calls'][event['scene']] += count
+        field = 'calls'
+        if 'found' in event:
+            if type(event['found']) is not bool:
+                raise ValueError(event)
+            field = 'resolved' if event['found'] else 'absent'
+        rows[project, event['dll'].lower(), event['api']][field][event['scene']] += count
     return [dict(row, project=p, dll=d, api=a, owners=sorted(row['owners']))
             for (p,d,a),row in sorted(rows.items())]
 
@@ -59,13 +64,20 @@ if __name__ == '__main__':
     from dataclasses import asdict
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from recompcore.registry import kit_registry
+    from recompcore.registry import kit_registry, shim_registry, kernel_contracts, annotate
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
+    overrides = shim_registry([args.maple/'runtime/startup.cpp'])
+    contracts = kernel_contracts()
     cases = set(re.findall(r"case '([^']+)'", (args.bf/'web/boot.mjs').read_text()))
     for row in rows:
         key = row['dll'], row['api']
         if row['project'] == 'ReMaple' and key in kit:
             row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
+        if row['project'] == 'ReMaple' and key in overrides:
+            row['project_binding'] = asdict(overrides[key])
+            if key in kit and (kit[key].convention,kit[key].words)!=(overrides[key].convention,overrides[key].words):
+                row['status'] = 'conflict'
+        annotate(row, contracts)
         if row['project'] == 'ReBF2' and row['api'] in cases:
             row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
         print(json.dumps(row, sort_keys=True))

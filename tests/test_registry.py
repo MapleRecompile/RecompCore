@@ -21,3 +21,24 @@ class RegistryTests(unittest.TestCase):
         rows = inventory({'a':[('app','X','#1')]}, [event,event,dict(event,api='dynamic')])
         self.assertEqual(rows[0]['calls']['load'],14)
         self.assertEqual(rows[1]['owners'],[])
+
+    def test_resolution_is_not_execution(self):
+        e = dict(project='p', scene='load', dll='X', api='#7', count=1, found=True)
+        row, = inventory({'p':[]}, [e,dict(e,found=False)])
+        self.assertEqual(row['calls'],{})
+        self.assertEqual(row['resolved'],{'load':1})
+        self.assertEqual(row['absent'],{'load':1})
+        with self.assertRaises(ValueError):
+            inventory({'p':[]},[dict(e,found='false')])
+
+    def test_contracts(self):
+        from recompcore.registry import annotate,kernel_contracts
+        table = kernel_contracts()
+        row = dict(dll='kernel32.dll',api='ReadFile',status='unverified')
+        annotate(row,table)
+        self.assertEqual(row['argument_bits'],[32]*5)
+        self.assertTrue(row['blocking'])
+        self.assertEqual(row['status'],'unverified')
+        row['words']=4
+        annotate(row,table)
+        self.assertEqual(row['status'],'conflict')
