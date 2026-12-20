@@ -76,4 +76,39 @@ try{
 }finally{view.close()}
 await devices.at(-1).lost
 if(errors.length||cache.size)throw Error('GPU validation: '+errors.join(','))
-return {generations:devices.length,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}
+const generations=devices.length
+await import('./host.js')
+const canvas=document.createElement('canvas')
+const host=V86GPUHost.acquire(canvas)
+let rebuilt=0
+host.onDeviceLost(current=>{
+    cache.bind(current.device)
+    rebuilt++
+})
+await host.initialize()
+cache.bind(host.device)
+try{
+    for(let i=1;i<=2;i++){
+        const previous=host.device
+        cache.set('old',previous)
+        previous.destroy()
+        await previous.lost
+        await Promise.all([host.recover(),host.recover()])
+        if(host.device===previous || cache.size || cache.device!==host.device ||
+           rebuilt!==i || host.generation!==i)throw Error('D9WG recovery')
+        const encoder=host.device.createCommandEncoder()
+        const pass=encoder.beginRenderPass({colorAttachments:[
+            {view:host.context.getCurrentTexture().createView(),loadOp:'clear',
+             clearValue:[0,1,0,1],storeOp:'store'}]})
+        pass.end()
+        host.device.queue.submit([encoder.finish()])
+        await host.device.queue.onSubmittedWorkDone()
+    }
+}finally{
+    host.context?.unconfigure()
+    host.device?.destroy()
+    V86GPUHost.reset(canvas)
+}
+await host.device.lost
+if(errors.length || cache.size || cache.device)throw Error('final device cleanup '+errors.join(','))
+return {generations,rebuilt,render:'RGB565/BGRA',compute:'tiles',pipeline:'D9WG'}

@@ -7,6 +7,7 @@ from chrome import ROOT, browser
 
 bf,maple = [Path(path)/'web' for path in sys.argv[1:]]
 files = {'/gpu.mjs': maple/'gpu.mjs','/tiles.mjs': maple/'tiles.mjs',
+         '/host.js': bf/'gpu/webgpu_host.js',
          '/state.js': bf/'gpu/d9wg_pipeline_state.js','/cache.mjs': ROOT/'web/pipelines.mjs'}
 
 
