@@ -349,6 +349,7 @@ def startup_contracts():
         crt('unsigned long','errno','strtoul:3')
         crt('double','errno','strtod:2')
         crt('time_t','-1','time:1',browser='clock')
+        crt('struct tm *','NULL','localtime:1',browser='clock')
         crt('int','none','isdigit:1 isxdigit:1 isupper:1 islower:1 strcmp:2 strncmp:3 wcscmp:2 _strcmpi:2')
         crt('pointer','NULL if absent','strchr:2 strtok:2 getenv:1')
         crt('pointer','none','strcpy:2 strcat:2 _strlwr:1 _itoa:3 _gcvt:4')

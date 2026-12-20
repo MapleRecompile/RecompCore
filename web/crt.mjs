@@ -35,3 +35,40 @@ export function coreStreamWrite(fs,stream,bytes,error){
         return false
     }
 }
+
+// Only explicit guest values enter the CRT environment. Keep envp and
+// getenv pointers in the same storage, including the trailing null pointer.
+export function coreEnvironment(values,alloc,text,put){
+    const entries=Object.entries(values??{}),names=new Set()
+    for(const [name,value] of entries){
+        if(!/^[\x20-\x3c\x3e-\x7e]+$/.test(name)||names.has(name.toUpperCase())||
+           typeof value!=='string'||/[^\x01-\x7f]/.test(value)||name.length+value.length>=65535)
+            throw Error('invalid guest environment')
+        names.add(name.toUpperCase())
+    }
+    const envp=alloc((entries.length+1)*4),addresses=new Map()
+    entries.forEach(([name,value],i)=>{
+        const p=text(name+'='+value)
+        put(envp+i*4,p)
+        addresses.set(name.toUpperCase(),p+name.length+1)
+    })
+    put(envp+entries.length*4,0)
+    return {envp,lookup:name=>addresses.get(name.toUpperCase())??0}
+}
+
+// Fixed CRT zones express hours west of UTC. With no fixed zone use the
+// browser's local calendar, including its transition on the requested date.
+export function coreZoneOffset(tz){
+    const m=/^[A-Za-z]{3}([+-]?)(\d{1,2})(?::([0-5]\d)(?::([0-5]\d))?)?$/.exec(tz)
+    if(!m||Number(m[2])>23)return null
+    return (m[1]==='-'?-1:1)*(3600*Number(m[2])+60*Number(m[3]??0)+Number(m[4]??0))
+}
+export function coreLocalCalendar(seconds,west){
+    const fixed=west!=null,date=new Date((seconds-(west??0))*1000)
+    const field=name=>date['get'+(fixed?'UTC':'')+name]()
+    const year=field('FullYear'),month=field('Month'),day=field('Date')
+    const yday=(Date.UTC(year,month,day)-Date.UTC(year,0,1))/86400000
+    const dst=!fixed&&date.getTimezoneOffset()<Math.max(new Date(year,0,1).getTimezoneOffset(),
+        new Date(year,6,1).getTimezoneOffset())
+    return [field('Seconds'),field('Minutes'),field('Hours'),day,month,year-1900,field('Day'),yday,+dst]
+}

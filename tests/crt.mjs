@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {coreLdexp,coreFrexp,coreModf,coreStreamWrite} from '../web/crt.mjs'
+import {coreZoneOffset,coreLocalCalendar,coreEnvironment,coreLdexp,coreFrexp,coreModf,coreStreamWrite} from '../web/crt.mjs'
 
 for(const x of [0,-0,1,-1,Number.MIN_VALUE,-Number.MIN_VALUE,Number.MAX_VALUE,
     2**-1022,2**-1022-Number.MIN_VALUE,1-Number.EPSILON/2,Infinity,-Infinity,NaN]){
@@ -35,3 +35,12 @@ for(const [win32Error,expected] of [[5,13],[6,9],[8,12],[112,28],[123,5]]){
 assert.throws(()=>coreStreamWrite({write(){throw Error('unexpected')}},stream,bytes,error),/unexpected/)
 assert(coreStreamWrite({write(h,data){assert.equal(h,stream);assert.equal(data,bytes)}},stream,bytes,error))
 assert(stream.error)
+
+for(const invalid of [{A:'1',a:'2'},{'A=B':'x'},{x:'\0'},{x:3},{'':'x'}])
+    assert.throws(()=>coreEnvironment(invalid),/invalid guest environment/)
+assert.equal(coreZoneOffset('UTC0'),0)
+assert.equal(coreZoneOffset('IST-5:30'),-19800)
+assert.equal(coreZoneOffset('ABC+3:01:05'),10865)
+for(const invalid of ['PST8PDT','UTC24','UTC0:60',''])assert.equal(coreZoneOffset(invalid),null)
+assert.deepEqual(coreLocalCalendar(0,3600),[0,0,23,31,11,69,3,364,0])
+assert.deepEqual(coreLocalCalendar(Date.UTC(2024,1,29,17)/1000,-28800),[0,0,1,1,2,124,5,60,0])
