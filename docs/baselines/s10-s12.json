@@ -1,0 +1,72 @@
+{
+  "node": "v25.6.0",
+  "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.0 (afa15e0c56d1292e073c2c91bafc1d5e0cdf0dd3)",
+  "python": "Python 3.14.0",
+  "projects": [
+    {
+      "artifacts": [
+        {
+          "file": "web/bf2fx.wasm",
+          "bytes": 244209414,
+          "sha256": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
+          "imports": 13,
+          "exports": 25,
+          "abi": "c37e1d8f9f37a2cd4106a2c24cec9bf7bf8ea708cff7c85b55745eeedbd042a2",
+          "memories": [
+            {
+              "name": "memory",
+              "kind": "memory"
+            }
+          ]
+        },
+        {
+          "file": "web/codec.wasm",
+          "bytes": 47228,
+          "sha256": "7ec15a63ea1f54e0242b95f1699d502677a40361ebd4f5c2d4ed56bec2f229cb",
+          "imports": 0,
+          "exports": 15,
+          "abi": "1c958a13a93defd7faaf576484e099e3e404d4fb0fde7a2170175685e30501fa",
+          "memories": [
+            {
+              "name": "memory",
+              "kind": "memory"
+            }
+          ]
+        },
+        {
+          "file": "web/vertex.wasm",
+          "bytes": 239,
+          "sha256": "67b800a48ae24d3f1bda07d16818fb9d507a076d0a2cc7d7edc718cfa7987df2",
+          "imports": 0,
+          "exports": 2,
+          "abi": "12caf8c896e609610e95ffde9099d06d59dee5cedb17d53bf3ce75d6ec59af33",
+          "memories": [
+            {
+              "name": "memory",
+              "kind": "memory"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "artifacts": [
+        {
+          "file": "wasm/bin/v083-startup.wasm",
+          "bytes": 474471188,
+          "sha256": "1e2e18921f5de09e21e94bbc6f23b14c746244457ea40498da0bb9ecabe24426",
+          "imports": 59,
+          "exports": 47,
+          "abi": "537b64766bf619de628a3d281efa0947c73ccfeff3ebf6202716a75263dbd36f",
+          "memories": [
+            {
+              "module": "env",
+              "name": "memory",
+              "kind": "memory"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
