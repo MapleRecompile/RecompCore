@@ -162,6 +162,25 @@ export function coreMemory(guest,{alloc,release},error){
         try{return alloc(size)}
         catch(e){if(!e.message.startsWith('heap exhausted'))throw e;return 0}
     }
+    // Wasm linear memory cannot enforce page faults. Track guest commitment
+    // per page so recommitting a mixed range preserves live pages only.
+    const page=4096
+    function changePages(a,b,commit){
+        for(const [base,region] of regions){
+            if(a<base||a>=base+region.size)continue
+            if(!b&&a===base&&!commit)b=region.size
+            if(!b||b>base+region.size-a)return fail(487)
+            // Older checkpoints zeroed reservations eagerly.
+            const pages=region.pages??=new Uint8Array(region.size/page).fill(1)
+            const first=Math.floor((a-base)/page),end=Math.ceil((a+b-base)/page)
+            for(let i=first;i<end;i++){
+                if(!commit||!pages[i])guest.fill(0,base+i*page,base+(i+1)*page)
+                pages[i]=+commit
+            }
+            return commit?base+first*page:1
+        }
+        return fail(487)
+    }
     return {
         regions,blocks,
         heapAlloc(heap,flags,n){
@@ -179,33 +198,25 @@ export function coreMemory(guest,{alloc,release},error){
         },
         virtualAlloc(a,b,c,d){
             if(!b||d!==4||!c||c&~0x3000)return fail(87)
-            if(a){
-                if(c===0x1000)for(const [base,{size}] of regions)
-                    if(a>=base&&a+b<=base+size)return a&~4095
-                return fail(487)
-            }
-            const size=Math.ceil(b/4096)*4096
+            if(a)return c===0x1000?changePages(a,b,true):fail(487)
+            const size=Math.ceil(b/page)*page
+            if(size>guest.length)return fail(8)
             const raw=reserve(size+65535)
             if(!raw)return fail(8)
             const value=Math.ceil(raw/65536)*65536
-            regions.set(value,{raw,size})
+            if(value+size>guest.length){release(raw);return fail(8)}
+            const pages=new Uint8Array(size/page)
+            if(c&0x1000)pages.fill(1)
+            regions.set(value,{raw,size,pages})
             guest.fill(0,value,value+size)
             return value
         },
         virtualFree(a,b,c){
-            if(c===0x8000&&!b&&regions.has(a)){
-                release(regions.get(a).raw)
-                regions.delete(a)
-                return 1
-            }
-            if(c===0x4000)for(const [base,{size}] of regions){
-                if(!b&&a===base)b=size
-                if(b&&a>=base&&a+b<=base+size){
-                    guest.fill(0,Math.floor(a/4096)*4096,Math.ceil((a+b)/4096)*4096)
-                    return 1
-                }
-            }
-            return fail(487)
+            if(c===0x4000)return changePages(a,b,false)
+            if(c!==0x8000||b||!regions.has(a))return fail(87)
+            release(regions.get(a).raw)
+            regions.delete(a)
+            return 1
         }
     }
 }

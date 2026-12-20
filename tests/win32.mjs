@@ -335,3 +335,43 @@ import {coreCopyVariant} from '../web/win32.mjs'
 assert.equal(coreAllocBstr(heap,()=>{throw Error('heap exhausted 12')},60,3),0)
 assert.equal(coreAllocBstr(heap,()=>{throw Error('unexpected allocator call')},0,50),0)
 assert.throws(()=>coreAllocBstr(heap,()=>{throw Error('unexpected backend failure')},60,3),/backend/)
+
+// Recommit only the missing pages, even across a checkpoint round trip.
+{
+    const guest=new Uint8Array(0x40000)
+    let released=0,last
+    const vm=coreMemory(guest,{alloc:()=>16,release:p=>{assert.equal(p,16);released++}},code=>last=code)
+    const base=vm.virtualAlloc(0,0x2fff,0x2000,4)
+    assert.equal(base,0x10000)
+    const pages=()=>Array.from(vm.regions.get(base).pages)
+    assert.deepEqual(pages(),[0,0,0])
+    guest.fill(5,base,base+0x3000)
+    assert.equal(vm.virtualAlloc(base+0xfff,2,0x1000,4),base)
+    assert.deepEqual(pages(),[1,1,0])
+    assert.equal(guest[base],0)
+    assert.equal(guest[base+0x1fff],0)
+    guest[base+0x1fff]=41
+    vm.regions.set(base,deserialize(serialize(vm.regions.get(base))))
+    assert.equal(vm.virtualAlloc(base+0x1fff,2,0x1000,4),base+0x1000)
+    assert.deepEqual(pages(),[1,1,1])
+    assert.equal(guest[base+0x1fff],41)
+    assert.equal(guest[base+0x2000],0)
+    for(const [addr,size,flag] of [[base,1,0x8000],[base+4096,0,0x8000],[base,0,0xc000]]){
+        assert.equal(vm.virtualFree(addr,size,flag),0)
+        assert.equal(last,87)
+    }
+    assert.equal(vm.virtualFree(base+0x2fff,2,0x4000),0)
+    assert.equal(last,487)
+    assert.equal(vm.virtualAlloc(base+1,0xffffffff,0x1000,4),0)
+    assert.equal(vm.virtualAlloc(0,0xffffffff,0x1000,4),0)
+    assert.equal(last,8)
+    assert.deepEqual(pages(),[1,1,1])
+    assert.equal(released,0)
+    assert.equal(vm.virtualFree(base+0x1fff,2,0x4000),1)
+    assert.deepEqual(pages(),[1,0,0])
+    assert.equal(vm.virtualFree(base,0,0x4000),1)
+    assert.deepEqual(pages(),[0,0,0])
+    assert.equal(vm.virtualFree(base,0,0x8000),1)
+    assert.equal(released,1)
+    assert.equal(vm.regions.size,0)
+}

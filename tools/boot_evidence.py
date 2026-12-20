@@ -13,6 +13,11 @@ REFERENCE='bf6576619d77b249213669b7037bdde2cc0b6b5e'
 def parity(project):
     result=json.loads(subprocess.check_output(['node','tests/import_parity.mjs'],cwd=project))
     print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')
+    kernel=json.loads(subprocess.check_output(['node','tests/kernel_dispatch.mjs'],cwd=project))
+    if kernel['wasm']!=result['wasm']:
+        raise ValueError('kernel fixture belongs to a different build')
+    print(len(kernel['counts']),'kernel interfaces',sum(kernel['counts'].values()),'dispatcher calls')
+    result['kernel']=kernel
     return result
 
 
@@ -28,7 +33,8 @@ def collect(project):
     if fixture['wasm']!=data['wasm']:
         raise ValueError('parity fixture belongs to a different build')
     return {
-        'bf-import-parity':fixture,        'bf-startup-api':{k:data[k] for k in ('wasm','calls','resolutions','audited')},
+        'bf-import-parity':fixture,
+        'bf-startup-api':{k:data[k] for k in ('wasm','calls','resolutions','audited')},
         'bf-stack':{k:data[k] for k in ('wasm','checked','deferred','resumed','trace','reference')}
     }
 

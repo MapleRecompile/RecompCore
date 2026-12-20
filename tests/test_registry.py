@@ -263,7 +263,13 @@ class Declarations(unittest.TestCase):
         for change in (dict(wasm='c'*64),dict(counts={key:0}),dict(trace='x')):
             with self.assertRaises(ValueError):
                 attach_parity([row],probe,dict(fixture,**change),{},{})
-        attach_parity([row],probe,fixture,{},{})
+        sleep='kernel32.dll!Sleep'
+        kernel=dict(row,dll='kernel32.dll',api='Sleep',convention='stdcall',words=1)
+        fixture['kernel']=dict(wasm=probe['wasm'],trace='d'*64,counts={sleep:2},words={sleep:1})
+        with self.assertRaisesRegex(ValueError,'invalid kernel case'):
+            attach_parity([dict(row),dict(kernel,words=2)],probe,fixture,{},{})
+        attach_parity([row,kernel],probe,fixture,{},{})
+        self.assertIn('kernel_dispatch.mjs',kernel['isolated'])
         self.assertIn('import_parity.mjs',row['isolated'])
         probe['audited']={key:4}
         evidence=dict(wasm=probe['wasm'],reference=REFERENCE,trace=fixture['trace'],

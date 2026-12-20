@@ -104,6 +104,25 @@ def attach_stacks(rows,probe,stacks):
             row[field]=count
 
 
+KERNEL_SCOPE={
+    'GetConsoleCP':'No console. Invalid handle only.',
+    'GetConsoleOutputCP':'No console. Invalid handle only.',
+    'SetConsoleCtrlHandler':'No console. Invalid handle only.',
+    'SetThreadPriority':'Unsupported priority change only.',
+    'VirtualLock':'Unsupported page locking only.',
+    'FindFirstChangeNotificationA':'Unsupported notifications only.',
+    'FindFirstFileA':'Missing path only.',
+    'FreeLibrary':'Invalid module only.',
+    'Sleep':'Requested delay only. No scheduling or elapsed time.',
+    'CreateThread':'Suspended thread, simulated resume, stack exhaustion and invalid output.',
+    'GetExitCodeThread':'Running, completed, invalid handle and truncated output.',
+    'WaitForSingleObject':'Zero timeout on event, completed thread and closed handle.',
+    'VirtualAlloc':'Reservation and mixed page recommit. No page protection faults.',
+    'VirtualFree':'Decommit and release, including invalid ranges. No page protection faults.',
+    'GetModuleFileNameA':'XP executable path, exact truncation, invalid module and output.',
+}
+
+
 def attach_parity(rows,probe,fixture,checks,methods):
     if (fixture['wasm']!=probe['wasm'] or not fixture['counts']
             or not re.fullmatch('[0-9a-f]{64}',fixture['trace'])):
@@ -117,6 +136,22 @@ def attach_parity(rows,probe,fixture,checks,methods):
             raise ValueError('invalid parity case '+key)
         row.update(isolated=f'import_parity.mjs ({n})',
                    scope='Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.')
+    kernel=fixture['kernel']
+    if (kernel['wasm']!=probe['wasm'] or not kernel['counts']
+            or kernel['counts'].keys()!=kernel['words'].keys()
+            or not re.fullmatch('[0-9a-f]{64}',kernel['trace'])):
+        raise ValueError('invalid kernel evidence')
+    audited={(dll.lower(),api) for dll,api in (k.split('!',1) for k in probe['audited'])}
+    for key,n in kernel['counts'].items():
+        row=index.get(key)
+        words=kernel['words'][key]
+        if (not row or row['dll']!='kernel32.dll' or not row.get('candidate')
+                or type(n) is not int or n<=0 or type(words) is not int
+                or row.get('convention')!='stdcall' or row.get('words')!=words or 'isolated' in row):
+            raise ValueError('invalid kernel case '+key)
+        if (row['dll'],row['api']) not in audited:
+            row.update(isolated=f'kernel_dispatch.mjs ({n})',
+                       scope=KERNEL_SCOPE.get(row['api'],'Guest dispatcher stack and selected return or memory assertions. Simulated host.'))
     for (key,suite),n in sorted(checks.items()):
         if key not in methods:
             continue
