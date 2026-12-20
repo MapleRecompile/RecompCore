@@ -67,3 +67,40 @@ class Stops(unittest.TestCase):
         with self.assertRaises(ValueError):
             last_stop(log+'S3_BUILD '+'c'*64)
         self.assertNotIn('build',last_stop(log+'S3_STOP untranslated_pc 00001004'))
+
+    def test_import_evidence(self):
+        import tempfile
+        from recompcore.diagnostics import record_fault
+        image=Module('game','a'*64,4096,1024)
+        def read(raw):
+            return decode(raw,[image],'b'*64,'login',0)
+        s3=read('S3_STOP unreviewed_import ffff0000 00001010 USER32.dll!#2\nS3_THREAD 1')
+        self.assertEqual((s3.category,s3.interface,s3.target,s3.caller),
+                         ('win32','USER32.dll!#2',0xffff0000,0x1010))
+        def stop(name):
+            return read(dict(reason='unimplemented '+name+' args 0xdecafbad 0x1',
+                             regs=[0]*8+[0xffff0000],last='0x1010'))
+        bf=stop('USER32.dll!CreateWindowExA')
+        self.assertEqual((bf.category,bf.interface),('win32','USER32.dll!CreateWindowExA'))
+        with tempfile.TemporaryDirectory() as tmp:
+            path=record_fault(tmp,bf)
+            self.assertNotIn('decafbad',path.read_text())
+            self.assertNotEqual(path,record_fault(tmp,stop('USER32.dll!CreateWindowExW')))
+        for bad in ['foo', 'dll!a b', 'dll!'+'a'*252]:
+            with self.assertRaises(ValueError):
+                stop(bad)
+
+    def test_bf_terminal_stops(self):
+        m=Module('module','a'*64,4096,1024)
+        for reason,category in [('guest fault 7','stack'),('guest fault 2','callback'),
+                                ('guest fault 3','arithmetic'),('blocked guest callback','scheduler'),
+                                ('budget','scheduler')]:
+            fault=decode(dict(reason=reason,regs=[0]*8+[4104]),[m],'b'*64,'boot',0)
+            self.assertEqual((fault.category,fault.target),(category,4104))
+
+    def test_no_fabricated_caller_or_target(self):
+        raw=dict(reason='guest fault 6',regs=[0]*8+[4104],last=0,steps=0)
+        self.assertIsNone(decode(raw,[],'a'*64,'boot',0).caller)
+        for reason in ['unknown_indirect_call','untranslated_pc']:
+            with self.assertRaisesRegex(ValueError,'missing guest target'):
+                decode(dict(raw,reason=reason),[],'a'*64,'boot',0)

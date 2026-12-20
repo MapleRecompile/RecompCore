@@ -9,7 +9,10 @@ import re
 
 MISSING = {'guest fault 6','untranslated_pc','untranslated_dll_entry',
            'unknown_indirect_call','unknown_indirect_jump'}
-CATEGORIES = {'unimplemented_import':'win32','unreviewed_import':'win32',
+IMPORT_STOPS = {'unimplemented_import','unreviewed_import'}
+CATEGORIES = {**dict.fromkeys(IMPORT_STOPS,'win32'),'invalid_import_name':'win32',
+              'guest fault 7':'stack','guest fault 2':'callback','guest fault 3':'arithmetic',
+              'blocked guest callback':'scheduler','budget':'scheduler',
               'unsupported_instruction':'translator','changed_or_unmapped_code':'memory',
               'bad_import_trampoline':'callback','unexpected_call_return':'stack',
               'timeout':'scheduler','deadlock':'scheduler','gpu_validation':'gpu'}
@@ -40,6 +43,7 @@ class Fault:
     seed: int
     transfer: str = 'dispatch'
     instructions: int | None = None
+    interface: str | None = None
 
     @property
     def key(self):
@@ -53,6 +57,10 @@ def last_stop(raw):
     if not marker or not match:
         raise ValueError('no guest stop')
     raw = dict(reason=match[1],target=match[2])
+    if raw['reason'] in IMPORT_STOPS:
+        name=block[match.end():].partition('\n')[0].strip()
+        if name:
+            raw['interface']=name
     eip = match[3]
     if eip and word(eip)!=word(match[2]):
         raw['last']=eip
@@ -89,8 +97,24 @@ def decode(raw, modules, build, scenario, step, seed=0):
     if raw.get('build',build)!=build:
         raise ValueError('stale observation')
     reason = raw['reason']
+    if not isinstance(reason,str):
+        raise ValueError('invalid stop reason')
+    interface=raw.get('interface')
+    bf_stop = reason.startswith(('guest fault ','unimplemented ')) or reason in ('blocked guest callback','budget')
+    if reason.startswith('unimplemented '):
+        # BF2's old diagnostic includes argument values. Never journal them.
+        interface=reason[len('unimplemented '):].partition(' args ')[0]
+        reason='unimplemented_import'
+    if interface is not None and (reason not in IMPORT_STOPS or not isinstance(interface,str)
+            or len(interface)>255 or not re.fullmatch(r'[a-zA-Z0-9_.-]+![!-~]+',interface)):
+        raise ValueError('invalid import observation')
+    if not re.fullmatch(r'[a-zA-Z0-9_ ]{1,96}',reason):
+        raise ValueError('invalid stop reason')
     regs = tuple(word(n) for n in raw.get('regs',[])[:9])
-    target = word(regs[8] if reason=='guest fault 6' and len(regs)==9 else raw['target'])
+    # For S3, EIP may be the caller. Only BF2 stops use EIP as the target.
+    if 'target' not in raw and not (bf_stop and len(regs)==9):
+        raise ValueError('missing guest target')
+    target = word(regs[8] if bf_stop and len(regs)==9 else raw['target'])
     if 'target' in raw and word(raw['target'])!=target:
         raise ValueError('contradictory guest targets')
     owners = [m for m in modules if m.base <= target < m.base+m.size]
@@ -115,9 +139,12 @@ def decode(raw, modules, build, scenario, step, seed=0):
     instructions=raw.get('instructions',raw.get('steps'))
     if instructions is not None and (type(instructions) is not int or instructions<0):
         raise ValueError('invalid instruction counter')
+    caller=word(raw['last']) if raw.get('last') is not None else None
+    if bf_stop and caller==0 and instructions==0:
+        caller=None
     return Fault(build,m.digest if m else '',m.name if m else '',m.rva(target) if m else None,
-                 category,reason,target,word(raw['last']) if raw.get('last') is not None else None,
-                 scenario,step,word(thread) if thread is not None else None,regs,stack,seed,transfer,instructions)
+                 category,reason,target,caller,
+                 scenario,step,word(thread) if thread is not None else None,regs,stack,seed,transfer,instructions,interface)
 
 
 def record_fault(folder, fault):
@@ -125,6 +152,8 @@ def record_fault(folder, fault):
     folder=Path(folder)
     folder.mkdir(parents=True,exist_ok=True)
     key=fault.key if fault.rva is not None else (*fault.key,fault.reason,fault.target)
+    if fault.interface is not None:
+        key=(*key,fault.interface)
     name=hashlib.sha256(json.dumps(key).encode()).hexdigest()+'.json'
     dest=folder/name
     with tempfile.NamedTemporaryFile(mode='w',dir=folder,delete=False) as stream:
@@ -138,7 +167,8 @@ def record_fault(folder, fault):
                 if dest.is_symlink() or not dest.is_file():
                     raise ValueError('invalid diagnostic path')
                 saved=json.loads(dest.read_text())
-                if any(saved[k]!=getattr(fault,k) for k in ('build','image','module','rva','category','target')):
+                if saved.get('interface')!=fault.interface or any(saved[k]!=getattr(fault,k)
+                        for k in ('build','image','module','rva','category','target')):
                     raise ValueError('inconsistent diagnostic')
         finally:
             temp.unlink(missing_ok=True)
