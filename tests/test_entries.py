@@ -33,3 +33,14 @@ class TestEntries(unittest.TestCase):
         with patch('recompcore.entries.compile_missing',side_effect=code):
             result=recover({4},set(),lambda pc:graph,lambda data:{int(data.split()[1])},{4,8})
             self.assertEqual(result[0],{4,8})
+
+    def test_reject_partial_direct_closure(self):
+        from unittest.mock import patch
+        from recompcore.entries import recover
+        graph=object()
+        def emit(g,group,known):
+            return ({4},set(),['call 8']) if group=={4} else (set(),set(),[])
+        with patch('recompcore.entries.compile_missing',side_effect=emit):
+            with self.assertRaisesRegex(ValueError,'0x8'):
+                recover({4},set(),lambda pc:graph,lambda data:{8},{4,8})
+            self.assertEqual(recover({4},{8},lambda pc:graph,lambda data:{8},{4})[0],{4})

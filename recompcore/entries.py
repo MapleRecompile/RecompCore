@@ -62,7 +62,10 @@ def compile_missing(g, missing, known):
         if len(files) != 1:
             raise ValueError('expected one shard per recovered owner')
         lines = next(iter(files.values()))
-        fresh = {pc for pc, _ in rows} - known - entries
+        pcs = [pc for pc, _ in rows]
+        if len(pcs)!=len(set(pcs)):
+            raise ValueError('duplicate recovered entry')
+        fresh = set(pcs) - known - entries
         if not fresh:
             continue
         for line in lines[4:]:
@@ -96,7 +99,9 @@ def recover(targets, existing, graph_for, transfers, checked_cases=()):
             chunks.extend(body)
             pending.update(transfers('\n'.join(body).encode()))
         pending -= attempted | entries | existing
-    rejected = targets - existing - entries
+    # A valid initial target can still expose an invalid direct successor.
+    # Never release a partial closure after the translator skipped that owner.
+    rejected = attempted - existing - entries
     if rejected:
         raise ValueError(f'Unverified or untranslatable: {sorted(hex(pc) for pc in rejected)}')
     return entries, returns, chunks
