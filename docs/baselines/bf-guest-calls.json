@@ -2999,7 +2999,7 @@
   },
   "sources": {
     "tests/d3dx_exports.mjs": "cf5fa9c214f9fbe83adb80c27f5a90c3c7eeb2c697dbe86d60c72813d2edce15",
-    "tests/guest_dispatch.mjs": "deb1059548b67210ab68304bda71117090698d606fa6fef2d6c3a5f03e6c8d13",
+    "tests/guest_dispatch.mjs": "972f568832985d97ffd2d9f855be2e8c36b25c20521d6867785c3b4a3eccff0b",
     "tests/guest_exports.mjs": "6f4fd141b436afafa7b85d3f5da8b11c12f3652be92122653fa5a1d962d66217",
     "tests/memory_exports.mjs": "e19333d73a6d87548a0401c68e6a4e9791b40aed4159921f23a0f1da20d1eb2c",
     "tests/msvcp_exports.mjs": "24e9924e533f7c4903cef673e57ac31c9eb4b3badee2ff2ebd9c9952edb1f0b3",

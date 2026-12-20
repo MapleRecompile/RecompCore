@@ -59,3 +59,32 @@ class HapticContracts(unittest.TestCase):
         rows[-1]['argument_bits']=[32]
         with self.assertRaises(ValueError):
             attach_objects(rows,report,self.wasm)
+
+    def test_device_contracts(self):
+        from tools.haptic import attach_devices
+        fixture=json.loads((ROOT/'bf-import-parity.json').read_text())
+        report=fixture['haptic_devices']
+        table=json.loads((ROOT/'msvc-imports.json').read_text())
+        rows=[dict(api='Haptics',project='ReBF2',dll='novinthfx.dll',owners=['BF2.exe'],
+                   declaration='i386 PE data export (non-executable section)')]
+        for name in report['methods']:
+            cc,bits,result=signature(name,table[name])
+            row=dict(project='ReBF2',dll='novinthfx.dll',owners=['BF2.exe'],api=name,
+                     convention=cc,words=sum(bits)//32,argument_bits=bits,returns=result,
+                     declaration='llvm-undname i686')
+            if name.startswith('?AttachApplication'):
+                row['abi_only']='optional_dispatch.mjs (1)'
+            rows.append(row)
+        from tools.api_ledger import check_called_shape
+        checked=copy.deepcopy(rows)
+        attach_devices(checked,report,self.wasm)
+        check_called_shape(checked[0],partial=True)
+        for key,value in [('calls',{'node-startup':1}),('words',0),('candidate','web/boot.mjs')]:
+            with self.assertRaises(ValueError):
+                check_called_shape(dict(checked[0],**{key:value}),partial=True)
+        for field,value in [('sites',[]),('trace',''),('methods',{})]:
+            with self.assertRaises(ValueError):
+                attach_devices(copy.deepcopy(rows),dict(report,**{field:value}),self.wasm)
+        rows[0]['convention']='thiscall'
+        with self.assertRaises(ValueError):
+            attach_devices(rows,report,self.wasm)

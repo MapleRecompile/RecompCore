@@ -106,7 +106,7 @@ def object_methods():
     }
     for cls in CLASSES:
         suffix=cls+'EffectParams@NovintHFX@@'
-        specs['??0'+suffix+'QAE@XZ']=(0,4,'Pinned initial stores including padding, guest slots 0-41 and scalar/array deletion.')
+        specs['??0'+suffix+'QAE@XZ']=(0,4,'Pinned initial stores including padding, guest slots 0-43 and scalar/array deletion.')
         specs['?StandardEffectName@'+suffix+'UBEPBDXZ']=(0,3,'Shared Anchor fallback and object-owned name override.')
         specs['?GetStaticInfoClass@'+suffix+'UAEPAUParamsStaticClass@2@XZ']=(0,2,'Stable descriptor, field vector, names, type and count. No descriptor virtual calls.')
     return specs
@@ -144,3 +144,80 @@ def attach_objects(rows,report,wasm):
                    declaration=row['declaration']+' ECX, linked cleanup')
     if specs:
         raise ValueError('missing haptic object bindings')
+
+
+def device_evidence(project,locked):
+    report=json.loads(subprocess.check_output(['node','tests/haptic_devices.mjs'],cwd=project))
+    actual=subprocess.check_output([sys.executable,'-B','tests/haptic_device_abi.py'],cwd=project,
+                                   input=json.dumps(report['methods']).encode())
+    if actual.decode().strip()!=locked:
+        raise ValueError('wrong haptic device runtime')
+    return report
+
+
+DEVICE_CASES={
+    'AttachApplication@HapticsSystem':(1,2,'Copy application data and test absent and simulated input.'),
+    'ConnectedDeviceCount@HapticsSystem':(0,4,'Cached count before and after enumeration.'),
+    'RecountConnectedDevices@HapticsSystem':(0,2,'Enumerate two simulated devices and disconnection.'),
+    'RunDevice@HapticsSystem':(2,5,'No device, invalid and duplicate selection, two independent devices.'),
+    'StopRunningDevice@HapticsSystem':(1,4,'Null, removal, compact device list and free storage.'),
+    'StartMouse@HapticsSystem':(1,1,'Select a guest mouse source. No OS cursor movement.'),
+    'InputUpdate@HapticsSystem':(0,4,'Zero, one and two sampled devices.'),
+    'GetButtonData@Device':(3,5,'Current, pressed, released and optional guest outputs.'),
+    'GetEffectStack@Device':(0,2,'Per-device guest stack pointer.'),
+    'InputUpdate@Device':(0,2,'Button transitions and repeated samples.'),
+    'GetToolPosition@Device':(1,2,'Three doubles per device and signed zero.'),
+    'CreateNewEffect@Stack':(4,2,'Simulated factory lookup, output and missing name.'),
+    'CreateStandardEffect@Stack':(3,2,'Direct and virtual stack creation with manual flag and missing name.'),
+    'CreateStandardEffect@Device':(3,2,'Device stack forwarding and missing name.'),
+}
+
+
+def valid_device_slot(row):
+    return (row['project']=='ReBF2' and row['dll']=='novinthfx.dll' and row['api']=='Haptics'
+            and sorted(row.get('owners',[]))==['BF2.exe'] and row.get('status') not in ('stub','conflict')
+            and not row.get('duplicate') and not row.get('calls') and not row.get('convention')
+            and row.get('words') is None and not row.get('argument_bits') and not row.get('returns')
+            and row.get('declaration')=='i386 PE data export (non-executable section)')
+
+
+def attach_devices(rows,report,wasm):
+    if (report['wasm']!=wasm or not re.fullmatch('[0-9a-f]{64}',report['trace'])
+            or len(report['methods'])!=len(DEVICE_CASES) or report['sites']!=['BF2.exe']):
+        raise ValueError('invalid device report')
+    pending=set(DEVICE_CASES)
+    data=False
+    for row in rows:
+        if row['project']!='ReBF2' or row['dll']!='novinthfx.dll':
+            continue
+        api=row['api']
+        if api=='Haptics':
+            if data or row.get('candidate') or not valid_device_slot(row):
+                raise ValueError('unexpected Haptics data slot')
+            data=True
+            row.update(candidate='web/boot.mjs::hapticData',isolated='haptic_devices.mjs (data)',
+                       scope='Guest IAT points to process device vector. No driver.',thread='guest',
+                       blocking=False,browser='input',error='not applicable')
+            continue
+        if api not in report['methods']:
+            continue
+        key='@'.join(api[1:].split('@')[:2])
+        if key=='CreateStandardEffect@BaseEffectParams':
+            key='CreateStandardEffect@'+api.split('PAV',1)[1].split('@')[0]
+        if key not in pending:
+            raise ValueError('unexpected haptic API '+api)
+        pending.remove(key)
+        n,count,scope=DEVICE_CASES[key]
+        prior='optional_dispatch.mjs (1)' if key.startswith('AttachApplication@') else None
+        if (row.get('convention')!='thiscall' or row.get('words')!=n or row.get('argument_bits')!=[32]*n
+                or not row['owners'] or row.get('duplicate') or row.get('status') in ('conflict','stub')
+                or row.get('isolated') or row.get('abi_only')!=prior
+                or report['methods'][api]!={'words':n,'count':count}):
+            raise ValueError('invalid haptic device binding '+api)
+        row.pop('abi_only',None)
+        row.update(candidate='web/boot.mjs',thread='guest',blocking=False,browser='input',
+                   error='false on failure' if row.get('returns')=='bool' else 'invalid guest range',
+                   isolated=f'haptic_devices.mjs ({count})',scope=scope,
+                   declaration=row['declaration']+' ECX, pinned cleanup')
+    if pending or not data:
+        raise ValueError('missing haptic device bindings')

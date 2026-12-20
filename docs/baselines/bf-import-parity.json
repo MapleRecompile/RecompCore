@@ -1036,8 +1036,73 @@
       "?SetVar@EnvelopeEffectParams@NovintHFX@@UAE_NPBD_N@Z": 2
     }
   },
+  "haptic_devices": {
+    "methods": {
+      "?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z": {
+        "count": 2,
+        "words": 1
+      },
+      "?ConnectedDeviceCount@HapticsSystem@NovintHFX@@QBEHXZ": {
+        "count": 4,
+        "words": 0
+      },
+      "?CreateNewEffect@Stack@NovintHFX@@QAE_NPBDPAUIHapticEffectParam@@0PAPAVIHapticEffect@@@Z": {
+        "count": 2,
+        "words": 4
+      },
+      "?CreateStandardEffect@BaseEffectParams@NovintHFX@@UAE_NPAVDevice@2@PBDPAPAVIHapticEffect@@@Z": {
+        "count": 2,
+        "words": 3
+      },
+      "?CreateStandardEffect@BaseEffectParams@NovintHFX@@UAE_NPAVStack@2@PBDPAPAVIHapticEffect@@@Z": {
+        "count": 2,
+        "words": 3
+      },
+      "?GetButtonData@Device@NovintHFX@@QBEXPAH00@Z": {
+        "count": 5,
+        "words": 3
+      },
+      "?GetEffectStack@Device@NovintHFX@@QAEPAVStack@2@XZ": {
+        "count": 2,
+        "words": 0
+      },
+      "?GetToolPosition@Device@NovintHFX@@QBEXQAN@Z": {
+        "count": 2,
+        "words": 1
+      },
+      "?InputUpdate@Device@NovintHFX@@QAEXXZ": {
+        "count": 2,
+        "words": 0
+      },
+      "?InputUpdate@HapticsSystem@NovintHFX@@QAEHXZ": {
+        "count": 4,
+        "words": 0
+      },
+      "?RecountConnectedDevices@HapticsSystem@NovintHFX@@QAEXXZ": {
+        "count": 2,
+        "words": 0
+      },
+      "?RunDevice@HapticsSystem@NovintHFX@@QAE_NPAPAVDevice@2@H@Z": {
+        "count": 5,
+        "words": 2
+      },
+      "?StartMouse@HapticsSystem@NovintHFX@@QAEXPAVDevice@2@@Z": {
+        "count": 1,
+        "words": 1
+      },
+      "?StopRunningDevice@HapticsSystem@NovintHFX@@QAE_NPAPAVDevice@2@@Z": {
+        "count": 4,
+        "words": 1
+      }
+    },
+    "sites": [
+      "BF2.exe"
+    ],
+    "trace": "b14d239e6fc1162c31e8707842912c761001b606769a31ff2bb5ff77fb955e23",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "haptic_objects": {
-    "layouts": "8aa3f40b6b1580f09d2288ef58c06e609c42470e8a4418a05f554afe09a74f58",
+    "layouts": "31a00b7b25f9ec9b1231709f10e55da3e6b7d9456d715e737f451a090c9de75d",
     "methods": {
       "??0ConstantEffectParams@NovintHFX@@QAE@XZ": {
         "count": 4,

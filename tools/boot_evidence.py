@@ -34,7 +34,8 @@ def parity(project):
     locale=json.loads(subprocess.check_output([sys.executable,'-B','tests/locale_abi.py'],cwd=project))
     locks=json.loads((project/'profiles/bf2-150/inputs.lock.json').read_text())['files']
     result['optional_exports']=optional_exports(project,locks)
-    from tools.haptic import evidence as haptic_evidence,object_evidence
+    from tools.haptic import evidence as haptic_evidence,object_evidence,device_evidence
+    result['haptic_devices']=device_evidence(project,locks['NovintHFX.dll'])
     result['haptic_objects']=object_evidence(project,locks['NovintHFX.dll'])
     result['haptic']=haptic_evidence(project,locks['NovintHFX.dll'])
     from tools.guest_exports import import_kinds

@@ -47,3 +47,33 @@ import {coreHapticObjects} from '../web/haptic.mjs'
     assert.equal(freed.length,2)
     assert.equal(host.invoke('unrelated',obj,sp),undefined)
 }
+
+import {coreHapticSystem} from '../web/haptic.mjs'
+for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
+    const guest=new Uint8Array(new Memory(8192)),view=new DataView(guest.buffer)
+    const sys=512,out=64,devices=[{buttons:1,position:[1,2,3]}],freed=[]
+    let next=2048,budget=3
+    const provider=coreHapticSystem(guest,view,sys,n=>{
+        if(!budget--)return 0
+        next+=n
+        return next-n
+    },p=>freed.push(p),assert.fail,devices)
+    provider.initialize()
+    const start=()=>provider.invoke('?RunDevice@HapticsSystem@NovintHFX@@QAE_NPAPAVDevice@2@H@Z',sys,out,0)
+    view.setUint32(out,123,true)
+    assert.throws(start,/allocation failed/)
+    assert.deepEqual(freed,[2192,2168,2048])
+    assert.equal(view.getUint32(out,true),123)
+    assert.equal(view.getUint32(sys+20,true),view.getUint32(sys+16,true))
+    budget=4
+    assert.deepEqual(start(),{n:2,value:1})
+    const device=view.getUint32(out,true)
+    const update=()=>provider.invoke('?InputUpdate@Device@NovintHFX@@QAEXXZ',device)
+    update()
+    const snapshot=guest.slice()
+    devices[0].position=[1,2,NaN]
+    assert.throws(update,/invalid haptic sample/)
+    assert.deepEqual(guest,snapshot)
+    assert.throws(()=>provider.invoke('?GetToolPosition@Device@NovintHFX@@QBEXQAN@Z',device,8180),/range/)
+    assert.deepEqual(guest,snapshot)
+}

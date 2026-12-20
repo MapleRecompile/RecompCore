@@ -1816,6 +1816,11 @@ def checked_blocking(row,*,partial=False):
 def check_called_shape(row,*,partial=False):
     if not row.get('calls') and not partial:
         return
+    if row.get('isolated')=='haptic_devices.mjs (data)':
+        from tools.haptic import valid_device_slot
+        if not valid_device_slot(row) or row.get('candidate')!='web/boot.mjs::hapticData':
+            raise ValueError('invalid Haptics data ABI')
+        return
     if row.get('isolated')=='crt_data.mjs (data)':
         from tools.crt_data import valid_slot
         if not valid_slot(row):
@@ -1967,6 +1972,8 @@ if __name__=='__main__':
     from tools.guest_stack import annotate as annotate_guest_stack, collect
     annotate_guest_stack(rows,collect(args.bf,args.maple))
     annotate_data(rows,fixture['import_kinds'])
+    from tools.haptic import attach_devices
+    attach_devices(rows,fixture['haptic_devices'],fixture['wasm'])
     from tools.python_signatures import annotate as annotate_python
     annotate_python(rows,json.loads((baseline/'python234-x86.json').read_text()),fixture['import_kinds']['dice_py.dll'])
     from tools.bf_guest_calls import collect as guest_calls,attach as attach_guest_calls
