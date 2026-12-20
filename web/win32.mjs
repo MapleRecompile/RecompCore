@@ -116,10 +116,12 @@ export class CoreApartments {
 }
 
 export function coreAllocBstr(guest,alloc,src,chars){
-    if(chars>0x7ffffffc||chars<0)return 0
+    if(!Number.isInteger(chars)||chars>0x7ffffffc||chars<0)return 0
     const n=chars*2
-    if(src && src+n>guest.length)return 0
-    const raw=alloc(n+6)
+    if(n+6>guest.length||src<0||src+n>guest.length)return 0
+    let raw
+    try{raw=alloc(n+6)}
+    catch(e){if(e.message?.startsWith('heap exhausted'))return 0;throw e}
     if(!raw)return 0
     new DataView(guest.buffer,guest.byteOffset,guest.length).setUint32(raw,n,true)
     if(src)guest.copyWithin(raw+4,src,src+n)
@@ -128,7 +130,13 @@ export function coreAllocBstr(guest,alloc,src,chars){
     return raw+4
 }
 
-export function coreClearVariant(guest,p,release,interfaces){
+function validBstr(view,ptr,allocationSize){
+    if(ptr<4||ptr+2>view.byteLength)return false
+    const n=view.getUint32(ptr-4,true)
+    return !(n&1)&&ptr+n+2<=view.byteLength&&(!allocationSize||allocationSize(ptr-4)>=n+6)
+}
+
+export function coreClearVariant(guest,p,release,interfaces,allocationSize){
     if(!p||p<0||p+16>guest.length)return 0x80070057
     const view=new DataView(guest.buffer,guest.byteOffset,guest.length)
     const type=view.getUint16(p,true),ptr=view.getUint32(p+8,true)
@@ -136,8 +144,7 @@ export function coreClearVariant(guest,p,release,interfaces){
     const scalar=[0,1,2,3,4,5,6,7,8,9,10,11,13,14,16,17,18,19,20,21,22,23]
     if(type&0x8000 || !(scalar.includes(base) || byRef && (base===12 || base&0x2000)))
         return 0x80020008
-    if(type===8 && ptr && (ptr<4 || ptr+2>guest.length ||
-        ptr+view.getUint32(ptr-4,true)+2>guest.length))return 0x80070057
+    if(type===8 && ptr && !validBstr(view,ptr,allocationSize))return 0x80070057
     const owned=(type===9||type===13)&&ptr
     if(owned && !interfaces?.has(ptr))return 0x80004002
     // Mark empty before Release, which can re-enter the guest.
@@ -399,4 +406,51 @@ export function coreFileAttributes(view,out,level,file,directory,error){
     view.setUint32(out+28,Math.floor(size/4294967296),true)
     view.setUint32(out+32,size>>>0,true)
     return 1
+}
+
+// Snapshot before clearing. The source (including a BYREF target) may
+// point into the destination. Array ownership is not implemented here.
+export function coreCopyVariant(guest,dst,src,indirect,{alloc,release,interfaces,allocationSize}){
+    const invalid=0x80070057, mismatch=0x80020005, oom=0x8007000e
+    const valid=(p,n)=>Number.isInteger(p)&&p>0&&p+n<=guest.length
+    if(!valid(dst,16)||!valid(src,16))return invalid
+    if(dst===src&&!indirect)return 0
+    const view=new DataView(guest.buffer,guest.byteOffset,guest.byteLength)
+    let type=view.getUint16(src,true)
+    for(let depth=0;indirect&&type===0x400c;depth++){
+        src=view.getUint32(src+8,true)
+        if(depth>=16||!valid(src,16))return invalid
+        type=view.getUint16(src,true)
+    }
+    const bytes=Uint8Array.from(guest.subarray(src,src+16))
+    const copy=new DataView(bytes.buffer)
+    const widths=[0,0,2,4,4,8,8,8,4,4,4,2,0,4,0,0,1,1,2,4,8,8,4,4]
+    if(type&0x4000){
+        if(indirect){
+            type&=~0x4000
+            const p=copy.getUint32(8,true),n=widths[type]
+            if(!n||!valid(p,n))return invalid
+            bytes.fill(0)
+            copy.setUint16(0,type,true)
+            bytes.set(guest.subarray(p,p+n),8)
+        }else if(!widths[type&~0x4000]&&type!==0x400c)return mismatch
+    }else if(type>1&&!widths[type])return mismatch
+    const ptr=copy.getUint32(8,true)
+    let undo
+    if(type===8&&ptr){
+        if(!validBstr(view,ptr,allocationSize))return invalid
+        const n=view.getUint32(ptr-4,true)
+        const clone=coreAllocBstr(guest,alloc,ptr,n/2)
+        if(!clone)return oom
+        copy.setUint32(8,clone,true)
+        undo=()=>release(clone-4)
+    }else if((type===9||type===13)&&ptr){
+        if(!interfaces?.has(ptr))return 0x80004002
+        interfaces.retain(ptr)
+        undo=()=>interfaces.drop(ptr)
+    }
+    const status=coreClearVariant(guest,dst,release,interfaces,allocationSize)
+    if(status){undo?.();return status}
+    guest.set(bytes,dst)
+    return 0
 }

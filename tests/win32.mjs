@@ -258,3 +258,80 @@ import {coreSetEndOfFile} from '../web/win32.mjs'
     assert.equal(error,112)
     assert.throws(()=>end(handle,{truncate(){throw Error('backend')}}),/backend/)
 }
+
+import {coreCopyVariant} from '../web/win32.mjs'
+{
+    const g=new Uint8Array(512),v=new DataView(g.buffer)
+    const src=16,dst=32
+    let free=160,refs=1
+    const live=new Set()
+    const ops={
+        alloc:n=>{const p=free;free+=n;live.add(p);return p},
+        release:p=>assert(live.delete(p)),
+        interfaces:{has:p=>p===88,retain:()=>refs++,drop:()=>refs--}
+    }
+    const put=(p,t,data)=>{
+        g.fill(0,p,p+16)
+        v.setUint16(p,t,true)
+        v.setUint32(p+8,data,true)
+    }
+    const copy=(indirect=false)=>coreCopyVariant(g,dst,src,indirect,ops)
+    const read=p=>v.getUint32(p+8,true)
+    put(dst,3,4)
+    put(src,0x4003,dst+8)
+    assert.equal(copy(true),0)
+    assert.equal(read(dst),4)
+    assert.equal(v.getUint16(dst,true),3)
+    put(src,0x400c,src)
+    assert.equal(copy(true),0x80070057)
+    assert.equal(read(dst),4)
+    put(src,0x400c,64)
+    put(64,0x4014,100)
+    v.setBigUint64(100,0xfedcba9876543210n,true)
+    assert.equal(copy(true),0)
+    assert.equal(v.getBigUint64(dst+8,true),0xfedcba9876543210n)
+    put(src,8,124)
+    v.setUint32(120,6,true)
+    g.set([65,0,0,0,66,0],124)
+    assert.equal(copy(),0)
+    assert.notEqual(read(dst),124)
+    assert.equal(v.getUint32(read(dst)-4,true),6)
+    assert.deepEqual([...g.slice(read(dst),read(dst)+8)],[65,0,0,0,66,0,0,0])
+    assert.equal(coreCopyVariant(g,dst,dst,false,ops),0)
+    assert.equal(live.size,1)
+    const held=read(dst)
+    assert.equal(coreCopyVariant(g,dst,src,false,{...ops,alloc:()=>0}),0x8007000e)
+    assert.equal(read(dst),held)
+    put(src,0x4008,dst+8)
+    assert.equal(copy(true),0)
+    assert.notEqual(read(dst),held)
+    assert.equal(live.size,1)
+    put(src,13,88)
+    assert.equal(copy(),0)
+    assert.equal(refs,2)
+    assert.equal(live.size,0)
+    assert.equal(copy(),0)
+    assert.equal(refs,2)
+    put(src,9,92)
+    assert.equal(copy(),0x80004002)
+    assert.equal(refs,2)
+    put(src,0x400d,120)
+    assert.equal(copy(),0)
+    assert.equal(read(dst),120)
+    assert.equal(refs,1)
+    put(dst,0xffff,0)
+    put(src,8,124)
+    assert.equal(copy(),0x80020008)
+    assert.equal(live.size,0)
+    put(src,9,88)
+    assert.equal(copy(),0x80020008)
+    assert.equal(refs,1)
+    put(src,0x2003,0)
+    assert.equal(copy(),0x80020005)
+    put(src,0x4003,510)
+    assert.equal(copy(true),0x80070057)
+}
+
+assert.equal(coreAllocBstr(heap,()=>{throw Error('heap exhausted 12')},60,3),0)
+assert.equal(coreAllocBstr(heap,()=>{throw Error('unexpected allocator call')},0,50),0)
+assert.throws(()=>coreAllocBstr(heap,()=>{throw Error('unexpected backend failure')},60,3),/backend/)
