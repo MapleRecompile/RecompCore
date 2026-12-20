@@ -1826,6 +1826,11 @@ def check_called_shape(row,*,partial=False):
         if not valid_slot(row):
             raise ValueError('invalid CRT data ABI '+row['api'])
         return
+    if row.get('isolated')=='msvcp_exports.mjs (data)':
+        from tools.bf_guest_calls import valid_cpp_object
+        if not valid_cpp_object(row):
+            raise ValueError('invalid MSVCP data ABI '+row['api'])
+        return
     if row.get('isolated')=='python_exports.mjs (data)':
         from tools.bf_guest_calls import valid_python_object
         if not valid_python_object(row):

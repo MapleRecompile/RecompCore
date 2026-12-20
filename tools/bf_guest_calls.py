@@ -7,7 +7,7 @@ import re
 import subprocess
 
 BASELINE=Path(__file__).resolve().parents[1]/'docs/baselines/bf-guest-calls.json'
-SUITES={'d3dx':('d3dx9_25.dll',49,100),'msvcp':('msvcp71.dll',174,382),
+SUITES={'d3dx':('d3dx9_25.dll',49,100),'msvcp':('msvcp71.dll',195,464),
         'memory':('memory.dll',14,36),'pcregexp':('pcregexp.dll',7,38),
         'python':('dice_py.dll',38,147)}
 # VC7 virtual base constructors take a trailing most-derived flag absent from the name.
@@ -16,6 +16,55 @@ INITIAL='ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z'
 HIDDEN={STREAM.format(k)+'H@Z':1 for k in ('o','')}
 HIDDEN[(STREAM.format('')+INITIAL).replace('@D@','@G@').replace('DU?','GU?')]=2
 HIDDEN.update({STREAM.format(k)+INITIAL:2 for k in ('i','')})
+
+
+TRAITS='DU?$char_traits@D@std@@'
+HIDDEN.update({'??0?$basic_'+t+'fstream@'+TRAITS+'@std@@QAE@PBDHH@Z':3 for t in 'io'})
+HIDDEN['??0?$basic_istream@'+TRAITS+'@std@@QAE@PAV?$basic_streambuf@'+TRAITS+'@1@_N1@Z']=3
+CPP_DATA={'_FInf':'Positive single-precision infinity.',
+          '??_7ios_base@std@@6B@':'Base vptr after destruction.',
+          '??_7?$basic_ios@'+TRAITS+'@std@@6B@':'Constructed basic_ios vptr.',
+          '?cout@std@@3V?$basic_ostream@'+TRAITS+'@1@A':'Two linked BF2 manipulators and restored flags.',
+          '?_Id_cnt@id@locale@std@@0HA':'Facet ID counter after stream initialization.'}
+for t in 'DG':
+    CPP_DATA['?id@?$ctype@'+t+'@std@@2V0locale@2@A']='Narrow or wide ctype ID after initialization.'
+    CPP_DATA['?npos@?$basic_string@'+t+'U?$char_traits@'+t+'@std@@V?$allocator@'+t+'@2@@std@@2IB']='32-bit string npos sentinel.'
+THROWS={'?_Nomemory@std@@YAXXZ':('cdecl','bad_alloc'),
+        '?_Xran@_String_base@std@@QBEXXZ':('thiscall','out_of_range')}
+
+
+def valid_cpp_object(row):
+    return (row['project']=='ReBF2' and row['dll']=='msvcp71.dll' and row['api'] in CPP_DATA
+            and not row.get('calls') and not row.get('convention') and row.get('words') is None
+            and not row.get('argument_bits') and not row.get('returns')
+            and row.get('guest_export')=='guest export msvcp71.dll!'+row['api']
+            and row.get('declaration')=='i386 PE data export (non-executable section)')
+
+
+def attach_cpp(index,result,tables,kinds):
+    dll='msvcp71.dll'
+    if (result['objects'].keys()!=CPP_DATA.keys() or set(kinds['data'])!=CPP_DATA.keys()
+            or result['throws'].keys()!=THROWS.keys()):
+        raise ValueError('incomplete MSVCP evidence')
+    for name,e in {**result['objects'],**result['throws']}.items():
+        row=index.get((dll,name))
+        if (not row or row.get('calls') or row.get('isolated') or row.get('abi_only') or row.get('candidate')
+                or row.get('duplicate') or row.get('status') in ('stub','conflict') or name in kinds['forwarded']
+                or row.get('guest_export')!='guest export '+dll+'!'+name or not row['owners']
+                or tables[dll].get(name)!=e['rva'] or sorted(row['owners'])!=e['owners']):
+            raise ValueError('invalid MSVCP binding '+name)
+        if name in CPP_DATA:
+            if not valid_cpp_object(row):
+                raise ValueError('invalid MSVCP data '+name)
+            row.update(isolated='msvcp_exports.mjs (data)',error='not applicable',scope=CPP_DATA[name])
+        else:
+            cc,kind=THROWS[name]
+            if (row.get('convention')!=cc or row.get('words')!=0 or row.get('argument_bits')
+                    or e['wasm']!=result['wasm'] or not re.fullmatch('[0-9a-f]{64}',e['trace'])):
+                raise ValueError('invalid MSVCP throw '+name)
+            row.update(isolated='msvcp_throws.mjs (1)',error='noncontinuable C++ throw',
+                       scope=kind+' type hierarchy, message, simulated top filter and uncaught exit. No catch.')
+        row.update(thread='guest',browser='none',blocking=False)
 
 
 def collect(project):
@@ -29,6 +78,13 @@ def collect(project):
         if small!=large:
             raise ValueError('divergent guest calls '+suite)
         reports[suite]=small
+    script='tests/msvcp_throws.mjs'
+    files.append(script)
+    small,large=[json.loads(subprocess.check_output(['node',script,str(step)],cwd=project))
+                 for step in (1,4096)]
+    if small!=large:
+        raise ValueError('divergent guest exceptions')
+    reports['msvcp']['throws']=small
     reports['sources']={f:hashlib.sha256((project/f).read_bytes()).hexdigest() for f in files}
     return reports
 
@@ -150,6 +206,18 @@ def scope(api,suite):
         if api.startswith('D3DXCompute'):
             return 'Three vertices with 16-byte stride.', 'HRESULT'
         return 'Fixed numeric fixtures in guest memory, no rendering.', 'invalid input untested'
+    if 'fstream@' in api:
+        return 'Guest overlay binary round trip, missing input, EOF and repeated close.', 'failure state'
+    if 'strstream' in api:
+        return 'VC7 fixed and growing byte buffers, seek boundaries, pushback and teardown.', 'EOF or invalid position'
+    if 'P6AAAVios_base@' in api:
+        return 'Linked BF2 callbacks update cout format flags.', 'exception path untested'
+    if '@_Mutex@' in api:
+        return 'Recursive ownership depth and balanced unlock.', 'contention untested'
+    if api.startswith('?_Register@facet'):
+        return 'Verify cleanup list insertion and previous head.', 'allocation failure untested'
+    if api.startswith('?imbue@'):
+        return 'Default locale callback retains streambuf locale pointer.', 'custom locale untested'
     if api.startswith(('?_Getcat@','?_Incref@','?is@')):
         return 'VC7 ctype creation and reuse, reference count or wide character masks.', 'invalid input untested'
     if api.startswith(('?getloc@','??1locale@','?_Getfacet@')):
@@ -214,7 +282,9 @@ def attach(rows,report,tables,fixture):
             abi_only=suite=='memory' and api[1:].split('@')[0] in MEMORY_ABI
             row['abi_only' if abi_only else 'isolated']=f"{suite}_exports.mjs ({e['calls']})"
             row.update(scope=detail,
-                       thread='guest',browser='none',blocking=api.startswith('??0_Lockit'),error=error)
+                       thread='guest',browser='none',blocking=api.startswith(('??0_Lockit','?_Lock@_Mutex')),error=error)
+        if suite=='msvcp':
+            attach_cpp(index,result,tables,kinds)
         if suite=='python':
             if sum(e['calls'] for e in entries.values())!=total-2:  # PyErr_Fetch and PyObject_Str
                 raise ValueError('invalid Python import count')

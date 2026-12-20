@@ -603,7 +603,7 @@
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "msvcp": {
-    "calls": 382,
+    "calls": 464,
     "dll": "msvcp71.dll",
     "entries": {
       "??$?5DU?$char_traits@D@std@@@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@0@AAV10@AAD@Z": {
@@ -829,6 +829,35 @@
         "rva": 53242,
         "words": 2
       },
+      "??0?$basic_ifstream@DU?$char_traits@D@std@@@std@@QAE@PBDHH@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 154573,
+        "words": 4
+      },
+      "??0?$basic_ios@DU?$char_traits@D@std@@@std@@IAE@XZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 16264,
+        "words": 0
+      },
+      "??0?$basic_istream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N1@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 28736,
+        "words": 4
+      },
       "??0?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z": {
         "calls": 8,
         "cc": "thiscall",
@@ -840,6 +869,15 @@
         ],
         "rva": 99566,
         "words": 3
+      },
+      "??0?$basic_ofstream@DU?$char_traits@D@std@@@std@@QAE@PBDHH@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 155922,
+        "words": 4
       },
       "??0?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z": {
         "calls": 13,
@@ -854,7 +892,7 @@
         "words": 2
       },
       "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ": {
-        "calls": 1,
+        "calls": 4,
         "cc": "thiscall",
         "owners": [
           "BF2.exe",
@@ -1082,8 +1120,28 @@
         "rva": 11383,
         "words": 0
       },
+      "??1ios_base@std@@UAE@XZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 11406,
+        "words": 0
+      },
+      "??1istrstream@std@@UAE@XZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 168810,
+        "words": 0
+      },
       "??1locale@std@@QAE@XZ": {
-        "calls": 2,
+        "calls": 3,
         "cc": "thiscall",
         "owners": [
           "AIDLL.dll",
@@ -1094,6 +1152,16 @@
           "TextureAtlasBuilder.dll"
         ],
         "rva": 13626,
+        "words": 0
+      },
+      "??1strstreambuf@std@@UAE@XZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 168679,
         "words": 0
       },
       "??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@ABV01@@Z": {
@@ -1337,6 +1405,15 @@
         "rva": 9153,
         "words": 1
       },
+      "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@P6AAAVios_base@1@AAV21@@Z@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 33864,
+        "words": 1
+      },
       "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@PBX@Z": {
         "calls": 1,
         "cc": "thiscall",
@@ -1453,6 +1530,16 @@
         "rva": 109445,
         "words": 1
       },
+      "??_D?$basic_ifstream@DU?$char_traits@D@std@@@std@@QAEXXZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 162482,
+        "words": 0
+      },
       "??_D?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ": {
         "calls": 8,
         "cc": "thiscall",
@@ -1463,6 +1550,15 @@
           "TextureAtlasBuilder.dll"
         ],
         "rva": 79198,
+        "words": 0
+      },
+      "??_D?$basic_ofstream@DU?$char_traits@D@std@@@std@@QAEXXZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 162539,
         "words": 0
       },
       "??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ": {
@@ -1499,7 +1595,7 @@
         "words": 0
       },
       "?_Getcat@?$ctype@D@std@@SAIPAPBVfacet@locale@2@@Z": {
-        "calls": 3,
+        "calls": 4,
         "cc": "cdecl",
         "owners": [
           "AIDLL.dll",
@@ -1551,6 +1647,16 @@
         "rva": 7036,
         "words": 0
       },
+      "?_Init@strstreambuf@std@@IAEXHPAD0H@Z": {
+        "calls": 3,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 168415,
+        "words": 4
+      },
       "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z": {
         "calls": 1,
         "cc": "thiscall",
@@ -1576,6 +1682,21 @@
         "rva": 21059,
         "words": 1
       },
+      "?_Lock@_Mutex@std@@QAEXXZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 11504,
+        "words": 0
+      },
       "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ": {
         "calls": 1,
         "cc": "thiscall",
@@ -1599,6 +1720,35 @@
           "SwiffPlayer.dll"
         ],
         "rva": 21422,
+        "words": 0
+      },
+      "?_Register@facet@locale@std@@QAEXXZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 10992,
+        "words": 0
+      },
+      "?_Unlock@_Mutex@std@@QAEXXZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 11516,
         "words": 0
       },
       "?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@@Z": {
@@ -1751,6 +1901,15 @@
         ],
         "rva": 174802,
         "words": 2
+      },
+      "?close@?$basic_ofstream@DU?$char_traits@D@std@@@std@@QAEXXZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 143572,
+        "words": 0
       },
       "?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHABV12@@Z": {
         "calls": 2,
@@ -1980,7 +2139,7 @@
         "words": 3
       },
       "?getloc@ios_base@std@@QBE?AVlocale@2@XZ": {
-        "calls": 2,
+        "calls": 3,
         "cc": "thiscall",
         "owners": [
           "AIDLL.dll",
@@ -1991,6 +2150,16 @@
           "TextureAtlasBuilder.dll"
         ],
         "rva": 7212,
+        "words": 1
+      },
+      "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEXABVlocale@2@@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 35487,
         "words": 1
       },
       "?insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@IABV12@@Z": {
@@ -2055,6 +2224,26 @@
         ],
         "rva": 40918,
         "words": 0
+      },
+      "?overflow@strstreambuf@std@@MAEHH@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 167331,
+        "words": 1
+      },
+      "?pbackfail@strstreambuf@std@@MAEHH@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 167744,
+        "words": 1
       },
       "?peek@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEHXZ": {
         "calls": 2,
@@ -2230,6 +2419,26 @@
         ],
         "rva": 19407,
         "words": 0
+      },
+      "?seekoff@strstreambuf@std@@MAE?AV?$fpos@H@2@JHH@Z": {
+        "calls": 3,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 167904,
+        "words": 4
+      },
+      "?seekpos@strstreambuf@std@@MAE?AV?$fpos@H@2@V32@H@Z": {
+        "calls": 4,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 168217,
+        "words": 8
       },
       "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEPAV12@PADH@Z": {
         "calls": 1,
@@ -2466,6 +2675,16 @@
         "rva": 169904,
         "words": 0
       },
+      "?underflow@strstreambuf@std@@MAEHXZ": {
+        "calls": 11,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 167817,
+        "words": 0
+      },
       "?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QBEDD@Z": {
         "calls": 1,
         "cc": "thiscall",
@@ -2517,7 +2736,107 @@
         "words": 2
       }
     },
-    "trace": "7d799f862de76c80527289f5dc6a9c67db3c3da48d05ab6006331c3ee68980ad",
+    "objects": {
+      "??_7?$basic_ios@DU?$char_traits@D@std@@@std@@6B@": {
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 198276
+      },
+      "??_7ios_base@std@@6B@": {
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 198220
+      },
+      "?_Id_cnt@id@locale@std@@0HA": {
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 479304
+      },
+      "?cout@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 477688
+      },
+      "?id@?$ctype@D@std@@2V0locale@2@A": {
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 471812
+      },
+      "?id@?$ctype@G@std@@2V0locale@2@A": {
+        "owners": [
+          "BF2.exe",
+          "BF2Audio.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 471816
+      },
+      "?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB": {
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "Memory.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 198840
+      },
+      "?npos@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@2IB": {
+        "owners": [
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 198840
+      },
+      "_FInf": {
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 203856
+      }
+    },
+    "throws": {
+      "?_Nomemory@std@@YAXXZ": {
+        "owners": [
+          "Memory.dll"
+        ],
+        "rva": 166648,
+        "trace": "fb9e6bdc960641599f38ee85b17b34477917b41f75ea7dd8cd34393765d52cbe",
+        "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+      },
+      "?_Xran@_String_base@std@@QBEXXZ": {
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 167008,
+        "trace": "5fb0599b5f3d4c14ddec49542dbe061367dcdcfb428bc849c1be6cbb8587125a",
+        "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+      }
+    },
+    "trace": "e00fdcaf119f8abfcc02b444a1bfc5b2ff3ba7cedc12f538b7ff18921da7a439",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "pcregexp": {
@@ -3002,7 +3321,8 @@
     "tests/guest_dispatch.mjs": "972f568832985d97ffd2d9f855be2e8c36b25c20521d6867785c3b4a3eccff0b",
     "tests/guest_exports.mjs": "6f4fd141b436afafa7b85d3f5da8b11c12f3652be92122653fa5a1d962d66217",
     "tests/memory_exports.mjs": "e19333d73a6d87548a0401c68e6a4e9791b40aed4159921f23a0f1da20d1eb2c",
-    "tests/msvcp_exports.mjs": "24e9924e533f7c4903cef673e57ac31c9eb4b3badee2ff2ebd9c9952edb1f0b3",
+    "tests/msvcp_exports.mjs": "bfa657585893f1a8df41c9ae5bf28faded307f6de15f7a6856fda79fe5e480fe",
+    "tests/msvcp_throws.mjs": "0c92d42db9e69cd5814affcd13bdf779abe42ed3d22cb28a9231707d848851dc",
     "tests/pcregexp_exports.mjs": "20f0dd316868a0d1136e2e90ecda4d61eb1ab83d31cdc19e0e179e5b847b7e7d",
     "tests/python_exports.mjs": "197c09066e793ed57adba9556a711278133c6a5b10ef116fcb816e7431a4b4e5",
     "web/strings.mjs": "5cfbad405ef3a79a722f91025309dcdf10cbc04b56fbe46bdb26b0c5d49243ce"

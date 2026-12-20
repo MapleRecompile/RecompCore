@@ -73,6 +73,26 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
     resume(end)
     assert.equal(result,end)
     assert.equal(seh.exchange(0),100)
+    const entry=0x6000,stub=0x5f00,slot=0x6200
+    put(teb,frame)
+    words(frame,end,entry)
+    put(entry+1,info);guest[entry+5]=0xe9
+    guest.set([0xff,0x25],stub)
+    words(slot,0x1234,0x1234)
+    for(const [opcode,target,iat,match] of [
+        [0xb8,stub,slot,true],[0xb8,stub,slot+4,false],[0xb9,stub,slot,false],
+        [0xb8,guest.length-5,slot,false],[0xb8,stub,guest.length-3,false]
+    ]){
+        guest[entry]=opcode
+        put(entry+6,target-entry-10);put(stub+2,iat)
+        r[4]=0x8000;r[0]=99
+        const runtime=coreSeh({guest,r,get,put,teb,callback,continuations,terminate:assert.fail,
+            isCppHandler:(address,iat)=>address===0x1234&&iat===slot})
+        runtime.raise(1024,2048)
+        assert.equal(continuations.pop().pc,match?0x1234:entry)
+        assert.equal(r[0],match?info:99)
+    }
+    r[4]=0x8000
     put(teb,frame);put(frame,frame)
     assert.throws(()=>seh.raise(1024,2048),/cyclic exception registration/)
 }

@@ -25,6 +25,19 @@ class GuestCalls(unittest.TestCase):
                                     guest_export='guest export '+dll+'!'+api,words=words,
                                     argument_bits=[32]*words,convention=e['cc'],returns='this',calls={})
 
+        dll='msvcp71.dll'
+        group=self.report['msvcp']
+        self.fixture['import_kinds'][dll]['data']=list(group['objects'])
+        for name,e in {**group['objects'],**group['throws']}.items():
+            self.tables[dll][name]=e['rva']
+            row=self.rows[name]=dict(project='ReBF2',dll=dll,api=name,owners=e['owners'][:],
+                                     guest_export='guest export '+dll+'!'+name,calls={})
+            if name in group['throws']:
+                row.update(convention='cdecl' if name.startswith('?_Nomemory') else 'thiscall',
+                           words=0,argument_bits=[],returns='void',declaration='llvm-undname')
+            else:
+                row['declaration']='i386 PE data export (non-executable section)'
+
         python=json.loads(FILE.read_text())
         for name in python['functions']:
             row=self.rows[name]
@@ -44,7 +57,7 @@ class GuestCalls(unittest.TestCase):
 
     def test_actual_stack(self):
         self.apply_report()
-        self.assertEqual(len(self.rows),291)
+        self.assertEqual(len(self.rows),323)
         for api,row in self.rows.items():
             self.assertTrue((row.get('isolated') or row.get('abi_only')) and row['scope'] and not row['calls'])
             if api in HIDDEN:
@@ -129,3 +142,18 @@ class GuestCalls(unittest.TestCase):
         self.assertTrue(all(r['dll']=='d3dx9_25.dll' for r in failures))
         self.assertEqual(self.rows['D3DXCreateBox']['error'],'D3DERR_INVALIDCALL')
         self.assertEqual(self.rows['D3DXCreateEffectCompiler']['error'],'E_FAIL')
+
+    def test_cpp_object_shape(self):
+        self.apply_report()
+        obj=self.rows[next(iter(self.report['msvcp']['objects']))]
+        check_called_shape(obj,partial=True)
+        with self.assertRaises(ValueError):
+            check_called_shape(dict(obj,words=0),partial=True)
+
+    def test_cpp_evidence_drift(self):
+        for group,key,value in [('objects','owners',[]),('throws','trace',''),('throws','wasm','0'*64)]:
+            with self.subTest(key=key):
+                self.setUp()
+                next(iter(self.report['msvcp'][group].values()))[key]=value
+                with self.assertRaises(ValueError):
+                    self.apply_report()
