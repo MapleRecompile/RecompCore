@@ -187,3 +187,23 @@ class Declarations(unittest.TestCase):
         self.assertEqual(table.resolve('WINMM.dll','waveInOpen').status,'stub')
         self.assertEqual(table.resolve('DINPUT8.dll','DirectInput8Create').words,5)
         self.assertEqual(len(table.duplicates),2)
+
+    def test_maple_vtable(self):
+        from pathlib import Path
+        from recompcore.registry import annotate_declaration
+        from tools.maple_com import check
+        import json
+        root=Path(__file__).resolve().parents[1]
+        kit=root/'vendor/recomp-kit'
+        key='d3d8.dll!IDirect3D8::CreateDevice'
+        data=json.loads((root/'docs/baselines/win32-x86.json').read_text())
+        self.assertIn('methods[15]',check(kit,data)[key])
+        row=dict(dll='d3d8.dll',api='IDirect3D8::CreateDevice')
+        annotate_declaration(row,data)
+        self.assertEqual(row['words'],7)
+        data[key][3]=14
+        with self.assertRaises(ValueError):
+            check(kit,data)
+        data[key][1][0]='IDirect3D9 *'
+        with self.assertRaises(ValueError):
+            annotate_declaration(row,data)

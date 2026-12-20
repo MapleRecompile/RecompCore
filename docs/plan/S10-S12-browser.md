@@ -84,19 +84,19 @@ ReMaple 验证 16/32 位切换、尺寸、计算、空图集拒绝、计算初�
 
 [逐项 API 证据](api-ledger.csv) 和 [按 DLL 汇总](api-coverage.csv) 可用
 `PYTHONPATH=../Battlefield2_Recompile/tools/vendor python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile`
-从本地导入表、两个启动摘要及下文 Oman 双轮回放摘要重新生成。ReBF2 启动摘要来自 `tools/compare_boot.py` 对照 `bf65766`
-的 `--audit` 报告，仅保留 calls、resolutions、audited、wasm 字段。ReMaple 来源为已归档的离线 Chrome 启动报告。
+从本地导入表、两个启动摘要、Oman 双轮回放及 ReMaple 四转和音频回放摘要重新生成。ReBF2 启动摘要来自 `tools/compare_boot.py` 对照 `bf65766`
+的 `--audit` 报告，仅保留 calls、resolutions、audited、wasm 字段。ReMaple 包括已归档的离线 Chrome 启动报告及两条游戏路线。
 
 | 项目 | 去重后全部键 | 静态 | 完整实现已验证 | 部分验证 | 缺失 | 未验证 |
 |---|---:|---:|---:|---:|---:|---:|
 | ReBF2 | 1224 | 1066 | 0 | 13 | 0 | 1211 |
-| ReMaple | 685 | 549 | 0 | 249 | 30 | 406 |
+| ReMaple | 774 | 549 | 0 | 261 | 23 | 490 |
 
 分母按项目、大小写归一的 DLL、区分大小写的名称或序号合并。包括运行时接口及查询失败的可选项。
 ReBF2 部分验证指启动路径的 225 次逐调用对照。ReMaple 部分验证只指独立接口夹具，细节见 isolated_scope 列。缺失包括无项目覆盖的空实现和仅查询失败的 4 个 XP FLS 接口。
 OpenProcess 可查到地址，固定版本 kit 中的处理器为空。别名、分支命中、调用次数、固定成功返回及单独列出测试路径均不能证明行为正确。
-空白 ABI 字段没有可用证据。ReBF2 回放按整轮汇总，未按步骤分摊调用。未跑 API 跟踪的场景包括 ReMaple 登录、明珠港移动、背包、切图、四转技能及音频。
-按当前分母，S11.2 及后续应优先核对已观测接口，再审查剩余静态声明。缺少后续场景的动态分母，暂不能可靠估算完整 L2 工期。
+空白 ABI 字段没有可用证据。两端回放按整轮汇总，未按步骤分摊调用。ReMaple 登录、移动、背包、切图、四转技能及音频均包含在回放中，未单独采集每个步骤的调用。
+按当前分母，S11.2 及后续应优先核对已观测接口，再审查剩余静态声明。尚未穷举其他场景及异常分支，暂不能可靠估算完整 L2 工期。
 
 ### S10.2 候选版本切换
 
@@ -269,7 +269,7 @@ ReMaple 的适配器为 `tools/s6/core_scene.py`，使用固定合成角色和�
 - Core `9d24630`、`b703cf0`、`cad0569`。新增 129 个 COM 虚表方法及 219 个固定参数 CRT 声明。
   共 1,000 个声明匹配 1,231 行。COM 同时核对接收者、槽号和实际注册的栈字数。CRT 使用 32 位 time_t，
   检查 cdecl 类型与实参占位。另标注 ReBF2 分发器使用的 ECX 接收者、x87 操作数及按值传递的字符串。
-  归档中有调用记录的 ReBF2 434 行和 ReMaple 136 行均有约定，7 行栈字数未定。分发器标注不能证明原 DLL 的行为。
+  当时归档中有调用记录的 ReBF2 434 行和 ReMaple 136 行均有约定，7 行栈字数未定。分发器标注不能证明原 DLL 的行为。
 - ReBF2 `1c5934e` 按声明读取 OpenAL 和 zlib 参数。运行 `node tests/audio.mjs` 和 `node tests/codec.mjs`，
   参数读取超过测试调用提供的范围时直接失败。矩阵生成时交叉核对全部 38 个音频入口。
   固定时钟启动复验单独校验新探针哈希及调用栈，并与 `bf65766` 对照其余数据。
@@ -285,3 +285,71 @@ ReMaple 的适配器为 `tools/s6/core_scene.py`，使用固定合成角色和�
 - 三代设备、两次渲染 Worker 恢复和两次 D3D9 Reset 通过。测试经 JS COM 适配层调用，未验证游戏 x86 主动重置。
   只从仍存活的客户资源恢复，渲染目标需要重绘。没有物理驱动拔插、长时间稳定性或性能结论。
   可逆序撤销对应消费端提交恢复旧路径。
+
+### S10.2–3 ReMaple 完整重链和线程路径
+
+ReMaple `4cc180e`、`1ab9bd0`、`d700e99`，Core `0039b29`、`6691f73`。
+在 ReMaple 运行 `python3 -B tests/entry_relink.py --browser`。仅在隔离副本删除并恢复 23 个音频入口。
+重新配置临时 CMake 目录，核对编译命令、生成源码及 Ninja 依赖。共享目录的 Ninja 预演只显示检查 glob 时，
+用另一个清单文件名展开实际待编译对象。本次发现 5 个过期对象，在私有目录重编，复用 1,009 个对象。
+检查导入导出及类型、完整分发表和共享游戏文件摘要。未改共享目标或发布指针。
+
+| 配置 | Wasm SHA-256 | 冷启动和重载结果 |
+|---|---|---|
+| 默认 | `eaa194f6436ce44f3440315680577f42665d76517e834188fc80b5155977cf23` | 音频路线 12 步通过。四转测试读取到尚未写完的移动记录，中止。 |
+| 默认，修正读取后加 `--scene fourth-job` | `a0deb2a5d2af91f64ba6bd3d6c1d7eae84de354a0c61312d29a2148ac3f09c7b` | 四转路线 10 步通过。两次默认重链产物的哈希不同，分别记录。 |
+| `--core-kernel` | `127e5d18bbeeebcd8410f1c79cf0432c384b66fe7089dd13c889f3c5ce61a0e1` | 同一模块音频及四转全部 22 步通过。 |
+
+线程路径使用 `RECOMP_CORE_ROOT="$PWD/../RecompCore" RECOMP_KIT_ROOT="$PWD/tools/vendor/recomp-kit" python3 -B tests/entry_relink.py --browser --core-kernel`。
+显式选择消费端套件以解析相邻的 Ghidra zlib。只在临时目录开启 V083_CORE_TLS 及 V083_CORE_WAIT。
+`node tests/wait.mjs` 及 `python3 -B tests/maple_kernel.py ../MapleStory_v083_Recompile --wait` 通过。
+重复句柄和超出 64 项的等待数组在消耗信号前被拒绝。场景测试覆盖登录、频道连接、明珠港双向移动、
+技能 1121000、背包关闭后恢复、双向换图、音频、退出及 WZ 首次导入和刷新命中。未模拟全部线程交错。
+`tests/test_movement_log.py` 按字节写入，确认只消费完整记录，错误行仍会被拒绝。
+保留原有默认构建选项。音频夹具不接受发布参数，也不作为自然发生的故障日志。
+
+### S11.2–6 设备注册、文件和 VARIANT
+
+- Core `3c4b46a` 按固定版套件的非空注册优先级处理 DirectInput8 和 waveOut，同名空占位保留重复标记。
+  6 个播放接口及 DirectInput8Create 从缺失调整为部分验证。后者复用已核验的 factory 夹具。
+  运行 `python3 -B tools/maple_contracts.py ../MapleStory_v083_Recompile --suite waveout`。
+  在 Native 和 Wasm 下用受控播放时钟验证 PCM8 单声道队列、回收、重置、重复关闭和错误码，不含物理设备或录音。
+- Core `a4b6495` 和 ReBF2 `77ac803` 实现 SetEndOfFile。Core 的 `node tests/win32.mjs` 与消费端
+  `node tests/files.mjs` 覆盖写权限、偏移、共享内容、截短后扩展、只读资源和失败不修改。只支持挂载层可写文件。
+- Core `6a299a7`、ReBF2 `e2c688b`。运行 `python3 -B tests/variant_parity.py ../MapleStory_v083_Recompile`。
+  60 组直接及间接复制在 ReMaple Native、Wasm 和 Core JS 比较 HRESULT、源和目标字节、分配数量、字符串内容及清理。
+  前两者额外校验 ESP、返回地址和非易失寄存器。修复 JS 接受无有效堆分配的 BSTR。
+  JS 单测另行验证接口引用和失败清理。未覆盖 SAFEARRAY、所有类型转换或真实 COM 回调。
+  复跑 ReBF2 启动，13 个接口的 225 次对照、86,667 次直接返回及 10 次回调恢复继续匹配归档。
+  回退时逆序撤销上述消费端提交并恢复对应公共模块。
+
+### S12.1、S12.4 未返回的管线创建
+
+Core `6691f73`、ReBF2 `9af2ae3`、ReMaple `f2da41f`。
+清空、删除、同步替换或设备丢失后，旧请求立即结束，延迟成功或失败均不能改写新条目。
+D3D9 可选预热被替换时正常结束。运行 `node tests/pipelines.mjs`、`node tests/variants.mjs`、
+ReBF2 的 `node tests/pipeline_cache.mjs` 以及双项目 `tests/gpu_browser.py`。
+Chrome 延迟交付真实计算管线，两次销毁设备后均先验证等待者退出及缓存清空，再释放旧结果。
+三代设备、两次 Worker 恢复、两次客户 Reset、图集及 RGB565/BGRA 读回通过。
+未测性能和长期资源增长。公共模块和两端嵌入副本需要一同回退。
+
+### S11.1–2 ReMaple 游戏回放与虚表
+
+ReMaple 本地提交 `1492484` 在隔离的 Worker 副本中采集，退出时发送有上限的整轮记录。
+使用上文启用 Core TLS 和等待路径的同一重链产物，设置 BUILD 为其目录、OUT 为新的空目录，运行
+
+```sh
+for scene in fourth-job audio; do
+    python3 -B tools/maple_calls.py ../MapleStory_v083_Recompile "$BUILD" "$scene" "$OUT/maple-$scene-api.json"
+done
+```
+
+归档位于 `docs/baselines/maple-{fourth-job,audio}-api.json`。四转路线每轮五个画面检查点，音频路线每轮六个。
+冷启动及重载各有 338 个调用键。校验每轮调用总数、解析记录、画面状态和跨路线 Wasm 哈希。
+合并离线记录后，ReMaple 340 个已调用接口中 246 个有局部行为证据，94 个仍未验证。
+两项目共 774 个已调用接口均有调用约定，其中 7 个栈字数未确定。两个内部线程入口按实际注册取值，
+`_ftol` 按别名目标的 x87 寄存器约定记录。未观测到 mixerOpen 调用，底层冲突保留。
+
+MinGW i686 现有 1,063 个声明。Direct3D 8 与 9 分开编译。
+`tools/maple_com.py` 对照两端一致的 kit 源文件，检查 60 个 Direct3D 8、DirectInput 和 DirectSound 方法的接收者、槽位及栈字数。
+该核对仅覆盖静态注册表，未证明每个处理器的返回值、错误或线程行为。重放不切换正式版本。

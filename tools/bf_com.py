@@ -52,7 +52,7 @@ def check(bf,declarations):
     found=registrations(bf)
     verified={}
     for key,signature in declarations.items():
-        if len(signature)!=4 or signature[3]=='cdecl':
+        if len(signature)!=4 or signature[3]=='cdecl' or '::' in key:
             continue
         _,params,widths,slot=signature
         expected=(slot,sum(widths)//32)

@@ -145,7 +145,7 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ### S10 · 入口修复、重链与场景复测
 
-功能复验已覆盖两端的主场景、实际 Wasm 摘要、失败注入及候选拒绝。ReBF2 已从实际分发失败重链隔离候选，通过寄存器、首帧和阿曼湾双轮复验。ReMaple 已验证连续入口修复，仍需完整游戏重链。两项目均未切换正式发布版本。
+功能复验已覆盖两端的主场景、实际 Wasm 摘要、失败注入及候选拒绝。ReBF2 已从实际分发失败重链隔离候选，通过寄存器、首帧和阿曼湾双轮复验。ReMaple 已验证连续修复、音频夹具完整游戏重链和 Core TLS/等待路径的音频及四转双轮回归。两项目均未切换正式发布版本。
 
 复用 Core 的 `recompcore/entries.py`、`sections.py` 和 `translate.py`。ReMaple 从 `runtime/startup.cpp` 和 `tools/s6/entry_codegen.py` 接入，替换修复流程对 Native 构建及其审计文件的依赖。ReBF2 从 `runtime/driver.cpp` 的分发失败处采集信息，通过 `tools/build_client.py` 使用对象缓存。浏览器只报告异常和运行测试，翻译、编译、重链由宿主工具完成。
 
@@ -179,7 +179,7 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ### S11 · Win32 兼容层统一
 
-当前证据区分声明、实际调用、隔离语义检查和逐调用对照。WinMM 的 mixerOpen 已在 ReMaple 适配层补正，固定套件签名仍单列冲突。完整 L1/L2 验收保持开放。
+当前证据区分声明、实际调用、隔离语义检查和逐调用对照。ReBF2 的 434 个和 ReMaple 的 340 个已调用接口均已标注调用约定，7 个仍缺固定栈字数。WinMM 的 mixerOpen 已在 ReMaple 适配层补正，固定套件签名仍单列冲突。完整 L1/L2 验收保持开放。
 
 **覆盖范围**　L1 覆盖 ReBF2 和 ReMaple 所需的全部已确认 API，包括动态解析的实际目标。L2 补齐这些 API 的主要行为、错误路径及线程语义。L3 面向其他 Windows x86 应用的扩展留待后续。v1.0 验收以 L1 和 L2 为准。
 

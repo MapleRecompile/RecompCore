@@ -34,7 +34,7 @@ HEADERS="""#include <winsock2.h>
 #include <lm.h>
 """
 DLLS=set('kernel32 user32 advapi32 ws2_32 wsock32 winmm gdi32 ole32 oleaut32 shell32 comctl32 psapi '
-         'wininet imm32 msacm32 shlwapi avifil32 dsound d3d9 dinput8 dbghelp iphlpapi icmp '
+         'wininet imm32 msacm32 shlwapi avifil32 dsound d3d9 d3d8 dinput8 dbghelp iphlpapi icmp '
          'netapi32 version crypt32 shfolder'.split())
 
 
@@ -100,11 +100,20 @@ def crt_signatures(compile_text,keys):
     return rows
 
 
-def extract(include,keys):
+def extract(include,keys,*,legacy=False):
+    # Direct3D 8 and 9 declare conflicting types in a single translation unit.
+    headers=HEADERS.replace('<d3d9.h>','<d3d8.h>') if legacy else HEADERS
+    keys={(dll,api) for dll,api in keys if (dll=='d3d8.dll')==legacy}
+    aliases={}
+    for dll,api in keys:
+        if '::' in api and dll in ('d3d8.dll','dinput8.dll','dsound.dll'):
+            owner,method=api.split('::',1)
+            aliases[owner,method]=dll+'!'+api
+
     cmd=['clang','-target','i686-w64-windows-gnu','-isystem',str(include),'-x','c','-']
     def compile_text(source,*flags):
         return subprocess.check_output([*cmd,*flags],input=source,text=True)
-    declarations=compile_text(HEADERS,'-Xclang','-ast-dump','-fsyntax-only')
+    declarations=compile_text(headers,'-Xclang','-ast-dump','-fsyntax-only')
     wanted={api for dll,api in keys if dll.removesuffix('.dll') in DLLS}
     types={}
     for line in declarations.splitlines():
@@ -120,12 +129,12 @@ def extract(include,keys):
             raise ValueError('ambiguous signature '+api)
     if not types:
         raise ValueError('no x86 declarations')
-    source=HEADERS
+    source=headers
     for api,(_,params) in sorted(types.items()):
         sizes=['(sizeof('+param+')+3)/4*32' for param in params]
         source+=f'#undef {api}\nvoid *ptr_{api}=(void*){api};\n'
         source+=f'unsigned slots_{api}[]={{'+','.join(['0',*sizes])+'};\n'
-    methods=com_methods(declarations,keys)
+    methods=com_methods(declarations,keys|{(owner.lower(),name) for owner,name in aliases})
     for (owner,api),(result,params) in sorted(methods.items()):
         name='CoreCheck_'+owner+'_'+api
         widths=['(sizeof('+param+')+3)/4*32' for param in params]
@@ -153,8 +162,12 @@ def extract(include,keys):
         decorated=re.search(r'^@ptr_'+name+r' = .*_'+name+r'@(\d+)"',ir,re.M)
         if not decorated or len(widths)!=len(params) or sum(widths)!=int(decorated[1])*8:
             raise ValueError('unverified x86 COM method '+name)
-        rows[owner.lower()+'!'+api]=[result,params,widths,index]
-    rows.update(crt_signatures(compile_text,keys))
+        if (owner.lower(),api) in keys:
+            rows[owner.lower()+'!'+api]=[result,params,widths,index]
+        if (owner,api) in aliases:
+            rows[aliases[owner,api]]=[result,params,widths,index]
+    if not legacy:
+        rows.update(crt_signatures(compile_text,keys))
     return rows
 
 
@@ -166,6 +179,7 @@ if __name__=='__main__':
     with (ROOT/'docs/plan/api-ledger.csv').open() as stream:
         keys={(row['dll'],row['api']) for row in csv.DictReader(stream)}
     data=extract(args.include,keys)
+    data.update(extract(args.include,keys,legacy=True))
     output=ROOT/'docs/baselines/win32-x86.json'
     if args.verify:
         if json.loads(output.read_text())!=data:

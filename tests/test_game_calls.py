@@ -30,3 +30,29 @@ class GameCalls(unittest.TestCase):
         data['frames'].pop('warm/spawn')
         with self.assertRaises(ValueError):
             list(events(data))
+
+    def test_maple_routes(self):
+        from tools.maple_calls import events as replay, summarize, ROUTES
+        lines=['S11_RESOLVE xp.dll!fun 1','S11_RESOLVE xp.dll!missing 0',
+               'S8_API xp.dll!ord12 1','S8_API xp.dll!ord12 2',
+               'S8_BOUNDARY imports=3 denied_snapshot=0 unavailable_netbios=0']
+        for bad in (lines[:-1],lines[1:],lines+lines,lines[:2]+lines[3:],lines+['other']):
+            with self.assertRaises(ValueError):
+                summarize(bad)
+        report=summarize(lines)
+        report['frames']={s:'a'*64 for s in ROUTES['fourth-job'].split()}
+        data=dict(scene='fourth-job',wasm='f'*64,reports=dict(cold=report,warm=report))
+        with self.assertRaisesRegex(ValueError,'static'):
+            list(replay(data))
+        report['frames']['login']='b'*64
+        rows=list(replay(data))
+        self.assertEqual(len(rows),6)
+        self.assertEqual([r['count'] for r in rows if r['api']=='#12'],[3,3])
+        self.assertEqual([r['found'] for r in rows if r['api']=='missing'],[False,False])
+        report['total']=4
+        with self.assertRaises(ValueError):
+            list(replay(data))
+        report['total']=3
+        del report['frames']['field']
+        with self.assertRaises(ValueError):
+            list(replay(data))

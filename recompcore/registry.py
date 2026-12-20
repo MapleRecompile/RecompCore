@@ -174,8 +174,9 @@ def annotate_declaration(row, declarations):
         offset=[]
     row['declaration']=f'MinGW i686 {convention}/{words}'
     if offset:
+        receiver=row['api'].partition('::')[0].lower() if '::' in row['api'] else row['dll']
         if (len(offset)!=1 or type(offset[0]) is not int or offset[0]<0 or not params
-                or params[0].lower()!=row['dll']+' *' or widths[0]!=32):
+                or params[0].lower()!=receiver+' *' or widths[0]!=32):
             raise ValueError('invalid COM slot or receiver '+identity)
         row['declaration']+=f' slot {offset[0]}'
     if row.get('convention','unknown') not in ('unknown',convention) or row.get('words') not in (None,words):

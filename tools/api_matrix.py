@@ -65,6 +65,13 @@ def maple_bindings(root):
         if re.fullmatch('ord[0-9]+',api):
             api = '#'+api[3:]
         result[dll.lower(),api].append(entry)
+    for dll,api,handler,path in (
+            ('msvcr80.dll','__recomp_crt_thread','thread_entry','tools/vendor/recomp-kit/runtime/crt_startup.cpp'),
+            ('v083.dll','IntroPreload','load_intro','runtime/resources/lazy-wz.cpp')):
+        registration=f'imports_alloc_trampoline("{dll}", "{api}", {handler}, 1)'
+        if (root/path).read_text().count(registration)!=1:
+            raise ValueError('unexpected thread trampoline '+api)
+        result[dll,api].append(dict(source=path,handler=handler,arguments='1'))
     return result
 
 
@@ -84,12 +91,20 @@ def enrich(rows, bf, maple):
     sys.path.insert(0, str(root))
     from recompcore.registry import bind_dx_shims, kit_registry, bf_contracts, startup_contracts, annotate, annotate_declaration
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
-    for file in ('runtime/imports.cpp','dx/dx.cpp','dx/dinput.cpp','dx/waveout.cpp'):
+    for file in ('runtime/imports.cpp','dx/dx.cpp','dx/dinput.cpp','dx/waveout.cpp',
+                 'dx/d3d8.cpp','dx/dsound.cpp','dx/com.cpp','runtime/crt_math.cpp','runtime/crt_startup.cpp'):
         if ((root/'vendor/recomp-kit'/file).read_bytes()!=
                 (maple/'tools/vendor/recomp-kit'/file).read_bytes()):
             raise ValueError('device registry source differs '+file)
     if 'dx_register_shims();' not in (maple/'runtime/startup.cpp').read_text():
         raise ValueError('missing ReMaple device registration')
+    from recompcore.registry import Contract
+    math=(root/'vendor/recomp-kit/runtime/crt_math.cpp').read_text()
+    body=math.split('void ftol(X86 *c) {',1)[1].split('\n}',1)[0]
+    if ('#define C(name, ...) {"msvcr80.dll", name, ARGC_CDECL, __VA_ARGS__}' not in math
+            or 'C("_ftol", ftol)' not in math or 'fpop(c)' not in body or 'set_eax64(c, bits)' not in body):
+        raise ValueError('unexpected x87 conversion shim')
+    kit.register('msvcr80.dll','_ftol',Contract('x87',0,'crt_math.cpp::ftol',returns='EDX:EAX'))
     bind_dx_shims(kit,root/'vendor/recomp-kit')
     overrides = maple_bindings(maple)
     shared = startup_contracts()
@@ -112,6 +127,10 @@ def enrich(rows, bf, maple):
                     if target in kit:
                         entry['contract'] = asdict(kit[target])
                         signatures.add((kit[target].convention,kit[target].words))
+                        if kit[target].convention=='x87':
+                            annotate(row,{key:kit[target]})
+                            row['candidate']=kit[target].implementation
+                            row['declaration']='kit ST(0)'
                         if target in contracts:
                             annotate(row,{key:contracts[target]})
                 elif entry['arguments'].isdigit():

@@ -159,19 +159,24 @@ if __name__=='__main__':
         audits[key]=count
     from itertools import chain
     from tools.game_calls import events as game_events
+    from tools.maple_calls import replay_evidence
     round_data=json.loads((baseline/'bf-oman-api.json').read_text())
     if round_data['wasm']!=json.loads(bf.read_text())['wasm']:
         raise ValueError('round and startup evidence belong to different builds')
     rows=inventory({'ReBF2':bf_imports(args.bf),'ReMaple':maple_imports(args.maple)},
-                   chain(events(bf,baseline/'maple-offline-api.json'),game_events(round_data)))
+                   chain(events(bf,baseline/'maple-offline-api.json'),game_events(round_data),
+                         replay_evidence(baseline)))
     rows=list(enrich(rows,args.bf,args.maple))
     from tools.bf_com import check as check_com
     check_audio(args.bf)
-    methods=check_com(args.bf,json.loads((baseline/'win32-x86.json').read_text()))
+    from tools.maple_com import check as check_maple
+    declarations=json.loads((baseline/'win32-x86.json').read_text())
+    methods={'ReBF2':check_com(args.bf,declarations),
+             'ReMaple':check_maple(ROOT/'vendor/recomp-kit',declarations)}
     for row in rows:
         identity=row['dll']+'!'+row['api']
-        if row['project']=='ReBF2' and identity in methods:
-            row['candidate']=methods[identity]
+        if identity in methods[row['project']]:
+            row['candidate']=methods[row['project']][identity]
     attach_contracts(rows,args.maple.resolve(),baseline)
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from io import StringIO
