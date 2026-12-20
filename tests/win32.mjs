@@ -426,3 +426,27 @@ import {coreFindData,corePathResult} from '../web/win32.mjs'
         assert(guest.every(x=>x===0xee))
     }
 }
+
+import {coreMixerUnavailable} from '../web/win32.mjs'
+{
+    const data=new Uint8Array(128).fill(77)
+    const mixer=(api,id,out,flags)=>coreMixerUnavailable('mixer'+api,data,id,out,flags)
+    assert.equal(mixer('Open',0,4,0),6)
+    assert.equal(mixer('Open',1,4,0),2)
+    assert.equal(mixer('Open',0,4,0x10000),6)
+    assert.equal(mixer('Open',0,4,0x20000),10)
+    assert.equal(mixer('Open',0,125,0),11)
+    assert.equal(mixer('GetDevCapsA',1,80,128),2)
+    assert.equal(mixer('GetDevCapsA',1,81,48),11)
+    for(const [api,limit] of [['GetLineInfoA',4],['GetLineControlsA',2],
+                              ['GetControlDetailsA',1],['SetControlDetails',1]]){
+        for(const kind of [0,1,2,3,4,5]){
+            assert.equal(mixer(api,1,4,kind<<28|limit),2)
+            assert.equal(mixer(api,1,4,kind<<28|0x80000000),kind===5?10:5)
+        }
+        assert.equal(mixer(api,0,4,0x60000000),10)
+        assert.equal(mixer(api,0,4,limit+1),10)
+        assert.equal(mixer(api,0,0,0),11)
+    }
+    assert(data.every(v=>v===77))
+}

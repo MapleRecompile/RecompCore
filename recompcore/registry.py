@@ -253,6 +253,10 @@ def startup_contracts():
     group(k,'HMODULE','NULL','LoadLibraryA:1 LoadLibraryW:1 LoadLibraryExA:3 LoadLibraryExW:3',blocking=None)
     group(k,'LONG','none','InterlockedDecrement:1 InterlockedIncrement:1 InterlockedExchange:2 InterlockedCompareExchange:3')
     group(k,'int','0','MultiByteToWideChar:6 WideCharToMultiByte:8')
+    group('winmm.dll','MMRESULT','nonzero',
+          'waveOutGetDevCapsA:3 auxGetDevCapsA:3 auxGetVolume:2 auxSetVolume:2 '
+          'waveInOpen:6 waveInPrepareHeader:3 waveInUnprepareHeader:3 waveInAddBuffer:3 '
+          'waveInClose:1 waveInStart:1 waveInReset:1',browser='audio')
     group('winmm.dll','MMRESULT','nonzero','mixerOpen:5 mixerClose:1 mixerGetDevCapsA:3 mixerGetLineControlsA:3 mixerGetLineInfoA:3 mixerGetControlDetailsA:3 mixerSetControlDetails:3 waveOutGetID:2',browser='audio',blocking=None)
     ws='ws2_32.dll'
     group(ws,'int','SOCKET_ERROR','gethostname:2',browser='network')

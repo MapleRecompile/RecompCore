@@ -534,3 +534,27 @@ export function corePathResult(view,path,out,capacity,wide,part,error){
     }
     return n
 }
+
+// Web Audio playback exposes no WinMM mixer lines. Fail without writing
+// guest handles, control data, or invoking an application callback.
+export function coreMixerUnavailable(api,guest,object,output,flags){
+    if(api==='mixerClose')return 5
+    if(api==='mixerGetDevCapsA'){
+        if(flags&&!coreGuestRange(guest,output,Math.min(flags,48)))return 11
+        return 2
+    }
+    const kind=(flags>>>28)&7,handle=!!(flags&0x80000000)
+    if(kind>5||kind===5&&handle)return 10
+    if(api==='mixerOpen'){
+        const mode=flags&0x0fffffff
+        if(mode!==0&&mode!==0x10000)return 10
+        if(output&&!coreGuestRange(guest,output,4))return 11
+    }else{
+        const query=flags&0x0fffffff
+        const max=api==='mixerGetLineInfoA'?4:api==='mixerGetLineControlsA'?2:1
+        if(query>max)return 10
+        if(!coreGuestRange(guest,output,4))return 11
+    }
+    if(handle)return 5
+    return object===0&&api==='mixerOpen'?6:2
+}
