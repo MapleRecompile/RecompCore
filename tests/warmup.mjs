@@ -17,3 +17,23 @@ for(const invalid of [[12,1],[16,1],[32,-1],[32,1,2],null]){
     saved=JSON.stringify({version:1,rows:[[16,1],invalid]})
     assert.equal(plan().counts.size,0)
 }
+
+// Gate the first two jobs without measuring elapsed time.
+{
+    const warm=new CoreWarmup(store,'ranked',2,[1,2,3,4])
+    for(const id of [1,2,2,3,3,3,4,4,4,4])warm.record(id)
+    const requested=[],release=[],controller=new AbortController()
+    const done=warm.run(id=>{
+        requested.push(id)
+        return new Promise(resolve=>release.push(resolve))
+    },{limit:3,budgetMs:Infinity,concurrency:2,signal:controller.signal})
+    assert.deepEqual(requested,[4,3])
+    release[0]()
+    await Promise.resolve()
+    assert.deepEqual(requested,[4,3,2])
+    controller.abort()
+    release[1]()
+    release[2]()
+    await done
+    assert.deepEqual(requested,[4,3,2])
+}

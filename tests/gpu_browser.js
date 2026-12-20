@@ -1,6 +1,7 @@
 const {presenter}=await import('./gpu.mjs')
 const {checkTiles}=await import('./tiles.mjs')
 const {CorePipelines}=await import('./cache.mjs')
+const {CoreVariants}=await import('./variants.mjs')
 await import('./bf/gpu/d9wg_pipeline_state.js')
 if(!navigator.gpu)throw Error('WebGPU unavailable')
 const devices=[],errors=[]
@@ -16,19 +17,23 @@ GPUAdapter.prototype.requestDevice=async function(...args){
 async function automaticLayouts(device){
     const local=new CorePipelines().bind(device)
     const code='@group(0) @binding(0) var<storage,read_write> outData:array<u32>;'+
-        'override value:u32; @compute @workgroup_size(1) fn main(){outData[0]=value;}'
-    const module=local.resource('shader',code,()=>device.createShaderModule({code}))
-    const build=value=>local.request('compute',[code,'main',value],()=>
-        device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main',constants:{value}}}))
-    const a=await build(1),b=await build(2)
-    if(a===b||await build(1)!==a)throw Error('compute specialization mismatch')
+        'override value:u32; @compute @workgroup_size(1) fn main(){outData[0]=value;}'+
+        '@compute @workgroup_size(1) fn other(){outData[0]=value+2u;}'
+    const build=(value,entryPoint='main',source=code)=>local.request('compute',[source,entryPoint,value],()=>{
+        const module=local.resource('shader',source,()=>device.createShaderModule({code:source}))
+        return device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint,constants:{value}}})
+    })
+    const a=await build(1),b=await build(2),c=await build(1,'other')
+    const d=await build(1,'main',code.replace('=value;','=value+3u;'))
+    if(new Set([a,b,c,d]).size!==4||await build(1)!==a||local.bucket('shader').size!==2)
+        throw Error('compute specialization mismatch')
     const buffer=device.createBuffer({size:4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC})
     const read=device.createBuffer({size:4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})
     try{
         const group=pipeline=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),
             entries:[{binding:0,resource:{buffer}}]})
         const first=group(a),second=group(b)
-        for(const [pipeline,bindings,expected] of [[a,first,1],[b,first,null],[b,second,2],[a,first,1]]){
+        for(const [pipeline,bindings,expected] of [[a,first,1],[b,first,null],[b,second,2],[c,group(c),3],[d,group(d),4],[a,first,1]]){
             device.pushErrorScope('validation')
             const encoder=device.createCommandEncoder()
             const pass=encoder.beginComputePass()
@@ -93,6 +98,10 @@ async function dynamicDraw(device,lookup){
 
 const view=await presenter(document.createElement('canvas'))
 const cache=new CorePipelines()
+const db=await caches.open('core-test-hints')
+const hintURL=new URL('test-hints.json',location.href).href
+const storage={scope:hintURL,write:raw=>db.put(hintURL,new Response(raw)),
+    read:async()=>{const response=await db.match(hintURL);return response?.text()}}
 try{
     for(let i=0;i<3;i++){
         if(i){
@@ -146,7 +155,37 @@ try{
             '@fragment fn d9_ps_main()->@location(0) vec4f {return vec4f(0,1,0,1);}'})}
         const pipeline=(mask,shader=program)=>target.pipelineFor(shader,{stencilFront:{},stencilBack:{},extraWriteMasks:[],
             colorFormats:['rgba8unorm'],writeMask:mask},'triangle-list')
+        // Carry only a ranked program/state ID through CacheStorage. On the
+        // next device, see the same program and mask separately, then warm
+        // the saved combination against the new modules. Finally corrupt it.
+        const revision=JSON.stringify(['test',device.features.size,'rgba8unorm'])
+        const hints=target.variantHints=new CoreVariants(cache,revision,storage,
+            (...args)=>target.pipelineFor(...args,true))
+        if(i===2)await storage.write('{broken')
+        await hints.load()
         const first=pipeline(15)
+        if(!i){
+            pipeline(1)
+            await hints.save()
+        }else{
+            pipeline(1,{...green,fragmentKey:'separate'})
+            clearTimeout(hints.runTimer)
+            await hints.run()
+            const before=target.stats.pipelineCreations
+            pipeline(1)
+            if((target.stats.pipelinesWarmed||0)!==Number(i===1)||
+               target.stats.pipelineCreations!==before+Number(i===2))throw Error('unexpected hint reuse '+i)
+        }
+        hints.dispose()
+        target.variantHints=null
+        const inputModule=device.createShaderModule({code:
+            '@vertex fn d9_vs_main(@location(0) p:vec2f)->@builtin(position) vec4f {return vec4f(p,0,1);}'})
+        const withInput=(stream,offset,stepMode)=>pipeline(15,{...program,pipelineVariants:undefined,
+            vertexModule:inputModule,vertexBuffers:[{stream,arrayStride:16,stepMode,
+                attributes:[{shaderLocation:0,format:'float32x2',offset}]}]})
+        const vertex=withInput(0,0)
+        if(vertex!==withInput(2,0,'vertex')||vertex===withInput(0,4)||vertex===withInput(0,0,'instance'))
+            throw Error('D9WG vertex layout mismatch')
         await dynamicDraw(device,()=>pipeline(15))
         if(first!==pipeline(15)||first===pipeline(1))throw Error('D9WG state mismatch')
         const uniform=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM})
@@ -179,6 +218,7 @@ try{
 }finally{view.close()}
 await devices.at(-1).lost
 if(errors.length||cache.size)throw Error('GPU validation: '+errors.join(','))
+await caches.delete('core-test-hints')
 const generations=devices.length
 const retained=await presenter(document.createElement('canvas'))
 try{

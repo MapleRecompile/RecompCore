@@ -8,7 +8,7 @@ from chrome import ROOT, browser
 bf,maple = [Path(path)/'web' for path in sys.argv[1:]]
 files = {'/gpu.mjs': maple/'gpu.mjs','/tiles.mjs': maple/'tiles.mjs',
          '/bf/d3d9.mjs': bf/'d3d9.mjs','/bf/gpu.mjs': bf/'gpu.mjs','/bf/replay.mjs': bf/'replay.mjs',
-         '/cache.mjs': ROOT/'web/pipelines.mjs'}
+         '/variants.mjs': ROOT/'web/variants.mjs', '/cache.mjs': ROOT/'web/pipelines.mjs'}
 files.update({f'/bf/{name}.mjs':bf/(name+'.mjs') for name in ('render_queue','render_worker')})
 files.update({f'/bf/gpu/{path.name}':path for path in (bf/'gpu').glob('*.js') if not path.is_symlink()})
 

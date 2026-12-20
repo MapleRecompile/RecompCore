@@ -28,7 +28,8 @@ for project,files in [(bf,['boot.mjs','gpu.mjs','threads.mjs','gpu/d9wg_uploads.
     run(project,py,root/'tools/sync_web.py',*[project/'web'/name for name in files])
     for name in files:
         run(project,'node','--check','web/'+name)
-run(root,'node','tests/gpu_request.mjs')
+for test in 'gpu_request pipelines variants warmup'.split():
+    run(root,'node','tests/'+test+'.mjs')
 for test in 'device_lifecycle device_reset retired_readbacks shader_retirement files installation replay_readbacks guest_heap import_trace effect_cache d3d9 timing threads offline lan strings audio input gpu_draw_state pipeline_cache present_queue'.split():
     run(bf,'node','tests/'+test+'.mjs')
 for test in 'direct_calls chain layout entry_hints extra_chain'.split():
