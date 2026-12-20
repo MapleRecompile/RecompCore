@@ -60,7 +60,7 @@ ReMaple,icmp.dll,3,0,0,0,0,0,0,0,0,0,0
 ReMaple,ijl15.dll,4,0,0,0,0,0,0,0,0,0,0
 ReMaple,imm32.dll,0,0,7,7,84,6,0,14,0,14,0
 ReMaple,iphlpapi.dll,2,0,1,0,4,0,0,0,0,1,0
-ReMaple,kernel32.dll,201,0,107,6,137124067,178,9,102,4,66,0
+ReMaple,kernel32.dll,201,0,107,6,137124067,178,9,102,4,70,0
 ReMaple,maplestory.exe,0,0,0,0,0,0,0,3,0,0,0
 ReMaple,msacm32.dll,13,0,9,0,2527,0,0,0,0,13,0
 ReMaple,mss32.dll,12,0,0,0,0,0,0,0,0,0,0
@@ -79,7 +79,7 @@ ReMaple,resman.dll,0,0,0,0,0,0,0,2,0,0,0
 ReMaple,shape2d.dll,0,0,0,0,0,0,0,2,0,0,0
 ReMaple,shell32.dll,2,0,1,0,4,1,0,1,0,0,0
 ReMaple,shfolder.dll,1,0,0,0,0,1,0,0,0,0,0
-ReMaple,shlwapi.dll,10,0,2,0,10,0,0,0,0,2,0
+ReMaple,shlwapi.dll,10,0,2,0,10,0,0,0,0,8,0
 ReMaple,sound_dx8.dll,0,0,0,0,0,0,0,2,0,0,0
 ReMaple,user32.dll,40,0,49,29,53748224,63,1,82,0,30,0
 ReMaple,v083.dll,0,0,1,1,4,0,0,0,0,1,0
@@ -89,4 +89,4 @@ ReMaple,winmm.dll,43,0,9,0,278802,40,11,1,0,21,0
 ReMaple,ws2_32.dll,39,0,16,2,1443,28,0,27,0,29,0
 ReMaple,wzflashrenderer.dll,0,0,0,0,0,0,0,5,0,0,0
 ReMaple,zlz.dll,3,0,0,0,0,0,0,0,0,0,0
-ReMaple,TOTAL,549,0,340,128,436500546,461,22,293,4,267,0
+ReMaple,TOTAL,549,0,340,128,436500546,461,22,293,4,277,0

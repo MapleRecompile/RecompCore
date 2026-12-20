@@ -484,7 +484,18 @@ def attach_contracts(rows,project,baseline,fixture):
     from tools.maple_bindings import isolated_handlers
     isolated_handlers(rows,project,ROOT/'vendor/recomp-kit')
     mapping['load_intro']=['intro','Guest loader order, teardown cancellation, no self-join, poll and close once with simulated waits, registers and LastError.']
+    path_bindings={
+        'PathCanonicalizeW':('canonical_path',2,'Bounded drive and UNC paths, dot segments and in-place output.'),
+        'PathGetDriveNumberW':('drive_number',1,'ASCII drive letters and UNC rejection.'),
+        'PathRemoveBackslashW':('remove_slash',1,'Trailing backslash, return address and drive root.'),
+        'PathRemoveBlanksW':('remove_blanks',1,'Trim leading and trailing spaces in place.'),
+        'PathStripPathW':('strip_path',1,'In-place basename with non-ASCII UTF-16.'),
+        'StrToIntExW':('string_integer',3,'Signed decimal, optional hex, 32-bit wrap, invalid hex and output range.')}
     locale_bindings={
+        'GetStringTypeA':('type_ansi',5,'CP1252 CT_CTYPE1, all bytes, NUL length and invalid bounds.'),
+        'GetStringTypeExA':('type_ansi',5,'CP1252 CT_CTYPE1, all bytes, NUL length and invalid bounds.'),
+        'FileTimeToLocalFileTime':('local_file_time',2,'UTC guest, overlapping FILETIME and invalid ranges.'),
+        'GetTimeZoneInformation':('utc_zone',1,'UTC guest, 172 zero bytes, guard bytes and invalid range.'),
         'GetThreadLocale':('default_locale',0,'Pinned English UK thread default.'),
         'GetUserDefaultLCID':('default_locale',0,'Pinned English UK user default.'),
         'GetConsoleCP':('oem_page',0,'Fixed UK console input code page 850.'),
@@ -524,8 +535,9 @@ def attach_contracts(rows,project,baseline,fixture):
             if len(bindings)!=1 or bindings[0]['source']!='backends/network/winsock.cpp':
                 raise ValueError('unexpected offline Winsock binding '+row['api'])
             row['socket_location']='runtime/offline_winsock.hpp::'+bindings[0]['handler']
-        if row['dll']=='kernel32.dll' and row['api'] in locale_bindings and 'nls' in exercised:
-            name,width,scope=locale_bindings[row['api']]
+        nls={'kernel32.dll':locale_bindings,'shlwapi.dll':path_bindings}.get(row['dll'],{})
+        if row['api'] in nls and 'nls' in exercised:
+            name,width,scope=nls[row['api']]
             if (len(bindings)!=1 or bindings[0].get('source')!='runtime/nls.cpp'
                     or handlers!={name} or bindings[0].get('arguments')!=str(width)
                     or row.get('words')!=width or row.get('convention')!='stdcall'):

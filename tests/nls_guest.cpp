@@ -27,9 +27,11 @@ int main(){
     constexpr uint32_t src=128,fmt=256,out=512;
     #include "nls-approved.inc"
     auto invoke=[&](const char *name,std::initializer_list<unsigned> args,unsigned last=0){
-        assert(std::count(std::begin(approved),std::end(approved),name)==1);
+
         const auto &entry=table.at(name);
-        assert(entry.argc_stdcall==args.size()&&!std::strcmp(entry.dll,"kernel32.dll"));
+        assert(entry.argc_stdcall==args.size());
+        if(!std::strcmp(entry.dll,"shlwapi.dll"))assert(shell_allowed(name));
+        else assert(!std::strcmp(entry.dll,"kernel32.dll")&&std::count(std::begin(approved),std::end(approved),name)==1);
         X86 cpu{};
         for(unsigned i=1;i<8;i++)cpu.r[i]=0xa000+i;
         cpu.r[R_ESP]=1024;
@@ -43,6 +45,91 @@ int main(){
         for(unsigned i=1;i<8;i++)assert(cpu.r[i]==(i==R_ESP?1024:0xa000+i));
         return cpu.r[R_EAX];
     };
+    for(auto name:{"GetStringTypeA","GetStringTypeExA"}){
+        for(unsigned i=0;i<256;++i)wr8(src+i,i);
+        wr16(out-2,0xdead);
+        assert(invoke(name,{0x809,1,src,256,out}));
+        for(unsigned i=0;i<256;++i)assert(rd16(out+2*i)==cp1252_type1[i]);
+        assert(rd16(out-2)==0xdead);
+        assert(rd16(out+'A'*2)&1);
+        assert(rd16(out+'a'*2)&2);
+        assert(rd16(out+'5'*2)&4);
+        wr8(src,0xe9);wr8(src+1,0);wr16(out+4,0xabcd);
+        assert(invoke(name,{0x409,1,src,~0u,out}));
+        assert((rd16(out)&2)&&rd16(out+2)==latin_type1[0]&&rd16(out+4)==0xabcd);
+        assert(!invoke(name,{0,1,src,2,src+1},87));
+        assert(!invoke(name,{0,1,src,~1u,out},87));
+        assert(!invoke(name,{0,1,GUEST_SIZE-1,2,out},87));
+        assert(!invoke(name,{0,1,src,2,GUEST_SIZE-3},87));
+        assert(!invoke(name,{0,2,src,1,out},1004));
+        assert(!invoke(name,{0x411,1,src,1,out},87));
+    }
+    std::memset(arena+out-1,0xcc,174);
+    assert(!invoke("GetTimeZoneInformation",{out}));
+    assert(rd8(out-1)==0xcc&&rd8(out+172)==0xcc);
+    for(unsigned i=0;i<172;++i)assert(!rd8(out+i));
+    assert(invoke("GetTimeZoneInformation",{GUEST_SIZE-171},87)==~0u);
+    wr32(src,0x45678123);wr32(src+4,0x01dd1234);
+    assert(invoke("FileTimeToLocalFileTime",{src,src+2}));
+    assert(rd32(src+2)==0x45678123&&rd32(src+6)==0x01dd1234);
+    assert(!invoke("FileTimeToLocalFileTime",{0,out},87));
+    assert(!invoke("FileTimeToLocalFileTime",{src,GUEST_SIZE-7},87));
+    {
+        auto write=[](unsigned p,std::u16string_view s){
+            for(auto ch:s){wr16(p,ch);p+=2;}
+            wr16(p,0);
+        };
+        auto expect=[](unsigned p,std::u16string_view s){
+            for(auto ch:s){assert(rd16(p)==ch);p+=2;}
+            assert(!rd16(p));
+        };
+        write(src,u"c:\\one\\..\\two\\.\\Ω");
+        assert(invoke("PathCanonicalizeW",{out,src}));
+        expect(out,u"c:\\two\\Ω");
+        assert(invoke("PathGetDriveNumberW",{out})==2);
+        invoke("PathStripPathW",{out});expect(out,u"Ω");
+        write(src,u"\\\\server\\share\\..\\x");
+        assert(invoke("PathCanonicalizeW",{src,src}));
+        expect(src,u"\\\\server\\share\\x");
+        assert(invoke("PathGetDriveNumberW",{src})==~0u);
+        write(src,u"  Z:\\a\\  ");
+        invoke("PathRemoveBlanksW",{src});expect(src,u"Z:\\a\\");
+        assert(invoke("PathGetDriveNumberW",{src})==25);
+        assert(invoke("PathRemoveBackslashW",{src})==src+8);
+        expect(src,u"Z:\\a");
+        assert(invoke("PathRemoveBackslashW",{src})==src+6);
+        write(src,u"C:\\");
+        assert(invoke("PathRemoveBackslashW",{src})==src+4);
+        expect(src,u"C:\\");
+        assert(!invoke("PathCanonicalizeW",{GUEST_SIZE-3,src},87));
+        write(src,u"    ");
+        invoke("PathRemoveBlanksW",{src});expect(src,u"");
+        assert(invoke("PathRemoveBackslashW",{src})==src);
+        assert(invoke("PathGetDriveNumberW",{0})==~0u);
+        assert(!invoke("PathRemoveBackslashW",{0},87));
+        write(src,u"\\\\server\\share");
+        assert(invoke("PathRemoveBackslashW",{src})==src+26);
+        expect(src,u"\\\\server\\share");
+        write(src,u"C:\\..\\..\\data\\");
+        assert(invoke("PathCanonicalizeW",{out,src}));
+        expect(out,u"C:\\data\\");
+        write(2048,std::u16string(259,u'x'));
+        wr16(4096+520,0xaabb);
+        assert(invoke("PathCanonicalizeW",{4096,2048}));
+        expect(4096,std::u16string(259,u'x'));
+        assert(rd16(4096+520)==0xaabb);
+        write(2048,std::u16string(260,u'x'));
+        assert(!invoke("PathCanonicalizeW",{out,2048},87));
+        for(auto s:{u"  -42abc",u"0xFFFFFFd6",u"4294967254"}){
+            write(src,s);
+            assert(invoke("StrToIntExW",{src,1,out})&&rd32(out)==~41u);
+        }
+        write(src,u"\t+123xyz");
+        assert(invoke("StrToIntExW",{src,0,out})&&rd32(out)==123);
+        write(src,u"0x");
+        assert(!invoke("StrToIntExW",{src,1,out})&&rd32(out)==123);
+        assert(!invoke("StrToIntExW",{src,0,GUEST_SIZE-3}));
+    }
     assert(invoke("GetUserDefaultLCID",{})==0x809);
     assert(invoke("GetThreadLocale",{})==0x809);
     assert(invoke("GetOEMCP",{})==850);

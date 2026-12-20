@@ -144,10 +144,15 @@ def run(project,suite,verify=False):
         startup=(project/'runtime/startup.cpp').read_text()
         start=startup.index('constexpr std::string_view approved[]',startup.index('static bool allowed('))
         approved=startup[start:startup.index('};',start)+2]
+        paths=(core/'runtime/xp_path.hpp').read_bytes()
+        if paths!=(project/'runtime/xp_path.hpp').read_bytes():
+            raise ValueError('outdated XP path implementation')
+        shell=startup.index('if (dll == "shlwapi.dll") return',start)
+        approved+='\nauto shell_allowed=[](std::string_view api){'+startup[startup.index('return',shell):startup.index(';',shell)+1]+'};'
         if (startup.count('s3_register_nls();')!=1 or
                 'return std::find(std::begin(approved), std::end(approved), api) != std::end(approved);' not in startup):
             raise ValueError('unexpected NLS startup policy')
-        files={'nls_datetime.hpp':header,'nls_locale.hpp':locale,'nls-approved.inc':approved.encode()}
+        files={'xp_path.hpp':paths,'nls_datetime.hpp':header,'nls_locale.hpp':locale,'nls-approved.inc':approved.encode()}
     elif suite=='intro':
         src=Path(__file__).resolve().parents[1]/'tests/intro.cpp'
         source=(project/'runtime/resources/lazy-wz.cpp').read_bytes()

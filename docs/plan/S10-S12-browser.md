@@ -1713,3 +1713,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - PCRE 的 7 项覆盖两种构造、偏移匹配、捕获文本和区间、无匹配、重置复用和析构。VC7 新增 17 项，检查虚基类参数、宽字符流、窄字符流操纵器回调、状态、区域设置和字符分类引用计数。memory.dll 核对版本字符串，另有 9 个发布版固定返回或空操作只记 ABI，仍未验证功能。
 - D3DX 新增 24 项。汇编成功时逐字核对 VS 1.1 指令，效果编译器核对描述符，语法错误检查诊断缓冲和释放。另 22 项仅验证失败路径的 HRESULT 和输出区，未验证渲染。由宿主接管的 D3DXCreateEffect 和 D3DXLoadSurfaceFromSurface 未计入。
 - 新增 49 项部分验证。ReBF2 部分验证 978 项、未验证 246 项。ReMaple 部分验证 530 项、未验证 240 项，另有 4 项 XP 可选 FLS 缺失。未复跑完整浏览器场景或性能测试。
+
+### S11.2、S11.4、S11.6 英文 XP 字符分类、时间和路径
+
+- ReMaple 本地 `38d6f88` 通过启动白名单和项目注册表接入 10 个接口。GetStringTypeA 和 GetStringTypeExA 检查 CP1252 全部字节、含终止符的长度、重叠和无效参数，仅处理 CT_CTYPE1。GetTimeZoneInformation 和 FileTimeToLocalFileTime 延续虚拟机 UTC 设定，覆盖 172 字节结构、重叠复制和写入边界。未模拟夏令时。
+- Core 和消费端共同使用 `runtime/xp_path.hpp`，测试时逐字节核对文件。处理盘符、UNC、点段、文件名、空格和反斜杠，不访问宿主文件。[PathRemoveBackslashW](https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathremovebackslashw) 检查返回地址和盘符根目录。[StrToIntExW](https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-strtointexw) 检查十进制、十六进制和低 32 位。六个入口均限制在 260 个 UTF-16 单元以内，含终止符。未覆盖设备路径和长路径。
+- `python3 -B tools/maple_contracts.py ../MapleStory_v083_Recompile --suite nls --suite compat --suite network --suite resources` 对应四组原生与 Wasm 测试通过。两个启动编译单元通过 Wasm 语法检查。Core 187 项单测和 ReMaple 4 项边界测试通过。历史 S8 的 test_contract_matrix 9 项未通过，改动前的 `18d0a49` 已有 11 份注册输入与 module-closure.json 哈希不同，保留原报告。
+- 仅新增隔离验证，未复跑浏览器全场景或性能测试。ReMaple 部分验证 540 项、未验证 230 项，另有 4 项 XP 可选 FLS 缺失。ReBF2 保持 `aeca1b2`。回退时一并还原 ReMaple 注册、白名单、Core 头文件、测试和账本。
