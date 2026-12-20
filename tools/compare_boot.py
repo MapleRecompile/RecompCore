@@ -5,12 +5,15 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import shutil
+from collections import Counter
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('bf',type=Path)
 parser.add_argument('revision')
 parser.add_argument('output',type=Path)
+parser.add_argument('--audit',action='store_true')
 args = parser.parse_args()
 bf = args.bf.resolve()
 revision = subprocess.check_output(['git','rev-parse','--verify','--end-of-options',
@@ -19,9 +22,20 @@ revision = subprocess.check_output(['git','rev-parse','--verify','--end-of-optio
 
 def probe(tree):
     import os
+    if args.audit:
+        boot=tree/'web/boot.mjs'
+        source=boot.read_text()
+        marker='    function hostSlow(dll,s,key,sp,ret,a,b,c,d){'
+        if source.count(marker)!=1:
+            raise ValueError('unexpected import dispatcher')
+        audit=(root/'tests/import_audit.js').read_text()
+        boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.audit=[]\n"+
+                        source.replace(marker,audit+marker.replace('hostSlow','originalSlow')))
+        tool=tree/'tools/probe.mjs'
+        tool.write_text(tool.read_text().replace('JSON.stringify({','JSON.stringify({audit:globalThis.audit,'))
     raw = subprocess.check_output(['node','--import',root/'tests/fixed_clock.mjs','tools/probe.mjs',
                                    'msvcp71.dll','Memory.dll','dice_py.dll','BF2.exe'],
-                                  env=dict(os.environ,BF2_D3DX='1',BF2_TRACE='',BF2_CHECKPOINT=''),
+                                  env=dict(os.environ,BF2_D3DX='1',BF2_TRACE='',BF2_CHECKPOINT='',BF2_RESOLUTIONS='1'),
                                   cwd=tree,timeout=180)
     data = json.loads(raw)
     if [r['reason'] for r in data['records']] != ['returned']*3+['CreateDevice requires WebGPU']:
@@ -35,8 +49,26 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(['tar','-xf','-'],input=archive,cwd=old,check=True)
     (old/'build').mkdir()
     (old/'build/web').symlink_to(bf/'build/web')
-    before,after = probe(old),probe(bf)
-    if before!=after:
+    current=old/'current'
+    if args.audit:
+        shutil.copytree(bf/'web',current/'web')
+        (current/'tools').mkdir()
+        for name in ('assets.mjs','probe.mjs'):
+            shutil.copyfile(bf/'tools'/name,current/'tools'/name)
+        (current/'build').symlink_to(old/'build')
+    before,after = probe(old),probe(current if args.audit else bf)
+    if 'resolutions' not in before:
+        # Older probes lack lookup evidence. Compare only common fields.
+        baseline_view={k:v for k,v in after.items() if k!='resolutions'}
+    else:
+        baseline_view=after
+    if args.audit:
+        left,right=before.pop('audit'),after.pop('audit')
+        if not left or left!=right:
+            raise ValueError('per-call comparison failed')
+        print(dict(Counter(row[0] for row in right)))
+        baseline_view.pop('audit',None)
+    if before!=baseline_view:
         raise ValueError('probe reports differ')
     args.output.write_text(json.dumps(after))
     with (bf/'build/web/bf2fx.wasm').open('rb') as f:
