@@ -1,8 +1,9 @@
 // Injected only after synthetic continuations and checkpoints are handled.
-        const expectation=expectedPops.get(bound.dll.toLowerCase()+'!'+
-            (typeof bound.s==='number'?'#'+bound.s:bound.s))
+        const identity=bound.dll.toLowerCase()+'!'+(typeof bound.s==='number'?'#'+bound.s:bound.s)
+        const expectation=expectedPops.get(identity)
         if(expectation===undefined)return originalHost(bound)
         const sp=r[4],ret=get(sp),thread=threads.id
+        const finish=auditStart(bound.key,sp,expectedWords.get(identity)??0)
         const result=originalHost(bound)
         // Callbacks build a guest return chain and cannot be checked here.
         const counts=r[8]===ret?globalThis.checked:globalThis.deferred
@@ -13,7 +14,7 @@
                 throw Error('unreviewed deferred import '+bound.key)
             const stack=callbacksByThread.get(thread)??[]
             callbacksByThread.set(thread,stack)
-            stack.push({key:bound.key,ret,sp:sp+4+4*expectation})
+            stack.push({finish,key:bound.key,ret,sp:sp+4+4*expectation})
             if(bound.s==='_initterm'){
                 // Only in the temporary audit copy. Replace the final RET in
                 // the chain, then restore it before resuming the caller.
@@ -21,6 +22,7 @@
                 put(sp,0xfff0020)
             }
         }
+        else finish()
         counts[bound.key]=(counts[bound.key]||0)+1
         return result
     }
@@ -34,7 +36,9 @@
             r[8]=saved.ret
         }
         if(r[8]!==saved.ret)throw Error('deferred return PC mismatch')
+        saved.finish()
         globalThis.resumed[saved.key]=(globalThis.resumed[saved.key]||0)+1
     }
+    const expectedWords=new Map(Object.entries(__CORE_WORD_TABLE__))
     const expectedPops=new Map(Object.entries(__CORE_POP_TABLE__))
     function originalHost(bound){

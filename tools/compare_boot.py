@@ -22,6 +22,11 @@ revision = subprocess.check_output(['git','rev-parse','--verify','--end-of-optio
                                     args.revision+'^{commit}'],cwd=bf,text=True).strip()
 
 
+def wasm_digest():
+    with (bf/'build/web/bf2fx.wasm').open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+
 def probe(tree):
     import os
     if args.audit:
@@ -31,13 +36,16 @@ def probe(tree):
         if source.count(marker)!=1:
             raise ValueError('unexpected import dispatcher')
         sys.path.insert(0,str(root))
-        from recompcore.registry import startup_contracts
-        pop={dll+'!'+name:0 if c.convention=='cdecl' else c.words
-             for (dll,name),c in startup_contracts().items()}
+        from recompcore.registry import bf_contracts
+        contracts=bf_contracts()
+        pop={dll+'!'+name:0 if c.convention in ('cdecl','x87') else c.words
+             for (dll,name),c in contracts.items() if c.convention in ('cdecl','x87') or c.words is not None}
+        words={dll+'!'+name:c.words for (dll,name),c in contracts.items()}
         hook='        const {dll,s,key}=bound'
         if source.count(hook)!=1:
             raise ValueError('unexpected host binding')
         stack=(root/'tests/stack_audit.js').read_text().replace('__CORE_POP_TABLE__',json.dumps(pop))
+        stack=stack.replace('__CORE_WORD_TABLE__',json.dumps(words))
         attach='r[0]=base;r[4]=sp+cleanup;r[8]=ret'
         host='    function host(){'
         if source.count(attach)!=1 or source.count(host)!=1 or '0xfff0020' in source:
@@ -46,7 +54,7 @@ def probe(tree):
         source=source.replace(host,host+'\n        if(r[8]===0xfff0020)return checkedResume(true)')
         audit=(root/'tests/import_audit.js').read_text()
         boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.resumed={};globalThis.checked={};globalThis.deferred={};globalThis.audit=[]\n"+
-                        source.replace(marker,audit+marker.replace('hostSlow','originalSlow')))
+                        source.replace(marker,audit+marker))
         tool=tree/'tools/probe.mjs'
         tool.write_text(tool.read_text().replace('JSON.stringify({','JSON.stringify({resumed:globalThis.resumed,checked:globalThis.checked,deferred:globalThis.deferred,audit:globalThis.audit,'))
     raw = subprocess.check_output(['node','--import',root/'tests/fixed_clock.mjs','tools/probe.mjs',
@@ -74,6 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for name in ('assets.mjs','probe.mjs'):
             shutil.copyfile(bf/'tools'/name,current/'tools'/name)
         (current/'build').symlink_to(old/'build')
+    digest=wasm_digest()
     before,after = probe(old),probe(current if args.audit else bf)
     if 'resolutions' not in before:
         # Older probes lack lookup evidence. Compare only common fields.
@@ -83,13 +92,19 @@ with tempfile.TemporaryDirectory() as tmp:
     if args.audit:
         left,right=before.pop('audit'),after.pop('audit')
         if not left or left!=right:
-            raise ValueError('per-call comparison failed')
+            index=next((i for i,(a,b) in enumerate(zip(left,right)) if a!=b),min(len(left),len(right)))
+            raise ValueError(('per-call comparison failed',index,[x[0] for x in left[index:index+1]],
+                              [x[0] for x in right[index:index+1]]))
         if not after['checked']:
             raise ValueError('no stack evidence')
-        print(dict(Counter(row[0] for row in right)))
+        counts=Counter(row[0] for row in right)
+        if (counts!=Counter(after['checked'])+Counter(after['resumed']) or
+                any(after['calls'].get(key)!=n for key,n in counts.items())):
+            raise ValueError('incomplete per-call comparison')
+        print(dict(counts))
         baseline_view.pop('audit',None)
-    with (bf/'build/web/bf2fx.wasm').open('rb') as f:
-        digest=hashlib.file_digest(f,'sha256').hexdigest()
+    if wasm_digest()!=digest:
+        raise ValueError('Wasm changed during comparison')
     # New probes attach diagnostics to the expected WebGPU stop. Validate
     # these separately when comparing with a revision predating the fields.
     stop=after['records'][-1]
@@ -110,5 +125,6 @@ with tempfile.TemporaryDirectory() as tmp:
         raise ValueError('probe reports differ')
     print(digest,len(after['calls']),sum(after['calls'].values()))
     if args.audit:
-        after.update(audited=dict(Counter(row[0] for row in right)),wasm=digest)
+        trace=hashlib.sha256(json.dumps(right,separators=(',',':')).encode()).hexdigest()
+        after.update(audited=dict(counts),wasm=digest,reference=revision,trace=trace)
     args.output.write_text(json.dumps(after))

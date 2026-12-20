@@ -252,3 +252,23 @@ class Declarations(unittest.TestCase):
                 with patch('tools.maple_bindings.subprocess.check_output',return_value=reply):
                     isolated_handlers([row],project,kit)
                 self.assertEqual('checked_handler' in row,valid)
+
+    def test_bf_parity_provenance(self):
+        from tools.api_ledger import attach_parity,attach_stacks
+        from tools.boot_evidence import REFERENCE
+        key='MSVCR71.dll!strlen'
+        probe=dict(wasm='a'*64,audited={},calls={key:4})
+        fixture=dict(wasm=probe['wasm'],trace='b'*64,counts={key:1})
+        row=dict(project='ReBF2',dll='msvcr71.dll',api='strlen',candidate='web/boot.mjs')
+        for change in (dict(wasm='c'*64),dict(counts={key:0}),dict(trace='x')):
+            with self.assertRaises(ValueError):
+                attach_parity([row],probe,dict(fixture,**change),{},{})
+        attach_parity([row],probe,fixture,{},{})
+        self.assertIn('import_parity.mjs',row['isolated'])
+        probe['audited']={key:4}
+        evidence=dict(wasm=probe['wasm'],reference=REFERENCE,trace=fixture['trace'],
+                      checked={key:2},deferred={key:1},resumed={key:1})
+        with self.assertRaisesRegex(ValueError,'incomplete per-call'):
+            attach_stacks([row],probe,evidence)
+        with self.assertRaisesRegex(ValueError,'invalid parity'):
+            attach_parity([row],probe,fixture,{},{})

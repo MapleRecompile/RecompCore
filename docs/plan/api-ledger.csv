@@ -4,8 +4,8 @@ ReBF2,advapi32.dll,LookupPrivilegeValueA,BF2.exe,,,,unverified,,,stdcall,3,32|32
 ReBF2,advapi32.dll,OpenProcessToken,BF2.exe,,,,unverified,,,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,advapi32.dll,RegCloseKey,BF2.exe|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,LSTATUS,nonzero,False,guest,none,,,,,MinGW i686 stdcall/1
 ReBF2,advapi32.dll,RegCreateKeyExA,BF2.exe|SwiffPlayer.dll,,,,unverified,,,stdcall,9,32|32|32|32|32|32|32|32|32,LONG,,,,,,,,,MinGW i686 stdcall/9
-ReBF2,advapi32.dll,RegOpenKeyA,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=5|oman-warm=5,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,LSTATUS,nonzero,False,guest,none,,,1,,MinGW i686 stdcall/3
-ReBF2,advapi32.dll,RegOpenKeyExA,BF2.exe|SwiffPlayer.dll,node-startup=8|oman-cold=8|oman-warm=8,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,LSTATUS,nonzero,False,guest,none,,,8,,MinGW i686 stdcall/5
+ReBF2,advapi32.dll,RegOpenKeyA,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=5|oman-warm=5,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,3,32|32|32,LSTATUS,nonzero,False,guest,none,,,1,,MinGW i686 stdcall/3
+ReBF2,advapi32.dll,RegOpenKeyExA,BF2.exe|SwiffPlayer.dll,node-startup=8|oman-cold=8|oman-warm=8,,,partial,compare_boot.py@bf65766 (8),web/boot.mjs,stdcall,5,32|32|32|32|32,LSTATUS,nonzero,False,guest,none,,,8,,MinGW i686 stdcall/5
 ReBF2,advapi32.dll,RegQueryValueExA,BF2.exe|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,6,32|32|32|32|32|32,LSTATUS,nonzero,False,guest,none,,,,,MinGW i686 stdcall/6
 ReBF2,advapi32.dll,RegSetValueExA,BF2.exe|SwiffPlayer.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,LONG,,,,,,,,,MinGW i686 stdcall/6
 ReBF2,avifil32.dll,AVIFileCreateStreamA,RendDX9.dll,,,,unverified,,,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3
@@ -60,7 +60,7 @@ ReBF2,binkw32.dll,_BinkSetSoundSystem@8,RendDX9.dll,oman-cold=5|oman-warm=5,,,un
 ReBF2,binkw32.dll,_BinkWait@4,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,crypt32.dll,CryptProtectData,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
 ReBF2,crypt32.dll,CryptUnprotectData,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
-ReBF2,d3d9.dll,Direct3DCreate9,RendDX9.dll,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,pointer,NULL,False,guest,WebGPU,,,1,,MinGW i686 stdcall/1
+ReBF2,d3d9.dll,Direct3DCreate9,RendDX9.dll,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,pointer,NULL,False,guest,WebGPU,,,1,,MinGW i686 stdcall/1
 ReBF2,d3dx9_25.dll,D3DXAssembleShader,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,d3dx9_25.dll,D3DXComputeBoundingBox,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,d3dx9_25.dll,D3DXComputeBoundingSphere,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -163,7 +163,7 @@ ReBF2,dice_py.dll,Py_VerboseFlag,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,dice_py.dll,_Py_NoneStruct,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,dinput8.dll,DirectInput8Create,BF2.exe,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5
 ReBF2,dsound.dll,#1,BF2.exe|SwiffPlayer.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
-ReBF2,dsound.dll,#2,BF2.exe|BF2Audio.dll|SwiffPlayer.dll,node-startup=2|oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,,2,,
+ReBF2,dsound.dll,#2,BF2.exe|BF2Audio.dll|SwiffPlayer.dll,node-startup=2|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (2),web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,,2,,
 ReBF2,dsound.dll,#6,BF2.exe|SwiffPlayer.dll,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
 ReBF2,dsound.dll,#7,BF2.exe|SwiffPlayer.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
 ReBF2,dsound.dll,#9,BF2.exe|SwiffPlayer.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),,guest,audio,,,,,
@@ -171,7 +171,7 @@ ReBF2,gdi32.dll,CreateCompatibleDC,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,std
 ReBF2,gdi32.dll,CreateDIBSection,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HBITMAP,,,,,,,,,MinGW i686 stdcall/6
 ReBF2,gdi32.dll,CreateFontIndirectA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,HFONT,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,gdi32.dll,CreateFontIndirectW,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,HFONT,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,gdi32.dll,CreateSolidBrush,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,HBRUSH,NULL,False,guest,none,,,1,,MinGW i686 stdcall/1
+ReBF2,gdi32.dll,CreateSolidBrush,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,HBRUSH,NULL,False,guest,none,,,1,,MinGW i686 stdcall/1
 ReBF2,gdi32.dll,DeleteDC,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,gdi32.dll,DeleteObject,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,gdi32.dll,ExtTextOutA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,8,32|32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/8
@@ -198,162 +198,162 @@ ReBF2,gdi32.dll,SetTextColor,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2
 ReBF2,idirect3d9,AddRef,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,,,MinGW i686 stdcall/1 slot 1
 ReBF2,idirect3d9,CheckDeviceFormat,,oman-cold=1508|oman-warm=1508,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 10
 ReBF2,idirect3d9,CheckDeviceMultiSampleType,,oman-cold=17|oman-warm=17,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 11
-ReBF2,idirect3d9,CheckDeviceType,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/6 slot 9
-ReBF2,idirect3d9,CreateDevice,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,,,MinGW i686 stdcall/7 slot 16
+ReBF2,idirect3d9,CheckDeviceType,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/6 slot 9
+ReBF2,idirect3d9,CreateDevice,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,isolated d3d9.mjs (6),web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/7 slot 16
 ReBF2,idirect3d9,EnumAdapterModes,,oman-cold=10|oman-warm=10,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 7
-ReBF2,idirect3d9,GetAdapterCount,,node-startup=2|oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,1,32,UINT,none,False,guest,WebGPU,,,2,,MinGW i686 stdcall/1 slot 4
-ReBF2,idirect3d9,GetAdapterDisplayMode,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/3 slot 8
-ReBF2,idirect3d9,GetAdapterIdentifier,,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/4 slot 5
+ReBF2,idirect3d9,GetAdapterCount,,node-startup=2|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (2),web/d3d9.mjs,stdcall,1,32,UINT,none,False,guest,WebGPU,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",2,,MinGW i686 stdcall/1 slot 4
+ReBF2,idirect3d9,GetAdapterDisplayMode,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/3 slot 8
+ReBF2,idirect3d9,GetAdapterIdentifier,,node-startup=1|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/4 slot 5
 ReBF2,idirect3d9,GetAdapterModeCount,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,UINT,,,,,,,,,MinGW i686 stdcall/3 slot 6
-ReBF2,idirect3d9,GetDeviceCaps,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 14
-ReBF2,idirect3d9,Release,,oman-cold=925|oman-warm=925,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3d9,GetDeviceCaps,,oman-cold=1|oman-warm=1,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 14
+ReBF2,idirect3d9,Release,,oman-cold=925|oman-warm=925,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
 ReBF2,idirect3dcubetexture9,AddRef,,oman-cold=804|oman-warm=764,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
-ReBF2,idirect3dcubetexture9,GetCubeMapSurface,,oman-cold=24|oman-warm=24,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 18
-ReBF2,idirect3dcubetexture9,LockRect,,oman-cold=96|oman-warm=96,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6 slot 19
+ReBF2,idirect3dcubetexture9,GetCubeMapSurface,,oman-cold=24|oman-warm=24,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 18
+ReBF2,idirect3dcubetexture9,LockRect,,oman-cold=96|oman-warm=96,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/6 slot 19
 ReBF2,idirect3dcubetexture9,QueryInterface,,oman-cold=220|oman-warm=220,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 0
-ReBF2,idirect3dcubetexture9,Release,,oman-cold=1020|oman-warm=980,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirect3dcubetexture9,UnlockRect,,oman-cold=96|oman-warm=96,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 20
+ReBF2,idirect3dcubetexture9,Release,,oman-cold=1020|oman-warm=980,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dcubetexture9,UnlockRect,,oman-cold=96|oman-warm=96,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 20
 ReBF2,idirect3ddevice9,AddRef,,oman-cold=568|oman-warm=568,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
-ReBF2,idirect3ddevice9,BeginScene,,oman-cold=992|oman-warm=977,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 41
-ReBF2,idirect3ddevice9,BeginStateBlock,,oman-cold=6718|oman-warm=6718,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 60
-ReBF2,idirect3ddevice9,Clear,,oman-cold=1792|oman-warm=1737,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 43
-ReBF2,idirect3ddevice9,CreateCubeTexture,,oman-cold=4|oman-warm=4,,,unverified,,web/d3d9.mjs,stdcall,8,32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/8 slot 25
-ReBF2,idirect3ddevice9,CreateDepthStencilSurface,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,9,32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/9 slot 29
-ReBF2,idirect3ddevice9,CreateIndexBuffer,,oman-cold=1326|oman-warm=1326,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 27
-ReBF2,idirect3ddevice9,CreateOffscreenPlainSurface,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 36
-ReBF2,idirect3ddevice9,CreatePixelShader,,oman-cold=564|oman-warm=564,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 106
-ReBF2,idirect3ddevice9,CreateQuery,,oman-cold=14|oman-warm=14,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 118
-ReBF2,idirect3ddevice9,CreateTexture,,oman-cold=644|oman-warm=644,,,unverified,,web/d3d9.mjs,stdcall,9,32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/9 slot 23
-ReBF2,idirect3ddevice9,CreateVertexBuffer,,oman-cold=2060|oman-warm=2060,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 26
+ReBF2,idirect3ddevice9,BeginScene,,oman-cold=992|oman-warm=977,,,partial,isolated d3d9.mjs (4),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 41
+ReBF2,idirect3ddevice9,BeginStateBlock,,oman-cold=6718|oman-warm=6718,,,partial,isolated d3d9.mjs (15),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 60
+ReBF2,idirect3ddevice9,Clear,,oman-cold=1792|oman-warm=1737,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/7 slot 43
+ReBF2,idirect3ddevice9,CreateCubeTexture,,oman-cold=4|oman-warm=4,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,8,32|32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/8 slot 25
+ReBF2,idirect3ddevice9,CreateDepthStencilSurface,,oman-cold=2|oman-warm=2,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,9,32|32|32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/9 slot 29
+ReBF2,idirect3ddevice9,CreateIndexBuffer,,oman-cold=1326|oman-warm=1326,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/7 slot 27
+ReBF2,idirect3ddevice9,CreateOffscreenPlainSurface,,oman-cold=2|oman-warm=2,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/7 slot 36
+ReBF2,idirect3ddevice9,CreatePixelShader,,oman-cold=564|oman-warm=564,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 106
+ReBF2,idirect3ddevice9,CreateQuery,,oman-cold=14|oman-warm=14,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 118
+ReBF2,idirect3ddevice9,CreateTexture,,oman-cold=644|oman-warm=644,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,9,32|32|32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/9 slot 23
+ReBF2,idirect3ddevice9,CreateVertexBuffer,,oman-cold=2060|oman-warm=2060,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/7 slot 26
 ReBF2,idirect3ddevice9,CreateVertexDeclaration,,oman-cold=1265|oman-warm=1264,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 86
-ReBF2,idirect3ddevice9,CreateVertexShader,,oman-cold=625|oman-warm=625,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 91
-ReBF2,idirect3ddevice9,DrawIndexedPrimitive,,oman-cold=73833|oman-warm=85737,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 82
+ReBF2,idirect3ddevice9,CreateVertexShader,,oman-cold=625|oman-warm=625,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 91
+ReBF2,idirect3ddevice9,DrawIndexedPrimitive,,oman-cold=73833|oman-warm=85737,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/7 slot 82
 ReBF2,idirect3ddevice9,DrawPrimitive,,oman-cold=39918|oman-warm=43324,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 81
-ReBF2,idirect3ddevice9,DrawPrimitiveUP,,oman-cold=9870|oman-warm=9936,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 83
-ReBF2,idirect3ddevice9,EndScene,,oman-cold=992|oman-warm=977,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 42
-ReBF2,idirect3ddevice9,EndStateBlock,,oman-cold=5803|oman-warm=5803,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 61
+ReBF2,idirect3ddevice9,DrawPrimitiveUP,,oman-cold=9870|oman-warm=9936,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/5 slot 83
+ReBF2,idirect3ddevice9,EndScene,,oman-cold=992|oman-warm=977,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 42
+ReBF2,idirect3ddevice9,EndStateBlock,,oman-cold=5803|oman-warm=5803,,,partial,isolated d3d9.mjs (15),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 61
 ReBF2,idirect3ddevice9,GetBackBuffer,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 18
 ReBF2,idirect3ddevice9,GetCreationParameters,,oman-cold=3|oman-warm=3,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 9
-ReBF2,idirect3ddevice9,GetDepthStencilSurface,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 40
+ReBF2,idirect3ddevice9,GetDepthStencilSurface,,oman-cold=2|oman-warm=2,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 40
 ReBF2,idirect3ddevice9,GetDeviceCaps,,oman-cold=1388|oman-warm=1388,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 7
 ReBF2,idirect3ddevice9,GetDirect3D,,oman-cold=925|oman-warm=925,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 6
 ReBF2,idirect3ddevice9,GetDisplayMode,,oman-cold=73|oman-warm=73,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 8
 ReBF2,idirect3ddevice9,GetRenderTarget,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 38
-ReBF2,idirect3ddevice9,GetRenderTargetData,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 32
-ReBF2,idirect3ddevice9,GetSwapChain,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 14
-ReBF2,idirect3ddevice9,GetViewport,,oman-cold=597|oman-warm=602,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 48
-ReBF2,idirect3ddevice9,Release,,oman-cold=1659|oman-warm=1659,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirect3ddevice9,Reset,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 16
-ReBF2,idirect3ddevice9,SetDepthStencilSurface,,oman-cold=4|oman-warm=4,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 39
-ReBF2,idirect3ddevice9,SetIndices,,oman-cold=34965|oman-warm=39242,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 104
-ReBF2,idirect3ddevice9,SetPixelShader,,oman-cold=38120|oman-warm=37383,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 107
-ReBF2,idirect3ddevice9,SetPixelShaderConstantF,,oman-cold=42928|oman-warm=55962,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 109
-ReBF2,idirect3ddevice9,SetRenderState,,oman-cold=43708|oman-warm=41006,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 57
-ReBF2,idirect3ddevice9,SetRenderTarget,,oman-cold=802|oman-warm=762,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 37
-ReBF2,idirect3ddevice9,SetSamplerState,,oman-cold=83838|oman-warm=82544,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 69
-ReBF2,idirect3ddevice9,SetStreamSource,,oman-cold=96753|oman-warm=111345,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 100
-ReBF2,idirect3ddevice9,SetTexture,,oman-cold=77830|oman-warm=80946,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 65
-ReBF2,idirect3ddevice9,SetTextureStageState,,oman-cold=11948|oman-warm=11262,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 67
-ReBF2,idirect3ddevice9,SetVertexDeclaration,,oman-cold=27693|oman-warm=27324,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 87
-ReBF2,idirect3ddevice9,SetVertexShader,,oman-cold=38466|oman-warm=37729,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 92
-ReBF2,idirect3ddevice9,SetVertexShaderConstantF,,oman-cold=165743|oman-warm=206077,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 94
-ReBF2,idirect3ddevice9,SetViewport,,oman-cold=1184|oman-warm=1194,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 47
+ReBF2,idirect3ddevice9,GetRenderTargetData,,oman-cold=2|oman-warm=2,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 32
+ReBF2,idirect3ddevice9,GetSwapChain,,oman-cold=1|oman-warm=1,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 14
+ReBF2,idirect3ddevice9,GetViewport,,oman-cold=597|oman-warm=602,,,partial,isolated d3d9.mjs (5),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 48
+ReBF2,idirect3ddevice9,Release,,oman-cold=1659|oman-warm=1659,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3ddevice9,Reset,,oman-cold=1|oman-warm=1,,,partial,isolated d3d9.mjs (7),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 16
+ReBF2,idirect3ddevice9,SetDepthStencilSurface,,oman-cold=4|oman-warm=4,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 39
+ReBF2,idirect3ddevice9,SetIndices,,oman-cold=34965|oman-warm=39242,,,partial,isolated d3d9.mjs (4),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 104
+ReBF2,idirect3ddevice9,SetPixelShader,,oman-cold=38120|oman-warm=37383,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 107
+ReBF2,idirect3ddevice9,SetPixelShaderConstantF,,oman-cold=42928|oman-warm=55962,,,partial,isolated d3d9.mjs (395),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 109
+ReBF2,idirect3ddevice9,SetRenderState,,oman-cold=43708|oman-warm=41006,,,partial,isolated d3d9.mjs (12),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 57
+ReBF2,idirect3ddevice9,SetRenderTarget,,oman-cold=802|oman-warm=762,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 37
+ReBF2,idirect3ddevice9,SetSamplerState,,oman-cold=83838|oman-warm=82544,,,partial,isolated d3d9.mjs (8),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 69
+ReBF2,idirect3ddevice9,SetStreamSource,,oman-cold=96753|oman-warm=111345,,,partial,isolated d3d9.mjs (8),web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/5 slot 100
+ReBF2,idirect3ddevice9,SetTexture,,oman-cold=77830|oman-warm=80946,,,partial,isolated d3d9.mjs (8),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 65
+ReBF2,idirect3ddevice9,SetTextureStageState,,oman-cold=11948|oman-warm=11262,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 67
+ReBF2,idirect3ddevice9,SetVertexDeclaration,,oman-cold=27693|oman-warm=27324,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 87
+ReBF2,idirect3ddevice9,SetVertexShader,,oman-cold=38466|oman-warm=37729,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 92
+ReBF2,idirect3ddevice9,SetVertexShaderConstantF,,oman-cold=165743|oman-warm=206077,,,partial,isolated d3d9.mjs (1555),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 94
+ReBF2,idirect3ddevice9,SetViewport,,oman-cold=1184|oman-warm=1194,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 47
 ReBF2,idirect3ddevice9,StretchRect,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6 slot 34
 ReBF2,idirect3ddevice9,TestCooperativeLevel,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 3
-ReBF2,idirect3ddevice9,UpdateSurface,,oman-cold=582|oman-warm=724,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 30
+ReBF2,idirect3ddevice9,UpdateSurface,,oman-cold=582|oman-warm=724,,,partial,isolated d3d9.mjs (6),web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/5 slot 30
 ReBF2,idirect3ddevice9,ValidateDevice,,oman-cold=694|oman-warm=694,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 70
 ReBF2,idirect3dindexbuffer9,AddRef,,oman-cold=1332|oman-warm=1332,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
 ReBF2,idirect3dindexbuffer9,GetDesc,,oman-cold=1119|oman-warm=1119,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 13
-ReBF2,idirect3dindexbuffer9,Lock,,oman-cold=2750|oman-warm=2750,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 11
+ReBF2,idirect3dindexbuffer9,Lock,,oman-cold=2750|oman-warm=2750,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/5 slot 11
 ReBF2,idirect3dindexbuffer9,PreLoad,,oman-cold=890|oman-warm=1365,,,unverified,,web/d3d9.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1 slot 9
-ReBF2,idirect3dindexbuffer9,Release,,oman-cold=2166|oman-warm=2166,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirect3dindexbuffer9,Unlock,,oman-cold=2330|oman-warm=2330,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 12
+ReBF2,idirect3dindexbuffer9,Release,,oman-cold=2166|oman-warm=2166,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dindexbuffer9,Unlock,,oman-cold=2330|oman-warm=2330,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 12
 ReBF2,idirect3dpixelshader9,GetDevice,,oman-cold=562|oman-warm=562,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
-ReBF2,idirect3dpixelshader9,GetFunction,,oman-cold=1260|oman-warm=1260,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 4
-ReBF2,idirect3dpixelshader9,Release,,oman-cold=284|oman-warm=284,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirect3dquery9,GetData,,oman-cold=1192|oman-warm=1132,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 7
-ReBF2,idirect3dquery9,Issue,,oman-cold=1194|oman-warm=1134,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 6
-ReBF2,idirect3dquery9,Release,,oman-cold=7|oman-warm=7,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirect3dstateblock9,Apply,,oman-cold=6074|oman-warm=6074,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 5
-ReBF2,idirect3dstateblock9,Capture,,oman-cold=7818|oman-warm=7818,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 4
-ReBF2,idirect3dstateblock9,Release,,oman-cold=4822|oman-warm=4822,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dpixelshader9,GetFunction,,oman-cold=1260|oman-warm=1260,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 4
+ReBF2,idirect3dpixelshader9,Release,,oman-cold=284|oman-warm=284,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dquery9,GetData,,oman-cold=1192|oman-warm=1132,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 7
+ReBF2,idirect3dquery9,Issue,,oman-cold=1194|oman-warm=1134,,,partial,isolated d3d9.mjs (3),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 6
+ReBF2,idirect3dquery9,Release,,oman-cold=7|oman-warm=7,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dstateblock9,Apply,,oman-cold=6074|oman-warm=6074,,,partial,isolated d3d9.mjs (17),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 5
+ReBF2,idirect3dstateblock9,Capture,,oman-cold=7818|oman-warm=7818,,,partial,isolated d3d9.mjs (8),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 4
+ReBF2,idirect3dstateblock9,Release,,oman-cold=4822|oman-warm=4822,,,partial,isolated d3d9.mjs (15),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
 ReBF2,idirect3dsurface9,AddRef,,oman-cold=2299|oman-warm=2219,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
-ReBF2,idirect3dsurface9,GetDesc,,oman-cold=1350|oman-warm=1350,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 12
+ReBF2,idirect3dsurface9,GetDesc,,oman-cold=1350|oman-warm=1350,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 12
 ReBF2,idirect3dsurface9,GetDevice,,oman-cold=6|oman-warm=6,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
-ReBF2,idirect3dsurface9,LockRect,,oman-cold=707|oman-warm=707,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 13
-ReBF2,idirect3dsurface9,Release,,oman-cold=4885|oman-warm=4852,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirect3dsurface9,UnlockRect,,oman-cold=707|oman-warm=707,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 14
+ReBF2,idirect3dsurface9,LockRect,,oman-cold=707|oman-warm=707,,,partial,isolated d3d9.mjs (4),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 13
+ReBF2,idirect3dsurface9,Release,,oman-cold=4885|oman-warm=4852,,,partial,isolated d3d9.mjs (13),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dsurface9,UnlockRect,,oman-cold=707|oman-warm=707,,,partial,isolated d3d9.mjs (4),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 14
 ReBF2,idirect3dswapchain9,Present,,oman-cold=990|oman-warm=975,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6 slot 3
 ReBF2,idirect3dtexture9,AddRef,,oman-cold=202546|oman-warm=213395,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
 ReBF2,idirect3dtexture9,GetLevelCount,,oman-cold=47|oman-warm=47,,,unverified,,web/d3d9.mjs,stdcall,1,32,DWORD,,,,,,,,,MinGW i686 stdcall/1 slot 13
 ReBF2,idirect3dtexture9,GetLevelDesc,,oman-cold=571|oman-warm=571,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 17
-ReBF2,idirect3dtexture9,GetSurfaceLevel,,oman-cold=2554|oman-warm=2601,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 18
+ReBF2,idirect3dtexture9,GetSurfaceLevel,,oman-cold=2554|oman-warm=2601,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 18
 ReBF2,idirect3dtexture9,GetType,,oman-cold=2813|oman-warm=2647,,,unverified,,web/d3d9.mjs,stdcall,1,32,D3DRESOURCETYPE,,,,,,,,,MinGW i686 stdcall/1 slot 10
-ReBF2,idirect3dtexture9,LockRect,,oman-cold=2710|oman-warm=2710,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 19
+ReBF2,idirect3dtexture9,LockRect,,oman-cold=2710|oman-warm=2710,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/5 slot 19
 ReBF2,idirect3dtexture9,PreLoad,,oman-cold=2860|oman-warm=4561,,,unverified,,web/d3d9.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1 slot 9
 ReBF2,idirect3dtexture9,QueryInterface,,oman-cold=6506|oman-warm=6636,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 0
-ReBF2,idirect3dtexture9,Release,,oman-cold=209060|oman-warm=220054,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dtexture9,Release,,oman-cold=209060|oman-warm=220054,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
 ReBF2,idirect3dtexture9,SetPriority,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,DWORD,,,,,,,,,MinGW i686 stdcall/2 slot 7
-ReBF2,idirect3dtexture9,UnlockRect,,oman-cold=2710|oman-warm=2710,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 20
+ReBF2,idirect3dtexture9,UnlockRect,,oman-cold=2710|oman-warm=2710,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 20
 ReBF2,idirect3dvertexbuffer9,AddRef,,oman-cold=2057|oman-warm=2057,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
 ReBF2,idirect3dvertexbuffer9,GetDesc,,oman-cold=1634|oman-warm=1634,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 13
-ReBF2,idirect3dvertexbuffer9,Lock,,oman-cold=30357|oman-warm=29738,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 11
+ReBF2,idirect3dvertexbuffer9,Lock,,oman-cold=30357|oman-warm=29738,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/5 slot 11
 ReBF2,idirect3dvertexbuffer9,PreLoad,,oman-cold=3799|oman-warm=5688,,,unverified,,web/d3d9.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1 slot 9
-ReBF2,idirect3dvertexbuffer9,Release,,oman-cold=2911|oman-warm=2911,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirect3dvertexbuffer9,Unlock,,oman-cold=30357|oman-warm=29738,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 12
+ReBF2,idirect3dvertexbuffer9,Release,,oman-cold=2911|oman-warm=2911,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dvertexbuffer9,Unlock,,oman-cold=30357|oman-warm=29738,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 12
 ReBF2,idirect3dvertexdeclaration9,AddRef,,oman-cold=37|oman-warm=37,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
 ReBF2,idirect3dvertexdeclaration9,GetDeclaration,,oman-cold=514|oman-warm=514,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 4
 ReBF2,idirect3dvertexdeclaration9,Release,,oman-cold=1162|oman-warm=1162,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
 ReBF2,idirect3dvertexshader9,GetDevice,,oman-cold=623|oman-warm=623,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
-ReBF2,idirect3dvertexshader9,GetFunction,,oman-cold=1470|oman-warm=1470,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 4
-ReBF2,idirect3dvertexshader9,Release,,oman-cold=314|oman-warm=314,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
-ReBF2,idirectinput8a,CreateDevice,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 3
+ReBF2,idirect3dvertexshader9,GetFunction,,oman-cold=1470|oman-warm=1470,,,partial,isolated d3d9.mjs (2),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 4
+ReBF2,idirect3dvertexshader9,Release,,oman-cold=314|oman-warm=314,,,partial,isolated d3d9.mjs (1),web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirectinput8a,CreateDevice,,oman-cold=2|oman-warm=2,,,partial,isolated input.mjs (2),web/input.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/4 slot 3
 ReBF2,idirectinput8a,EnumDevices,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 4
-ReBF2,idirectinputdevice8a,Acquire,,oman-cold=4|oman-warm=4,,,unverified,,web/input.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 7
+ReBF2,idirectinputdevice8a,Acquire,,oman-cold=4|oman-warm=4,,,partial,isolated input.mjs (4),web/input.mjs,stdcall,1,32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/1 slot 7
 ReBF2,idirectinputdevice8a,GetCapabilities,,oman-cold=1|oman-warm=1,,,unverified,,web/input.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
-ReBF2,idirectinputdevice8a,GetDeviceData,,oman-cold=955|oman-warm=920,,,unverified,,web/input.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 10
+ReBF2,idirectinputdevice8a,GetDeviceData,,oman-cold=955|oman-warm=920,,,partial,isolated input.mjs (4),web/input.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/5 slot 10
 ReBF2,idirectinputdevice8a,SetCooperativeLevel,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 13
-ReBF2,idirectinputdevice8a,SetDataFormat,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 11
-ReBF2,idirectinputdevice8a,SetProperty,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 6
+ReBF2,idirectinputdevice8a,SetDataFormat,,oman-cold=2|oman-warm=2,,,partial,isolated input.mjs (2),web/input.mjs,stdcall,2,32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/2 slot 11
+ReBF2,idirectinputdevice8a,SetProperty,,oman-cold=2|oman-warm=2,,,partial,isolated input.mjs (2),web/input.mjs,stdcall,3,32|32|32,HRESULT,,,,,,"Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.",,,MinGW i686 stdcall/3 slot 6
 ReBF2,idirectinputdevice8a,Unacquire,,oman-cold=3|oman-warm=3,,,unverified,,web/input.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 8
-ReBF2,idxdiagcontainer,EnumChildContainerNames,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/4 slot 4
-ReBF2,idxdiagcontainer,GetChildContainer,,node-startup=4|oman-cold=4|oman-warm=4,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,4,,MinGW i686 stdcall/3 slot 5
-ReBF2,idxdiagcontainer,GetNumberOfChildContainers,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 3
-ReBF2,idxdiagcontainer,GetProp,,node-startup=30|oman-cold=30|oman-warm=30,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,30,,MinGW i686 stdcall/3 slot 8
-ReBF2,idxdiagcontainer,Release,,node-startup=5|oman-cold=5|oman-warm=5,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,5,,MinGW i686 stdcall/1 slot 2
-ReBF2,idxdiagprovider,GetRootContainer,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 4
-ReBF2,idxdiagprovider,Initialize,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 3
-ReBF2,idxdiagprovider,Release,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,1,,MinGW i686 stdcall/1 slot 2
+ReBF2,idxdiagcontainer,EnumChildContainerNames,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/4 slot 4
+ReBF2,idxdiagcontainer,GetChildContainer,,node-startup=4|oman-cold=4|oman-warm=4,,,partial,compare_boot.py@bf65766 (4),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,4,,MinGW i686 stdcall/3 slot 5
+ReBF2,idxdiagcontainer,GetNumberOfChildContainers,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 3
+ReBF2,idxdiagcontainer,GetProp,,node-startup=30|oman-cold=30|oman-warm=30,,,partial,compare_boot.py@bf65766 (30),web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,30,,MinGW i686 stdcall/3 slot 8
+ReBF2,idxdiagcontainer,Release,,node-startup=5|oman-cold=5|oman-warm=5,,,partial,compare_boot.py@bf65766 (5),web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,5,,MinGW i686 stdcall/1 slot 2
+ReBF2,idxdiagprovider,GetRootContainer,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 4
+ReBF2,idxdiagprovider,Initialize,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 3
+ReBF2,idxdiagprovider,Release,,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,1,,MinGW i686 stdcall/1 slot 2
 ReBF2,kernel32.dll,AllocConsole,BF2.exe,,,,unverified,,,stdcall,0,,WINBOOL,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,CloseHandle,BF2.exe|BF2Audio.dll|Memory.dll|RendDX9.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=71|oman-cold=1037|oman-warm=1037,,,partial,compare_boot.py@bf65766 (71),web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,none,,,71,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,CompareStringA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,int,,,,,,,,,MinGW i686 stdcall/6
 ReBF2,kernel32.dll,CopyFileW,BF2.exe,,,,unverified,,,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,CreateDirectoryA,RendDX9.dll,,,,unverified,,web/boot.mjs,stdcall,2,32|32,BOOL,FALSE,,guest,filesystem,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,CreateDirectoryW,BF2.exe,node-startup=42|oman-cold=1076|oman-warm=1076,,,unverified,,web/boot.mjs,stdcall,2,32|32,BOOL,FALSE,,guest,filesystem,,,42,,MinGW i686 stdcall/2
+ReBF2,kernel32.dll,CreateDirectoryW,BF2.exe,node-startup=42|oman-cold=1076|oman-warm=1076,,,partial,compare_boot.py@bf65766 (42),web/boot.mjs,stdcall,2,32|32,BOOL,FALSE,,guest,filesystem,,,42,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,CreateEventA,BF2.exe|Memory.dll|dice_py.dll,oman-cold=5|oman-warm=5,,,unverified,,web/boot.mjs,stdcall,4,32|32|32|32,HANDLE,NULL,False,guest,none,,,,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,CreateFileA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,HANDLE,INVALID_HANDLE_VALUE,,guest,filesystem,,,,,MinGW i686 stdcall/7
 ReBF2,kernel32.dll,CreateFileMappingA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/6
-ReBF2,kernel32.dll,CreateFileW,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=71|oman-cold=1032|oman-warm=1032,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,HANDLE,INVALID_HANDLE_VALUE,,guest,filesystem,,,71,,MinGW i686 stdcall/7
+ReBF2,kernel32.dll,CreateFileW,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=71|oman-cold=1032|oman-warm=1032,,,partial,compare_boot.py@bf65766 (71),web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,HANDLE,INVALID_HANDLE_VALUE,,guest,filesystem,,,71,,MinGW i686 stdcall/7
 ReBF2,kernel32.dll,CreateMutexA,BF2.exe|d3dx9_25.dll,node-startup=2|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (2),web/boot.mjs,stdcall,3,32|32|32,HANDLE,NULL,False,guest,none,,,2,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,CreateProcessA,RendDX9.dll,,,,unverified,,,stdcall,10,32|32|32|32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/10
 ReBF2,kernel32.dll,CreateSemaphoreA,SwiffPlayer.dll|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,4,32|32|32|32,HANDLE,NULL,False,guest,none,,,,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,CreateThread,BF2.exe|BF2Audio.dll|Memory.dll|SwiffPlayer.dll,oman-cold=6|oman-warm=6,,,unverified,,web/boot.mjs,stdcall,6,32|32|32|32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/6
-ReBF2,kernel32.dll,DeleteCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=462|oman-cold=945299|oman-warm=946876,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,DeleteCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=462|oman-cold=945299|oman-warm=946876,,,partial,isolated import_parity.mjs (1),web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,DeleteFileA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,DeleteFileW,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,DisableThreadLibraryCalls,d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=3|oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,none,,,3,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,EnterCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=8568|oman-cold=23812736|oman-warm=23845581,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,True,guest,none,,,,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,DisableThreadLibraryCalls,d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=3|oman-cold=4|oman-warm=4,,,partial,compare_boot.py@bf65766 (3),web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,none,,,3,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,EnterCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=8568|oman-cold=23812736|oman-warm=23845581,,,partial,isolated import_parity.mjs (2),web/boot.mjs,stdcall,1,32,void,none,True,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,ExitProcess,BF2.exe|BF2Audio.dll|PCRegExp.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,kernel32.dll,ExpandEnvironmentStringsA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,3,32|32|32,DWORD,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,FileTimeToSystemTime,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,2,32|32,BOOL,FALSE,False,guest,none,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,FindClose,BF2.exe|dice_py.dll,node-startup=13|oman-cold=64|oman-warm=65,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,,guest,filesystem,,,13,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,FindClose,BF2.exe|dice_py.dll,node-startup=13|oman-cold=64|oman-warm=65,,,partial,compare_boot.py@bf65766 (13),web/boot.mjs,stdcall,1,32,BOOL,FALSE,,guest,filesystem,,,13,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,FindCloseChangeNotification,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,FindFirstChangeNotificationA,BF2.exe,oman-cold=84|oman-warm=84,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,FindFirstFileA,BF2.exe|dice_py.dll,oman-cold=25|oman-warm=25,,,unverified,,web/boot.mjs,stdcall,2,32|32,HANDLE,INVALID_HANDLE_VALUE,,guest,filesystem,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,FindFirstFileW,BF2.exe,node-startup=20|oman-cold=1617|oman-warm=1621,,,unverified,,web/boot.mjs,stdcall,2,32|32,HANDLE,INVALID_HANDLE_VALUE,,guest,filesystem,,,20,,MinGW i686 stdcall/2
+ReBF2,kernel32.dll,FindFirstFileW,BF2.exe,node-startup=20|oman-cold=1617|oman-warm=1621,,,partial,compare_boot.py@bf65766 (20),web/boot.mjs,stdcall,2,32|32,HANDLE,INVALID_HANDLE_VALUE,,guest,filesystem,,,20,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,FindNextChangeNotification,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,FindNextFileA,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,2,32|32,BOOL,FALSE,,guest,filesystem,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,FindNextFileW,BF2.exe,node-startup=30|oman-cold=38|oman-warm=39,,,unverified,,web/boot.mjs,stdcall,2,32|32,BOOL,FALSE,,guest,filesystem,,,30,,MinGW i686 stdcall/2
+ReBF2,kernel32.dll,FindNextFileW,BF2.exe,node-startup=30|oman-cold=38|oman-warm=39,,,partial,compare_boot.py@bf65766 (30),web/boot.mjs,stdcall,2,32|32,BOOL,FALSE,,guest,filesystem,,,30,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,FindResourceA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,3,32|32|32,HRSRC,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,FindResourceW,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,3,32|32|32,HRSRC,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,FormatMessageA,BF2.exe|RendDX9.dll|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,DWORD,,,,,,,,,MinGW i686 stdcall/7
@@ -364,11 +364,11 @@ ReBF2,kernel32.dll,GetComputerNameA,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,
 ReBF2,kernel32.dll,GetConsoleCP,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,0,,UINT,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,GetConsoleOutputCP,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,0,,UINT,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,GetCurrentDirectoryA,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,2,32|32,DWORD,0,False,guest,none,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,GetCurrentDirectoryW,BF2.exe,node-startup=3|oman-cold=5|oman-warm=5,,,unverified,,web/boot.mjs,stdcall,2,32|32,DWORD,0,False,guest,none,,,3,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,GetCurrentProcess,BF2.exe|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll,node-startup=5|oman-cold=9|oman-warm=9,,,unverified,,web/boot.mjs,stdcall,0,,HANDLE,none,False,guest,none,,,5,,MinGW i686 stdcall/0
-ReBF2,kernel32.dll,GetCurrentProcessId,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=8|oman-cold=107|oman-warm=109,,,unverified,,web/boot.mjs,stdcall,0,,DWORD,none,False,guest,none,,,8,,MinGW i686 stdcall/0
-ReBF2,kernel32.dll,GetCurrentThread,BF2.exe|BF2Audio.dll,node-startup=1|oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,stdcall,0,,HANDLE,none,False,guest,none,,,1,,MinGW i686 stdcall/0
-ReBF2,kernel32.dll,GetCurrentThreadId,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=61136|oman-cold=6235926|oman-warm=6231044,,,unverified,,web/boot.mjs,stdcall,0,,DWORD,none,False,guest,none,,,,,MinGW i686 stdcall/0
+ReBF2,kernel32.dll,GetCurrentDirectoryW,BF2.exe,node-startup=3|oman-cold=5|oman-warm=5,,,partial,compare_boot.py@bf65766 (3),web/boot.mjs,stdcall,2,32|32,DWORD,0,False,guest,none,,,3,,MinGW i686 stdcall/2
+ReBF2,kernel32.dll,GetCurrentProcess,BF2.exe|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll,node-startup=5|oman-cold=9|oman-warm=9,,,partial,compare_boot.py@bf65766 (5),web/boot.mjs,stdcall,0,,HANDLE,none,False,guest,none,,,5,,MinGW i686 stdcall/0
+ReBF2,kernel32.dll,GetCurrentProcessId,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=8|oman-cold=107|oman-warm=109,,,partial,compare_boot.py@bf65766 (8),web/boot.mjs,stdcall,0,,DWORD,none,False,guest,none,,,8,,MinGW i686 stdcall/0
+ReBF2,kernel32.dll,GetCurrentThread,BF2.exe|BF2Audio.dll,node-startup=1|oman-cold=4|oman-warm=4,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,0,,HANDLE,none,False,guest,none,,,1,,MinGW i686 stdcall/0
+ReBF2,kernel32.dll,GetCurrentThreadId,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=61136|oman-cold=6235926|oman-warm=6231044,,,partial,isolated import_parity.mjs (1),web/boot.mjs,stdcall,0,,DWORD,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,GetExitCodeProcess,BF2.exe|RendDX9.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,GetExitCodeThread,BF2.exe|Memory.dll,oman-cold=1404583|oman-warm=661973,,,unverified,,web/boot.mjs,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,GetFileSize,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=37|oman-cold=164|oman-warm=159,,,partial,compare_boot.py@bf65766 (37),web/boot.mjs,stdcall,2,32|32,DWORD,INVALID_FILE_SIZE/check LastError,False,guest,filesystem,,,37,,MinGW i686 stdcall/2
@@ -376,56 +376,56 @@ ReBF2,kernel32.dll,GetFullPathNameA,BF2.exe|d3dx9_24.dll|d3dx9_25.dll|dice_py.dl
 ReBF2,kernel32.dll,GetLastError,BF2.exe|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,0,,DWORD,preserve,False,guest,none,,,1,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,GetLocaleInfoA,msvcp71.dll,,,,unverified,,,stdcall,4,32|32|32|32,int,,,,,,,,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,GetModuleFileNameA,BF2.exe|RendDX9.dll,oman-cold=8|oman-warm=8,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,DWORD,,,,,,,,,MinGW i686 stdcall/3
-ReBF2,kernel32.dll,GetModuleHandleA,BF2.exe|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=4|oman-cold=35098|oman-warm=35100,,,unverified,,web/boot.mjs,stdcall,1,32,HMODULE,NULL,False,guest,none,,,4,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,GetModuleHandleA,BF2.exe|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=4|oman-cold=35098|oman-warm=35100,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,stdcall,1,32,HMODULE,NULL,False,guest,none,,,4,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,GetOverlappedResult,BF2.exe,,,,unverified,,,stdcall,4,32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,GetProcAddress,BF2.exe|BF2Audio.dll|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=4|oman-cold=18228|oman-warm=18230,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,stdcall,2,32|32,pointer,NULL,False,guest,none,,,4,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,GetProcessAffinityMask,RendDX9.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,GetProcessHeap,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,0,,HANDLE,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,GetProcessTimes,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,BOOL,FALSE,False,guest,none,,,,,MinGW i686 stdcall/5
-ReBF2,kernel32.dll,GetStartupInfoA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,1,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,GetStartupInfoA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,1,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,GetStdHandle,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,1,32,HANDLE,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,GetSystemDirectoryA,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,2,32|32,UINT,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,GetSystemInfo,RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll,oman-cold=1890|oman-warm=1890,,,unverified,,web/boot.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,GetSystemTime,SwiffPlayer.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,clock,,,,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,GetSystemTimeAsFileTime,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=7|oman-cold=11|oman-warm=11,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,7,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,GetSystemTimeAsFileTime,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=7|oman-cold=11|oman-warm=11,,,partial,compare_boot.py@bf65766 (7),web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,7,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,GetTempFileNameA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,4,32|32|32|32,UINT,,,,,,,,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,GetTempFileNameW,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,4,32|32|32|32,UINT,,,,,,,,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,GetTempPathA,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,DWORD,,,,,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,GetThreadTimes,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,BOOL,FALSE,False,guest,none,,,1,,MinGW i686 stdcall/5
-ReBF2,kernel32.dll,GetTickCount,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=7|oman-cold=697|oman-warm=705,,,unverified,,web/boot.mjs,stdcall,0,,DWORD,none,False,guest,clock,,,7,,MinGW i686 stdcall/0
+ReBF2,kernel32.dll,GetThreadTimes,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,5,32|32|32|32|32,BOOL,FALSE,False,guest,none,,,1,,MinGW i686 stdcall/5
+ReBF2,kernel32.dll,GetTickCount,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=7|oman-cold=697|oman-warm=705,,,partial,compare_boot.py@bf65766 (7),web/boot.mjs,stdcall,0,,DWORD,none,False,guest,clock,,,7,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,GetVersion,dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,0,,DWORD,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,GetVersionExA,d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,GlobalAlloc,BF2.exe,,,,unverified,,,stdcall,2,32|32,HGLOBAL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,GlobalLock,BF2.exe,,,,unverified,,,stdcall,1,32,LPVOID,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,GlobalMemoryStatus,BF2.exe|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll,node-startup=4|oman-cold=11|oman-warm=11,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,4,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,GlobalMemoryStatus,BF2.exe|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll,node-startup=4|oman-cold=11|oman-warm=11,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,4,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,GlobalUnlock,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,HeapAlloc,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,pointer,NULL,False,guest,none,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,HeapFree,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,BOOL,FALSE,False,guest,none,,,,,MinGW i686 stdcall/3
-ReBF2,kernel32.dll,InitializeCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=487|oman-cold=945323|oman-warm=946900,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,InitializeCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=487|oman-cold=945323|oman-warm=946900,,,partial,isolated import_parity.mjs (1),web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,InterlockedCompareExchange,d3dx9_24.dll|d3dx9_25.dll,oman-cold=830|oman-warm=830,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,LONG,none,False,guest,none,,,,,
-ReBF2,kernel32.dll,InterlockedDecrement,d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=21|oman-cold=53|oman-warm=53,,,unverified,,web/boot.mjs,stdcall,1,32,LONG,none,False,guest,none,,,21,,
+ReBF2,kernel32.dll,InterlockedDecrement,d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=21|oman-cold=53|oman-warm=53,,,partial,compare_boot.py@bf65766 (21),web/boot.mjs,stdcall,1,32,LONG,none,False,guest,none,,,21,,
 ReBF2,kernel32.dll,InterlockedExchange,BF2Audio.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,oman-cold=1018|oman-warm=1024,,,unverified,,web/boot.mjs,stdcall,2,32|32,LONG,none,False,guest,none,,,,,
-ReBF2,kernel32.dll,InterlockedIncrement,BF2Audio.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=35|oman-cold=46|oman-warm=46,,,unverified,,web/boot.mjs,stdcall,1,32,LONG,none,False,guest,none,,,35,,
+ReBF2,kernel32.dll,InterlockedIncrement,BF2Audio.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=35|oman-cold=46|oman-warm=46,,,partial,compare_boot.py@bf65766 (35),web/boot.mjs,stdcall,1,32,LONG,none,False,guest,none,,,35,,
 ReBF2,kernel32.dll,IsBadCodePtr,d3dx9_25.dll,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,IsBadReadPtr,d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,IsBadWritePtr,d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,IsDBCSLeadByte,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,IsDebuggerPresent,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,0,,WINBOOL,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,IsProcessorFeaturePresent,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,LeaveCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=8568|oman-cold=23812736|oman-warm=23845581,,,unverified,,web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,,,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,LoadLibraryA,BF2.exe|BF2Audio.dll|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=2|oman-cold=16848|oman-warm=16848,,,unverified,,web/boot.mjs,stdcall,1,32,HMODULE,NULL,,guest,none,,,,2,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,LoadLibraryExA,BF2.exe|dice_py.dll,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HMODULE,NULL,,guest,none,,,1,,MinGW i686 stdcall/3
+ReBF2,kernel32.dll,LeaveCriticalSection,BF2.exe|Memory.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|msvcp71.dll,node-startup=8568|oman-cold=23812736|oman-warm=23845581,,,partial,isolated import_parity.mjs (2),web/boot.mjs,stdcall,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,LoadLibraryA,BF2.exe|BF2Audio.dll|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=2|oman-cold=16848|oman-warm=16848,,,partial,compare_boot.py@bf65766 (2),web/boot.mjs,stdcall,1,32,HMODULE,NULL,,guest,none,,,,2,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,LoadLibraryExA,BF2.exe|dice_py.dll,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,3,32|32|32,HMODULE,NULL,,guest,none,,,1,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,LoadResource,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,HGLOBAL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,LocalFree,BF2.exe|RendDX9.dll|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,HLOCAL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,LockResource,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,1,32,LPVOID,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,MapViewOfFile,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,5,32|32|32|32|32,LPVOID,,,,,,,,,MinGW i686 stdcall/5
 ReBF2,kernel32.dll,MoveFileA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,MoveFileW,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,MultiByteToWideChar,BF2.exe|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=182|oman-cold=5298|oman-warm=5306,,,unverified,,web/boot.mjs,stdcall,6,32|32|32|32|32|32,int,0,False,guest,none,,,182,,MinGW i686 stdcall/6
+ReBF2,kernel32.dll,MultiByteToWideChar,BF2.exe|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=182|oman-cold=5298|oman-warm=5306,,,partial,compare_boot.py@bf65766 (182),web/boot.mjs,stdcall,6,32|32|32|32|32|32,int,0,False,guest,none,,,182,,MinGW i686 stdcall/6
 ReBF2,kernel32.dll,OpenProcess,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,OutputDebugStringA,BF2Audio.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,QueryPerformanceCounter,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=1000011|oman-cold=10568738|oman-warm=10894431,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,clock,,,,,MinGW i686 stdcall/1
-ReBF2,kernel32.dll,QueryPerformanceFrequency,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2|oman-cold=201|oman-warm=201,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,clock,,,,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,QueryPerformanceCounter,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=1000011|oman-cold=10568738|oman-warm=10894431,,,partial,isolated import_parity.mjs (1),web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,clock,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
+ReBF2,kernel32.dll,QueryPerformanceFrequency,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2|oman-cold=201|oman-warm=201,,,partial,isolated import_parity.mjs (1),web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,clock,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,ReadConsoleInputA,BF2.exe,,,,unverified,,,stdcall,4,32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,ReadFile,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=44|oman-cold=86|oman-warm=86,,,partial,compare_boot.py@bf65766 (44),web/boot.mjs,stdcall,5,32|32|32|32|32,BOOL,FALSE,True,guest,filesystem,,,44,,MinGW i686 stdcall/5
 ReBF2,kernel32.dll,ReleaseMutex,BF2.exe|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,none,,,,,MinGW i686 stdcall/1
@@ -442,7 +442,7 @@ ReBF2,kernel32.dll,SetEvent,Memory.dll|dice_py.dll,,,,unverified,,web/boot.mjs,s
 ReBF2,kernel32.dll,SetFilePointer,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=2|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (2),web/boot.mjs,stdcall,4,32|32|32|32,DWORD,INVALID_SET_FILE_POINTER/check LastError,False,guest,filesystem,,,2,,MinGW i686 stdcall/4
 ReBF2,kernel32.dll,SetPriorityClass,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,SetProcessAffinityMask,RendDX9.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,SetProcessWorkingSetSize,BF2.exe,node-startup=4|oman-cold=5|oman-warm=5,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,BOOL,FALSE,False,guest,none,,,4,,MinGW i686 stdcall/3
+ReBF2,kernel32.dll,SetProcessWorkingSetSize,BF2.exe,node-startup=4|oman-cold=5|oman-warm=5,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,stdcall,3,32|32|32,BOOL,FALSE,False,guest,none,,,4,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,SetThreadPriority,BF2.exe|BF2Audio.dll|Memory.dll,oman-cold=5|oman-warm=5,,,unverified,,web/boot.mjs,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,SetUnhandledExceptionFilter,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,stdcall,1,32,LPTOP_LEVEL_EXCEPTION_FILTER,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,SizeofResource,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,DWORD,,,,,,,,,MinGW i686 stdcall/2
@@ -456,7 +456,7 @@ ReBF2,kernel32.dll,VirtualAlloc,d3dx9_24.dll|d3dx9_25.dll,oman-cold=12915|oman-w
 ReBF2,kernel32.dll,VirtualFree,d3dx9_24.dll|d3dx9_25.dll,oman-cold=2251|oman-warm=2251,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,BOOL,FALSE,False,guest,none,,,,,MinGW i686 stdcall/3
 ReBF2,kernel32.dll,VirtualLock,BF2.exe,oman-cold=9|oman-warm=9,,,unverified,,web/boot.mjs,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,kernel32.dll,WaitForSingleObject,BF2.exe|BF2Audio.dll|Memory.dll|RendDX9.dll|SwiffPlayer.dll|d3dx9_25.dll|dice_py.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,2,32|32,DWORD,WAIT_FAILED,True,guest,none,,,,,MinGW i686 stdcall/2
-ReBF2,kernel32.dll,WideCharToMultiByte,BF2.exe|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=123|oman-cold=813|oman-warm=825,,,unverified,,web/boot.mjs,stdcall,8,32|32|32|32|32|32|32|32,int,0,False,guest,none,,,123,,MinGW i686 stdcall/8
+ReBF2,kernel32.dll,WideCharToMultiByte,BF2.exe|RendDX9.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll|msvcp71.dll,node-startup=123|oman-cold=813|oman-warm=825,,,partial,compare_boot.py@bf65766 (123),web/boot.mjs,stdcall,8,32|32|32|32|32|32|32|32,int,0,False,guest,none,,,123,,MinGW i686 stdcall/8
 ReBF2,kernel32.dll,WriteConsoleOutputCharacterA,BF2.exe,,,,unverified,,,stdcall,5,32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/5
 ReBF2,kernel32.dll,WriteFile,BF2.exe|d3dx9_24.dll|d3dx9_25.dll,node-startup=4|oman-cold=92|oman-warm=92,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,stdcall,5,32|32|32|32|32,BOOL,FALSE,True,guest,filesystem,,,4,,MinGW i686 stdcall/5
 ReBF2,kernel32.dll,lstrcmpiA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,int,,,,,,,,,MinGW i686 stdcall/2
@@ -689,7 +689,7 @@ ReBF2,msvcr71.dll,??0exception@@QAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll
 ReBF2,msvcr71.dll,??1bad_cast@@UAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,??1exception@@UAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,??1type_info@@UAE@XZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,??3@YAXPAX@Z,Memory.dll|msvcp71.dll,node-startup=228786|oman-cold=7827825|oman-warm=7842857,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,
+ReBF2,msvcr71.dll,??3@YAXPAX@Z,Memory.dll|msvcp71.dll,node-startup=228786|oman-cold=7827825|oman-warm=7842857,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,
 ReBF2,msvcr71.dll,??_V@YAXPAX@Z,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,?terminate@@YAXXZ,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -698,7 +698,7 @@ ReBF2,msvcr71.dll,_CIacos,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer
 ReBF2,msvcr71.dll,_CIasin,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll,oman-cold=6794|oman-warm=7529,,,unverified,,web/boot.mjs,x87,0,,ST(0),unknown,False,guest,none,,,,,ReBF2 dispatcher ST(0)
 ReBF2,msvcr71.dll,_CIfmod,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=14255|oman-warm=14608,,,unverified,,web/boot.mjs,x87,0,,ST(0),unknown,False,guest,none,,,,,"ReBF2 dispatcher ST(0),ST(1)"
 ReBF2,msvcr71.dll,_CIpow,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll,oman-cold=35225|oman-warm=35175,,,unverified,,web/boot.mjs,x87,0,,ST(0),unknown,False,guest,none,,,,,"ReBF2 dispatcher ST(0),ST(1)"
-ReBF2,msvcr71.dll,_CIsinh,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,x87,0,,ST(0),unknown,False,guest,none,,,,,ReBF2 dispatcher ST(0)
+ReBF2,msvcr71.dll,_CIsinh,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,isolated import_parity.mjs (3),web/boot.mjs,x87,0,,ST(0),unknown,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,ReBF2 dispatcher ST(0)
 ReBF2,msvcr71.dll,_CxxThrowException,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_Getdays,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_Getmonths,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -708,27 +708,27 @@ ReBF2,msvcr71.dll,_Strftime,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_XcptFilter,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__CppXcptFilter,AIDLL.dll|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__CxxFrameHandler,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,___lc_codepage_func,msvcp71.dll,node-startup=13|oman-cold=15|oman-warm=15,,,unverified,,web/boot.mjs,cdecl,0,,unsigned,unknown,False,guest,none,,,,,ReBF2 dispatcher
+ReBF2,msvcr71.dll,___lc_codepage_func,msvcp71.dll,node-startup=13|oman-cold=15|oman-warm=15,,,partial,compare_boot.py@bf65766 (13),web/boot.mjs,cdecl,0,,unsigned,unknown,False,guest,none,,,13,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,___lc_collate_cp_func,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,___lc_handle_func,msvcp71.dll,node-startup=13|oman-cold=15|oman-warm=15,,,unverified,,web/boot.mjs,cdecl,0,,pointer,unknown,False,guest,none,,,,,ReBF2 dispatcher
+ReBF2,msvcr71.dll,___lc_handle_func,msvcp71.dll,node-startup=13|oman-cold=15|oman-warm=15,,,partial,compare_boot.py@bf65766 (13),web/boot.mjs,cdecl,0,,pointer,unknown,False,guest,none,,,13,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,___mb_cur_max_func,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,___setlc_active_func,msvcp71.dll,node-startup=21|oman-cold=23|oman-warm=23,,,unverified,,web/boot.mjs,cdecl,,,unknown,unknown,False,guest,none,,,,,ReBF2 dispatcher
-ReBF2,msvcr71.dll,___unguarded_readlc_active_add_func,msvcp71.dll,node-startup=42|oman-cold=46|oman-warm=46,,,unverified,,web/boot.mjs,cdecl,,,unknown,unknown,False,guest,none,,,,,ReBF2 dispatcher
+ReBF2,msvcr71.dll,___setlc_active_func,msvcp71.dll,node-startup=21|oman-cold=23|oman-warm=23,,,partial,compare_boot.py@bf65766 (21),web/boot.mjs,cdecl,,,unknown,unknown,False,guest,none,,,21,,ReBF2 dispatcher
+ReBF2,msvcr71.dll,___unguarded_readlc_active_add_func,msvcp71.dll,node-startup=42|oman-cold=46|oman-warm=46,,,partial,compare_boot.py@bf65766 (42),web/boot.mjs,cdecl,,,unknown,unknown,False,guest,none,,,42,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,__crtCompareStringA,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__crtCompareStringW,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__crtGetStringTypeW,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__crtLCMapStringA,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,__crtLCMapStringW,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,__dllonexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=621|oman-cold=1131|oman-warm=1130,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,NULL,False,guest,none,,,621,,
-ReBF2,msvcr71.dll,__getmainargs,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,5,32|32|32|32|32,int,nonzero,False,guest,none,,,1,,
-ReBF2,msvcr71.dll,__iob_func,msvcp71.dll,node-startup=12|oman-cold=12|oman-warm=12,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,12,,
-ReBF2,msvcr71.dll,__p__commode,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,1,,
-ReBF2,msvcr71.dll,__p__fmode,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,1,,
-ReBF2,msvcr71.dll,__pctype_func,msvcp71.dll,node-startup=4|oman-cold=6|oman-warm=6,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,4,,
+ReBF2,msvcr71.dll,__dllonexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=621|oman-cold=1131|oman-warm=1130,,,partial,compare_boot.py@bf65766 (621),web/boot.mjs,cdecl,3,32|32|32,pointer,NULL,False,guest,none,,,621,,
+ReBF2,msvcr71.dll,__getmainargs,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,5,32|32|32|32|32,int,nonzero,False,guest,none,,,1,,
+ReBF2,msvcr71.dll,__iob_func,msvcp71.dll,node-startup=12|oman-cold=12|oman-warm=12,,,partial,compare_boot.py@bf65766 (12),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,12,,
+ReBF2,msvcr71.dll,__p__commode,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,1,,
+ReBF2,msvcr71.dll,__p__fmode,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,1,,
+ReBF2,msvcr71.dll,__pctype_func,msvcp71.dll,node-startup=4|oman-cold=6|oman-warm=6,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,4,,
 ReBF2,msvcr71.dll,__security_error_handler,BF2.exe|BF2Audio.dll|PCRegExp.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,__set_app_type,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,1,,
+ReBF2,msvcr71.dll,__set_app_type,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,1,,
 ReBF2,msvcr71.dll,__setusermatherr,BF2.exe,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,__uncaught_exception,msvcp71.dll,node-startup=268|oman-cold=498685|oman-warm=498691,,,unverified,,web/boot.mjs,cdecl,0,,bool,unknown,False,guest,none,,,,,ReBF2 dispatcher
+ReBF2,msvcr71.dll,__uncaught_exception,msvcp71.dll,node-startup=268|oman-cold=498685|oman-warm=498691,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,0,,bool,unknown,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,_acmdln,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_adjust_fdiv,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_aligned_malloc,BF2.exe|SwiffPlayer.dll,,,,unverified,,,cdecl,2,32|32,void *,,,,,,,,,MinGW i686 cdecl/2
@@ -742,10 +742,10 @@ ReBF2,msvcr71.dll,_callnewh,Memory.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_cexit,BF2.exe,,,,unverified,,,cdecl,0,,void,,,,,,,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_chdir,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_chmod,BF2.exe,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,_controlfp,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned,none,False,guest,none,,,1,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_controlfp,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,2,32|32,unsigned,none,False,guest,none,,,1,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_daylight,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_endthread,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_errno,BF2Audio.dll|PCRegExp.dll|dice_py.dll|msvcp71.dll,node-startup=150|oman-cold=849086|oman-warm=850082,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,_errno,BF2Audio.dll|PCRegExp.dll|dice_py.dll|msvcp71.dll,node-startup=150|oman-cold=849086|oman-warm=850082,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_except_handler3,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_exit,BF2.exe|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_fileno,dice_py.dll,oman-cold=17|oman-warm=17,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
@@ -757,10 +757,10 @@ ReBF2,msvcr71.dll,_get_osfhandle,dice_py.dll,,,,unverified,,,cdecl,1,32,intptr_t
 ReBF2,msvcr71.dll,_getcwd,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_getpid,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,int,,,,,,,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_hypot,dice_py.dll,,,,unverified,,,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
-ReBF2,msvcr71.dll,_initterm,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=9|oman-cold=13|oman-warm=13,,,unverified,,web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,2,7,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_initterm,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=9|oman-cold=13|oman-warm=13,,,partial,compare_boot.py@bf65766 (9),web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,2,7,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_iob,BF2.exe|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_isatty,dice_py.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,_ismbblead,BF2.exe,node-startup=7|oman-cold=7|oman-warm=7,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,7,,
+ReBF2,msvcr71.dll,_ismbblead,BF2.exe,node-startup=7|oman-cold=7|oman-warm=7,,,partial,compare_boot.py@bf65766 (7),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,7,,
 ReBF2,msvcr71.dll,_isnan,RendDX9.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_itoa,BF2.exe|RendDX9.dll|TextureAtlasBuilder.dll,oman-cold=10|oman-warm=10,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,char *,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,_local_unwind2,msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -768,7 +768,7 @@ ReBF2,msvcr71.dll,_lock,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_lseek,dice_py.dll,,,,unverified,,,cdecl,3,32|32|32,long,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,_lseeki64,dice_py.dll,,,,unverified,,,cdecl,4,32|64|32,long long,,,,,,,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,_mkdir,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,_onexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=3164|oman-cold=3169|oman-warm=3169,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,3164,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_onexit,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=3164|oman-cold=3169|oman-warm=3169,,,partial,compare_boot.py@bf65766 (3164),web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,3164,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_purecall,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_setmode,dice_py.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_snprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=940|oman-warm=982,,,unverified,,web/boot.mjs,cdecl,,,int,negative,False,guest,none,,,,,ReBF2 dispatcher
@@ -776,9 +776,9 @@ ReBF2,msvcr71.dll,_splitpath,BF2.exe,oman-cold=11|oman-warm=11,,,unverified,,web
 ReBF2,msvcr71.dll,_stat,dice_py.dll,oman-cold=58|oman-warm=58,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,-1,,guest,filesystem,,,,,ReBF2 dispatcher
 ReBF2,msvcr71.dll,_strcmpi,RendDX9.dll|SwiffPlayer.dll,oman-cold=600|oman-warm=600,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_strdup,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,_stricmp,AIDLL.dll|BF2.exe|Memory.dll|RendDX9.dll|SwiffPlayer.dll,node-startup=125141|oman-cold=16717029|oman-warm=16739655,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_stricmp,AIDLL.dll|BF2.exe|Memory.dll|RendDX9.dll|SwiffPlayer.dll,node-startup=125141|oman-cold=16717029|oman-warm=16739655,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_strlwr,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=963|oman-warm=963,,,unverified,,web/boot.mjs,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,_strnicmp,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=869|oman-cold=1506180|oman-warm=1508456,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,_strnicmp,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=869|oman-cold=1506180|oman-warm=1508456,,,partial,isolated import_parity.mjs (5),web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,_strtoi64,msvcp71.dll,,,,unverified,,,cdecl,3,32|32|32,long long,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,_strtoui64,msvcp71.dll,,,,unverified,,,cdecl,3,32|32|32,unsigned long long,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,_strupr,SwiffPlayer.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
@@ -788,11 +788,11 @@ ReBF2,msvcr71.dll,_timezone,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_tzname,dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,_tzset,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,0,,void,,,,,,,,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,_unlock,msvcp71.dll,,,,unverified,,web/boot.mjs,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,_vsnprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=273|oman-cold=19317|oman-warm=19976,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,273,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,_vsnprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=273|oman-cold=19317|oman-warm=19976,,,partial,compare_boot.py@bf65766 (273),web/boot.mjs,cdecl,4,32|32|32|32,int,negative,False,guest,none,,,273,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,_vsnwprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,oman-cold=573|oman-warm=651,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,int,,,,,,,,,MinGW i686 cdecl/4
-ReBF2,msvcr71.dll,_wcsicmp,BF2.exe,node-startup=4|oman-cold=991|oman-warm=991,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,4,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,_wcsicmp,BF2.exe,node-startup=4|oman-cold=991|oman-warm=991,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,cdecl,2,32|32,int,none,False,guest,none,,,4,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,_wfopen,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE *,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,_wtoi,RendDX9.dll,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,1,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,_wtoi,RendDX9.dll,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,1,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,_wtoi64,RendDX9.dll,,,,unverified,,,cdecl,1,32,long long,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,abort,SwiffPlayer.dll|dice_py.dll|msvcp71.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,abs,dice_py.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
@@ -802,7 +802,7 @@ ReBF2,msvcr71.dll,asin,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double
 ReBF2,msvcr71.dll,atan,dice_py.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,atan2,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,atof,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=689|oman-warm=689,,,unverified,,web/boot.mjs,cdecl,1,32,double,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,atoi,BF2.exe|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=137|oman-cold=2891|oman-warm=2920,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,137,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,atoi,BF2.exe|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=137|oman-cold=2891|oman-warm=2920,,,partial,compare_boot.py@bf65766 (137),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,137,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,atol,BF2.exe|BF2Audio.dll,oman-cold=7|oman-warm=7,,,unverified,,web/boot.mjs,cdecl,1,32,long,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,calloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=45994|oman-warm=46126,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,ceil,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=372511|oman-warm=370646,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
@@ -823,45 +823,45 @@ ReBF2,msvcr71.dll,fgets,BF2.exe|PCRegExp.dll|RendDX9.dll|dice_py.dll,,,,unverifi
 ReBF2,msvcr71.dll,fgetwc,msvcp71.dll,,,,unverified,,,cdecl,1,32,wint_t,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,floor,AIDLL.dll|BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=8808044|oman-warm=8856670,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fmod,dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,4,64|64,double,,,,,,,,,MinGW i686 cdecl/4
-ReBF2,msvcr71.dll,fopen,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=10|oman-cold=206|oman-warm=206,,,unverified,,web/boot.mjs,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,10,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,fopen,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=10|oman-cold=206|oman-warm=206,,,partial,compare_boot.py@bf65766 (10),web/boot.mjs,cdecl,2,32|32,FILE*,NULL,True,guest,filesystem,,,10,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fprintf,BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,fputc,SwiffPlayer.dll|dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fputs,BF2.exe|dice_py.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,fputwc,msvcp71.dll,,,,unverified,,,cdecl,2,32|32,wint_t,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,fread,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2874390|oman-cold=3884188|oman-warm=3884188,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,,,,MinGW i686 cdecl/4
-ReBF2,msvcr71.dll,free,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=1118|oman-cold=695019|oman-warm=696506,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,fread,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2874390|oman-cold=3884188|oman-warm=3884188,,,partial,isolated import_parity.mjs (3),web/boot.mjs,cdecl,4,32|32|32|32,size_t,short count,True,guest,filesystem,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/4
+ReBF2,msvcr71.dll,free,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=1118|oman-cold=695019|oman-warm=696506,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,frexp,BF2Audio.dll|dice_py.dll,oman-cold=18|oman-warm=18,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,fscanf,BF2.exe,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcr71.dll,fseek,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=61840|oman-cold=106743|oman-warm=106743,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,nonzero,True,guest,filesystem,,,61840,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,fseek,BF2.exe|BF2Audio.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=61840|oman-cold=106743|oman-warm=106743,,,partial,compare_boot.py@bf65766 (61840),web/boot.mjs,cdecl,3,32|32|32,int,nonzero,True,guest,filesystem,,,61840,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,fsetpos,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,ftell,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=10|oman-cold=16|oman-warm=16,,,unverified,,web/boot.mjs,cdecl,1,32,long,-1,False,guest,filesystem,,,10,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,ftell,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll,node-startup=10|oman-cold=16|oman-warm=16,,,partial,compare_boot.py@bf65766 (10),web/boot.mjs,cdecl,1,32,long,-1,False,guest,filesystem,,,10,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,fwrite,BF2.exe|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,oman-cold=4|oman-warm=4,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,getc,dice_py.dll,oman-cold=161249|oman-warm=161249,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,getenv,dice_py.dll,oman-cold=29|oman-warm=29,,,unverified,,web/boot.mjs,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,gmtime,dice_py.dll,,,,unverified,,,cdecl,1,32,struct tm *,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,isalnum,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=3557|oman-cold=115995|oman-warm=115995,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,isalpha,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=823|oman-cold=56681|oman-warm=56605,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isalnum,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=3557|oman-cold=115995|oman-warm=115995,,,partial,isolated import_parity.mjs (10),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isalpha,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=823|oman-cold=56681|oman-warm=56605,,,partial,isolated import_parity.mjs (10),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,iscntrl,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,isdigit,BF2.exe|PCRegExp.dll|RendDX9.dll|dice_py.dll,oman-cold=26628|oman-warm=26592,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,isgraph,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,islower,PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=256|oman-warm=256,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,isprint,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,ispunct,PCRegExp.dll,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,isspace,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=11205|oman-cold=42919|oman-warm=42919,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,isspace,BF2.exe|PCRegExp.dll|dice_py.dll,node-startup=11205|oman-cold=42919|oman-warm=42919,,,partial,isolated import_parity.mjs (10),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,isupper,BF2.exe|PCRegExp.dll|dice_py.dll|msvcp71.dll,oman-cold=1767|oman-warm=1691,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,isxdigit,PCRegExp.dll|dice_py.dll,oman-cold=45|oman-warm=45,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,ldexp,BF2Audio.dll|dice_py.dll|msvcp71.dll,oman-cold=142|oman-warm=168,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,localeconv,msvcp71.dll,node-startup=16|oman-cold=123599|oman-warm=123663,,,unverified,,web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,16,,MinGW i686 cdecl/0
+ReBF2,msvcr71.dll,localeconv,msvcp71.dll,node-startup=16|oman-cold=123599|oman-warm=123663,,,partial,compare_boot.py@bf65766 (16),web/boot.mjs,cdecl,0,,pointer,none,False,guest,none,,,16,,MinGW i686 cdecl/0
 ReBF2,msvcr71.dll,localtime,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,struct tm *,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,log,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,log10,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,malloc,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=303192|oman-cold=8671374|oman-warm=8688191,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,mbstowcs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=2|oman-cold=10298|oman-warm=10258,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,2,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,memchr,BF2Audio.dll|dice_py.dll|msvcp71.dll,node-startup=7650|oman-cold=1967239|oman-warm=1968834,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,NULL if absent,False,guest,none,,,,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,memcmp,dice_py.dll|msvcp71.dll,node-startup=656336|oman-cold=8071651|oman-warm=8239645,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,,,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,memcpy,dice_py.dll|msvcp71.dll,node-startup=308790|oman-cold=13935720|oman-warm=13979765,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,memmove,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=5053|oman-cold=1192361|oman-warm=1201787,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,memset,dice_py.dll|msvcp71.dll,node-startup=13842|oman-cold=18429808|oman-warm=18463124,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,malloc,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll|msvcp71.dll,node-startup=303192|oman-cold=8671374|oman-warm=8688191,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,mbstowcs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=2|oman-cold=10298|oman-warm=10258,,,partial,compare_boot.py@bf65766 (2),web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,2,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memchr,BF2Audio.dll|dice_py.dll|msvcp71.dll,node-startup=7650|oman-cold=1967239|oman-warm=1968834,,,partial,isolated import_parity.mjs (5),web/boot.mjs,cdecl,3,32|32|32,pointer,NULL if absent,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memcmp,dice_py.dll|msvcp71.dll,node-startup=656336|oman-cold=8071651|oman-warm=8239645,,,partial,isolated import_parity.mjs (5),web/boot.mjs,cdecl,3,32|32|32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memcpy,dice_py.dll|msvcp71.dll,node-startup=308790|oman-cold=13935720|oman-warm=13979765,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memmove,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=5053|oman-cold=1192361|oman-warm=1201787,,,partial,isolated import_parity.mjs (2),web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,memset,dice_py.dll|msvcp71.dll,node-startup=13842|oman-cold=18429808|oman-warm=18463124,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,mktime,dice_py.dll,,,,unverified,,,cdecl,1,32,time_t,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,modf,BF2.exe|dice_py.dll,oman-cold=7634|oman-warm=9272,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,perror,BF2Audio.dll,,,,unverified,,,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
@@ -874,12 +874,12 @@ ReBF2,msvcr71.dll,realloc,BF2.exe|BF2Audio.dll|SwiffPlayer.dll|dice_py.dll|msvcp
 ReBF2,msvcr71.dll,remove,BF2.exe,,,,unverified,,,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,rename,BF2.exe,,,,unverified,,,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,rewind,BF2.exe|dice_py.dll,,,,unverified,,web/boot.mjs,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,setlocale,msvcp71.dll,node-startup=21|oman-cold=27|oman-warm=27,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,21,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,setlocale,msvcp71.dll,node-startup=21|oman-cold=27|oman-warm=27,,,partial,compare_boot.py@bf65766 (21),web/boot.mjs,cdecl,2,32|32,pointer,NULL,False,guest,none,,,21,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,setvbuf,dice_py.dll|msvcp71.dll,,,,unverified,,,cdecl,4,32|32|32|32,int,,,,,,,,,MinGW i686 cdecl/4
 ReBF2,msvcr71.dll,signal,dice_py.dll,oman-cold=46|oman-warm=46,,,unverified,,web/boot.mjs,cdecl,2,32|32,__p_sig_fn_t,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,sin,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,sinh,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,sprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=181|oman-cold=76681|oman-warm=76683,,,unverified,,web/boot.mjs,cdecl,,,int,negative,False,guest,none,,,181,,
+ReBF2,msvcr71.dll,sprintf,AIDLL.dll|BF2.exe|BF2Audio.dll|Memory.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=181|oman-cold=76681|oman-warm=76683,,,partial,compare_boot.py@bf65766 (181),web/boot.mjs,cdecl,,,int,negative,False,guest,none,,,181,,
 ReBF2,msvcr71.dll,sqrt,dice_py.dll|msvcp71.dll,oman-cold=16|oman-warm=12,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,srand,BF2.exe|RendDX9.dll,oman-cold=15|oman-warm=15,,,unverified,,web/boot.mjs,cdecl,1,32,void,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,sscanf,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=2988|oman-warm=2988,,,unverified,,web/boot.mjs,cdecl,,,int,EOF or short count,False,guest,none,,,,,ReBF2 dispatcher
@@ -890,22 +890,22 @@ ReBF2,msvcr71.dll,strcpy,dice_py.dll,oman-cold=861|oman-warm=861,,,unverified,,w
 ReBF2,msvcr71.dll,strcspn,BF2.exe|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,strerror,PCRegExp.dll|dice_py.dll,,,,unverified,,,cdecl,1,32,char *,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,strftime,BF2.exe|dice_py.dll,,,,unverified,,,cdecl,4,32|32|32|32,size_t,,,,,,,,,MinGW i686 cdecl/4
-ReBF2,msvcr71.dll,strlen,dice_py.dll|msvcp71.dll,node-startup=60503|oman-cold=2731748|oman-warm=2765100,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,strlen,dice_py.dll|msvcp71.dll,node-startup=60503|oman-cold=2731748|oman-warm=2765100,,,partial,isolated import_parity.mjs (1),web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,strncmp,BF2.exe|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,oman-cold=1149|oman-warm=1149,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,strncpy,BF2.exe|Memory.dll|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,node-startup=3|oman-cold=34812|oman-warm=34812,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,3,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,strrchr,BF2.exe|dice_py.dll,node-startup=171|oman-cold=354|oman-warm=354,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,171,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strncpy,BF2.exe|Memory.dll|PCRegExp.dll|SwiffPlayer.dll|dice_py.dll,node-startup=3|oman-cold=34812|oman-warm=34812,,,partial,compare_boot.py@bf65766 (3),web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,3,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,strrchr,BF2.exe|dice_py.dll,node-startup=171|oman-cold=354|oman-warm=354,,,partial,compare_boot.py@bf65766 (171),web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,171,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,strspn,BF2.exe,,,,unverified,,web/boot.mjs,cdecl,2,32|32,unsigned int,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,strstr,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=4|oman-cold=4756|oman-warm=4756,,,unverified,,web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,4,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,strtod,dice_py.dll|msvcp71.dll,node-startup=15|oman-cold=260995|oman-warm=261244,,,unverified,,web/boot.mjs,cdecl,2,32|32,double,errno,False,guest,none,,,15,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strstr,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=4|oman-cold=4756|oman-warm=4756,,,partial,compare_boot.py@bf65766 (4),web/boot.mjs,cdecl,2,32|32,pointer,NULL if absent,False,guest,none,,,4,,MinGW i686 cdecl/2
+ReBF2,msvcr71.dll,strtod,dice_py.dll|msvcp71.dll,node-startup=15|oman-cold=260995|oman-warm=261244,,,partial,compare_boot.py@bf65766 (15),web/boot.mjs,cdecl,2,32|32,double,errno,False,guest,none,,,15,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,strtok,AIDLL.dll|BF2Audio.dll,oman-cold=53|oman-warm=53,,,unverified,,web/boot.mjs,cdecl,2,32|32,char *,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,strtol,dice_py.dll|msvcp71.dll,node-startup=37|oman-cold=37322|oman-warm=37558,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,long,errno,False,guest,none,,,37,,MinGW i686 cdecl/3
-ReBF2,msvcr71.dll,strtoul,BF2.exe|dice_py.dll|msvcp71.dll,node-startup=23|oman-cold=118418|oman-warm=118444,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,unsigned long,errno,False,guest,none,,,23,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,strtol,dice_py.dll|msvcp71.dll,node-startup=37|oman-cold=37322|oman-warm=37558,,,partial,compare_boot.py@bf65766 (37),web/boot.mjs,cdecl,3,32|32|32,long,errno,False,guest,none,,,37,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,strtoul,BF2.exe|dice_py.dll|msvcp71.dll,node-startup=23|oman-cold=118418|oman-warm=118444,,,partial,compare_boot.py@bf65766 (23),web/boot.mjs,cdecl,3,32|32|32,unsigned long,errno,False,guest,none,,,23,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,swprintf,BF2.exe|RendDX9.dll|SwiffPlayer.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcr71.dll,tan,dice_py.dll|msvcp71.dll,,,,unverified,,web/boot.mjs,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcr71.dll,tanh,dice_py.dll,,,,unverified,,,cdecl,2,64,double,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,time,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=36|oman-cold=321|oman-warm=349,,,unverified,,web/boot.mjs,cdecl,1,32,time_t,-1,False,guest,clock,,,36,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,tolower,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2006259|oman-cold=17931760|oman-warm=17972032,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,toupper,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll,node-startup=109690|oman-cold=760987|oman-warm=761662,,,unverified,,web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,time,BF2.exe|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=36|oman-cold=321|oman-warm=349,,,partial,compare_boot.py@bf65766 (36),web/boot.mjs,cdecl,1,32,time_t,-1,False,guest,clock,,,36,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,tolower,AIDLL.dll|BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|dice_py.dll,node-startup=2006259|oman-cold=17931760|oman-warm=17972032,,,partial,isolated import_parity.mjs (10),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,toupper,BF2.exe|BF2Audio.dll|PCRegExp.dll|RendDX9.dll|SwiffPlayer.dll|TextureAtlasBuilder.dll|dice_py.dll,node-startup=109690|oman-cold=760987|oman-warm=761662,,,partial,isolated import_parity.mjs (10),web/boot.mjs,cdecl,1,32,int,none,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,towlower,msvcp71.dll,,,,unverified,,,cdecl,1,32,wint_t,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,towupper,msvcp71.dll,,,,unverified,,,cdecl,1,32,wint_t,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcr71.dll,ungetc,dice_py.dll|msvcp71.dll,oman-cold=14|oman-warm=14,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
@@ -913,8 +913,8 @@ ReBF2,msvcr71.dll,ungetwc,msvcp71.dll,,,,unverified,,,cdecl,2,32|32,wint_t,,,,,,
 ReBF2,msvcr71.dll,vfprintf,dice_py.dll,,,,unverified,,,cdecl,3,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,vsprintf,BF2.exe|SwiffPlayer.dll|dice_py.dll,oman-cold=10|oman-warm=10,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,int,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcr71.dll,wcscmp,BF2.exe,oman-cold=1251|oman-warm=1317,,,unverified,,web/boot.mjs,cdecl,2,32|32,int,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcr71.dll,wcslen,RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=9594|oman-cold=79391|oman-warm=79395,,,unverified,,web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,9594,,MinGW i686 cdecl/1
-ReBF2,msvcr71.dll,wcstombs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=9581|oman-cold=11477|oman-warm=11477,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,9581,,MinGW i686 cdecl/3
+ReBF2,msvcr71.dll,wcslen,RendDX9.dll|SwiffPlayer.dll|dice_py.dll|msvcp71.dll,node-startup=9594|oman-cold=79391|oman-warm=79395,,,partial,compare_boot.py@bf65766 (9594),web/boot.mjs,cdecl,1,32,size_t,none,False,guest,none,,,9594,,MinGW i686 cdecl/1
+ReBF2,msvcr71.dll,wcstombs,BF2.exe|RendDX9.dll|SwiffPlayer.dll,node-startup=9581|oman-cold=11477|oman-warm=11477,,,partial,compare_boot.py@bf65766 (9581),web/boot.mjs,cdecl,3,32|32|32,size_t,-1,False,guest,none,,,9581,,MinGW i686 cdecl/3
 ReBF2,msvcrt.dll,??2@YAPAXI@Z,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1447831|oman-warm=1447831,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,bad_alloc,False,guest,none,,,,,ReBF2 dispatcher
 ReBF2,msvcrt.dll,??3@YAXPAX@Z,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1792162|oman-warm=1792162,,,unverified,,web/boot.mjs,cdecl,1,32,void,none,False,guest,none,,,,,
 ReBF2,msvcrt.dll,?terminate@@YAXXZ,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -933,7 +933,7 @@ ReBF2,msvcrt.dll,_controlfp,d3dx9_24.dll|d3dx9_25.dll,oman-cold=844|oman-warm=84
 ReBF2,msvcrt.dll,_except_handler3,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcrt.dll,_finite,d3dx9_24.dll|d3dx9_25.dll,oman-cold=44193|oman-warm=44193,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,_fpclass,d3dx9_24.dll|d3dx9_25.dll,oman-cold=96|oman-warm=96,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
-ReBF2,msvcrt.dll,_initterm,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,,1,MinGW i686 cdecl/2
+ReBF2,msvcrt.dll,_initterm,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,cdecl,2,32|32,void,none,False,guest,none,,,,1,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,_isnan,d3dx9_24.dll|d3dx9_25.dll,oman-cold=148008|oman-warm=148008,,,unverified,,web/boot.mjs,cdecl,2,64,int,,,,,,,,,MinGW i686 cdecl/2
 ReBF2,msvcrt.dll,_purecall,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,msvcrt.dll,_setjmp3,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
@@ -969,7 +969,7 @@ ReBF2,msvcrt.dll,iswspace,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,cdecl,1,32,i
 ReBF2,msvcrt.dll,isxdigit,d3dx9_24.dll|d3dx9_25.dll,oman-cold=9462|oman-warm=9462,,,unverified,,web/boot.mjs,cdecl,1,32,int,,,,,,,,,MinGW i686 cdecl/1
 ReBF2,msvcrt.dll,ldexp,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcrt.dll,longjmp,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,,,,,,,,,,,,,
-ReBF2,msvcrt.dll,malloc,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,,,,MinGW i686 cdecl/1
+ReBF2,msvcrt.dll,malloc,d3dx9_24.dll|d3dx9_25.dll,node-startup=1|oman-cold=2|oman-warm=2,,,partial,isolated import_parity.mjs (4),web/boot.mjs,cdecl,1,32,pointer,NULL,False,guest,none,,"Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.",,,MinGW i686 cdecl/1
 ReBF2,msvcrt.dll,memmove,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1614|oman-warm=1614,,,unverified,,web/boot.mjs,cdecl,3,32|32|32,pointer,none,False,guest,none,,,,,MinGW i686 cdecl/3
 ReBF2,msvcrt.dll,modf,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,web/boot.mjs,cdecl,3,64|32,double,,,,,,,,,MinGW i686 cdecl/3
 ReBF2,msvcrt.dll,qsort,d3dx9_24.dll|d3dx9_25.dll,oman-cold=1159|oman-warm=1159,,,unverified,,web/boot.mjs,cdecl,4,32|32|32|32,void,none,,guest,none,,,,,ReBF2 dispatcher
@@ -1098,13 +1098,13 @@ ReBF2,psapi.dll,GetPerformanceInfo,,oman-cold=1|oman-warm=1,node-startup=1,,unve
 ReBF2,psapi.dll,GetProcessMemoryInfo,,oman-cold=10|oman-warm=10,node-startup=1,,unverified,,web/boot.mjs,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,renddx9.dll,initDll,,,node-startup=1,,unverified,,,,,,,,,,,,,,,
 ReBF2,shell32.dll,SHFileOperationW,BF2.exe,,,,unverified,,,stdcall,1,32,int,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,shell32.dll,SHGetFolderPathW,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,HRESULT,FAILED(hr),False,guest,filesystem,,,1,,MinGW i686 stdcall/5
+ReBF2,shell32.dll,SHGetFolderPathW,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,5,32|32|32|32|32,HRESULT,FAILED(hr),False,guest,filesystem,,,1,,MinGW i686 stdcall/5
 ReBF2,shell32.dll,ShellExecuteA,BF2.exe,,,,unverified,,,stdcall,6,32|32|32|32|32|32,HINSTANCE,,,,,,,,,MinGW i686 stdcall/6
 ReBF2,shell32.dll,ShellExecuteExA,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,textureatlasbuilder.dll,?create@ITextureAtlas@textureatlas@@SIPAV12@PAUIDirect3DDevice9@@@Z,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,textureatlasbuilder.dll,?create@ITextureAtlasConfiguration@textureatlas@@SIPAV12@XZ,RendDX9.dll,,,,unverified,,,,,,,,,,,,,,,
 ReBF2,user32.dll,CloseClipboard,BF2.exe,,,,unverified,,,stdcall,0,,WINBOOL,,,,,,,,,MinGW i686 stdcall/0
-ReBF2,user32.dll,CreateWindowExA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,12,32|32|32|32|32|32|32|32|32|32|32|32,pointer,NULL,,guest,window,,,1,,MinGW i686 stdcall/12
+ReBF2,user32.dll,CreateWindowExA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,12,32|32|32|32|32|32|32|32|32|32|32|32,pointer,NULL,,guest,window,,,1,,MinGW i686 stdcall/12
 ReBF2,user32.dll,DefWindowProcA,BF2.exe|RendDX9.dll,oman-cold=38|oman-warm=38,,,unverified,,web/boot.mjs,stdcall,4,32|32|32|32,LRESULT,,,,,,,,,MinGW i686 stdcall/4
 ReBF2,user32.dll,DestroyWindow,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,user32.dll,DispatchMessageA,BF2.exe,oman-cold=38|oman-warm=38,,,unverified,,web/boot.mjs,stdcall,1,32,LRESULT,,,,,,,,,MinGW i686 stdcall/1
@@ -1118,33 +1118,33 @@ ReBF2,user32.dll,GetForegroundWindow,BF2.exe|SwiffPlayer.dll,oman-cold=2|oman-wa
 ReBF2,user32.dll,GetKeyState,BF2.exe|SwiffPlayer.dll,oman-cold=3|oman-warm=3,,,unverified,,web/boot.mjs,stdcall,1,32,SHORT,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,user32.dll,GetKeyboardLayout,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,HKL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,user32.dll,GetKeyboardState,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,user32.dll,GetSystemMetrics,BF2.exe|RendDX9.dll,node-startup=3|oman-cold=6|oman-warm=6,,,unverified,,web/boot.mjs,stdcall,1,32,int,none,False,guest,none,,,3,,MinGW i686 stdcall/1
+ReBF2,user32.dll,GetSystemMetrics,BF2.exe|RendDX9.dll,node-startup=3|oman-cold=6|oman-warm=6,,,partial,compare_boot.py@bf65766 (3),web/boot.mjs,stdcall,1,32,int,none,False,guest,none,,,3,,MinGW i686 stdcall/1
 ReBF2,user32.dll,GetWindowInfo,RendDX9.dll,,,,unverified,,,stdcall,2,32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,user32.dll,InflateRect,RendDX9.dll,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,user32.dll,IsClipboardFormatAvailable,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,user32.dll,LoadCursorA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,2,32|32,pointer,NULL,,guest,window,,,1,,MinGW i686 stdcall/2
+ReBF2,user32.dll,LoadCursorA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,2,32|32,pointer,NULL,,guest,window,,,1,,MinGW i686 stdcall/2
 ReBF2,user32.dll,LoadCursorFromFileA,BF2.exe,oman-cold=2|oman-warm=2,,,unverified,,web/boot.mjs,stdcall,1,32,HCURSOR,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,user32.dll,LoadIconA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,2,32|32,pointer,NULL,,guest,window,,,1,,MinGW i686 stdcall/2
+ReBF2,user32.dll,LoadIconA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,2,32|32,pointer,NULL,,guest,window,,,1,,MinGW i686 stdcall/2
 ReBF2,user32.dll,LoadImageA,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,6,32|32|32|32|32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/6
 ReBF2,user32.dll,MapVirtualKeyExA,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,UINT,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,user32.dll,MessageBoxA,AIDLL.dll|BF2.exe|Memory.dll|RendDX9.dll|SwiffPlayer.dll,,,,unverified,,web/boot.mjs,stdcall,4,32|32|32|32,int,,,,,,,,,MinGW i686 stdcall/4
 ReBF2,user32.dll,OpenClipboard,BF2.exe,,,,unverified,,,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,user32.dll,PeekMessageA,BF2.exe,oman-cold=1097|oman-warm=1082,,,unverified,,web/boot.mjs,stdcall,5,32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/5
 ReBF2,user32.dll,PostQuitMessage,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,user32.dll,RegisterClassExA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,ATOM,0,False,guest,window,,,1,,MinGW i686 stdcall/1
+ReBF2,user32.dll,RegisterClassExA,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,ATOM,0,False,guest,window,,,1,,MinGW i686 stdcall/1
 ReBF2,user32.dll,SendInput,BF2.exe,,,,unverified,,,stdcall,3,32|32|32,UINT,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,user32.dll,SetClipboardData,BF2.exe,,,,unverified,,,stdcall,2,32|32,HANDLE,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,user32.dll,SetCursor,BF2.exe|SwiffPlayer.dll,oman-cold=615|oman-warm=620,,,unverified,,web/boot.mjs,stdcall,1,32,HCURSOR,,,,,,,,,MinGW i686 stdcall/1
 ReBF2,user32.dll,SetFocus,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,1,32,HWND,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,user32.dll,SetForegroundWindow,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,,guest,window,,,1,,MinGW i686 stdcall/1
+ReBF2,user32.dll,SetForegroundWindow,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,BOOL,FALSE,,guest,window,,,1,,MinGW i686 stdcall/1
 ReBF2,user32.dll,SetWindowLongA,BF2.exe,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,LONG,,,,,,,,,MinGW i686 stdcall/3
 ReBF2,user32.dll,SetWindowPos,BF2.exe|RendDX9.dll,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,7,32|32|32|32|32|32|32,WINBOOL,,,,,,,,,MinGW i686 stdcall/7
 ReBF2,user32.dll,ShowCursor,BF2.exe,oman-cold=6|oman-warm=6,,,unverified,,web/boot.mjs,stdcall,1,32,int,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,user32.dll,ShowWindow,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,2,32|32,BOOL,previous visibility,,guest,window,,,1,,MinGW i686 stdcall/2
-ReBF2,user32.dll,SystemParametersInfoA,BF2.exe,node-startup=9|oman-cold=9|oman-warm=9,,,unverified,,web/boot.mjs,stdcall,4,32|32|32|32,BOOL,FALSE,,guest,window,,,9,,MinGW i686 stdcall/4
+ReBF2,user32.dll,ShowWindow,BF2.exe,node-startup=1|oman-cold=1|oman-warm=1,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,2,32|32,BOOL,previous visibility,,guest,window,,,1,,MinGW i686 stdcall/2
+ReBF2,user32.dll,SystemParametersInfoA,BF2.exe,node-startup=9|oman-cold=9|oman-warm=9,,,partial,compare_boot.py@bf65766 (9),web/boot.mjs,stdcall,4,32|32|32|32,BOOL,FALSE,,guest,window,,,9,,MinGW i686 stdcall/4
 ReBF2,user32.dll,ToAsciiEx,BF2.exe,oman-cold=1|oman-warm=1,,,unverified,,web/boot.mjs,stdcall,6,32|32|32|32|32|32,int,,,,,,,,,MinGW i686 stdcall/6
 ReBF2,user32.dll,TranslateMessage,BF2.exe,oman-cold=38|oman-warm=38,,,unverified,,web/boot.mjs,stdcall,1,32,WINBOOL,,,,,,,,,MinGW i686 stdcall/1
-ReBF2,user32.dll,UpdateWindow,BF2.exe,node-startup=1|oman-cold=10|oman-warm=10,,,unverified,,web/boot.mjs,stdcall,1,32,BOOL,FALSE,,guest,window,,,1,,MinGW i686 stdcall/1
+ReBF2,user32.dll,UpdateWindow,BF2.exe,node-startup=1|oman-cold=10|oman-warm=10,,,partial,compare_boot.py@bf65766 (1),web/boot.mjs,stdcall,1,32,BOOL,FALSE,,guest,window,,,1,,MinGW i686 stdcall/1
 ReBF2,winmm.dll,mixerClose,BF2.exe|SwiffPlayer.dll,,,,unverified,,,stdcall,1,32,MMRESULT,nonzero,,guest,audio,,,,,MinGW i686 stdcall/1
 ReBF2,winmm.dll,mixerGetControlDetailsA,BF2.exe|SwiffPlayer.dll,,,,unverified,,,stdcall,3,32|32|32,MMRESULT,nonzero,,guest,audio,,,,,MinGW i686 stdcall/3
 ReBF2,winmm.dll,mixerGetDevCapsA,BF2.exe|SwiffPlayer.dll,,,,unverified,,web/boot.mjs,stdcall,3,32|32|32,MMRESULT,nonzero,,guest,audio,,,,,MinGW i686 stdcall/3

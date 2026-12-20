@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -85,6 +86,12 @@ def attach_stacks(rows,probe,stacks):
         raise ValueError('stack evidence belongs to another Wasm')
     if stacks['deferred']!=stacks['resumed']:
         raise ValueError('incomplete callback evidence')
+    if 'audited' in probe:
+        if (stacks.get('reference')!='bf6576619d77b249213669b7037bdde2cc0b6b5e'
+                or not re.fullmatch('[a-f0-9]{64}',stacks.get('trace',''))
+                or dict(Counter(stacks['checked'])+Counter(stacks['resumed']))!=probe['audited']
+                or any(probe['calls'].get(k)!=n for k,n in probe['audited'].items())):
+            raise ValueError('incomplete per-call evidence')
     index={(r['dll'],r['api']):r for r in rows if r['project']=='ReBF2'}
     for field in ('checked','deferred'):
         for name,count in stacks[field].items():
@@ -95,6 +102,30 @@ def attach_stacks(rows,probe,stacks):
                     count+row.get('checked',0)>row['calls'].get('node-startup',0)):
                 raise ValueError('invalid stack evidence '+name)
             row[field]=count
+
+
+def attach_parity(rows,probe,fixture,checks,methods):
+    if (fixture['wasm']!=probe['wasm'] or not fixture['counts']
+            or not re.fullmatch('[0-9a-f]{64}',fixture['trace'])):
+        raise ValueError('invalid linked parity evidence')
+    index={row['dll']+'!'+row['api']:row for row in rows if row['project']=='ReBF2'}
+    for key,n in fixture['counts'].items():
+        dll,name=key.split('!',1)
+        row=index[dll.lower()+'!'+name]
+        if (type(n) is not int or n<=0 or key in probe['audited'] or key not in probe['calls']
+                or not row.get('candidate') or 'isolated' in row):
+            raise ValueError('invalid parity case '+key)
+        row.update(isolated=f'import_parity.mjs ({n})',
+                   scope='Synthetic JS vs linked Wasm. CPU state, stack, scratch memory, file, heap and thread checks.')
+    for (key,suite),n in sorted(checks.items()):
+        if key not in methods:
+            continue
+        row=index[key]
+        if suite not in ('d3d9','input') or type(n) is not int or n<=0:
+            raise ValueError('invalid COM check '+key)
+        evidence=f'{suite}.mjs ({n})'
+        row['isolated']=' + '.join(filter(None,[row.get('isolated'),evidence]))
+        row['scope']='Guest COM receiver, vtable slot, argument count and explicit return assertions. Simulated host.'
 
 
 def classify(row, audited):
@@ -162,7 +193,7 @@ if __name__=='__main__':
     audits={}
     for name,count in json.loads(bf.read_text())['audited'].items():
         dll,api=name.split('!',1)
-        key='ReBF2',dll.lower(),api
+        key='ReBF2',dll.lower(),'#'+api if api.isdecimal() else api
         if key in audits or type(count) is not int or count<=0:
             raise ValueError(name)
         audits[key]=count
@@ -180,12 +211,18 @@ if __name__=='__main__':
     check_audio(args.bf)
     from tools.maple_com import check as check_maple
     declarations=json.loads((baseline/'win32-x86.json').read_text())
-    methods={'ReBF2':check_com(args.bf,declarations),
+    checks=Counter()
+    methods={'ReBF2':check_com(args.bf,declarations,checks),
              'ReMaple':check_maple(ROOT/'vendor/recomp-kit',declarations,args.maple/'build/wasm/generated')}
     for row in rows:
         identity=row['dll']+'!'+row['api']
         if identity in methods[row['project']]:
             row['candidate']=methods[row['project']][identity]
+    from tools.boot_evidence import parity
+    fixture=json.loads((baseline/'bf-import-parity.json').read_text())
+    if fixture!=parity(args.bf):
+        raise ValueError('changed ReBF2 parity result')
+    attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     attach_contracts(rows,args.maple.resolve(),baseline)
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from io import StringIO

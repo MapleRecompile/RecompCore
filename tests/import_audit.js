@@ -1,32 +1,82 @@
-// Insert only in temporary copies of the two JS hosts. Retain hashes, never
-// guest buffer contents. These synchronous calls return on the invoking stack.
-    const auditWords=new Map(Object.entries({
-        GetFileSize:2,GetFileSizeEx:2,SetFilePointer:4,ReadFile:5,WriteFile:5,
-        GetLastError:0,SetLastError:1,GetProcAddress:2,CloseHandle:1,CreateMutexA:3,
-        CoInitialize:1,CoUninitialize:0,CoCreateInstance:5,VariantInit:1,VariantClear:1,
-        TlsGetValue:1,TlsSetValue:2,TlsFree:1,TlsAlloc:0
-    }))
-    function hostSlow(dll,s,key,sp,ret,a,b,c,d){
-        if(!auditWords.has(s))return originalSlow(dll,s,key,sp,ret,a,b,c,d)
-        const thread=threads.id
-        const result=originalSlow(dll,s,key,sp,ret,a,b,c,d)
-        if(r[4]!==sp+4+4*auditWords.get(s)||r[8]!==ret||threads.id!==thread)
-            throw Error('import stack or thread mismatch '+key)
-        const hash=createHash('sha256')
+// Only the two private probe copies load this code. Compare the complete
+// CPU image, thread, guest error slots and bounded call-specific effects.
+// Keep just a digest so guest data never reaches the report.
+    function auditStart(key,sp,words){
+        const h=createHash('sha256')
+        const state=()=>{
+            h.update(cpuBytes)
+            h.update(JSON.stringify([threads.id,threads.blocked,get(teb+52),get(teb+0x400)]))
+        }
         function include(p,n){
-            if(!p)return
-            if(p+n>guest.length)throw Error('invalid output '+key)
-            hash.update(guest.subarray(p,p+n))
+            if(!p||!n)return
+            if(!Number.isSafeInteger(n)||n<0||p<0||p+n>guest.length)
+                throw Error('invalid output range '+key)
+            h.update(JSON.stringify([p,n]))
+            h.update(guest.subarray(p,p+n))
         }
-        if(s==='ReadFile'||s==='WriteFile'){
-            include(d,4)
-            if(s==='ReadFile'&&r[0]&&d)include(b,get(d))
+        state()
+        include(sp,4*(1+words))
+        const arg=i=>get(sp+4*i)
+        const a=arg(1),b=arg(2),c=arg(3),d=arg(4),e=arg(5),f=arg(6)
+        const name=key.slice(key.indexOf('!')+1)
+        function file(id){
+            const entry=handles.get(id)
+            h.update(JSON.stringify([!!entry,entry?.pos,entry?.eof,entry?.f?.size]))
         }
-        if(s==='GetFileSize')include(b,4)
-        if(s==='GetFileSizeEx')include(b,8)
-        if(s==='SetFilePointer')include(c,4)
-        if(s==='VariantInit'||s==='VariantClear')include(a,16)
-        if(s==='CoCreateInstance')include(get(sp+20),4)
-        globalThis.audit.push([key,thread,sp,...r,get(teb+52),hash.digest('hex')])
-        return result
+        function variant(p){
+            include(p,16)
+            if(p&&get(p)===8){
+                const ptr=get(p+8)
+                if(ptr)include(ptr-4,6+get(ptr-4))
+            }
+        }
+        if(name==='WriteFile')include(b,c)
+        if(name==='VariantClear')variant(a)
+        if(name==='SetFilePointer')include(c,4)
+        if(name==='_initterm')include(a,b-a)
+        if(name==='fseek'||name==='ftell'||name==='ReadFile'||name==='WriteFile')file(a)
+        return ()=>{
+            state()
+            const result=r[0]
+            switch(name){
+            case 'ReadFile':case 'WriteFile':
+                file(a);include(d,4)
+                if(name==='ReadFile'&&result&&d)include(b,get(d))
+                break
+            case 'GetFileSize':include(b,4);break
+            case 'GetFileSizeEx':include(b,8);break
+            case 'SetFilePointer':file(a);include(c,4);break
+            case 'fopen':case 'CreateFileW':file(result);break
+            case 'ftell':case 'fseek':case 'CloseHandle':case 'FindClose':file(a);break
+            case 'FindFirstFileW':case 'FindNextFileW':include(b,592);break
+            case 'GetStartupInfoA':include(a,68);break
+            case 'GlobalMemoryStatus':include(a,32);break
+            case 'GetCurrentDirectoryW':include(b,2*Math.min(a,result+1));break
+            case 'GetSystemTimeAsFileTime':include(a,8);break
+            case 'GetThreadTimes':for(const p of [b,c,d,e])include(p,8);break
+            case 'InterlockedIncrement':case 'InterlockedDecrement':case 'time':include(a,4);break
+            case 'RegOpenKeyA':include(c,4);break
+            case 'RegOpenKeyExA':include(e,4);break
+            case 'VariantInit':case 'VariantClear':variant(a);break
+            case 'CoCreateInstance':include(e,4);break
+            case 'GetProp':variant(c);break
+            case 'GetRootContainer':case 'GetNumberOfChildContainers':include(b,4);break
+            case 'GetChildContainer':include(c,4);break
+            case 'EnumChildContainerNames':include(c,d*2);break
+            case 'GetAdapterIdentifier':include(d,1100);break
+            case 'GetAdapterDisplayMode':include(c,16);break
+            case 'SHGetFolderPathW':if(!result)include(e,2*(wideStr(e).length+1));break
+            case 'WideCharToMultiByte':case 'MultiByteToWideChar':
+                include(e,Math.min(f,result)*(name==='WideCharToMultiByte'?1:2));break
+            case 'wcstombs':case 'mbstowcs':
+                include(a,Math.min(c,result+1)*(name==='wcstombs'?1:2));break
+            case 'strtol':case 'strtoul':case 'strtod':include(b,4);break
+            case 'sprintf':include(a,result+1);break
+            case '_vsnprintf':include(a,Math.min(b,result+1));break
+            case 'strncpy':include(a,c);break
+            case '__getmainargs':include(a,4);include(b,4);include(c,4);break
+            case '__dllonexit':include(b,4);include(c,4);include(get(b),get(c)-get(b));break
+            }
+            globalThis.audit.push([key,h.digest('hex')])
+        }
     }

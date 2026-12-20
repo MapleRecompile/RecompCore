@@ -1,5 +1,6 @@
 """Compare registered ReBF2 COM vtable slots with MinGW's i686 declarations."""
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,7 +8,7 @@ import sys
 import tempfile
 
 
-def registrations(bf):
+def registrations(bf,checks=None):
     source=(bf/'web/d3d9.mjs').read_text()
     marker='    function object(type,names,words,run){'
     if source.count(marker)!=1:
@@ -26,6 +27,19 @@ def registrations(bf):
         for suite in ['d3d9','device_reset','input']:
             script=root/'tests'/(suite+'.mjs')
             shutil.copyfile(bf/'tests'/script.name,script)
+            if suite in ('d3d9','input') and checks is not None:
+                instrumented,count=re.subn(r'assert[.]equal\(call\(([^;\n]+)\),(0x[0-9a-f]+|[0-9]+)\)',
+                    r'checkResult(\2,\1)',script.read_text())
+                if not count:
+                    raise ValueError('no explicit result assertions in '+suite)
+                script.write_text(instrumented+'''
+function checkResult(expected,ptr,slot,...args){
+    const name=imports.get(get(get(ptr)+slot*4))
+    const actual=call(ptr,slot,...args)
+    assert.equal(actual,expected)
+    console.log('RESULT '+JSON.stringify([name,slot,args.length+1]))
+}
+''')
             if suite=='device_reset':
                 with script.open('a') as f:
                     f.write("""
@@ -38,6 +52,12 @@ ok(get(1208),2)
 """)
             lines=subprocess.check_output(['node',script],cwd=root,text=True,timeout=45)
             for line in lines.splitlines():
+                if line.startswith('RESULT ') and checks is not None:
+                    (owner,name),slot,words=json.loads(line[7:])
+                    key=owner.lower()+'!'+name
+                    if found.get(key)!=(slot,words):
+                        raise ValueError('unexpected tested method '+key)
+                    checks[key,suite]+=1
                 if not line.startswith('COM '):
                     continue
                 owner,names,words=json.loads(line[4:])
@@ -48,8 +68,8 @@ ok(get(1208),2)
         return found
 
 
-def check(bf,declarations):
-    found=registrations(bf)
+def check(bf,declarations,checks=None):
+    found=registrations(bf,checks)
     verified={}
     for key,signature in declarations.items():
         if len(signature)!=4 or signature[3]=='cdecl' or '::' in key:

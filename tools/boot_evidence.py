@@ -1,0 +1,46 @@
+"""Check or refresh the paired ReBF2 startup and per-call evidence files."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT=Path(__file__).resolve().parents[1]
+REFERENCE='bf6576619d77b249213669b7037bdde2cc0b6b5e'
+
+
+def parity(project):
+    result=json.loads(subprocess.check_output(['node','tests/import_parity.mjs'],cwd=project))
+    print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')
+    return result
+
+
+def collect(project):
+    with TemporaryDirectory(prefix='core-probe-') as tmp:
+        report=Path(tmp)/'probe.json'
+        subprocess.run([sys.executable,'-B',ROOT/'tools/compare_boot.py',project,REFERENCE,report,'--audit'],
+                       check=True,stdout=subprocess.DEVNULL)
+        data=json.loads(report.read_text())
+    print(len(data['audited']),'interfaces',sum(data['checked'].values()),'direct',
+          sum(data['resumed'].values()),'resumed')
+    fixture=parity(project)
+    if fixture['wasm']!=data['wasm']:
+        raise ValueError('parity fixture belongs to a different build')
+    return {
+        'bf-import-parity':fixture,        'bf-startup-api':{k:data[k] for k in ('wasm','calls','resolutions','audited')},
+        'bf-stack':{k:data[k] for k in ('wasm','checked','deferred','resumed','trace','reference')}
+    }
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('project',type=Path)
+    parser.add_argument('--write',action='store_true')
+    args=parser.parse_args()
+    for name,data in collect(args.project).items():
+        path=ROOT/'docs/baselines'/(name+'.json')
+        if args.write:
+            path.write_text(json.dumps(data,sort_keys=True,indent=2)+'\n')
+        elif json.loads(path.read_text())!=data:
+            raise ValueError('startup evidence changed '+name)
