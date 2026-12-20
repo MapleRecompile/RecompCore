@@ -20,8 +20,10 @@ with tempfile.TemporaryDirectory() as folder:
                     '-DS4_NATIVE_MEDIA=OFF','-DV083_CORE_TLS=ON','-DCMAKE_C_FLAGS=-pthread',
                     '-DCMAKE_CXX_FLAGS=-pthread -fwasm-exceptions -Wno-error'],env=env,check=True)
     commands=json.loads((build/'compile_commands.json').read_text())
+    objects=[]
     for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o'):
         entry, = [x for x in commands if x['output'].endswith(suffix)]
+        objects.append(entry['output'])
         subprocess.run(shlex.split(entry['command']),cwd=entry['directory'],env=env,check=True)
     code=(build/'generated/s4_kernel32.cpp').read_text()
     functions=re.findall(r'^(?:void k_|bool kf_)Tls(?:Get|Set)Value\(X86 \*c\) \{.*?^\}',code,re.M|re.S)
@@ -31,3 +33,7 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run(['em++','-std=c++20','-UNDEBUG','-I',build,root/'tests/tls_driver.cpp',
                     '-sENVIRONMENT=node','-o',build/'test.js'],check=True)
     subprocess.run(['node',build/'test.js'],check=True)
+
+    if '--browser' in sys.argv:
+        from maple_browser import compare
+        compare(project,build,objects,os.environ.get('MAPLE_EVENTS'))
