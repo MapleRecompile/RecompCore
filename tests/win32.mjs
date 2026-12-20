@@ -864,3 +864,51 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
     assert.equal(views.unmap(privateBase),0)
     assert.equal(vm.virtualFree(privateBase,0,0x8000),1)
 }
+
+import {coreConsole} from '../web/console.mjs'
+{
+    const bytes=new Uint8Array(512),view=new DataView(bytes.buffer),table=new Map()
+    let serial=1,last,pending
+    const terminal=coreConsole(bytes,table,()=>serial++,code=>last=code,(poll,timeout,value,external)=>{
+        assert(external&&timeout===0xffffffff);pending=poll
+    })
+    assert.equal(terminal.attach(),1)
+    const input=terminal.standard(-10),out=terminal.standard(-11),err=terminal.standard(-12)
+    const state=()=>table.get(out).state
+    const screen=(api,b,c)=>terminal.screen('SetConsole'+api,out,b,c)
+    view.setInt16(12,3,true)
+    view.setInt16(14,1,true)
+    assert.equal(screen('WindowInfo',1,8),1)
+    assert.equal(screen('ScreenBufferSize',4|(2<<16)),1)
+    assert.equal(screen('ScreenBufferSize',32767|(32767<<16)),0)
+    assert.equal(last,8)
+    assert.equal(terminal.mode(err,0,false),1)
+    assert.equal(terminal.mode(out,16,true),1)
+    assert.equal(view.getUint32(16,true),0)
+    bytes.set([65,10,66,67,68],32)
+    assert.equal(terminal.write(err,32,5,64,0),1)
+    assert.deepEqual([...state().cells],[65,10,66,68,32,32,32,32])
+    assert.equal(terminal.write(out,32,5,64,1),0)
+    assert.equal(last,50)
+    assert.equal(terminal.write(out,510,3,64,0),0)
+    assert.equal(last,998)
+    terminal.key({type:'keydown',keyCode:13},28)
+    terminal.key({type:'keyup',keyCode:13},28)
+    const snapshot=deserialize(serialize(table))
+    table.clear()
+    for(const [id,h] of snapshot)table.set(id,h)
+    assert.equal(state(),table.get(err).state)
+    assert.equal(state(),table.get('console'))
+    assert.equal(terminal.read(input,128,1,64),1)
+    assert.equal(view.getUint32(132,true),1)
+    assert.equal(view.getUint32(140,true),28|(13<<16))
+    assert.equal(terminal.read(input,128,1,64),1)
+    assert.equal(view.getUint32(132,true),0)
+    assert.equal(terminal.read(input,128,1,64),0)
+    assert.equal(pending(),undefined)
+    assert.equal(terminal.detach(),1)
+    assert.equal(table.size,0)
+    assert.equal(terminal.attach(),1)
+    assert.deepEqual(pending(),{lastError:6,value:0})
+    assert.equal(terminal.detach(),1)
+}

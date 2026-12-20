@@ -555,7 +555,7 @@ export function coreCloseHandle(handles,id,api,flush){
     if(api==='FindClose')return Array.isArray(object)&&handles.delete(id)
     if(api==='CloseHandle'){
         if(coreCloseSync(handles,id))return true
-        if(object.kind==='thread'||object.kind==='fileMapping'||object.process===1)return handles.delete(id)
+        if(object.kind==='thread'||object.kind==='fileMapping'||object.kind==='console'||object.process===1)return handles.delete(id)
         if(!object.f||object.stream)return false
     }else if(api!=='fclose'||!object.f||!object.stream)return false
     flush(object)

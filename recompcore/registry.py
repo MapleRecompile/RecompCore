@@ -565,6 +565,11 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    for api,words in [('AllocConsole',0),('FreeConsole',0),('SetConsoleMode',2),
+                      ('SetConsoleCursorPosition',2),('SetConsoleScreenBufferSize',2),
+                      ('SetConsoleTitleA',1),('SetConsoleWindowInfo',3),('WriteConsoleOutputCharacterA',5)]:
+        add('kernel32.dll',api,'stdcall',words,'BOOL','FALSE')
+    add('kernel32.dll','ReadConsoleInputA','stdcall',4,'BOOL','FALSE','input',True)
     for api,words,result,error in [('CreateFileMappingA',6,'HANDLE','NULL'),
                                    ('MapViewOfFile',5,'LPVOID','NULL'),('UnmapViewOfFile',1,'BOOL','FALSE')]:
         add('kernel32.dll',api,'stdcall',words,result,error,browser='filesystem',blocking=api=='MapViewOfFile')
@@ -575,7 +580,7 @@ def bf_contracts():
         ('PostQuitMessage',1,'void','none')]:
         add('user32.dll',api,'stdcall',words,result,error,browser='window')
     for api,words,result,error in [
-        ('FormatMessageA',7,'DWORD','zero'),('GetStdHandle',1,'HANDLE','NULL'),
+        ('FormatMessageA',7,'DWORD','zero'),('GetStdHandle',1,'HANDLE','INVALID_HANDLE_VALUE or NULL if detached'),
         ('IsDebuggerPresent',0,'BOOL','none'),('LocalFree',1,'HLOCAL','input handle'),
         ('OutputDebugStringA',1,'void','none'),('SetPriorityClass',2,'BOOL','FALSE'),
         ('SetUnhandledExceptionFilter',1,'LPTOP_LEVEL_EXCEPTION_FILTER','none')]:
