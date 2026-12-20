@@ -112,17 +112,22 @@ export function coreAllocBstr(guest,alloc,src,chars){
     return raw+4
 }
 
-export function coreClearVariant(guest,p,release){
+export function coreClearVariant(guest,p,release,interfaces){
+    if(!p||p<0||p+16>guest.length)return 0x80070057
     const view=new DataView(guest.buffer,guest.byteOffset,guest.length)
-    const type=view.getUint16(p,true)
-    // By-reference variants borrow their pointee.
-    if(type===8){
-        const bstr=view.getUint32(p+8,true)
-        if(bstr)release(bstr-4)
-    }else if(!(type&0x4000) && ![0,1,2,3,4,5,6,7,10,11,14,16,17,18,19,20,21,22,23].includes(type)){
+    const type=view.getUint16(p,true),ptr=view.getUint32(p+8,true)
+    const byRef=!!(type&0x4000),base=type&0x3fff
+    const scalar=[0,1,2,3,4,5,6,7,8,9,10,11,13,14,16,17,18,19,20,21,22,23]
+    if(type&0x8000 || !(scalar.includes(base) || byRef && (base===12 || base&0x2000)))
         return 0x80020008
-    }
+    if(type===8 && ptr && (ptr<4 || ptr+2>guest.length ||
+        ptr+view.getUint32(ptr-4,true)+2>guest.length))return 0x80070057
+    const owned=(type===9||type===13)&&ptr
+    if(owned && !interfaces?.has(ptr))return 0x80004002
+    // Mark empty before Release, which can re-enter the guest.
     guest.fill(0,p,p+16)
+    if(type===8 && ptr)release(ptr-4)
+    if(owned)interfaces.drop(ptr)
     return 0
 }
 

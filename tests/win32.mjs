@@ -126,3 +126,21 @@ assert.equal(error,87)
 assert.equal(sizeOf(0,0),0)
 assert.equal(sizeOf(Number.MAX_SAFE_INTEGER+1,0),0xffffffff)
 assert.equal(error,534)
+let dropped=0
+const clear=()=>coreClearVariant(heap,4,()=>assert.fail(),{
+    has:p=>p===40,drop:p=>{assert.equal(p,40);dropped++;assert.equal(clear(),0)}
+})
+for(const type of [9,13,0x4009,0x400d]){
+    view.setUint16(4,type,true)
+    view.setUint32(12,40,true)
+    assert.equal(clear(),0)
+}
+assert.equal(dropped,2)
+view.setUint16(4,13,true)
+view.setUint32(12,41,true)
+assert.equal(clear(),0x80004002)
+assert.equal(view.getUint16(4,true),13)
+assert.equal(coreClearVariant(heap,98,()=>{}),0x80070057)
+view.setUint16(4,8,true)
+view.setUint32(12,0xffffffff,true)
+assert.equal(clear(),0x80070057)
