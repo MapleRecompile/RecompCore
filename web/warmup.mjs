@@ -11,9 +11,15 @@ export class CoreWarmup {
             if(!raw || raw.length>65536)return
             const data=JSON.parse(raw)
             if(data.version!==version || !Array.isArray(data.rows))return
-            for(const [key,n] of data.rows) {
-                if(this.allowed.has(key)&&Number.isSafeInteger(n)&&n>0)this.counts.set(key,n)
+            if(data.rows.length>128)return
+            const restored=new Map()
+            for(const row of data.rows) {
+                if(!Array.isArray(row)||row.length!==2)return
+                const [key,n]=row
+                if(!this.allowed.has(key)||restored.has(key)||!Number.isSafeInteger(n)||n<=0||n>1e9)return
+                restored.set(key,n)
             }
+            this.counts=restored
         } catch {this.counts.clear()}
     }
     record(id){

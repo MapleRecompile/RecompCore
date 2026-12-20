@@ -29,9 +29,16 @@ export class CoreVariants {
             if(this.retired||this.epoch!==this.cache.epoch||!raw || raw.length>65536)return
             const {version,rows}=JSON.parse(raw)
             if(version!==this.version || !Array.isArray(rows))return
-            this.hints=rows.slice(0,128).filter(row=>Array.isArray(row)&&row.length===3&&
-                typeof row[0]==='string'&&typeof row[1]==='string'&&Number.isSafeInteger(row[2])&&row[2]>0)
-                .sort((a,b)=>b[2]-a[2])
+            const seen=new Set()
+            if(rows.length>128)return
+            for(const row of rows){
+                if(!Array.isArray(row)||row.length!==3)return
+                const [id,key,n]=row
+                if(typeof id!=='string'||!/^[0-9a-f]{1,8}$/.test(id)||typeof key!=='string'||!key||
+                   !Number.isSafeInteger(n)||n<=0||seen.has(id+'|'+key))return
+                seen.add(id+'|'+key)
+            }
+            this.hints=rows.sort((a,b)=>b[2]-a[2])
             this.schedule()
         }catch{} // A storage miss only affects prewarming.
     }

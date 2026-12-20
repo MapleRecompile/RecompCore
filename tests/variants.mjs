@@ -32,3 +32,9 @@ await reading
 delayed.observe(b,'y',{},'list')
 await delayed.save()
 assert.deepEqual([delayed.programs.size,delayed.states.size,delayed.counts.size,delayed.hints.length],[0,0,0,0])
+for(const invalid of [['x','key',1],['abc','key',1],['b','key',0],['b','key',2,3],null]){
+    raw=JSON.stringify({version:'v1',rows:[['abc','key',1],invalid]})
+    const bad=new CoreVariants(cache,'v1',storage)
+    await bad.load()
+    assert.equal(bad.hints.length,0)
+}

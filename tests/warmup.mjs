@@ -13,3 +13,7 @@ assert.equal(plan(2).counts.size,0)
 await plan().run(x=>seen.push(x),{budgetMs:0})
 assert.deepEqual(seen,[32])
 assert.deepEqual(await plan().run(()=>{throw Error()},{concurrency:1,budgetMs:500}),[32,16])
+for(const invalid of [[12,1],[16,1],[32,-1],[32,1,2],null]){
+    saved=JSON.stringify({version:1,rows:[[16,1],invalid]})
+    assert.equal(plan().counts.size,0)
+}
