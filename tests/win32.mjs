@@ -741,3 +741,43 @@ import {coreClipboard} from '../web/win32.mjs'
     assert.deepEqual(released,[20,36,16])
     assert.equal(clip.state.size,1)
 }
+
+import {coreUserRegistry} from '../web/win32.mjs'
+for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
+    const guest=new Uint8Array(new BufferType(0x40000)),view=new DataView(guest.buffer)
+    const put=(p,v)=>view.setUint32(p,v,true),get=p=>view.getUint32(p,true)
+    const handles=new Map(),root=0x80000001
+    let id=1
+    const registry=()=>coreUserRegistry(guest,{handles,next:()=>id++,put,get})
+    const reg=registry()
+    guest.set(Buffer.from('Test\\Child\0'),16)
+    assert.equal(reg.open(root,16,3,4,true,8),0)
+    const key=get(4)
+    assert.equal(reg.set(key,0,0,3,0,0),0)
+    assert.equal(reg.set(key,0,1,3,0,0),87)
+    assert.equal(reg.query(key,0,0,8,0,12),0)
+    assert.equal(get(12),0)
+    assert.equal(reg.set(key,0,0,1,16,4),0)
+    const restored=registry()
+    for(const [path,values] of deserialize(serialize(reg.keys)))restored.keys.set(path,values)
+    assert.equal(reg.set(key,0,0,4,16,4),0)
+    assert.equal(restored.query(key,0,0,8,32,0),87)
+    put(12,5)
+    assert.equal(restored.query(key,0,0,8,32,12),0)
+    assert.equal(get(8),1)
+    assert.deepEqual([...guest.slice(32,37)],[84,101,115,116,0])
+    assert.equal(restored.open(root,16,2,4),0)
+    assert.equal(restored.query(get(4),0,0,8,32,12),5)
+    assert.equal(restored.set(key,guest.length,0,1,16,4),998)
+    assert.equal(restored.open(root,guest.length,1,4),998)
+    assert.equal(restored.close(key),0)
+    assert.equal(restored.close(key),6)
+    const vm=coreMemory(guest,{alloc:()=>32,release:()=>{}},()=>assert.fail())
+    const base=vm.virtualAlloc(0,8192,0x3000,4)
+    for(const [access,read,write] of [[1,1,1],[2,0,1],[4,0,0],[16,1,1],[32,0,1],[64,0,0]]){
+        assert.equal(vm.virtualProtect(base+4096,1,access,4),1)
+        assert.equal(vm.badPointer(base,4096,true),0)
+        assert.equal(vm.badPointer(base,4097,false),read)
+        assert.equal(vm.badPointer(base,4097,true),write)
+    }
+}

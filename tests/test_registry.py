@@ -492,7 +492,11 @@ class Declarations(unittest.TestCase):
         self.assertIsNone(startup_contracts().resolve('user32.dll','UpdateWindow').blocking)
         self.assertIs(bf.resolve('user32.dll','UpdateWindow').blocking,False)
         self.assertIs(bf.resolve('msvcr71.dll','fflush').blocking,True)
-        self.assertIs(bf.resolve('msvcr71.dll','fputs').blocking,False)
+        for name in ('fputs','fputc','putc','rewind'):
+            self.assertIs(bf.resolve('msvcr71.dll',name).blocking,False)
+        for name in ('fgetc','fgets','_wfopen'):
+            self.assertIs(bf.resolve('msvcr71.dll',name).blocking,True)
+        self.assertIs(bf.resolve('msvcrt.dll','fclose').blocking,True)
         for dll,api,flag in [('idirect3dtexture9','LockRect',True),
                              ('idirect3dvertexbuffer9','Lock',False),
                              ('idirect3ddevice9','Reset',False)]:

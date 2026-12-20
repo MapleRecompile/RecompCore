@@ -127,6 +127,8 @@ def kernel_contracts():
         ('GetProcAddress',2,'pointer','NULL'), ('GetSystemTimeAsFileTime',1,'void','none'),
         ('GetProcessHeap',0,'HANDLE','none'),
         ('HeapAlloc',3,'pointer','NULL'), ('HeapFree',3,'BOOL','FALSE'),
+        ('IsBadReadPtr',2,'BOOL','predicate'), ('IsBadWritePtr',2,'BOOL','predicate'),
+        ('IsDBCSLeadByte',1,'BOOL','predicate'),
         ('VirtualAlloc',4,'pointer','NULL'), ('VirtualFree',3,'BOOL','FALSE')]:
         io = name in ('ReadFile','WriteFile','GetFileSize','GetFileSizeEx','SetFilePointer','SetEndOfFile')
         result.register('kernel32.dll',name,Contract('stdcall',words,'',returns,error,
@@ -384,7 +386,7 @@ def startup_contracts():
     group(ws,'u_long','none','htonl:1 ntohl:1')
     group(ws,'u_short','none','htons:1 ntohs:1')
     group(ws,'pointer','NULL','gethostbyaddr:3 gethostbyname:1 getservbyname:2 getservbyport:2',browser='network',blocking=True)
-    group('advapi32.dll','LSTATUS','nonzero','RegOpenKeyA:3 RegOpenKeyW:3 RegOpenKeyExA:5 RegOpenKeyExW:5 RegCloseKey:1 RegQueryValueExA:6 RegQueryValueExW:6')
+    group('advapi32.dll','LSTATUS','nonzero','RegCreateKeyExA:9 RegSetValueExA:6 RegOpenKeyA:3 RegOpenKeyW:3 RegOpenKeyExA:5 RegOpenKeyExW:5 RegCloseKey:1 RegQueryValueExA:6 RegQueryValueExW:6')
     group('shell32.dll','HRESULT','FAILED(hr)','SHGetFolderPathW:5 SHGetFolderPathA:5',browser='filesystem')
     group('gdi32.dll','HBRUSH','NULL','CreateSolidBrush:1')
     group('user32.dll','int','none','GetSystemMetrics:1')
@@ -451,6 +453,17 @@ def startup_contracts():
         def crt(returns,failure,names,**kw):
             group(dll,returns,failure,names,cc='cdecl',**kw)
         crt('void','none','free:1 _initterm:2 __set_app_type:1 ??3@YAXPAX@Z:1')
+        if dll=='msvcr71.dll':
+            crt('double','IEEE result, errno unverified','atan2:4 pow:4 fmod:4')
+            crt('clock_t','-1','clock:0',browser='clock')
+            crt('void','none','rewind:1',browser='filesystem')
+            crt('int','EOF','fgetc:1 fputc:2 putc:2',browser='filesystem',blocking=None)
+            crt('char *','NULL','fgets:3',browser='filesystem',blocking=True)
+        if dll in ('msvcr71.dll','msvcrt.dll'):
+            crt('FILE*','NULL','_wfopen:2',browser='filesystem',blocking=True)
+        if dll=='msvcrt.dll':
+            crt('int','none','iswalpha:1 iswdigit:1 iswspace:1 iswpunct:1')
+            crt('pointer','NULL','_ultoa:3')
         crt('pointer','NULL','malloc:1 calloc:2 _onexit:1 __dllonexit:3 setlocale:2')
         crt('pointer','none','memcpy:3 memmove:3 memset:3 strncpy:3 _errno:0 localeconv:0 __iob_func:0 __p__commode:0 __p__fmode:0 __pctype_func:0')
         crt('pointer','NULL if absent','memchr:3 strrchr:2 strstr:2')
@@ -521,8 +534,9 @@ def bf_contracts():
     waits('ws2_32','WSAStartup WSACleanup',False)
     waits('dsound','#1 #7 #9',False)
     waits('binkw32','_BinkOpen@8 _BinkSetSoundSystem@8',False)
-    waits('msvcr71','fclose fflush getc ungetc',True)
-    waits('msvcr71','fputs',False)
+    waits('msvcr71','fclose fflush getc fgetc ungetc',True)
+    waits('msvcrt','fclose',True)
+    waits('msvcr71','fputs fputc putc',False)
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 

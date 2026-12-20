@@ -7,6 +7,30 @@ export function coreSeek32(file, distance, origin) {
     return pos
 }
 export function coreDigit(c) { return +(c>=48 && c<=57) }
+// C-locale subset of the MSVCRT wide classification masks.
+export function coreWideClass(api,word){
+    const c=word&65535
+    if(c>=128)return 0
+    const alpha=c>=65&&c<=90?1:c>=97&&c<=122?2:0
+    switch(api){
+    case 'iswalpha':return alpha?0x100|alpha:0
+    case 'iswdigit':return coreDigit(c)*4
+    case 'iswspace':return coreSpace(c)*8
+    case 'iswpunct':return c>=33&&c<=126&&!alpha&&!coreDigit(c)?16:0
+    default:throw Error('unknown wide class '+api)
+    }
+}
+
+export function coreStreamRead(guest,stream,out,size,count,read,error){
+    if(!size||!count)return 0
+    if(!stream?.stream||!stream.f){error(9);return 0}
+    const bytes=size*count
+    if(!coreGuestRange(guest,out,bytes)){stream.error=true;error(22);return 0}
+    const got=read(stream,bytes,guest,out)
+    if(got<bytes)stream.eof=true
+    return Math.floor(got/size)
+}
+
 export function coreSpace(c) { return +(c===32 || c>=9 && c<=13) }
 
 // Slot identity belongs to the process. Values belong to the current thread.
@@ -100,6 +124,87 @@ export function coreRegString(bytes,type,data,size,{get,put,guest}){
     return 0
 }
 
+// Process-local ANSI HKCU. Handles store paths so restoring a checkpoint
+// never depends on object identity between the key and handle tables.
+export function coreUserRegistry(guest,{handles,next,put,get}){
+    const root=0x80000001,keys=new Map()
+    const owns=id=>id===root||handles.get(id)?.userKey!==undefined
+    function name(p,limit){
+        if(!p)return ''
+        if(!coreGuestRange(guest,p,1))return null
+        const bytes=guest.subarray(p,p+limit+1),end=bytes.indexOf(0)
+        if(end<0)return null
+        return String.fromCharCode(...bytes.subarray(0,end)).replace(/[A-Z]/g,c=>c.toLowerCase())
+    }
+    function open(parent,path,access,out,create=false,disposition=0){
+        if(!owns(parent))return 6
+        if(!out)return 87
+        if(!coreGuestRange(guest,out,4)||disposition&&!coreGuestRange(guest,disposition,4))return 998
+        const sub=name(path,16383)
+        if(sub===null)return 998
+        const parts=sub.split('\\').filter(Boolean)
+        if(parts.some(x=>x.length>255))return 87
+        let key=parent===root?'':handles.get(parent).userKey
+        const chain=[]
+        for(const part of parts){
+            key=key?key+'\\'+part:part
+            chain.push(key)
+        }
+        if(!key)return 2
+        if(key.split('\\').length>512)return 87
+        const exists=keys.has(key)
+        if(!create&&!exists)return 2
+        if(create&&!exists){
+            if(parent!==root&&!(handles.get(parent).access&4))return 5
+            if(chain.filter(k=>!keys.has(k)).length>32)return 87
+            for(const k of chain)if(!keys.has(k))keys.set(k,new Map())
+        }
+        const id=next()
+        handles.set(id,{userKey:key,access})
+        put(out,id)
+        if(disposition)put(disposition,exists?2:1)
+        return 0
+    }
+    function set(id,p,reserved,type,data,size){
+        const h=handles.get(id),values=keys.get(h?.userKey)
+        if(!values)return 6
+        if(!(h.access&2))return 5
+        if(reserved||![1,3,4].includes(type)||type===4&&size!==4)return 87
+        const key=name(p,16383)
+        if(key===null||size&&!coreGuestRange(guest,data,size))return 998
+        const bytes=new Uint8Array(size+(type===1&&(!size||guest[data+size-1]!==0)?1:0))
+        bytes.set(guest.subarray(data,data+size))
+        values.set(key,{type,bytes})
+        return 0
+    }
+    function query(id,p,reserved,type,data,size){
+        const h=handles.get(id),values=keys.get(h?.userKey)
+        if(!values)return 6
+        if(!(h.access&1))return 5
+        if(reserved||data&&!size)return 87
+        const key=name(p,16383)
+        if(key===null)return 998
+        const value=values.get(key)
+        if(!value)return 2
+        if(type&&!coreGuestRange(guest,type,4)||size&&!coreGuestRange(guest,size,4))return 998
+        const n=value.bytes.length,capacity=size&&get(size)
+        if(data&&capacity>=n&&!coreGuestRange(guest,data,n))return 998
+        if(type)put(type,value.type)
+        if(size)put(size,n)
+        if(data){
+            if(capacity<n)return 234
+            guest.set(value.bytes,data)
+        }
+        return 0
+    }
+    function close(id){
+        if(!owns(id))return 6
+        if(id!==root)handles.delete(id)
+        return 0
+    }
+    return {keys,owns,open,set,query,close}
+}
+
 export class CoreApartments {
     constructor(){this.threads=new Map()}
     init(id,flags){
@@ -172,6 +277,7 @@ export function coreMemory(guest,{alloc,release},error){
     // Wasm linear memory cannot enforce page faults. Track guest commitment
     // per page so recommitting a mixed range preserves live pages only.
     const page=4096
+    const pageAccess=(region,i)=>region.protection?.[i]??(region.pages?.[i]===0?0:4)
     function changePages(a,b,commit){
         for(const [base,region] of regions){
             if(a<base||a>=base+region.size)continue
@@ -219,6 +325,20 @@ export function coreMemory(guest,{alloc,release},error){
             guest.fill(0,value,value+size)
             return value
         },
+        // Outside private reservations only linear memory bounds are known.
+        badPointer(address,size,write){
+            if(size===0)return 0
+            if(!coreGuestRange(guest,address,size))return 1
+            for(const [base,region] of regions){
+                const lo=Math.max(address,base),hi=Math.min(address+size,base+region.size)
+                if(lo>=hi)continue
+                for(let i=Math.floor((lo-base)/page);i*page<hi-base;i++){
+                    const access=pageAccess(region,i)
+                    if(access!==4&&access!==64&&(write||access!==2&&access!==32))return 1
+                }
+            }
+            return 0
+        },
         // Private reservations only. A consumer may answer other queries from
         // its loader. These attributes do not restrict direct Wasm accesses.
         virtualQuery(address,out,length){
@@ -226,7 +346,7 @@ export function coreMemory(guest,{alloc,release},error){
             for(const [base,region] of regions){
                 if(address<base||address>=base+region.size)continue
                 const first=Math.floor((address-base)/page)
-                const access=i=>region.protection?.[i]??(region.pages?.[i]===0?0:4)
+                const access=i=>pageAccess(region,i)
                 const protection=access(first)
                 let end=first+1
                 while(end<region.size/page&&access(end)===protection)end++

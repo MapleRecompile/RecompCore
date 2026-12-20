@@ -115,3 +115,22 @@ class InputSites(unittest.TestCase):
             self.assertEqual(delta[mode]['added'],[])
             self.assertEqual(delta[mode]['missing'],[] if order=='held' else [
                 'USER32.dll!'+k for k in ('GetKeyboardLayout','GetKeyboardState','MapVirtualKeyExA','ToAsciiEx')])
+
+    def test_registry_and_stream_round(self):
+        import json
+        from pathlib import Path
+        from tools.input_evidence import check_registry_round
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        ref=json.loads((base/'bf-oman-api.json').read_text())
+        run=json.loads((base/'bf-oman-registry.json').read_text())
+        check_registry_round(ref,run)
+        for mode in ('cold','warm'):
+            for key in ('MSVCR71.dll!fread','ADVAPI32.dll!RegOpenKeyExA'):
+                changed=deepcopy(run)
+                changed['calls'][mode][key]+=1
+                with self.assertRaisesRegex(ValueError,'call count'):
+                    check_registry_round(ref,changed)
+        changed=deepcopy(run)
+        del changed['calls']['warm']['MSVCR71.dll!fopen']
+        with self.assertRaisesRegex(ValueError,'API set'):
+            check_registry_round(ref,changed)

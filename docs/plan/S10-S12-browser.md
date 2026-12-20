@@ -1458,3 +1458,27 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   两版 VirtualAlloc 记录及调用、解析、缺失集合一致。调用次数变化分别为音频 83、79 项，
   四转 93、95 项。22 对帧哈希仅音频暖启动的 field 一致，画面等价性仍未确认。
   回放未验证保护页访问异常。报告校验增加 32 位地址回绕与调用计数一致性检查。
+
+### S11.2–6 ReBF2 注册表、内存探测与两个 CRT
+
+- 相对 Core `c8f362e` 和 ReBF2 `5c63175`，新增部分验证 40 项。ReBF2 共 579 项部分验证、
+  645 项未验证。ReMaple 未切换运行时，仍有 417 项部分验证、349 项未验证、8 项缺失。
+- IsBadReadPtr、IsBadWritePtr 检查空区间、线性内存边界及跨保留页的读写权限。普通内存
+  无逐页映射信息。IsDBCSLeadByte 覆盖 1252 的 256 个字节。内核分发 97 项 674 次。
+- HKCU 仅在进程内创建和修改 ANSI 子键，支持默认值、REG_SZ、REG_DWORD、REG_BINARY，
+  键名仅折叠 ASCII 大小写。键表随诊断快照保存，旧快照初始化为空。HKLM 保留原安装信息只读路径。
+  覆盖[创建和重开](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regcreatekeyexa)、
+  [写入权限](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regsetvalueexa)、
+  [大小查询与短缓冲区](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regqueryvalueexa)、
+  关闭和无效句柄。未模拟完整 Windows ACL、持久化和跨进程共享。系统分发 70 项 295 次。
+- CRT 分发 150 项 527 次。覆盖旧版与 VC71 的浮点返回、字符分类、分配失败、流操作与错误状态。
+  宽字符分类限 C 区域的 ASCII 范围，未核对所有数学错误的 errno。fread 的 JS 与 Wasm
+  路径均检查无效流和目标溢出。55 项共 340 次对照。启动逐调用复核 99 项，直接返回 86,756 次、
+  恢复返回 10 次。复跑 Core 单测、node tests/win32.mjs 及 ReBF2 的 files、installation、input 测试。
+- 用 `tools/game_calls.py` 的 `--input` 采集[单人回放](../baselines/bf-oman-registry.json)。
+  冷暖各通过 11 个检查点。每轮 RegOpenKeyA 5 次、RegOpenKeyExA 8 次、fopen 206 次、
+  fclose 36 次、fread 3,884,188 次、fputs 与 fwrite 各 4 次，均与原记录一致。新增写入路径
+  仅经隔离测试。冷启动接口集合一致，暖启动少 GetKeyboardLayout、GetKeyboardState、
+  MapVirtualKeyExA 和 ToAsciiEx。首次 Escape 冷启动读到按下后才释放，暖启动在读取前释放。
+  两轮各收发 8 条键盘记录且无丢弃。两轮均有 114 项频次不同，仅选图及加载画面哈希相同。
+  清单生成时独立复核这组差异，保留原完整验收基线。回退时恢复本节开头两版并重装项目固定版本。

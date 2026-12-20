@@ -493,6 +493,9 @@ KERNEL_SCOPE={
     'HeapAlloc':'Process heap zero fill, zero size, flag and handle rejection, oversize failure and isolation from virtual pages.',
     'HeapFree':'Ownership, interior pointer rejection, flags and double free. No private heaps.',
     'VirtualAlloc':'Reservation, serialized page attributes, mixed recommit, legacy page map and post-release rejection. No page protection faults.',
+    'IsBadReadPtr':'Checks linear bounds, zero size and page crossings, including decommitted private pages. No access faults.',
+    'IsBadWritePtr':'Checks linear bounds, zero size and mixed read-only and writable private pages. No access faults.',
+    'IsDBCSLeadByte':'All 256 byte values under single-byte CP1252 only.',
     'VirtualFree':'Cross-page and whole-region decommit, release and invalid range preservation. No page protection faults.',
     'GetModuleFileNameA':'XP executable path, exact truncation, invalid module and output.',
 }
@@ -589,6 +592,26 @@ CRT_SCOPE={
     'fwrite':'In-memory overlay, full volume and invalid source span.',
     'realloc':'Growth, release and original allocation preserved on exhaustion.',
     'calloc':'Zero initialization and multiplication exceeding guest capacity.',
+    'atan2':'Both argument orders and signed zero on the negative axis.',
+    'pow':'Negative integral power, square root and non-real input. No errno check.',
+    'fmod':'Fraction, negative dividend, signed zero and zero divisor. No errno check.',
+    'clock':'Fixed elapsed milliseconds, truncation and 32-bit rollover.',
+    'rewind':'Reposition to zero and clear EOF and stream error.',
+    'fgetc':'High byte, ASCII and EOF.',
+    'fgets':'Count limit, newline, partial final line and EOF preserving destination.',
+    'fputc':'Low byte retained and invalid handle rejected.',
+    'putc':'Low byte retained and invalid handle rejected.',
+    'floor':'Finite rounding, negative zero and nonfinite inputs via x87.',
+    'ceil':'Finite rounding, negative zero and nonfinite inputs via x87.',
+    'isspace':'C locale ASCII whitespace, EOF and high byte.',
+    'toupper':'C locale ASCII case, EOF and high byte.',
+    'iswalpha':'C locale ASCII upper/lower masks, WEOF, high word ignored.',
+    'iswdigit':'C locale ASCII decimal mask, WEOF, high word ignored.',
+    'iswpunct':'C locale ASCII punctuation mask, WEOF, high word ignored.',
+    'iswspace':'C locale ASCII whitespace mask, WEOF, high word ignored.',
+    '_ultoa':'Unsigned decimal, binary and hex, invalid radix and short guest span.',
+    '_wfopen':'UTF-16 binary read and missing path in guest overlay.',
+    'fread':'Short final element, EOF, zero count, invalid destination and handle.',
     'frexp':'Signed zero, normal, minimum subnormal and maximum finite.',
     'ldexp':'Exact round trips, overflow and underflow errno.',
     'modf':'Signed zero, negative integer and fraction, infinity.',
@@ -686,10 +709,12 @@ SYSTEM_SCOPE={
     **{clipboard_key(api):'Guest clipboard only. '+fields[-1]
        for api,fields in CLIPBOARD.items() if api!='GlobalFree'},
     'shell32.dll!SHGetFolderPathW':'Synthetic personal folder, UTF-16 terminator and trailing guard.',
-    'advapi32.dll!RegOpenKeyA':'Offline HKCU and HKLM missing key. Output, handle count and last error preserved.',
-    'advapi32.dll!RegOpenKeyExA':'Offline KEY_READ missing key. Output, handle count and last error preserved.',
-    'advapi32.dll!RegQueryValueExA':'Offline fixed invalid handle only. Type, data and size outputs unchanged.',
-    'advapi32.dll!RegCloseKey':'Offline fixed invalid handle only.',
+    'advapi32.dll!RegOpenKeyA':'Missing offline HKLM and HKCU keys, reopen an intermediate HKCU key.',
+    'advapi32.dll!RegOpenKeyExA':'Offline missing key and relative read-only HKCU open.',
+    'advapi32.dll!RegQueryValueExA':'HKCU DWORD, binary and default string. Size query, short buffer, invalid pointers, closed handle.',
+    'advapi32.dll!RegCloseKey':'Independent HKCU handles, root, invalid handle and double close.',
+    'advapi32.dll!RegCreateKeyExA':'Guest HKCU creation and reopen, disposition, invalid output, read-only HKLM.',
+    'advapi32.dll!RegSetValueExA':'Guest HKCU string, DWORD and binary writes, invalid ranges and read-only handle.',
     'gdi32.dll!CreateSolidBrush':'Distinct handles preserve COLORREF, reject CloseHandle, shared DC selection and disposal.',
     'gdi32.dll!CreateCompatibleDC':'Memory DC from null or another memory DC, synthetic stock objects, reject invalid source.',
     'gdi32.dll!DeleteDC':'Wrong type, repeat deletion and release of selection without deleting caller objects.',
@@ -834,8 +859,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         scope_key=key if suite in ('system','optional') else api
         if not valid or (scope_key not in scopes and not (suite=='optional' and key in OPTIONAL_ABI_ONLY)):
             raise ValueError(f'invalid {suite} case '+key)
-        if suite=='system' and key in ('winmm.dll!mixerClose','advapi32.dll!RegQueryValueExA',
-                                      'advapi32.dll!RegCloseKey'):
+        if suite=='system' and key=='winmm.dll!mixerClose':
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
         elif suite=='kernel' and api in ('GetStdHandle','IsDebuggerPresent','SetPriorityClass'):
             row.update(abi_only=f'kernel_dispatch.mjs ({n})',scope=scopes[api])
@@ -1175,10 +1199,11 @@ if __name__=='__main__':
     from io import StringIO
     ledger,summary,returns=StringIO(),StringIO(),StringIO()
     return_matrix(rows,baseline,offline,returns)
-    from tools.input_evidence import route_sites,attach_sites,compare_join
+    from tools.input_evidence import route_sites,attach_sites,compare_join,check_registry_round
     observed=json.loads((baseline/'bf-oman-input.json').read_text())
     control=json.loads((baseline/'bf-oman-input-sync.json').read_text())
     compare_join(round_data,control,observed)
+    check_registry_round(round_data,json.loads((baseline/'bf-oman-registry.json').read_text()))
     attach_sites(rows,route_sites(observed,(args.bf/'generated/client/src/initializers/modules.inc').read_text()))
     check_observed_scopes(rows)
     print(generate(rows,audits,ledger))

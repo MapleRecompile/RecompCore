@@ -173,3 +173,25 @@ def compare_join(reference,control,candidate):
                 raise ValueError('expected both join reads on the same frame')
             if expected=='held' and result['reads'][0][0]>=result['reads'][1][0]:
                 raise ValueError('expected separate join frames')
+
+
+def check_registry_round(reference,run):
+    """Audit the recorded mixed join order separately from full API parity."""
+    from tools.game_calls import round_differences
+    delta=round_differences(reference,run)
+    if run.get('sync_input') is not False:
+        raise ValueError('unexpected registry round schedule')
+    translation={dll+'!'+name for name,(dll,_) in IMPORTS.items() if name!='sqrt'}
+    stable={'ADVAPI32.dll!RegOpenKeyA','ADVAPI32.dll!RegOpenKeyExA',
+            *('MSVCR71.dll!'+name for name in ('fopen','fclose','fread','fwrite','fputs'))}
+    for mode,order in [('cold','held'),('warm','released')]:
+        sample=run['input'][mode]
+        calls=run['calls'][mode]
+        checked_walk(sample,calls)
+        stats=sample['keyboard']
+        if join_order(sample)!=order or stats['dropped'] or stats['queued']!=stats['read']:
+            raise ValueError('registry round keyboard delivery changed')
+        if delta[mode]['added'] or set(delta[mode]['missing'])!=(translation if order=='released' else set()):
+            raise ValueError('registry round API set changed')
+        if not stable<=calls.keys() or stable.intersection(delta[mode]['counts']):
+            raise ValueError('registry or stream call count changed')
