@@ -1,5 +1,6 @@
 """Compare ReBF2 startup against a local Git revision with one linked Wasm and fixed clocks."""
 import argparse
+import re
 import hashlib
 import json
 from pathlib import Path
@@ -87,11 +88,27 @@ with tempfile.TemporaryDirectory() as tmp:
             raise ValueError('no stack evidence')
         print(dict(Counter(row[0] for row in right)))
         baseline_view.pop('audit',None)
-    if before!=baseline_view:
-        raise ValueError('probe reports differ')
     with (bf/'build/web/bf2fx.wasm').open('rb') as f:
         digest=hashlib.file_digest(f,'sha256').hexdigest()
-        print(digest,len(after['calls']),sum(after['calls'].values()))
+    # New probes attach diagnostics to the expected WebGPU stop. Validate
+    # these separately when comparing with a revision predating the fields.
+    stop=after['records'][-1]
+    if 'build' in stop or 'callers' in stop:
+        callers=stop.get('callers')
+        if stop.get('build')!=digest or not isinstance(callers,list) or len(callers)>16:
+            raise ValueError('invalid stop evidence')
+        previous=-1
+        for index,address in callers:
+            if (type(index) is not int or not previous<index<64 or
+                    not re.fullmatch(r'0x[1-9a-f][0-9a-f]{0,7}',address)):
+                raise ValueError('invalid stop stack')
+            previous=index
+        if {'build','callers'}.isdisjoint(before['records'][-1]):
+            common={k:v for k,v in stop.items() if k not in ('build','callers')}
+            baseline_view=dict(baseline_view,records=[*after['records'][:-1],common])
+    if before!=baseline_view:
+        raise ValueError('probe reports differ')
+    print(digest,len(after['calls']),sum(after['calls'].values()))
     if args.audit:
         after.update(audited=dict(Counter(row[0] for row in right)),wasm=digest)
     args.output.write_text(json.dumps(after))
