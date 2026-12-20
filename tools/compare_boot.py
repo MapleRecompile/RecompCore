@@ -70,6 +70,9 @@ with tempfile.TemporaryDirectory() as tmp:
         baseline_view.pop('audit',None)
     if before!=baseline_view:
         raise ValueError('probe reports differ')
-    args.output.write_text(json.dumps(after))
     with (bf/'build/web/bf2fx.wasm').open('rb') as f:
-        print(hashlib.file_digest(f,'sha256').hexdigest(),len(after['calls']),sum(after['calls'].values()))
+        digest=hashlib.file_digest(f,'sha256').hexdigest()
+        print(digest,len(after['calls']),sum(after['calls'].values()))
+    if args.audit:
+        after.update(audited=dict(Counter(row[0] for row in right)),wasm=digest)
+    args.output.write_text(json.dumps(after))

@@ -64,3 +64,36 @@ python3 tests/maple_kernel.py "$M" --browser
 ```
 
 临时编译、页面、截图和 Chrome 配置随测试退出释放。回退时按相反顺序仅撤销上文两个消费项目的对应提交，保留其他会话的独立提交。恢复之前的 Core 锁 `317865c` 后用 tools/install.py 分别安装。已配置过 TLS 试验的构建目录需重新配置为 OFF。
+
+### 异常采集及设备恢复复验
+
+S10.1 使用 Core `2f0b5ea`、ReBF2 `dd76a6b` 和 ReMaple `e57be4e`。
+两端的 wasm_candidate.py 支持 `--scenario`、`--step`、`--seed` 和隔离的
+`--diagnostics`。通过 `tests/candidate_evidence.py`、`tests/test_diagnostics.py`
+及 `tests/maple_kernel.py` 的编译检查。ReMaple 仅使用最后一次停止记录，旧版日志可能缺少线程信息。
+ReBF2 探针记录已读入模块的 SHA-256。尚未验证每类跳转来源。
+
+S12 使用 Core `04f892d`、`32367f8`，ReBF2 `303e3a7` 和 ReMaple `095190c`。
+运行 `python3 tests/gpu_browser.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile`。
+ReBF2 在三个设备逐次创建 D3D9 目标、清屏、呈现、逐像素读回。显式销毁后同时请求两次宿主恢复，验证每次只重建一次。
+ReMaple 验证 16/32 位切换、尺寸、计算、空图集拒绝、计算初始化失败和重建时关闭。
+另通过 ReBF2 的 `tests/pipeline_cache.mjs`、`tests/gpu_draw_state.mjs` 和 `tests/core_browser.py`。
+未模拟驱动异常或完整实战中客户程序自行恢复纹理。回退时先撤销对应消费端提交，再按还原的版本运行 Core 安装程序。
+
+### S11.1 逐项覆盖范围
+
+[逐项 API 证据](api-ledger.csv) 和 [按 DLL 汇总](api-coverage.csv) 可用
+`PYTHONPATH=../Battlefield2_Recompile/tools/vendor python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile`
+从本地导入表及两个启动摘要重新生成。ReBF2 摘要来自 `tools/compare_boot.py` 对照 `bf65766`
+的 `--audit` 报告，仅保留 calls、resolutions、audited、wasm 字段。ReMaple 来源为已归档的离线 Chrome 启动报告。
+
+| 项目 | 去重后全部键 | 静态 | 完整实现已验证 | 部分验证 | 缺失 | 未验证 |
+|---|---:|---:|---:|---:|---:|---:|
+| ReBF2 | 1083 | 1066 | 0 | 13 | 0 | 1070 |
+| ReMaple | 685 | 549 | 0 | 0 | 30 | 655 |
+
+分母按项目、大小写归一的 DLL、区分大小写的名称或序号合并。包括运行时接口及查询失败的可选项。
+部分验证仅指启动路径的 225 次逐调用对照。缺失包括无项目覆盖的空实现和仅查询失败的 4 个 XP FLS 接口。
+OpenProcess 可查到地址，固定版本 kit 中的处理器为空。别名、分支命中、调用次数、固定成功返回及单独列出测试路径均不能证明行为正确。
+空白 ABI 字段没有可用证据。未跑 API 跟踪的场景包括 ReBF2 菜单、加载、部署、实战及返回菜单和 ReMaple 登录、明珠港移动、背包、切图、四转技能及音频。
+按当前分母，S11.2 及后续应优先核对已观测接口，再审查剩余静态声明。缺少后续场景的动态分母，暂不能可靠估算完整 L2 工期。

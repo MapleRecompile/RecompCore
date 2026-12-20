@@ -95,6 +95,17 @@ def kernel_contracts():
         result.register('kernel32.dll',name,Contract('stdcall',words,'',returns,error,
                         name.startswith('WaitFor') or name in ('ReadFile','WriteFile'),
                         browser='filesystem' if io else 'none'))
+    for dll, name, words, returns in [
+        ('ole32.dll','CoInitialize',1,'HRESULT'),('ole32.dll','CoInitializeEx',2,'HRESULT'),
+        ('ole32.dll','CoUninitialize',0,'void'),('ole32.dll','CoCreateInstance',5,'HRESULT'),
+        ('oleaut32.dll','VariantInit',1,'void'),('oleaut32.dll','VariantClear',1,'HRESULT'),
+        ('oleaut32.dll','VariantCopy',2,'HRESULT'),('oleaut32.dll','VariantCopyInd',2,'HRESULT'),
+        ('oleaut32.dll','VariantChangeType',4,'HRESULT'),('oleaut32.dll','SysAllocStringLen',2,'BSTR'),
+        ('oleaut32.dll','SysFreeString',1,'void'),('oleaut32.dll','SysStringLen',1,'UINT')]:
+        error={'HRESULT':'FAILED(hr)','BSTR':'NULL'}.get(returns,'none')
+        result.register(dll,name,Contract('stdcall',words,'',returns,error,
+                        None if name in ('CoCreateInstance','CoUninitialize','VariantClear','VariantCopy',
+                                         'VariantCopyInd','VariantChangeType') else False))
     return result
 
 

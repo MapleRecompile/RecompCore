@@ -74,3 +74,17 @@ class RegistryTests(unittest.TestCase):
             maple.write_text(json.dumps(groups))
             with self.assertRaises(ValueError):
                 list(events(bf,maple))
+
+    def test_ledger_scope(self):
+        from tools.api_ledger import classify
+        row=dict(project='ReBF2',dll='ole32.dll',api='CoInitialize',calls={'node-startup':1},
+                 candidate='web/boot.mjs',status='unverified',resolved={},absent={})
+        key=('ReBF2','ole32.dll','CoInitialize')
+        self.assertEqual(classify(row,{})[0],'unverified')
+        self.assertEqual(classify(row,{key:1})[0],'partial')
+        with self.assertRaises(ValueError):
+            classify(row,{key:2})
+        self.assertEqual(classify(dict(row,status='stub'),{})[0],'missing')
+        self.assertEqual(classify(dict(row,status='conflict'),{key:1})[0],'unverified')
+        from recompcore.registry import kernel_contracts
+        kernel_contracts().resolve('Ole32.dll','CoInitialize').check(40,48)

@@ -68,6 +68,47 @@ def maple_bindings(root):
     return result
 
 
+def enrich(rows, bf, maple):
+    import sys
+    from dataclasses import asdict
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from recompcore.registry import kit_registry, kernel_contracts, annotate
+    kit = kit_registry(root/'vendor/recomp-kit/runtime')
+    overrides = maple_bindings(maple)
+    contracts = kernel_contracts()
+    cases = set(re.findall(r"case '([^']+)'", (bf/'web/boot.mjs').read_text()))
+    for row in rows:
+        key = row['dll'], row['api']
+        if row['project'] == 'ReMaple' and key in kit:
+            row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
+        if row['project'] == 'ReMaple' and key in overrides:
+            row['project_bindings'] = overrides[key]
+            signatures=set()
+            if row.get('words') is not None:
+                signatures.add((row['convention'],row['words']))
+            for entry in overrides[key]:
+                if 'alias_of' in entry:
+                    target = tuple(entry['alias_of'].split('!',1))
+                    if target in kit:
+                        entry['contract'] = asdict(kit[target])
+                        signatures.add((kit[target].convention,kit[target].words))
+                        if target in contracts:
+                            annotate(row,{key:contracts[target]})
+                elif entry['arguments'].isdigit():
+                    signatures.add(('stdcall',int(entry['arguments'])))
+            if len(signatures)>1 or (signatures and row.get('convention') and
+                    (row['convention'],row['words']) not in signatures):
+                row['status']='conflict'
+            elif signatures:
+                row['convention'],row['words']=signatures.pop()
+        annotate(row, contracts)
+        if row['project'] == 'ReBF2' and row['api'] in cases:
+            row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
+        yield row
+
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bf', type=Path)
@@ -76,30 +117,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     rows = inventory({'ReBF2': bf_imports(args.bf), 'ReMaple': maple_imports(args.maple)},
                      (json.loads(line) for path in args.events for line in path.read_text().splitlines()))
-    import sys
-    from dataclasses import asdict
-    root = Path(__file__).resolve().parents[1]
-    sys.path.insert(0, str(root))
-    from recompcore.registry import kit_registry, kernel_contracts, annotate
-    kit = kit_registry(root/'vendor/recomp-kit/runtime')
-    overrides = maple_bindings(args.maple)
-    contracts = kernel_contracts()
-    cases = set(re.findall(r"case '([^']+)'", (args.bf/'web/boot.mjs').read_text()))
-    for row in rows:
-        key = row['dll'], row['api']
-        if row['project'] == 'ReMaple' and key in kit:
-            row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
-        if row['project'] == 'ReMaple' and key in overrides:
-            row['project_bindings'] = overrides[key]
-            for entry in overrides[key]:
-                if 'alias_of' in entry:
-                    target = tuple(entry['alias_of'].split('!',1))
-                    if target in kit:
-                        entry['contract'] = asdict(kit[target])
-                elif key in kit and entry['arguments'].isdigit() and kit[key].convention=='stdcall':
-                    if kit[key].words!=int(entry['arguments']):
-                        row['status'] = 'conflict'
-        annotate(row, contracts)
-        if row['project'] == 'ReBF2' and row['api'] in cases:
-            row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
+    for row in enrich(rows,args.bf,args.maple):
         print(json.dumps(row, sort_keys=True))
