@@ -23,7 +23,12 @@ export class CorePipelines {
     }
     resource(kind,key,create){
         const map=this.bucket(kind)
-        if(!map.has(key))map.set(key,create())
+        if(!map.has(key)){
+            const generation=this.epoch
+            const value=create()
+            if(generation!==this.epoch)throw Error('retired resource')
+            map.set(key,value)
+        }
         return map.get(key)
     }
     get size(){return this.entries.size}
@@ -34,15 +39,21 @@ export class CorePipelines {
         else this.stats.misses++
         return value
     }
-    set(key,value){
+    cancel(key){
+        const pending=this.pending.get(key)
+        if(!pending)return
         this.pending.delete(key)
+        pending.cancel()
+    }
+    set(key,value){
+        this.cancel(key)
         this.entries.set(key,value)
         this.last={key,value}
         this.stats.created++
         return this
     }
     delete(key){
-        this.pending.delete(key)
+        this.cancel(key)
         if(this.last?.key===key)this.last=null
         return this.entries.delete(key)
     }
@@ -51,28 +62,51 @@ export class CorePipelines {
         this.last=null
         for(const map of this.resources.values())map.clear()
         this.entries.clear()
-        this.pending.clear()
+        for(const key of this.pending.keys())this.cancel(key)
     }
     request(kind,signature,create){
         const key=JSON.stringify([kind,signature])
         const cached=this.get(key)
         if(cached!==undefined)return Promise.resolve(cached)
+        return this.compile(key,create)
+    }
+    // Optional warmups start immediately and may be superseded by a draw.
+    compile(key,create,prepare=null){
         if(this.pending.has(key)){
             this.stats.coalesced++
-            return this.pending.get(key)
+            return this.pending.get(key).promise
         }
-        const generation=this.epoch
-        const current=()=>generation===this.epoch && this.pending.get(key)===task
-        const task=Promise.resolve().then(()=>{
-            if(!current()) throw Error('retired pipeline')
-            return create()
-        }).then(value=>{
-            if(!current())throw Error('retired pipeline')
-            this.set(key,value)
-            return value
-        }).catch(error=>{this.stats.failed++; throw error})
-          .finally(()=>{if(current())this.pending.delete(key)})
-        this.pending.set(key,task)
-        return task
+        // Retire waiters even if the browser never settles its compile.
+        // A late result must not clear a replacement with the same signature.
+        const job={}
+        let accept,fail
+        job.promise=new Promise((resolve,reject)=>{accept=resolve;fail=reject})
+        job.cancel=()=>{
+            if(prepare)return accept()
+            this.stats.failed++
+            fail(Error('retired pipeline'))
+        }
+        const current=()=>this.pending.get(key)===job
+        this.pending.set(key,job)
+        const start=async()=>{
+            try{
+                if(!prepare)await Promise.resolve()
+                if(!current())return
+                const value=await create()
+                if(!current())return
+                if(prepare)prepare(value)
+                if(!current())return
+                this.pending.delete(key)
+                this.set(key,value)
+                accept(value)
+            }catch(error){
+                if(!current())return
+                this.pending.delete(key)
+                this.stats.failed++
+                fail(error)
+            }
+        }
+        start()
+        return job.promise
     }
 }

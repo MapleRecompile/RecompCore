@@ -58,9 +58,21 @@ try{
     for(let i=0;i<3;i++){
         if(i){
             const old=devices.at(-1)
+            const shader=cache.resource('shader','held',()=>old.createShaderModule({code:
+                '@compute @workgroup_size(1) fn main(){}'}))
+            const pipeline=await old.createComputePipelineAsync({
+                layout:'auto',compute:{module:shader,entryPoint:'main'}})
+            let release
+            const pending=cache.request('compute','held',()=>new Promise(resolve=>release=resolve))
+            const stopped=pending.then(()=>false,error=>error.message==='retired pipeline')
+            await Promise.resolve()
             old.destroy()
             await old.lost
-            if(cache.size||cache.device)throw Error('stale device')
+            if(!await stopped || cache.size || cache.pending.size || cache.last || cache.device ||
+               [...cache.resources.values()].some(bucket=>bucket.size))throw Error('stale device')
+            release(pipeline)
+            await new Promise(resolve=>setTimeout(resolve,0))
+            if(cache.size || cache.pending.size)throw Error('late pipeline resurrected')
             for(const batch of [{offset:4,an:4},{offset:0,an:0}])try{
                 await view.compute(batch)
                 throw Error('accepted partial atlas')

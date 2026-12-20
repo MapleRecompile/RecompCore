@@ -37,3 +37,32 @@ c.set('new',1)
 oldLoss()
 await Promise.resolve()
 assert.equal(c.get('new'),1)
+
+// A lost device can leave the original GPU compile unresolved. A replacement
+// must be usable before the driver reports either success or failure.
+for(const cause of ['clear','delete','set','lost']){
+    const cache=new CorePipelines()
+    let lost,finish
+    cache.bind({lost:new Promise(resolve=>lost=resolve)})
+    const first=cache.request('compute','deferred',()=>new Promise((resolve,reject)=>finish={resolve,reject}))
+    const key='["compute","deferred"]'
+    const retired=assert.rejects(first,/retired pipeline/)
+    assert.equal(first,cache.request('compute','deferred',make))
+    await Promise.resolve()
+    const replacement=make()
+    if(cause==='lost')lost()
+    else if(cause==='clear')cache.clear()
+    else if(cause==='delete')cache.delete(key)
+    else cache.set(key,replacement)
+    await retired
+    assert.equal(cache.pending.size,0)
+    if(cause==='lost')cache.bind({})
+    assert.equal(await cache.request('compute','deferred',()=>replacement),replacement)
+    if(cause==='delete')finish.reject(Error('late error'))
+    else finish.resolve(make())
+    await new Promise(resolve=>setImmediate(resolve))
+    assert.equal(cache.get(key),replacement)
+    assert.equal(cache.stats.failed,1)
+}
+assert.throws(()=>c.resource('shader','stale',()=>{c.bind({});return make()}),/retired resource/)
+assert.equal(c.bucket('shader').size,0)
