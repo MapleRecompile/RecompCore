@@ -195,135 +195,135 @@ ReBF2,gdi32.dll,SetBkMode,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32
 ReBF2,gdi32.dll,SetMapMode,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,int,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,gdi32.dll,SetTextAlign,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,UINT,,,,,,,,,MinGW i686 stdcall/2
 ReBF2,gdi32.dll,SetTextColor,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,2,32|32,COLORREF,,,,,,,,,MinGW i686 stdcall/2
-ReBF2,idirect3d9,AddRef,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,,,
-ReBF2,idirect3d9,CheckDeviceFormat,,oman-cold=1508|oman-warm=1508,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3d9,CheckDeviceMultiSampleType,,oman-cold=17|oman-warm=17,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3d9,CheckDeviceType,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,
-ReBF2,idirect3d9,CreateDevice,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,,,
-ReBF2,idirect3d9,EnumAdapterModes,,oman-cold=10|oman-warm=10,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3d9,GetAdapterCount,,node-startup=2|oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,1,32,UINT,none,False,guest,WebGPU,,,2,,
-ReBF2,idirect3d9,GetAdapterDisplayMode,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,
-ReBF2,idirect3d9,GetAdapterIdentifier,,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,
-ReBF2,idirect3d9,GetAdapterModeCount,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3d9,GetDeviceCaps,,oman-cold=1|oman-warm=1,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3d9,Release,,oman-cold=925|oman-warm=925,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,,,
-ReBF2,idirect3dcubetexture9,AddRef,,oman-cold=804|oman-warm=764,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dcubetexture9,GetCubeMapSurface,,oman-cold=24|oman-warm=24,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dcubetexture9,LockRect,,oman-cold=96|oman-warm=96,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dcubetexture9,QueryInterface,,oman-cold=220|oman-warm=220,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dcubetexture9,Release,,oman-cold=1020|oman-warm=980,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dcubetexture9,UnlockRect,,oman-cold=96|oman-warm=96,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,AddRef,,oman-cold=568|oman-warm=568,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,BeginScene,,oman-cold=992|oman-warm=977,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,BeginStateBlock,,oman-cold=6718|oman-warm=6718,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,Clear,,oman-cold=1792|oman-warm=1737,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateCubeTexture,,oman-cold=4|oman-warm=4,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateDepthStencilSurface,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateIndexBuffer,,oman-cold=1326|oman-warm=1326,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateOffscreenPlainSurface,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreatePixelShader,,oman-cold=564|oman-warm=564,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateQuery,,oman-cold=14|oman-warm=14,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateTexture,,oman-cold=644|oman-warm=644,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateVertexBuffer,,oman-cold=2060|oman-warm=2060,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateVertexDeclaration,,oman-cold=1265|oman-warm=1264,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,CreateVertexShader,,oman-cold=625|oman-warm=625,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,DrawIndexedPrimitive,,oman-cold=73833|oman-warm=85737,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,DrawPrimitive,,oman-cold=39918|oman-warm=43324,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,DrawPrimitiveUP,,oman-cold=9870|oman-warm=9936,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,EndScene,,oman-cold=992|oman-warm=977,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,EndStateBlock,,oman-cold=5803|oman-warm=5803,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetBackBuffer,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetCreationParameters,,oman-cold=3|oman-warm=3,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetDepthStencilSurface,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetDeviceCaps,,oman-cold=1388|oman-warm=1388,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetDirect3D,,oman-cold=925|oman-warm=925,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetDisplayMode,,oman-cold=73|oman-warm=73,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetRenderTarget,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetRenderTargetData,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetSwapChain,,oman-cold=1|oman-warm=1,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,GetViewport,,oman-cold=597|oman-warm=602,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,Release,,oman-cold=1659|oman-warm=1659,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,Reset,,oman-cold=1|oman-warm=1,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetDepthStencilSurface,,oman-cold=4|oman-warm=4,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetIndices,,oman-cold=34965|oman-warm=39242,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetPixelShader,,oman-cold=38120|oman-warm=37383,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetPixelShaderConstantF,,oman-cold=42928|oman-warm=55962,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetRenderState,,oman-cold=43708|oman-warm=41006,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetRenderTarget,,oman-cold=802|oman-warm=762,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetSamplerState,,oman-cold=83838|oman-warm=82544,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetStreamSource,,oman-cold=96753|oman-warm=111345,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetTexture,,oman-cold=77830|oman-warm=80946,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetTextureStageState,,oman-cold=11948|oman-warm=11262,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetVertexDeclaration,,oman-cold=27693|oman-warm=27324,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetVertexShader,,oman-cold=38466|oman-warm=37729,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetVertexShaderConstantF,,oman-cold=165743|oman-warm=206077,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,SetViewport,,oman-cold=1184|oman-warm=1194,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,StretchRect,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,TestCooperativeLevel,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,UpdateSurface,,oman-cold=582|oman-warm=724,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3ddevice9,ValidateDevice,,oman-cold=694|oman-warm=694,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dindexbuffer9,AddRef,,oman-cold=1332|oman-warm=1332,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dindexbuffer9,GetDesc,,oman-cold=1119|oman-warm=1119,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dindexbuffer9,Lock,,oman-cold=2750|oman-warm=2750,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dindexbuffer9,PreLoad,,oman-cold=890|oman-warm=1365,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dindexbuffer9,Release,,oman-cold=2166|oman-warm=2166,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dindexbuffer9,Unlock,,oman-cold=2330|oman-warm=2330,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dpixelshader9,GetDevice,,oman-cold=562|oman-warm=562,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dpixelshader9,GetFunction,,oman-cold=1260|oman-warm=1260,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dpixelshader9,Release,,oman-cold=284|oman-warm=284,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dquery9,GetData,,oman-cold=1192|oman-warm=1132,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dquery9,Issue,,oman-cold=1194|oman-warm=1134,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dquery9,Release,,oman-cold=7|oman-warm=7,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dstateblock9,Apply,,oman-cold=6074|oman-warm=6074,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dstateblock9,Capture,,oman-cold=7818|oman-warm=7818,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dstateblock9,Release,,oman-cold=4822|oman-warm=4822,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dsurface9,AddRef,,oman-cold=2299|oman-warm=2219,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dsurface9,GetDesc,,oman-cold=1350|oman-warm=1350,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dsurface9,GetDevice,,oman-cold=6|oman-warm=6,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dsurface9,LockRect,,oman-cold=707|oman-warm=707,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dsurface9,Release,,oman-cold=4885|oman-warm=4852,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dsurface9,UnlockRect,,oman-cold=707|oman-warm=707,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dswapchain9,Present,,oman-cold=990|oman-warm=975,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,AddRef,,oman-cold=202546|oman-warm=213395,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,GetLevelCount,,oman-cold=47|oman-warm=47,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,GetLevelDesc,,oman-cold=571|oman-warm=571,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,GetSurfaceLevel,,oman-cold=2554|oman-warm=2601,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,GetType,,oman-cold=2813|oman-warm=2647,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,LockRect,,oman-cold=2710|oman-warm=2710,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,PreLoad,,oman-cold=2860|oman-warm=4561,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,QueryInterface,,oman-cold=6506|oman-warm=6636,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,Release,,oman-cold=209060|oman-warm=220054,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,SetPriority,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dtexture9,UnlockRect,,oman-cold=2710|oman-warm=2710,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexbuffer9,AddRef,,oman-cold=2057|oman-warm=2057,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexbuffer9,GetDesc,,oman-cold=1634|oman-warm=1634,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexbuffer9,Lock,,oman-cold=30357|oman-warm=29738,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexbuffer9,PreLoad,,oman-cold=3799|oman-warm=5688,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexbuffer9,Release,,oman-cold=2911|oman-warm=2911,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexbuffer9,Unlock,,oman-cold=30357|oman-warm=29738,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexdeclaration9,AddRef,,oman-cold=37|oman-warm=37,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexdeclaration9,GetDeclaration,,oman-cold=514|oman-warm=514,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexdeclaration9,Release,,oman-cold=1162|oman-warm=1162,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexshader9,GetDevice,,oman-cold=623|oman-warm=623,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexshader9,GetFunction,,oman-cold=1470|oman-warm=1470,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirect3dvertexshader9,Release,,oman-cold=314|oman-warm=314,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinput8a,CreateDevice,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinput8a,EnumDevices,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinputdevice8a,Acquire,,oman-cold=4|oman-warm=4,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinputdevice8a,GetCapabilities,,oman-cold=1|oman-warm=1,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinputdevice8a,GetDeviceData,,oman-cold=955|oman-warm=920,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinputdevice8a,SetCooperativeLevel,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinputdevice8a,SetDataFormat,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinputdevice8a,SetProperty,,oman-cold=2|oman-warm=2,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idirectinputdevice8a,Unacquire,,oman-cold=3|oman-warm=3,,,unverified,,,,,,,,,,,,,,,
-ReBF2,idxdiagcontainer,EnumChildContainerNames,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,
-ReBF2,idxdiagcontainer,GetChildContainer,,node-startup=4|oman-cold=4|oman-warm=4,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,4,,
-ReBF2,idxdiagcontainer,GetNumberOfChildContainers,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,
-ReBF2,idxdiagcontainer,GetProp,,node-startup=30|oman-cold=30|oman-warm=30,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,30,,
-ReBF2,idxdiagcontainer,Release,,node-startup=5|oman-cold=5|oman-warm=5,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,5,,
-ReBF2,idxdiagprovider,GetRootContainer,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,
-ReBF2,idxdiagprovider,Initialize,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,
-ReBF2,idxdiagprovider,Release,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,1,,
+ReBF2,idirect3d9,AddRef,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3d9,CheckDeviceFormat,,oman-cold=1508|oman-warm=1508,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 10
+ReBF2,idirect3d9,CheckDeviceMultiSampleType,,oman-cold=17|oman-warm=17,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 11
+ReBF2,idirect3d9,CheckDeviceType,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/6 slot 9
+ReBF2,idirect3d9,CreateDevice,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,,,MinGW i686 stdcall/7 slot 16
+ReBF2,idirect3d9,EnumAdapterModes,,oman-cold=10|oman-warm=10,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 7
+ReBF2,idirect3d9,GetAdapterCount,,node-startup=2|oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,1,32,UINT,none,False,guest,WebGPU,,,2,,MinGW i686 stdcall/1 slot 4
+ReBF2,idirect3d9,GetAdapterDisplayMode,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/3 slot 8
+ReBF2,idirect3d9,GetAdapterIdentifier,,node-startup=1|oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),,guest,WebGPU,,,1,,MinGW i686 stdcall/4 slot 5
+ReBF2,idirect3d9,GetAdapterModeCount,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,UINT,,,,,,,,,MinGW i686 stdcall/3 slot 6
+ReBF2,idirect3d9,GetDeviceCaps,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 14
+ReBF2,idirect3d9,Release,,oman-cold=925|oman-warm=925,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dcubetexture9,AddRef,,oman-cold=804|oman-warm=764,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3dcubetexture9,GetCubeMapSurface,,oman-cold=24|oman-warm=24,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 18
+ReBF2,idirect3dcubetexture9,LockRect,,oman-cold=96|oman-warm=96,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6 slot 19
+ReBF2,idirect3dcubetexture9,QueryInterface,,oman-cold=220|oman-warm=220,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 0
+ReBF2,idirect3dcubetexture9,Release,,oman-cold=1020|oman-warm=980,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dcubetexture9,UnlockRect,,oman-cold=96|oman-warm=96,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 20
+ReBF2,idirect3ddevice9,AddRef,,oman-cold=568|oman-warm=568,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3ddevice9,BeginScene,,oman-cold=992|oman-warm=977,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 41
+ReBF2,idirect3ddevice9,BeginStateBlock,,oman-cold=6718|oman-warm=6718,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 60
+ReBF2,idirect3ddevice9,Clear,,oman-cold=1792|oman-warm=1737,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 43
+ReBF2,idirect3ddevice9,CreateCubeTexture,,oman-cold=4|oman-warm=4,,,unverified,,web/d3d9.mjs,stdcall,8,32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/8 slot 25
+ReBF2,idirect3ddevice9,CreateDepthStencilSurface,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,9,32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/9 slot 29
+ReBF2,idirect3ddevice9,CreateIndexBuffer,,oman-cold=1326|oman-warm=1326,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 27
+ReBF2,idirect3ddevice9,CreateOffscreenPlainSurface,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 36
+ReBF2,idirect3ddevice9,CreatePixelShader,,oman-cold=564|oman-warm=564,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 106
+ReBF2,idirect3ddevice9,CreateQuery,,oman-cold=14|oman-warm=14,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 118
+ReBF2,idirect3ddevice9,CreateTexture,,oman-cold=644|oman-warm=644,,,unverified,,web/d3d9.mjs,stdcall,9,32|32|32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/9 slot 23
+ReBF2,idirect3ddevice9,CreateVertexBuffer,,oman-cold=2060|oman-warm=2060,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 26
+ReBF2,idirect3ddevice9,CreateVertexDeclaration,,oman-cold=1265|oman-warm=1264,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 86
+ReBF2,idirect3ddevice9,CreateVertexShader,,oman-cold=625|oman-warm=625,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 91
+ReBF2,idirect3ddevice9,DrawIndexedPrimitive,,oman-cold=73833|oman-warm=85737,,,unverified,,web/d3d9.mjs,stdcall,7,32|32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/7 slot 82
+ReBF2,idirect3ddevice9,DrawPrimitive,,oman-cold=39918|oman-warm=43324,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 81
+ReBF2,idirect3ddevice9,DrawPrimitiveUP,,oman-cold=9870|oman-warm=9936,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 83
+ReBF2,idirect3ddevice9,EndScene,,oman-cold=992|oman-warm=977,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 42
+ReBF2,idirect3ddevice9,EndStateBlock,,oman-cold=5803|oman-warm=5803,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 61
+ReBF2,idirect3ddevice9,GetBackBuffer,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 18
+ReBF2,idirect3ddevice9,GetCreationParameters,,oman-cold=3|oman-warm=3,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 9
+ReBF2,idirect3ddevice9,GetDepthStencilSurface,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 40
+ReBF2,idirect3ddevice9,GetDeviceCaps,,oman-cold=1388|oman-warm=1388,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 7
+ReBF2,idirect3ddevice9,GetDirect3D,,oman-cold=925|oman-warm=925,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 6
+ReBF2,idirect3ddevice9,GetDisplayMode,,oman-cold=73|oman-warm=73,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 8
+ReBF2,idirect3ddevice9,GetRenderTarget,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 38
+ReBF2,idirect3ddevice9,GetRenderTargetData,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 32
+ReBF2,idirect3ddevice9,GetSwapChain,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 14
+ReBF2,idirect3ddevice9,GetViewport,,oman-cold=597|oman-warm=602,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 48
+ReBF2,idirect3ddevice9,Release,,oman-cold=1659|oman-warm=1659,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3ddevice9,Reset,,oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 16
+ReBF2,idirect3ddevice9,SetDepthStencilSurface,,oman-cold=4|oman-warm=4,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 39
+ReBF2,idirect3ddevice9,SetIndices,,oman-cold=34965|oman-warm=39242,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 104
+ReBF2,idirect3ddevice9,SetPixelShader,,oman-cold=38120|oman-warm=37383,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 107
+ReBF2,idirect3ddevice9,SetPixelShaderConstantF,,oman-cold=42928|oman-warm=55962,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 109
+ReBF2,idirect3ddevice9,SetRenderState,,oman-cold=43708|oman-warm=41006,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 57
+ReBF2,idirect3ddevice9,SetRenderTarget,,oman-cold=802|oman-warm=762,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 37
+ReBF2,idirect3ddevice9,SetSamplerState,,oman-cold=83838|oman-warm=82544,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 69
+ReBF2,idirect3ddevice9,SetStreamSource,,oman-cold=96753|oman-warm=111345,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 100
+ReBF2,idirect3ddevice9,SetTexture,,oman-cold=77830|oman-warm=80946,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 65
+ReBF2,idirect3ddevice9,SetTextureStageState,,oman-cold=11948|oman-warm=11262,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 67
+ReBF2,idirect3ddevice9,SetVertexDeclaration,,oman-cold=27693|oman-warm=27324,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 87
+ReBF2,idirect3ddevice9,SetVertexShader,,oman-cold=38466|oman-warm=37729,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 92
+ReBF2,idirect3ddevice9,SetVertexShaderConstantF,,oman-cold=165743|oman-warm=206077,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 94
+ReBF2,idirect3ddevice9,SetViewport,,oman-cold=1184|oman-warm=1194,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 47
+ReBF2,idirect3ddevice9,StretchRect,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6 slot 34
+ReBF2,idirect3ddevice9,TestCooperativeLevel,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 3
+ReBF2,idirect3ddevice9,UpdateSurface,,oman-cold=582|oman-warm=724,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 30
+ReBF2,idirect3ddevice9,ValidateDevice,,oman-cold=694|oman-warm=694,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 70
+ReBF2,idirect3dindexbuffer9,AddRef,,oman-cold=1332|oman-warm=1332,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3dindexbuffer9,GetDesc,,oman-cold=1119|oman-warm=1119,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 13
+ReBF2,idirect3dindexbuffer9,Lock,,oman-cold=2750|oman-warm=2750,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 11
+ReBF2,idirect3dindexbuffer9,PreLoad,,oman-cold=890|oman-warm=1365,,,unverified,,web/d3d9.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1 slot 9
+ReBF2,idirect3dindexbuffer9,Release,,oman-cold=2166|oman-warm=2166,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dindexbuffer9,Unlock,,oman-cold=2330|oman-warm=2330,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 12
+ReBF2,idirect3dpixelshader9,GetDevice,,oman-cold=562|oman-warm=562,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
+ReBF2,idirect3dpixelshader9,GetFunction,,oman-cold=1260|oman-warm=1260,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 4
+ReBF2,idirect3dpixelshader9,Release,,oman-cold=284|oman-warm=284,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dquery9,GetData,,oman-cold=1192|oman-warm=1132,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 7
+ReBF2,idirect3dquery9,Issue,,oman-cold=1194|oman-warm=1134,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 6
+ReBF2,idirect3dquery9,Release,,oman-cold=7|oman-warm=7,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dstateblock9,Apply,,oman-cold=6074|oman-warm=6074,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 5
+ReBF2,idirect3dstateblock9,Capture,,oman-cold=7818|oman-warm=7818,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 4
+ReBF2,idirect3dstateblock9,Release,,oman-cold=4822|oman-warm=4822,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dsurface9,AddRef,,oman-cold=2299|oman-warm=2219,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3dsurface9,GetDesc,,oman-cold=1350|oman-warm=1350,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 12
+ReBF2,idirect3dsurface9,GetDevice,,oman-cold=6|oman-warm=6,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
+ReBF2,idirect3dsurface9,LockRect,,oman-cold=707|oman-warm=707,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 13
+ReBF2,idirect3dsurface9,Release,,oman-cold=4885|oman-warm=4852,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dsurface9,UnlockRect,,oman-cold=707|oman-warm=707,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 14
+ReBF2,idirect3dswapchain9,Present,,oman-cold=990|oman-warm=975,,,unverified,,web/d3d9.mjs,stdcall,6,32|32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/6 slot 3
+ReBF2,idirect3dtexture9,AddRef,,oman-cold=202546|oman-warm=213395,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3dtexture9,GetLevelCount,,oman-cold=47|oman-warm=47,,,unverified,,web/d3d9.mjs,stdcall,1,32,DWORD,,,,,,,,,MinGW i686 stdcall/1 slot 13
+ReBF2,idirect3dtexture9,GetLevelDesc,,oman-cold=571|oman-warm=571,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 17
+ReBF2,idirect3dtexture9,GetSurfaceLevel,,oman-cold=2554|oman-warm=2601,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 18
+ReBF2,idirect3dtexture9,GetType,,oman-cold=2813|oman-warm=2647,,,unverified,,web/d3d9.mjs,stdcall,1,32,D3DRESOURCETYPE,,,,,,,,,MinGW i686 stdcall/1 slot 10
+ReBF2,idirect3dtexture9,LockRect,,oman-cold=2710|oman-warm=2710,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 19
+ReBF2,idirect3dtexture9,PreLoad,,oman-cold=2860|oman-warm=4561,,,unverified,,web/d3d9.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1 slot 9
+ReBF2,idirect3dtexture9,QueryInterface,,oman-cold=6506|oman-warm=6636,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 0
+ReBF2,idirect3dtexture9,Release,,oman-cold=209060|oman-warm=220054,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dtexture9,SetPriority,,oman-cold=2|oman-warm=2,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,DWORD,,,,,,,,,MinGW i686 stdcall/2 slot 7
+ReBF2,idirect3dtexture9,UnlockRect,,oman-cold=2710|oman-warm=2710,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 20
+ReBF2,idirect3dvertexbuffer9,AddRef,,oman-cold=2057|oman-warm=2057,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3dvertexbuffer9,GetDesc,,oman-cold=1634|oman-warm=1634,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 13
+ReBF2,idirect3dvertexbuffer9,Lock,,oman-cold=30357|oman-warm=29738,,,unverified,,web/d3d9.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 11
+ReBF2,idirect3dvertexbuffer9,PreLoad,,oman-cold=3799|oman-warm=5688,,,unverified,,web/d3d9.mjs,stdcall,1,32,void,,,,,,,,,MinGW i686 stdcall/1 slot 9
+ReBF2,idirect3dvertexbuffer9,Release,,oman-cold=2911|oman-warm=2911,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dvertexbuffer9,Unlock,,oman-cold=30357|oman-warm=29738,,,unverified,,web/d3d9.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 12
+ReBF2,idirect3dvertexdeclaration9,AddRef,,oman-cold=37|oman-warm=37,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 1
+ReBF2,idirect3dvertexdeclaration9,GetDeclaration,,oman-cold=514|oman-warm=514,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 4
+ReBF2,idirect3dvertexdeclaration9,Release,,oman-cold=1162|oman-warm=1162,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirect3dvertexshader9,GetDevice,,oman-cold=623|oman-warm=623,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
+ReBF2,idirect3dvertexshader9,GetFunction,,oman-cold=1470|oman-warm=1470,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 4
+ReBF2,idirect3dvertexshader9,Release,,oman-cold=314|oman-warm=314,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,,,,,,,,,MinGW i686 stdcall/1 slot 2
+ReBF2,idirectinput8a,CreateDevice,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,4,32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/4 slot 3
+ReBF2,idirectinput8a,EnumDevices,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 4
+ReBF2,idirectinputdevice8a,Acquire,,oman-cold=4|oman-warm=4,,,unverified,,web/input.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 7
+ReBF2,idirectinputdevice8a,GetCapabilities,,oman-cold=1|oman-warm=1,,,unverified,,web/input.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 3
+ReBF2,idirectinputdevice8a,GetDeviceData,,oman-cold=955|oman-warm=920,,,unverified,,web/input.mjs,stdcall,5,32|32|32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/5 slot 10
+ReBF2,idirectinputdevice8a,SetCooperativeLevel,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 13
+ReBF2,idirectinputdevice8a,SetDataFormat,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,2,32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/2 slot 11
+ReBF2,idirectinputdevice8a,SetProperty,,oman-cold=2|oman-warm=2,,,unverified,,web/input.mjs,stdcall,3,32|32|32,HRESULT,,,,,,,,,MinGW i686 stdcall/3 slot 6
+ReBF2,idirectinputdevice8a,Unacquire,,oman-cold=3|oman-warm=3,,,unverified,,web/input.mjs,stdcall,1,32,HRESULT,,,,,,,,,MinGW i686 stdcall/1 slot 8
+ReBF2,idxdiagcontainer,EnumChildContainerNames,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,4,32|32|32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/4 slot 4
+ReBF2,idxdiagcontainer,GetChildContainer,,node-startup=4|oman-cold=4|oman-warm=4,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,4,,MinGW i686 stdcall/3 slot 5
+ReBF2,idxdiagcontainer,GetNumberOfChildContainers,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 3
+ReBF2,idxdiagcontainer,GetProp,,node-startup=30|oman-cold=30|oman-warm=30,,,unverified,,web/d3d9.mjs,stdcall,3,32|32|32,HRESULT,FAILED(hr),False,guest,none,,,30,,MinGW i686 stdcall/3 slot 8
+ReBF2,idxdiagcontainer,Release,,node-startup=5|oman-cold=5|oman-warm=5,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,5,,MinGW i686 stdcall/1 slot 2
+ReBF2,idxdiagprovider,GetRootContainer,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 4
+ReBF2,idxdiagprovider,Initialize,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,2,32|32,HRESULT,FAILED(hr),False,guest,none,,,1,,MinGW i686 stdcall/2 slot 3
+ReBF2,idxdiagprovider,Release,,node-startup=1|oman-cold=1|oman-warm=1,,,unverified,,web/d3d9.mjs,stdcall,1,32,ULONG,none,False,guest,none,,,1,,MinGW i686 stdcall/1 slot 2
 ReBF2,kernel32.dll,AllocConsole,BF2.exe,,,,unverified,,,stdcall,0,,WINBOOL,,,,,,,,,MinGW i686 stdcall/0
 ReBF2,kernel32.dll,CloseHandle,BF2.exe|BF2Audio.dll|Memory.dll|RendDX9.dll|SwiffPlayer.dll|d3dx9_24.dll|d3dx9_25.dll|dice_py.dll,node-startup=71|oman-cold=1037|oman-warm=1037,,,partial,compare_boot.py@bf65766 (71),web/boot.mjs,stdcall,1,32,BOOL,FALSE,False,guest,none,,,71,,MinGW i686 stdcall/1
 ReBF2,kernel32.dll,CompareStringA,d3dx9_24.dll|d3dx9_25.dll,,,,unverified,,,stdcall,6,32|32|32|32|32|32,int,,,,,,,,,MinGW i686 stdcall/6

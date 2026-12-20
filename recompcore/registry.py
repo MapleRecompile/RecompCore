@@ -128,11 +128,16 @@ def annotate_declaration(row, declarations):
     identity=row['dll']+'!'+row['api']
     if identity not in declarations:
         return
-    result,params,widths=declarations[identity]
+    result,params,widths,*offset=declarations[identity]
     if not result or len(params)!=len(widths) or any(n not in (32,64) for n in widths):
         raise ValueError('invalid MinGW signature '+identity)
     words=sum(widths)//32
     row['declaration']=f'MinGW i686 stdcall/{words}'
+    if offset:
+        if (len(offset)!=1 or type(offset[0]) is not int or offset[0]<0 or not params
+                or params[0].lower()!=row['dll']+' *' or widths[0]!=32):
+            raise ValueError('invalid COM slot or receiver '+identity)
+        row['declaration']+=f' slot {offset[0]}'
     if row.get('convention','unknown') not in ('unknown','stdcall') or row.get('words') not in (None,words):
         row['status']='conflict'
         return

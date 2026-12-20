@@ -144,6 +144,12 @@ if __name__=='__main__':
     rows=inventory({'ReBF2':bf_imports(args.bf),'ReMaple':maple_imports(args.maple)},
                    chain(events(bf,baseline/'maple-offline-api.json'),game_events(round_data)))
     rows=list(enrich(rows,args.bf,args.maple))
+    from tools.bf_com import check as check_com
+    methods=check_com(args.bf,json.loads((baseline/'win32-x86.json').read_text()))
+    for row in rows:
+        identity=row['dll']+'!'+row['api']
+        if row['project']=='ReBF2' and identity in methods:
+            row['candidate']=methods[identity]
     attach_contracts(rows,args.maple.resolve(),baseline)
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from io import StringIO

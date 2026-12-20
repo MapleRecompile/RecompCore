@@ -26,6 +26,8 @@ HEADERS="""#include <winsock2.h>
 #include <dsound.h>
 #include <d3d9.h>
 #include <dinput.h>
+#undef GetProp
+#include <dxdiag.h>
 #include <dbghelp.h>
 #include <iphlpapi.h>
 #include <icmpapi.h>
@@ -34,6 +36,26 @@ HEADERS="""#include <winsock2.h>
 DLLS=set('kernel32 user32 advapi32 ws2_32 wsock32 winmm gdi32 ole32 oleaut32 shell32 comctl32 psapi '
          'wininet imm32 msacm32 shlwapi avifil32 dsound d3d9 dinput8 dbghelp iphlpapi icmp '
          'netapi32 version crypt32 shfolder'.split())
+
+
+def com_methods(ast,keys):
+    """Read C vtables only. The receiver must match its owning interface."""
+    owner=None
+    methods={}
+    for line in ast.splitlines():
+        if 'RecordDecl ' in line:
+            record=re.search(r' struct (I\w+)Vtbl definition$',line)
+            owner=record[1] if record else None
+        if not owner or 'FieldDecl ' not in line:
+            continue
+        field=re.search(r" (\w+) '([^'()]+)\(\*\)\(([^'()]*)\) __attribute__\(\(stdcall\)\)'",line)
+        if not field or (owner.lower(),field[1]) not in keys:
+            continue
+        params=field[3].split(', ')
+        if params[0]!=owner+' *':
+            raise ValueError('unexpected COM receiver '+owner+'.'+field[1])
+        methods[owner,field[1]]=field[2].strip(),params
+    return methods
 
 
 def extract(include,keys):
@@ -61,6 +83,15 @@ def extract(include,keys):
         sizes=['(sizeof('+param+')+3)/4*32' for param in params]
         source+=f'#undef {api}\nvoid *ptr_{api}=(void*){api};\n'
         source+=f'unsigned slots_{api}[]={{'+','.join(['0',*sizes])+'};\n'
+    methods=com_methods(declarations,keys)
+    for (owner,api),(result,params) in sorted(methods.items()):
+        name='CoreCheck_'+owner+'_'+api
+        widths=['(sizeof('+param+')+3)/4*32' for param in params]
+        source+=f'#undef {api}\nextern {result} __stdcall {name}({", ".join(params)});\n'
+        source+=f'_Static_assert(__builtin_types_compatible_p(__typeof__(&{name}),'
+        source+=f'__typeof__((({owner}Vtbl*)0)->{api})), "COM method mismatch");\n'
+        source+=f'void *ptr_{name}=(void*){name};\n'
+        source+=f'unsigned slots_{name}[]={{__builtin_offsetof({owner}Vtbl,{api})/4,'+','.join(widths)+'};\n'
     ir=compile_text(source,'-S','-emit-llvm','-o','-')
     rows={}
     for dll,api in sorted(keys):
@@ -73,6 +104,14 @@ def extract(include,keys):
         if not decorated or len(widths)!=len(params) or sum(widths)!=int(decorated[1])*8:
             raise ValueError('unverified x86 widths '+api)
         rows[dll+'!'+api]=[result,params,widths]
+    for (owner,api),(result,params) in sorted(methods.items()):
+        name='CoreCheck_'+owner+'_'+api
+        slots=re.search(r'^@slots_'+name+r' = .*$',ir,re.M)
+        index,*widths=[int(n) for n in re.findall(r'i32 (\d+)',slots[0])]
+        decorated=re.search(r'^@ptr_'+name+r' = .*_'+name+r'@(\d+)"',ir,re.M)
+        if not decorated or len(widths)!=len(params) or sum(widths)!=int(decorated[1])*8:
+            raise ValueError('unverified x86 COM method '+name)
+        rows[owner.lower()+'!'+api]=[result,params,widths,index]
     return rows
 
 

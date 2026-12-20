@@ -133,3 +133,16 @@ class Declarations(unittest.TestCase):
         other=dict(dll='another.dll',api='PtInRect')
         annotate_declaration(other,declarations)
         self.assertNotIn('words',other)
+
+    def test_com_slots(self):
+        from recompcore.registry import annotate_declaration
+        from pathlib import Path
+        import json
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/win32-x86.json').read_text())
+        clear=dict(dll='idirect3ddevice9',api='Clear')
+        annotate_declaration(clear,declarations)
+        self.assertEqual(clear['words'],7)
+        self.assertEqual(clear['declaration'],'MinGW i686 stdcall/7 slot 43')
+        for receiver,slot in [('IDirect3DSurface9 *',43),('IDirect3DDevice9 *',-1)]:
+            with self.assertRaisesRegex(ValueError,'COM slot'):
+                annotate_declaration(clear,{'idirect3ddevice9!Clear':['HRESULT',[receiver],[32],slot]})
