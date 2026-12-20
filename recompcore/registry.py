@@ -340,7 +340,7 @@ def startup_contracts():
     group(k,'DWORD','zero','GetModuleFileNameA:3')
     group(k,'void','none','GetSystemInfo:1')
     group(k,'HANDLE','INVALID_HANDLE_VALUE','FindFirstChangeNotificationA:3',browser='filesystem',blocking=None)
-    group(k,'BOOL','FALSE','SetFileTime:4',browser='filesystem',blocking=False)
+    group(k,'BOOL','FALSE','SetFileTime:4 FindNextChangeNotification:1 FindCloseChangeNotification:1',browser='filesystem',blocking=False)
     group(k,'BOOL','FALSE','CopyFileA:3 CopyFileW:3 MoveFileA:2 MoveFileW:2 DeleteFileA:1 DeleteFileW:1',
           browser='filesystem',blocking=None)
     group(k,'BOOL','FALSE','GetFileAttributesExA:3 GetFileAttributesExW:3 CreateDirectoryW:2 CreateDirectoryA:2 FindClose:1 FindNextFileW:2 FindNextFileA:2',
@@ -470,7 +470,7 @@ def startup_contracts():
             crt('intptr_t','-1','_get_osfhandle:1',browser='filesystem')
             crt('long','-1','_lseek:3',browser='filesystem')
             crt('long long','-1','_lseeki64:4',browser='filesystem')
-            crt('int','nonzero','fgetpos:2 fsetpos:2 _mkdir:1',browser='filesystem')
+            crt('int','nonzero','fgetpos:2 fsetpos:2 _mkdir:1 _chdir:1 _chmod:2',browser='filesystem')
             crt('int','nonzero','remove:1 rename:2',browser='filesystem',blocking=True)
             crt('wint_t','WEOF','fgetwc:1 ungetwc:2',browser='filesystem',blocking=True)
             crt('wint_t','WEOF','fputwc:2',browser='filesystem')
@@ -484,6 +484,7 @@ def startup_contracts():
         if dll=='msvcrt.dll':
             crt('int','none','iswalpha:1 iswdigit:1 iswspace:1 iswpunct:1')
             crt('pointer','NULL','_ultoa:3')
+            crt('char *','NULL','_tempnam:2',browser='filesystem')
         crt('pointer','NULL','malloc:1 calloc:2 _onexit:1 __dllonexit:3 setlocale:2')
         crt('pointer','none','memcpy:3 memmove:3 memset:3 strncpy:3 _errno:0 localeconv:0 __iob_func:0 __p__commode:0 __p__fmode:0 __pctype_func:0')
         crt('pointer','NULL if absent','memchr:3 strrchr:2 strstr:2')

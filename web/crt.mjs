@@ -733,3 +733,19 @@ export function coreStreamMode(h,mode,error){
     h.text=mode===0x4000
     return old
 }
+
+// _tempnam returns an allocated candidate, without creating a guest file.
+export function coreTempName(state,tmp,dir,prefix,exists,occupied,error){
+    const fail=code=>{error(code);return null}
+    if(/[\\/:*?"<>|]/.test(prefix))return fail(22)
+    const base=[tmp,dir,'\\',state.cwd].find(p=>p&&exists(p))
+    if(!base)return fail(2)
+    const stem=base.replace(/[\\/]+$/,'')+'\\'+prefix
+    if(stem.length+6>=260)return fail(34)
+    for(let i=0;i<1000000;i++){
+        const id=state.temp=((state.temp||0)+1)%1000000
+        const name=stem+String(id).padStart(6,'0')
+        if(!occupied(name))return name
+    }
+    return fail(17)
+}

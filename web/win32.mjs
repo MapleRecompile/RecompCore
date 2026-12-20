@@ -689,7 +689,7 @@ export function coreFileAttributes(view,out,level,file,directory,error){
     const size=directory?0:file.size
     if(!Number.isSafeInteger(size)||size<0)return fail(534)
     const stamp=ms=>Number.isSafeInteger(ms)?coreFileTime(ms):0n
-    view.setUint32(out,directory?16:32,true)
+    view.setUint32(out,directory?16:file.readOnly?33:32,true)
     view.setBigUint64(out+4,stamp(file?.created),true)
     view.setBigUint64(out+12,stamp(file?.accessed),true)
     view.setBigUint64(out+20,stamp(file?.modified),true)
@@ -1403,4 +1403,33 @@ export function coreMessageChoice(style){
     const sets=[[1],[1,2],[3,4,5],[6,7,2],[6,7],[4,2],[2,10,11]]
     const row=sets[style&15]??sets[0]
     return row[style>>>8&15]??row[0]
+}
+
+// Directory changes are process-local. Use the same canonical keys as the
+// mounted guest filesystem and wake waiters only after a successful mutation.
+export function coreDirectoryChanges(handles,next,notify,error){
+    const fail=code=>{error(code);return 0}
+    function open(path,recursive,mask,exists){
+        if(!mask||mask&~0x17f){fail(87);return -1}
+        if(!path||!exists(path)){fail(3);return -1}
+        const id=next()
+        handles.set(id,{kind:'change',prefix:path+'/',recursive:!!recursive,mask,signaled:false})
+        return id
+    }
+    function change(path,bits){
+        for(const h of handles.values()){
+            if(h?.kind!=='change'||h.signaled||!(h.mask&bits)||!path.startsWith(h.prefix))continue
+            if(!h.recursive&&path.indexOf('/',h.prefix.length)>=0)continue
+            h.signaled=true
+            notify(h)
+        }
+    }
+    function reset(id,close){
+        const h=handles.get(id)
+        if(h?.kind!=='change')return fail(6)
+        if(close)handles.delete(id)
+        else h.signaled=false
+        return 1
+    }
+    return {open,change,reset}
 }

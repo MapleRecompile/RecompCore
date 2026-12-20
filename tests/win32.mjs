@@ -1122,3 +1122,32 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
     assert.equal(locale.compare(2,0,0,120,-1,8,1,0),0)
     assert.equal(locale.type(1,120,-1,52),0)
 }
+
+import {coreDirectoryChanges} from '../web/win32.mjs'
+import {waitable,signalMany} from '../web/wait.mjs'
+{
+    const handles=new Map(),wakes=[]
+    let id=0,err
+    const watches=coreDirectoryChanges(handles,()=>++id,h=>wakes.push(h),code=>err=code)
+    const key=watches.open('d:/mod',0,4,()=>true)
+    const h=handles.get(key)
+    assert(waitable(h))
+    for(const path of ['d:/mods/a','d:/mod/child/a','d:/mod'])watches.change(path,4)
+    watches.change('d:/mod/a',1)
+    assert.equal(wakes.length,0)
+    watches.change('d:/mod/a',4);watches.change('d:/mod/b',4)
+    assert.deepEqual(wakes,[h])
+    const e={kind:'CreateEventA',manual:false,signaled:true}
+    assert.equal(signalMany([e,h],1,true),0)
+    assert(!e.signaled&&h.signaled)
+    assert.equal(signalMany([e,h],1,false),1)
+    assert.equal(watches.reset(key,false),1)
+    e.signaled=true
+    assert.equal(signalMany([e,h],1,true),undefined)
+    assert(e.signaled)
+    assert.equal(watches.reset(key,true),1)
+    watches.change('d:/mod/a',4)
+    assert.equal(wakes.length,1)
+    assert.equal(watches.reset(key,false),0)
+    assert.equal(err,6)
+}

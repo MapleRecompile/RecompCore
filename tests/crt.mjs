@@ -364,3 +364,14 @@ for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
     assert.equal(h.error,true)
     assert.equal(h.pending,0)
 }
+
+import {coreTempName} from '../web/crt.mjs'
+{
+    const state={cwd:'D:/BF2'}
+    const next=(tmp,dir,prefix)=>coreTempName(state,tmp,dir,prefix,
+        p=>p!=='absent',p=>p.endsWith('000001'),error)
+    assert.equal(next('T:/','D:/BF2','tmp'),'T:\\tmp000002')
+    assert.equal(next('absent','D:/BF2','x'),'D:/BF2\\x000003')
+    assert.equal(next('T:/','D:/BF2','x'.repeat(256)),null)
+    assert.equal(errno,34)
+}
