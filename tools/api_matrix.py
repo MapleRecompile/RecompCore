@@ -1,0 +1,59 @@
+"""Inventory local imports. Optional JSONL events: project, dll, api, scene, count."""
+import argparse
+import collections
+import hashlib
+import json
+from pathlib import Path
+import re
+
+
+def bf_imports(root):
+    text = (root/'generated/client/src/initializers/modules.inc').read_text()
+    owners = {i: name for name, i in re.findall(r'\{"([^"]+)", [^\n]*?imports_(\d+),', text)}
+    for i, block in re.findall(r'Import imports_(\d+)\[\] = \{(.*?)\};', text, re.S):
+        for dll, name, ordinal in re.findall(r'\{\d+, "([^"]+)", (?:"([^"]*)"|nullptr), (\d+)\}', block):
+            yield owners[i], dll, name or '#'+ordinal
+
+
+def maple_imports(root):
+    import pefile
+    base = root/'tools/bin/s3'
+    images = json.loads((base/'dll-inputs-media.json').read_text())
+    images['MapleStory.exe'] = {'sha256': json.loads((root/'runtime/v083/boot-seeds.json').read_text())['image_sha256']}
+    for owner, meta in images.items():
+        data = (base/'client'/owner).read_bytes()
+        if hashlib.sha256(data).hexdigest() != meta['sha256']:
+            raise ValueError(owner)
+        pe = pefile.PE(data=data, fast_load=True)
+        kinds = ['IMAGE_DIRECTORY_ENTRY_IMPORT', 'IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT']
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY[k] for k in kinds])
+        for kind in kinds:
+            for lib in getattr(pe, kind[6:], []):
+                for item in lib.imports:
+                    yield owner, lib.dll.decode(), item.name.decode() if item.name else '#'+str(item.ordinal)
+
+
+def inventory(projects, events):
+    rows = collections.defaultdict(lambda: dict(owners=set(), calls=collections.Counter(), status='unverified'))
+    for project, imports in projects.items():
+        for owner, dll, api in imports:
+            rows[project, dll.lower(), api]['owners'].add(owner)
+    for event in events:
+        project, count = event['project'], event['count']
+        if project not in projects or type(count) is not int or count < 0 or not event['scene']:
+            raise ValueError(event)
+        rows[project, event['dll'].lower(), event['api']]['calls'][event['scene']] += count
+    return [dict(row, project=p, dll=d, api=a, owners=sorted(row['owners']))
+            for (p,d,a),row in sorted(rows.items())]
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('bf', type=Path)
+    parser.add_argument('maple', type=Path)
+    parser.add_argument('events', nargs='*', type=Path)
+    args = parser.parse_args()
+    rows = inventory({'ReBF2': bf_imports(args.bf), 'ReMaple': maple_imports(args.maple)},
+                     (json.loads(line) for path in args.events for line in path.read_text().splitlines()))
+    for row in rows:
+        print(json.dumps(row, sort_keys=True))
