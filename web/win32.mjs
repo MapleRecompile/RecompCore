@@ -1101,3 +1101,33 @@ export function coreClipboard(guest,{alloc,release},thread,error){
     }
     return {state,invoke,exit}
 }
+
+// ReBF2 uses a single virtual desktop with a 24-pixel caption and no side borders.
+export function coreWindowInfo(view,out,win,active,error){
+    if(!win){error(1400);return 0}
+    if(!out||out>view.byteLength-60){error(998);return 0}
+    if(view.getUint32(out,true)!==60){error(87);return 0}
+    const x=win.x|0,y=win.y|0,right=x+win.width,bottom=y+win.height
+    const inset=win.height-(win.clientHeight??win.height)
+    const style=((win.style??0)&~0x10000000)|(win.visible?0x10000000:0)
+    const fields=[x,y,right,bottom,x,y+inset,right,bottom,style,win.exstyle??0,+active,0,0]
+    fields.forEach((v,i)=>view.setUint32(out+4+i*4,v,true))
+    view.setUint16(out+56,win.atom??0,true)
+    view.setUint16(out+58,0x0501,true)
+    return 1
+}
+
+// Decode the 28-byte x86 INPUT union before delivery. No host input is generated.
+export function coreKeyBatch(view,count,ptr,size,resolve,deliver,error){
+    if(!count||size!==28){error(87);return 0}
+    if(!ptr||ptr>view.byteLength-count*size){error(998);return 0}
+    const record=p=>{
+        if(view.getUint32(p,true)!==1)return null
+        const vk=view.getUint16(p+4,true),scan=view.getUint16(p+6,true),flags=view.getUint32(p+8,true)
+        if(flags&~11)return null
+        return resolve(vk,scan,flags)
+    }
+    for(let i=0;i<count;i++)if(!record(ptr+i*size)){error(87);return 0}
+    for(let i=0;i<count;i++)deliver(record(ptr+i*size))
+    return count
+}

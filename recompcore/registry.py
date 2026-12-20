@@ -454,6 +454,20 @@ def startup_contracts():
             group(dll,returns,failure,names,cc='cdecl',**kw)
         crt('void','none','free:1 _initterm:2 __set_app_type:1 ??3@YAXPAX@Z:1')
         if dll=='msvcr71.dll':
+            crt('long long','errno','_atoi64:1 _wtoi64:1')
+            crt('int','none','abs:1 isgraph:1 isprint:1 ispunct:1 iscntrl:1')
+            crt('wint_t','none','towlower:1 towupper:1')
+            crt('double','errno','log10:2 sinh:2 cosh:2 tanh:2 _hypot:4')
+            crt('struct tm *','NULL','gmtime:1',browser='clock')
+            crt('char *','NULL','asctime:1 ctime:1',browser='clock')
+            crt('time_t','-1','mktime:1',browser='clock')
+            crt('intptr_t','-1','_get_osfhandle:1',browser='filesystem')
+            crt('long','-1','_lseek:3',browser='filesystem')
+            crt('long long','-1','_lseeki64:4',browser='filesystem')
+            crt('int','nonzero','fgetpos:2 fsetpos:2 _mkdir:1',browser='filesystem')
+            crt('int','nonzero','remove:1 rename:2',browser='filesystem',blocking=True)
+            crt('wint_t','WEOF','fgetwc:1 ungetwc:2',browser='filesystem',blocking=True)
+            crt('wint_t','WEOF','fputwc:2',browser='filesystem')
             crt('double','IEEE result, errno unverified','atan2:4 pow:4 fmod:4')
             crt('clock_t','-1','clock:0',browser='clock')
             crt('void','none','rewind:1',browser='filesystem')
@@ -540,6 +554,12 @@ def bf_contracts():
     def add(dll,api,cc,words,result,error='unknown',browser='none',blocking=False):
         table.register(dll,api,Contract(cc,words,'web/boot.mjs',result,error,blocking,browser=browser))
 
+    for api,words,result,error in [
+        ('DestroyWindow',1,'BOOL','FALSE'),('SetFocus',1,'HWND','NULL or no prior focus'),
+        ('GetDesktopWindow',0,'HWND','none'),('GetWindowInfo',2,'BOOL','FALSE'),
+        ('SetWindowLongA',3,'LONG','zero or prior zero field'),('SendInput',3,'UINT','zero'),
+        ('PostQuitMessage',1,'void','none')]:
+        add('user32.dll',api,'stdcall',words,result,error,browser='window')
     for api,words,result,error in [
         ('FormatMessageA',7,'DWORD','zero'),('GetStdHandle',1,'HANDLE','NULL'),
         ('IsDebuggerPresent',0,'BOOL','none'),('LocalFree',1,'HLOCAL','input handle'),

@@ -781,3 +781,34 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
         assert.equal(vm.badPointer(base,4097,true),write)
     }
 }
+
+import {coreWindowInfo,coreKeyBatch} from '../web/win32.mjs'
+for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
+    const view=new DataView(new BufferType(128))
+    let code
+    const error=n=>code=n
+    const win={width:300,height:200,clientHeight:176,x:-5,y:-3,visible:true,atom:9}
+    view.setUint32(68,60,true)
+    assert.equal(coreWindowInfo(view,68,win,true,error),1)
+    assert.equal(view.getInt32(72,true),-5)
+    assert.equal(view.getInt32(92,true),21)
+    assert.equal(view.getUint32(112,true),1)
+    assert.equal(view.getUint16(124,true),9)
+    assert.equal(coreWindowInfo(view,69,win,true,error),0)
+    assert.equal(code,998)
+    const delivered=[]
+    const batch=count=>coreKeyBatch(view,count,4,28,(vk,scan,flags)=>({vk,scan,flags}),e=>delivered.push(e),error)
+    view.setUint32(4,1,true)
+    view.setUint16(8,65,true)
+    view.setUint32(32,1,true)
+    view.setUint16(38,30,true)
+    view.setUint32(40,4,true)
+    assert.equal(batch(2),0)
+    assert.equal(code,87)
+    assert.equal(batch(0xffffffff),0)
+    assert.equal(code,998)
+    assert.equal(delivered.length,0)
+    view.setUint32(40,10,true)
+    assert.equal(batch(2),2)
+    assert.deepEqual(delivered,[{vk:65,scan:0,flags:0},{vk:0,scan:30,flags:10}])
+}

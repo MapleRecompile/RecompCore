@@ -152,3 +152,43 @@ import {coreCrtClock} from '../web/crt.mjs'
     clock('_strtime',0,-19800)
     assert.equal(Buffer.from(buf.slice(4,13)).toString(),'05:30:00\0')
 }
+
+import {coreMakeTime,coreAsciiTime,coreDecimal64,coreByteClass,coreCrtPosition} from '../web/crt.mjs'
+for(const zone of [0,8*3600,-19800,20700]){
+    for(const seconds of [0,1,86399,86400,951782400,0x7fffffff]){
+        const fields=coreLocalCalendar(seconds,zone)
+        assert.deepEqual(coreMakeTime(fields,zone),{seconds,calendar:fields})
+        assert.equal(coreAsciiTime(fields).length,25)
+    }
+}
+assert.equal(coreMakeTime([0,0,0,1,0,70],-1),null)
+assert.equal(coreMakeTime([8,14,3,19,0,138],0),null)
+assert.equal(coreAsciiTime([0,0,0,1,0,70,7]),null)
+assert.equal(coreAsciiTime([0,0,0,1,0,70,4]),'Thu Jan  1 00:00:00 1970\n')
+for(let c=0;c<256;c++){
+    const printable=!!coreByteClass('isprint',c)
+    assert.equal(printable,c>=32&&c<127)
+    assert.equal(!!coreByteClass('isgraph',c),c>=33&&c<127)
+    assert.equal(!!coreByteClass('iscntrl',c),c<32||c===127)
+    assert.equal(!!coreByteClass('ispunct',c),printable&&!/[A-Za-z0-9 ]/.test(String.fromCharCode(c)))
+}
+for(const wide of [false,true]){
+    let code
+    const truncated=Uint8Array.of(0,49,0,50)
+    assert.equal(coreDecimal64(truncated,wide?1:3,wide,n=>code=n),0n)
+    assert.equal(code,22)
+}
+{
+    const h={pos:1,eof:true,f:{size:0x100000000}}
+    let code
+    const seek=(d,o,n=false)=>coreCrtPosition(h,d,o,n,c=>code=c)
+    for(const [delta,origin,narrow] of [[-2n,1,false],[0n,3,false],[1n<<53n,0,false],[0n,2,true]]){
+        assert.equal(seek(delta,origin,narrow),-1)
+        assert.equal(code,22)
+        assert.equal(h.pos,1)
+        assert(h.eof)
+    }
+    assert.equal(seek(1n,2),0x100000001)
+    assert(!h.eof)
+    assert.equal(seek(-0x100000001n,1),0)
+}

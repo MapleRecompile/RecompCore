@@ -249,3 +249,71 @@ export function coreCrtClock(view,name,out,ms,west,errno){
     view.setUint8(out+8,0)
     return out
 }
+
+// i386 time_t and struct tm. Normalize the caller's fields only on success.
+export function coreMakeTime(fields,west){
+    const [sec,min,hour,day,month,year]=fields
+    if(year<69||year>139)return null
+    const ms=west==null?new Date(year+1900,month,day,hour,min,sec).getTime():
+        Date.UTC(year+1900,month,day,hour,min,sec)+west*1000
+    const seconds=ms/1000
+    if(!Number.isInteger(seconds)||seconds<0||seconds>0x7fffffff)return null
+    return {seconds,calendar:coreLocalCalendar(seconds,west)}
+}
+
+export function coreAsciiTime([sec,min,hour,day,month,year,weekday]){
+    if(sec<0||sec>60||min<0||min>59||hour<0||hour>23||day<1||day>31||
+        month<0||month>11||weekday<0||weekday>6||year<0||year>8099)return null
+    const week='Sun Mon Tue Wed Thu Fri Sat'.split(' ')
+    const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+    const clock=[hour,min,sec].map(n=>String(n).padStart(2,'0')).join(':')
+    return [week[weekday],months[month],String(day).padStart(2,' '),clock,1900+year].join(' ')+'\n'
+}
+
+// Reject offsets which the JS file backend cannot represent exactly.
+export function coreCrtPosition(stream,delta,origin,narrow,errno){
+    const fail=code=>{errno(code);return -1}
+    if(!stream?.f)return fail(9)
+    if(origin!==0&&origin!==1&&origin!==2)return fail(22)
+    const base=origin===0?0:origin===1?stream.pos:stream.f.size
+    const pos=BigInt(base)+delta
+    if(pos<0n||pos>(narrow?0x7fffffffn:BigInt(Number.MAX_SAFE_INTEGER)))return fail(22)
+    stream.pos=Number(pos)
+    stream.eof=false
+    return stream.pos
+}
+
+// The guest C locale classifies ASCII only. Keep the native classification bits.
+export function coreByteClass(api,c){
+    if(c<0||c>127)return 0
+    if(api==='iscntrl')return c<32||c===127?32:0
+    if(c===32)return api==='isprint'?64:0
+    if(c<33||c>126)return 0
+    const mask=c>=65&&c<=90?1:c>=97&&c<=122?2:c>=48&&c<=57?4:16
+    return api==='ispunct'?mask&16:mask
+}
+
+export function coreDecimal64(guest,src,wide,errno){
+    const step=wide?2:1
+    const invalid=()=>{errno(22);return 0n}
+    if(!src)return invalid()
+    const next=()=>{
+        if(src>guest.length-step)return -1
+        const value=guest[src]|(wide?guest[src+1]<<8:0)
+        src+=step
+        return value
+    }
+    let c=next()
+    while(c===32||c>=9&&c<=13)c=next()
+    const negative=c===45
+    if(negative||c===43)c=next()
+    const limit=negative?1n<<63n:(1n<<63n)-1n
+    let value=0n
+    while(c>=48&&c<=57){
+        if(value<=limit)value=value*10n+BigInt(c-48)
+        c=next()
+    }
+    if(c<0)return invalid()
+    if(value>limit){errno(34);value=limit}
+    return BigInt.asUintN(64,negative?-value:value)
+}
