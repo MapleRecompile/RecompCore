@@ -27,7 +27,7 @@ def check_replay(rows, scene, seed, last_step, build):
         raise ValueError('failed step not reached')
     for i,row in enumerate(rows):
         mode='cold' if i<length else 'warm'
-        if (row.get('scene')!=scene or row.get('mode')!=mode or row.get('build')!=build
+        if (not isinstance(row,dict) or row.get('scene')!=scene or row.get('mode')!=mode or row.get('build')!=build
                 or type(row.get('index')) is not int or row['index']!=i%length
                 or type(row.get('seed')) is not int or row['seed']!=seed
                 or row.get('passed') is not True or row.get('browser') is not True):
@@ -107,6 +107,9 @@ def _bundle(prior,original,wasm):
             or scenes.get(fault.get('scenario'),0)<=fault['step']):
         raise ValueError('missing verified fault replay')
     if 'predecessor' in record:
+        # Reopening a verified bundle must not bypass the admission checks
+        # for the original stop, even when the stored file hashes match.
+        _linked_candidate(candidate,files[wasm])
         frames=record.get('frames')
         if (not isinstance(frames,dict) or frames.keys()!=scenes.keys()
                 or any(_frames(frames[k],n,wasm,k)!=frames[k] for k,n in scenes.items())):
@@ -138,6 +141,29 @@ def _check_observation(fault):
     transfer_kind(reason,transfer)
 
 
+def _linked_candidate(candidate,build):
+    fault=candidate.get('observation')
+    if not isinstance(fault,dict):
+        raise ValueError('missing fault context')
+    _check_observation(fault)
+    entries=candidate.get('entries')
+    original=candidate.get('original')
+    if (type(fault.get('step')) is not int or fault['step']<0 or type(fault.get('seed')) is not int
+            or not isinstance(fault.get('scenario'),str) or not fault['scenario'].strip()
+            or candidate.get('fixture') is not False or candidate.get('status')!='pending-browser'
+            or not build or build!=candidate.get('build') or build==original
+            or not isinstance(original,str) or not re.fullmatch('[0-9a-f]{64}',original)
+            or fault.get('build')!=original or fault.get('category')!='candidate'
+            or fault.get('reason') not in MISSING or not isinstance(fault.get('module'),str)
+            or not fault['module'].strip() or not isinstance(fault.get('image'),str)
+            or not re.fullmatch('[0-9a-f]{64}',fault['image'])
+            or not isinstance(entries,list)
+            or not all(isinstance(e,str) and re.fullmatch('[0-9a-f]{8}',e) for e in entries)
+            or len(set(entries))!=len(entries) or f"{fault['target']:08x}" not in entries):
+        raise ValueError('invalid linked candidate')
+    return fault,entries
+
+
 def promote(stage, root, original, wasm, required, scenes, replay):
     """Consume a private sibling stage. Project replay must launch a real browser.
 
@@ -151,22 +177,10 @@ def promote(stage, root, original, wasm, required, scenes, replay):
         raise ValueError('browser unavailable')
     files=snapshot(stage)
     candidate=json.loads((stage/'candidate.json').read_text())
-    fault=candidate['observation']
-    _check_observation(fault)
-    entries=candidate['entries']
     build=files.get(wasm)
-    if (type(fault['step']) is not int or fault['step']<0 or type(fault['seed']) is not int
-            or not isinstance(fault['scenario'],str) or not fault['scenario'].strip()
-            or candidate.get('fixture') is not False or candidate['status']!='pending-browser'
-            or not build or build!=candidate.get('build') or build==candidate['original']
-            or not set(required)<=files.keys() or 'verified.json' in files
-            or fault['build']!=candidate['original'] or fault['category']!='candidate'
-            or fault['reason'] not in MISSING or not fault['module']
-            or not re.fullmatch('[0-9a-f]{64}',fault['image'])
-            or not isinstance(entries,list) or len(set(entries))!=len(entries)
-            or not all(re.fullmatch('[0-9a-f]{8}',entry) for entry in entries)
-            or f"{fault['target']:08x}" not in entries):
+    if not set(required)<=files.keys() or 'verified.json' in files:
         raise ValueError('invalid linked candidate')
+    fault,entries=_linked_candidate(candidate,build)
     root.mkdir(parents=True,exist_ok=True)
     current=root/'current'
     with (root/'lock').open('a') as lock:

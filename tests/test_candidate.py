@@ -154,6 +154,22 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
         from recompcore.candidate import switch_release
         return switch_release(self.root,self.base,'binary',expected,restore=restore)
 
+    def test_restore_rechecks_original_stop(self):
+        release=self.promote(self.replay)
+        build=digest(release/'binary')
+        self.switch(build)
+        manifest=release/'verified.json'
+        record=json.loads(manifest.read_text())
+        path=release/'candidate.json'
+        for patch in [dict(thread=None),dict(seed=True),dict(module=' '),dict(image='invalid'),
+                      dict(target=4108,rva=12,registers=[0]*8+[4108])]:
+            path.write_text(json.dumps(dict(self.record,observation={**self.observation,**patch})))
+            record['files']['candidate.json']=digest(path)
+            manifest.write_text(json.dumps(record))
+            with self.assertRaises(ValueError):
+                self.switch(digest(self.base),build)
+            self.assertEqual((self.root/'current').resolve(),self.old)
+
     def test_roundtrip_chain(self):
         first=self.promote(self.replay)
         first_sha=digest(first/'binary')
