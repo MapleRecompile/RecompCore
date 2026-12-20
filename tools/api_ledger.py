@@ -503,6 +503,9 @@ def attach_input_contracts(rows):
 
 
 PROCESS_BINDINGS={
+    'CreateIoCompletionPort':('create_guest_port',4,'Independent manual queues under the cooperative guest scheduler. No file association or concurrency throttling.'),
+    'PostQueuedCompletionStatus':('post_guest_completion',4,'FIFO packets, LIFO waiter reservation, raw key and OVERLAPPED values, stale handle.'),
+    'GetQueuedCompletionStatus':('get_guest_completion',5,'Poll, finite timeout, nested waits, wake on close, bounds and output preservation. Simulated scheduler.'),
     'TerminateThread':('end_current_guest_worker',2,'Current guest worker pseudo handle only. Reject main and peer termination. Simulated worker exit landing.'),
     'OpenProcess':('open_guest_process',3,'Single guest PID 1. Inherit flag, distinct access masks, invalid PID and close.'),
     'GetExitCodeProcess':('guest_process_status',2,'Live guest and pseudo handle, query permission, output range and closed handle.'),
@@ -1763,6 +1766,11 @@ def checked_blocking(row,*,partial=False):
 def check_called_shape(row,*,partial=False):
     if not row.get('calls') and not partial:
         return
+    if row.get('isolated')=='crt_data.mjs (data)':
+        from tools.crt_data import valid_slot
+        if not valid_slot(row):
+            raise ValueError('invalid CRT data ABI '+row['api'])
+        return
     if row.get('isolated')=='python_exports.mjs (data)':
         from tools.bf_guest_calls import valid_python_object
         if not valid_python_object(row):
@@ -1914,6 +1922,8 @@ if __name__=='__main__':
     attach_guest_calls(rows,guest_report,bf_tables,fixture)
     from tools.legacy_crt import annotate as annotate_legacy_crt
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
+    from tools.crt_data import attach as attach_crt_data
+    attach_crt_data(rows,fixture['crt_data'])
     from tools.maple_stacks import attach as attach_maple_stacks, fingerprints, return_matrix
     offline=json.loads((baseline/'maple-stack.json').read_text())
     if offline['sources']!=fingerprints(args.maple):

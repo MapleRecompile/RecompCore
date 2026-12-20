@@ -5,6 +5,7 @@
 #include <cstring>
 #include <map>
 #include <iterator>
+#include <deque>
 #include <mutex>
 #include <vector>
 
@@ -12,12 +13,80 @@
 // call into the scheduler, especially the nonlocal process exit path.
 namespace recompcore::process {
 struct Handle { uint32_t access; bool inherit; };
+struct Completion {
+    uint32_t bytes, key, overlapped;
+};
+struct Port {
+    std::deque<Completion> pending;
+    std::vector<uint32_t> sleepers;
+};
 struct State {
     std::mutex lock;
     std::map<uint32_t,Handle> handles;
     uint32_t next=0x57000000;
     std::vector<uint32_t> handlers;
     bool ignore_ctrl_c=false;
+    std::map<uint32_t,Port> ports;
+    std::map<uint32_t,Completion> delivered;
+    uint32_t next_port=0x58000000;
+
+    uint32_t create_port(){
+        std::lock_guard guard(lock);
+        if(next_port>=0x59000000)return 0;
+        ports.try_emplace(next_port);
+        return next_port++;
+    }
+
+    unsigned post(uint32_t id,Completion packet){
+        std::lock_guard guard(lock);
+        auto it=ports.find(id);
+        if(it==ports.end())return 6;
+        auto &port=it->second;
+        // A woken waiter owns its packet even if another thread polls first.
+        while(!port.sleepers.empty()){
+            auto event=port.sleepers.back();
+            port.sleepers.pop_back();
+            if(!win32_signal_event(event,false))continue;
+            delivered.emplace(event,packet);
+            return 0;
+        }
+        port.pending.push_back(packet);
+        return 0;
+    }
+
+    unsigned dequeue(uint32_t id,uint32_t ms,Completion &packet){
+        uint32_t event;
+        {
+            std::lock_guard guard(lock);
+            auto it=ports.find(id);
+            if(it==ports.end())return 6;
+            auto &port=it->second;
+            if(!port.pending.empty()){
+                packet=port.pending.front();
+                port.pending.pop_front();
+                return 0;
+            }
+            if(!ms)return 258;
+            event=win32_create_event(false,false);
+            if(!event)return 8;
+            port.sleepers.push_back(event);
+        }
+        // Only the scheduler may park a guest. Never retain a port reference
+        // across this boundary: a peer can post or close the port meanwhile.
+        auto result=guest_wait_objects(&event,1,false,ms);
+        std::lock_guard guard(lock);
+        win32_close_handle(event);
+        auto ready=delivered.find(event);
+        if(ready!=delivered.end()){
+            packet=ready->second;
+            delivered.erase(ready);
+            return 0;
+        }
+        auto it=ports.find(id);
+        if(it==ports.end())return 735; // ERROR_ABANDONED_WAIT_0
+        std::erase(it->second.sleepers,event);
+        return result==258?258:6;
+    }
 
     uint32_t open(uint32_t access,bool inherit) {
         std::lock_guard guard(lock);
@@ -27,7 +96,11 @@ struct State {
     }
     bool close(uint32_t h) {
         std::lock_guard guard(lock);
-        return handles.erase(h)!=0;
+        auto it=ports.find(h);
+        if(it==ports.end())return handles.erase(h)!=0;
+        for(auto event:it->second.sleepers)win32_signal_event(event,false);
+        ports.erase(it);
+        return true;
     }
     unsigned check(uint32_t h,uint32_t need) {
         if(h==0xffffffffu)return 0;
@@ -55,6 +128,37 @@ static recompcore::process::State guest_process;
 static void guest_process_failure(X86 *c,unsigned code){
     set_last_error(code);
     set_eax(c,0);
+}
+
+// The cooperative guest runs one thread at a time. Only manually posted
+// packets are supported. No file object is silently associated with a port.
+static void create_guest_port(X86 *c){
+    if(arg(c,0)!=UINT32_MAX)return guest_process_failure(c,50);
+    if(arg(c,1))return guest_process_failure(c,87);
+    auto id=guest_process.create_port();
+    if(!id)return guest_process_failure(c,8);
+    set_eax(c,id);
+}
+
+static void post_guest_completion(X86 *c){
+    if(auto error=guest_process.post(arg(c,0),{arg(c,1),arg(c,2),arg(c,3)}))
+        return guest_process_failure(c,error);
+    set_eax(c,1);
+}
+
+static void get_guest_completion(X86 *c){
+    auto bytes=arg(c,1),key=arg(c,2),ov=arg(c,3);
+    for(auto p:{bytes,key,ov})
+        if(!p||!gm_valid(p,4))return guest_process_failure(c,998);
+    recompcore::process::Completion packet{};
+    if(auto error=guest_process.dequeue(arg(c,0),arg(c,4),packet)){
+        wr32(ov,0);
+        return guest_process_failure(c,error);
+    }
+    wr32(bytes,packet.bytes);
+    wr32(key,packet.key);
+    wr32(ov,packet.overlapped);
+    set_eax(c,1);
 }
 
 static void open_guest_process(X86 *c){

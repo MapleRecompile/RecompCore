@@ -654,6 +654,33 @@
       "msvcrt.dll!wcstombs": 3
     }
   },
+  "crt_data": {
+    "msvcr71.dll!_acmdln": [
+      "BF2.exe"
+    ],
+    "msvcr71.dll!_adjust_fdiv": [
+      "AIDLL.dll",
+      "BF2.exe",
+      "BF2Audio.dll",
+      "Memory.dll",
+      "PCRegExp.dll",
+      "RendDX9.dll",
+      "SwiffPlayer.dll",
+      "TextureAtlasBuilder.dll",
+      "dice_py.dll",
+      "msvcp71.dll"
+    ],
+    "msvcr71.dll!_iob": [
+      "BF2.exe",
+      "PCRegExp.dll",
+      "SwiffPlayer.dll",
+      "dice_py.dll"
+    ],
+    "msvcrt.dll!_adjust_fdiv": [
+      "d3dx9_24.dll",
+      "d3dx9_25.dll"
+    ]
+  },
   "crt_exports": {
     "runtime": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe",
     "words": {

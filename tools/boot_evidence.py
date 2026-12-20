@@ -46,6 +46,10 @@ def parity(project):
     if crt['runtime']!=locked:
         raise ValueError('wrong CRT export fixture')
     result['crt_exports']=crt
+    data=json.loads(subprocess.check_output(['node','tests/crt_data.mjs'],cwd=project))
+    if data['wasm']!=result['wasm']:
+        raise ValueError('wrong CRT data fixture')
+    result['crt_data']=data['sites']
     vectors=subprocess.check_output(['node',ROOT/'tests/vm_parity.mjs'])
     vm=json.loads(subprocess.check_output(['node','tests/vm_dispatch.mjs'],input=vectors,cwd=project))
     if vm['wasm']!=result['wasm'] or (vm['allocs'],vm['frees'])!=(130,126):

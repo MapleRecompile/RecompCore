@@ -21,6 +21,18 @@ class ProcessLedger(unittest.TestCase):
             self.assertFalse(row['calls'])
             self.assertIn('guest_process.hpp',row['process_location'])
 
+    def test_completion_wait(self):
+        rows=self.rows()
+        attach_process_contracts(rows)
+        ports={}
+        for row in rows:
+            if 'Completion' in row['api']:
+                annotate_maple_isolated(row,partial=True)
+                ports[row['api']]=(row['words'],row['blocking'],row['error'])
+        self.assertEqual(ports,{'CreateIoCompletionPort':(4,False,'NULL'),
+                                'PostQueuedCompletionStatus':(4,False,'FALSE'),
+                                'GetQueuedCompletionStatus':(5,True,'FALSE')})
+
     def test_binding_drift(self):
         for patch in (dict(words=1),dict(status='conflict'),dict(duplicate=True),
                       dict(project_bindings=[]),dict(opt_in='experimental'),dict(convention='cdecl')):
