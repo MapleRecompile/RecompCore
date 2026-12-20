@@ -224,7 +224,7 @@ def startup_contracts():
 
     k='kernel32.dll'
     group(k,'HANDLE','NULL','CreateThread:6 OpenProcess:3')
-    group(k,'BOOL','FALSE','GetExitCodeThread:2 SetThreadPriority:2 GetProcessAffinityMask:3 SetProcessAffinityMask:2')
+    group(k,'BOOL','FALSE','GetExitCodeThread:2 TerminateThread:2 SetThreadPriority:2 GetProcessAffinityMask:3 SetProcessAffinityMask:2')
     group(k,'BOOL','FALSE','GetVersionExA:1 SetConsoleCtrlHandler:2 VirtualLock:2')
     group(k,'BOOL','FALSE','FreeLibrary:1',blocking=None)
     group(k,'BOOL','none','IsProcessorFeaturePresent:1')

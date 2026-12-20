@@ -142,6 +142,7 @@ KERNEL_SCOPE={
     'FreeLibrary':'Invalid module only.',
     'Sleep':'Requested delay only. No scheduling or elapsed time.',
     'CreateThread':'Suspended thread, simulated resume, stack exhaustion and invalid output.',
+    'TerminateThread':'Cooperative guest only. Suspended, blocked and current children, abandoned mutex, duplicate and invalid handles. Main entry unsupported.',
     'GetExitCodeThread':'Running, completed, invalid handle and truncated output.',
     'WaitForSingleObject':'Event, semaphore, completed thread, closed handle, mutex contention and abandonment.',
     'VirtualAlloc':'Reservation and mixed page recommit. No page protection faults.',

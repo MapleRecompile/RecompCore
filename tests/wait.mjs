@@ -27,3 +27,32 @@ try{
     const actual=execFileSync(process.execPath,[path],{encoding:'utf8'}).trim().split('\n')
     assert.deepEqual(actual,expected)
 }finally{rmSync(tmp,{recursive:true,force:true})}
+
+import {finishGuestThread,signal} from '../web/wait.mjs'
+{
+    const task=id=>({kind:'thread',id,local:new Uint8Array(64),saved:new Uint8Array(64)})
+    const main=task(1),peer=task(2),worker=task(3),tasks=[main,peer,worker]
+    const cleaned=[]
+    const finish=t=>finishGuestThread(tasks,peer,t,-1,id=>cleaned.push(id))
+    for(const wrong of [null,{kind:'CreateEventA'},task(4)])assert.equal(finish(wrong),6)
+    assert.equal(finish(main),50)
+    assert.deepEqual(cleaned,[])
+    worker.wait={test(){throw Error('cancelled wait resumed')}}
+    assert.equal(finish(worker),0)
+    assert.equal(worker.wait,null)
+    assert.equal(worker.code,0xffffffff)
+    assert.equal(worker.saved,null)
+    assert.equal(worker.local,null)
+    assert.deepEqual(tasks,[main,peer])
+    assert.equal(finish(worker),5)
+    assert.equal(signal(worker,1),0)
+    const event={kind:'CreateEventA',signaled:false}
+    assert.equal(signalMany([event,worker],1,false),1)
+    assert.equal(signalMany([event,worker],1,true),undefined)
+    event.signaled=true
+    assert.equal(signalMany([event,worker],1,true),0)
+    assert.equal(signal(worker,1),0)
+    assert.equal(finish(peer),0)
+    assert.equal(tasks.indexOf(peer),1)
+    assert.deepEqual(cleaned,[3,2])
+}

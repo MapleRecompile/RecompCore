@@ -43,3 +43,22 @@ export function signalMany(objects,id,all){
 export function waitable(object){
     return ['thread','CreateEventA','CreateMutexA','CreateSemaphoreA'].includes(object?.kind)
 }
+
+// Complete a cooperative guest task at a dispatch boundary. A wait or an
+// outstanding handle may still reference the signaled thread after removal.
+export function finishGuestThread(tasks,current,task,code,cleanup){
+    if(task?.kind!=='thread')return 6
+    if(task.done)return 5
+    const slot=tasks.indexOf(task)
+    if(slot<0)return 6
+    if(slot===0)return 50 // the host owns the main guest entry
+    cleanup?.(task.id)
+    task.wait=null
+    task.suspended=0
+    task.saved=task.local=null
+    task.code=code>>>0
+    task.done=true
+    // schedule() needs the current slot to choose its next peer fairly.
+    if(task!==current)tasks.splice(slot,1)
+    return 0
+}

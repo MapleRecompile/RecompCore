@@ -50,7 +50,7 @@ export function coreReleaseSemaphore(h,n,previous=0,view){
 export function coreThreadExit(handles,id){
     for(const h of handles.values()){
         if(h?.kind==='CreateMutexA' && h.owner===id && h.locked){
-            h.locked=0
+            h.locked=h.owner=0
             h.abandoned=true
         }
     }
