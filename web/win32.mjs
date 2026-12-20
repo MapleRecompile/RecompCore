@@ -210,3 +210,21 @@ export function coreCloseSync(handles,id){
     object.refs--
     return handles.delete(id)
 }
+
+// GetFileSize returns the low DWORD, GetFileSizeEx writes a LARGE_INTEGER.
+export function coreFileSize(file,out,extended,view,error){
+    const failed=extended?0:0xffffffff
+    if(!file?.f){error(6);return failed}
+    const size=file.f.size
+    if(!Number.isSafeInteger(size)||size<0){error(534);return failed}
+    if(extended&&!out){error(87);return failed}
+    if(out && (out<0||out+(extended?8:4)>view.byteLength)){error(998);return failed}
+    if(extended){
+        view.setBigUint64(out,BigInt(size),true)
+        return 1
+    }
+    if(out)view.setUint32(out,Math.floor(size/4294967296),true)
+    const low=size>>>0
+    if(low===0xffffffff)error(0)
+    return low
+}
