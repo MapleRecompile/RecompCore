@@ -824,7 +824,7 @@
     "maple_browser.py": "cee2115705cef81129c6ec112a0609a0787c4ed1ccc930aac5f2f0989752a579",
     "maple_config.py": "615a2f59877ad260a73e1ff642365471c7dcbc23c76538222b2814f3b8fd96b0",
     "maple_stack.inc": "ce3b78e398c46ac519d79e57b1323e503bb4ea5b365a898f2b9e7ea03e419d92",
-    "maple_stack.py": "d59ecdb4bba3e9360a64aaa28ec5cf7f18ff18b6e4fbb8dc730af9cf6d885c84"
+    "maple_stack.py": "c3aaea459a0426784e34daec90ff83cbf156aaf3c4c00add50452641f43fc8a4"
   },
   "wasm": "6f0cce8d94fa4f85448e4539b31f572a639d89405ec1a5dbbc905bd9696ed74f"
 }

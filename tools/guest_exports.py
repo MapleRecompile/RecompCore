@@ -68,3 +68,47 @@ def annotate(rows,modules):
             row.update(convention='stdcall',words=n,argument_bits=[32]*n,returns='HRESULT',
                        error='failed HRESULT' if n else 'S_FALSE if still in use',
                        declaration='MinGW combaseapi.h STDAPI')
+
+
+def import_kinds(project,locks):
+    import subprocess
+    import sys
+    from tools.api_matrix import bf_imports
+    locked={name.lower():sha for name,sha in locks.items()}
+    tables=bf_exports((project/'generated/client/src/initializers/modules.inc').read_text())
+    requests={}
+    for _,dll,api in bf_imports(project):
+        if dll.lower() in locked:
+            requests.setdefault(dll.lower(),set()).add(api)
+    report=json.loads(subprocess.check_output([sys.executable,'-B','tests/import_kinds.py'],
+        input=json.dumps({dll:sorted(names) for dll,names in requests.items()}),text=True,cwd=project))
+    if report.keys()!=requests.keys():
+        raise ValueError('incomplete module evidence')
+    data={}
+    for dll,group in sorted(report.items()):
+        exports=group['exports']
+        if group['sha256']!=locked[dll] or exports.keys()!=requests[dll]:
+            raise ValueError('wrong PE evidence '+dll)
+        for name,(kind,rva) in exports.items():
+            if (kind not in ('data','executable','forwarded') or type(rva) is not int or rva<=0
+                    or dll in tables and tables[dll].get(name)!=rva):
+                raise ValueError(('unexpected guest export',dll,name,kind,rva))
+        data[dll]=dict(sha256=locked[dll],total=len(exports),
+                       data=sorted(k for k,v in exports.items() if v[0]=='data'),
+                       forwarded=sorted(k for k,v in exports.items() if v[0]=='forwarded'))
+    return data
+
+
+def annotate_data(rows,report):
+    pending={(dll,name) for dll,group in report.items() for name in group['data']}
+    for row in rows:
+        key=row['dll'],row['api']
+        if row['project']!='ReBF2' or key not in pending:
+            continue
+        if (not row['owners'] or row['calls'] or row.get('convention')
+                or row.get('words') is not None or row.get('declaration')):
+            raise ValueError(('function evidence for data import',key))
+        row['declaration']='i386 PE data export (non-executable section)'
+        pending.remove(key)
+    if pending:
+        raise ValueError(('unknown data exports',pending))

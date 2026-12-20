@@ -25,3 +25,15 @@ class GuestExports(unittest.TestCase):
         self.assertNotIn('candidate',row)
         self.assertEqual((row['convention'],row['words']),('stdcall',2))
         self.assertNotIn('argument_bits',row)
+
+    def test_data_imports(self):
+        from tools.guest_exports import annotate_data
+        row=dict(project='ReBF2',dll='dice_py.dll',api='PyInt_Type',owners=['BF2.exe'],calls={})
+        report={'dice_py.dll':dict(data=['PyInt_Type'])}
+        for patch in (dict(calls={'test':1}),dict(convention='cdecl'),dict(words=0),
+                      dict(project='ReMaple'),dict(owners=[])):
+            with self.assertRaises(ValueError):
+                annotate_data([dict(row,**patch)],report)
+        annotate_data([row],report)
+        self.assertIn('data export',row['declaration'])
+        self.assertNotIn('convention',row)

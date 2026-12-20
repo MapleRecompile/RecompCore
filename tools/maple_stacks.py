@@ -16,7 +16,11 @@ def key(name):
     dll,api=name.split('!',1)
     if not dll or not api:
         raise ValueError(name)
-    return dll.lower(),('#'+api[3:] if re.fullmatch(r'ord[0-9]+',api) else api)
+    if api.isdecimal():
+        api='#'+api
+    elif re.fullmatch(r'ord[0-9]+',api):
+        api='#'+api[3:]
+    return dll.lower(),api
 
 
 def summarize(data):
@@ -54,31 +58,88 @@ def attach(rows,report):
             or report['reference']==report['wasm']):
         raise ValueError('invalid offline build pair')
     index={(r['dll'],r['api']):r for r in rows if r['project']=='ReMaple' and r['calls'].get('chrome-offline')}
+    called,checked=validate_slots(index,report['slots'])
+    if called!={k:r['calls']['chrome-offline'] for k,r in index.items()}:
+        raise ValueError('different offline API totals')
+    reviewed={('kernel32.dll','WaitForSingleObject'):2,('kernel32.dll','WaitForMultipleObjects'):2,
+              ('kernel32.dll','ExitProcess'):1,('kernel32.dll','RaiseException'):1,
+              ('msvcr80.dll','__CxxFrameHandler3'):1}
+    expected={k:n for k,n in reviewed.items() if k in called}
+    if called-checked!=expected:
+        raise ValueError(('unreviewed non-returning imports',called-checked))
+    for ident,n in checked.items():
+        if n:
+            index[ident]['checked']=n
+
+
+def validate_slots(index,slots):
     checked=Counter()
     called=Counter()
-    for name,values in report['slots'].items():
+    for name,values in slots.items():
         ident=key(name)
         row=index.get(ident)
         if not row or len(values)!=4 or any(type(v) is not int or v<0 for v in values):
             raise ValueError(('invalid stack record',name))
         argc,hits,returns,pop=values
         cc=row['convention']
-        words=255 if cc=='cdecl' else row['words']
-        if (not hits or returns>hits or cc not in ('cdecl','stdcall','thiscall')
-                or argc!=words or (argc>=254 and cc!='cdecl')
-                or pop!=((4 if cc=='cdecl' else 4+4*argc) if returns else 0)):
+        caller_cleanup=cc in ('cdecl','x87')
+        words=255 if caller_cleanup else row['words']
+        if (not hits or returns>hits or cc not in ('cdecl','stdcall','thiscall','x87')
+                or argc!=words or (argc>=254 and not caller_cleanup) or (cc=='x87' and row['words']!=0)
+                or pop!=((4 if caller_cleanup else 4+4*argc) if returns else 0)):
             raise ValueError(('cleanup mismatch',name,values,cc,words))
         called[ident]+=hits
         checked[ident]+=returns
-    if called!={k:r['calls']['chrome-offline'] for k,r in index.items()}:
-        raise ValueError('different offline API totals')
-    pending=called-checked
-    reviewed={('kernel32.dll','WaitForSingleObject'):2,('kernel32.dll','WaitForMultipleObjects'):2,
-              ('kernel32.dll','ExitProcess'):1,('kernel32.dll','RaiseException'):1,
-              ('msvcr80.dll','__CxxFrameHandler3'):1}
-    expected={k:n for k,n in reviewed.items() if k in called}
-    if pending!=expected:
-        raise ValueError(('unreviewed non-returning imports',pending))
-    for ident,n in checked.items():
-        if n:
-            index[ident]['checked']=n
+    return called,checked
+
+
+GAME_PENDING={
+    ('kernel32.dll','WaitForSingleObject'):2,('kernel32.dll','WaitForMultipleObjects'):2,
+    ('kernel32.dll','ExitProcess'):1,('kernel32.dll','ExitThread'):2,
+    ('kernel32.dll','RaiseException'):2,('msvcr80.dll','__CxxFrameHandler3'):2,
+    ('msvcr80.dll','__recomp_crt_thread'):1,
+}
+
+
+def game_returns(index,baseline,data,offline):
+    from tools.maple_calls import events
+    if data['wasm']!=offline['wasm'] or data['scene']!=baseline['scene']:
+        raise ValueError('different stack build or scene')
+    list(events(data))
+    result={}
+    for mode,report in data['reports'].items():
+        reference=baseline['reports'][mode]
+        for field in ('calls','resolved','absent'):
+            if report[field].keys()!=reference[field].keys():
+                raise ValueError('changed game import inventory '+field)
+        audit=summarize(dict(reference=offline['reference'],wasm=data['wasm'],
+                       stacks=report['stacks'],counts=[f'S8_API {k} {v}' for k,v in report['calls'].items()]))
+        called,checked=validate_slots(index,audit['slots'])
+        if called-checked!=GAME_PENDING:
+            raise ValueError(('unreviewed game stack exits',called-checked))
+        result[mode]=called,checked
+    return result
+
+
+def return_matrix(rows,folder,offline,out):
+    import csv
+    import json
+    from tools.maple_calls import ROUTES
+    index={(r['dll'],r['api']):r for r in rows if r['project']=='ReMaple' and r['calls']}
+    sessions={'chrome-offline':validate_slots(index,offline['slots'])}
+    for scene in ROUTES:
+        baseline=json.loads((folder/f'maple-{scene}-api.json').read_text())
+        data=json.loads((folder/f'maple-{scene}-stack.json').read_text())
+        if scene!=baseline['scene']:
+            raise ValueError('swapped route baseline')
+        reports=game_returns(index,baseline,data,offline)
+        for mode in ('cold','warm'):
+            sessions[scene+'-'+mode]=reports[mode]
+    if set().union(*(calls.keys() for calls,_ in sessions.values()))!=index.keys():
+        raise ValueError('missing stack sessions')
+    writer=csv.writer(out,lineterminator='\n')
+    writer.writerow(['dll','api','convention','stack_words']+
+                    [label+'_'+field for label in sessions for field in ('entered','returned')])
+    for ident,row in sorted(index.items()):
+        writer.writerow([*ident,row['convention'],row['words']]+
+                        [counts[ident] for pair in sessions.values() for counts in pair])

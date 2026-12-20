@@ -1137,3 +1137,36 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   api_ledger 校验两份报告的路由、Wasm 和接口集合，保留原覆盖矩阵的调用次数。
 - 启动对照、94 项 CRT、21 项 User32、113 项单测及声明检查通过。ReBF2 部分验证
   490 项，未验证 734 项。回退可恢复 ReBF2 `4d347a0` 和 Core `488409b` 的相关文件。
+
+### S11.2、S11.5–6 音频及四转的客户调用栈
+
+- ReMaple 本地 `2b612de`，仅临时 Worker 接收栈记录。运行
+  `python3 -B tests/maple_game_stack.py ../MapleStory_v083_Recompile <已有空目录>`。
+  工具重链五个单元，先核对离线基准与时钟回放，再运行两个隔离世界。
+  重试可在新目录后指定 `audio` 或 `fourth-job`，合并前须核对同一 Wasm 和离线报告。
+- [音频](../baselines/maple-audio-stack.json) 和 [四转](../baselines/maple-fourth-job-stack.json)
+  使用与离线插桩相同的 `6f0cce8d`。冷、热启动各 338 个调用键，调用、解析成功及失败
+  的接口集合与对应原回放一致。22 个场景检查点通过，原始帧哈希均与历史记录不同。
+  首次四转热启动两次向右按键均无移动包，原因未确定。原条件单独重跑四转，
+  两轮均收到方向、位移和技能生效的服务端证据。未放宽移动验证。
+- [返回检查矩阵](maple-return-checks.csv) 单独记录本轮计数。每次进入与 S8 计数核对，
+  普通返回检查栈平衡、返回地址、EBX、EBP、ESI、EDI 及客户线程。
+  每轮有 12 次进入未观察到普通返回，两类等待各 2 次，ExitProcess 1 次、
+  ExitThread 2 次、RaiseException 2 次、__CxxFrameHandler3 2 次、__recomp_crt_thread 1 次。
+  这些记录不证明等待恢复或异常展开正确。未覆盖自由运行路径和逐次输出内存对照。
+
+### S11.2、S11.4 ReBF2 客户数据、时钟及 x87
+
+- ReBF2 `0daf185` 固定 Core `ed60b1a`。按锁定的 13 个 i386 DLL 复核 685 个导入，
+  其中 28 个位于非执行段，含 Python 类型对象、变量和 C++ 虚表。生成模块表有对应导出时
+  同时检查 RVA。数据导出不填写调用约定，禁止当作实调函数，不据此推断对象布局。
+- 32 位头文件验证增至 1,148 项，含 noreturn、回调指针、_setjmp3 固定前缀、
+  _ftime 的 12 字节布局及 ACL 声明。MSVC 修饰名另识别 11 个二级指针或单回调签名。
+- 补 _CIcosh、_CIexp、_CIsqrt、_CItanh，核对 x87 栈下层、返回值和错误。
+  _ftime、_strdate、_strtime 检查时区、毫秒、年界、闰日、缓冲区保护及截断拒绝。
+  独立分发覆盖 104 个 CRT 接口、280 次调用，未验证完整 DST 规则或 FPU 状态字。
+  未复跑 Oman，新接入接口在原 Oman 记录中没有调用。
+- 四轮游戏合计进入 521,278,784 次，334 个接口的 521,278,736 次普通返回通过检查。
+  117 项 Core 单测通过。ReBF2 部分验证 500 项、未验证 724 项，ReMaple 部分验证
+  379 项、未验证 387 项、缺失 8 项。排除已识别的 28 个数据导出，仍有 138 行缺少
+  调用约定。回退可恢复 Core `ab04550`、ReBF2 `fe225f7` 和本地 ReMaple `c8025e4` 的相关文件。

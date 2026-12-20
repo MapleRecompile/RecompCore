@@ -220,6 +220,9 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    '_ftime':'32-bit _timeb with milliseconds, PST8, padding and invalid address.',
+    '_strdate':'Fixed-offset previous year, terminator and null output.',
+    '_strtime':'Fixed-offset wall clock, terminator and truncated output.',
     **{op:'Guest x87 return, retained lower stack value and domain error.'
        for op in ('sin','cos','tan','acos','asin','sqrt')},
     'log':'Guest x87 result, zero range error and negative domain error.',
@@ -252,7 +255,13 @@ CRT_SCOPE={
     '__p__commode':'Separate from the file mode word.',
     '_ismbblead':'Fixed non-lead result for four bytes in the single-byte C locale.',
     '___mb_cur_max_func':'Fixed single-byte C locale only.',
-    '_CIfmod':'x87 signed remainder, negative zero, zero divisor and infinities. Guest errno unchanged.',
+    '_CIfmod':'x87 signed remainder and zero divisor. Guest errno unchanged.',
+    '_CIcosh':'x87 negative zero, range failure and retained lower stack.',
+    '_CIexp':'x87 zero, range failure and retained lower stack.',
+    '_CIsqrt':'x87 negative zero, positive square and domain failure.',
+    '_CItanh':'x87 negative zero and signed infinities.',
+    '_CIasin':'x87 negative zero and out-of-domain NaN. Guest errno unchanged.',
+    '_CIsinh':'x87 negative zero and infinity.',
     'getenv':'Explicit guest environment, case-insensitive lookup, pointer shared with envp, absent and null name.',
     '_getpid':'Configured guest PID only. No host process data.',
     '_tzset':'Reload a fixed offset after changing the guest TZ string. No DST rule syntax.',
@@ -450,7 +459,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                    and row.get('candidate')=='web/audio.mjs' and api in scopes
                    and any(row.get('calls',{}).get('oman-'+mode) for mode in ('cold','warm')))
         else:
-            cc='x87' if api=='_CIfmod' else 'cdecl'
+            cc='x87' if api.startswith('_CI') else 'cdecl'
             minimum={'_snprintf':3,'sprintf':2,'sscanf':2}.get(api)
             width_ok=expected==words if minimum is None else expected is None and words>=minimum
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
@@ -748,17 +757,19 @@ if __name__=='__main__':
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
     from tools.msvc_signatures import annotate as annotate_msvc
     annotate_msvc(rows,json.loads((baseline/'msvc-imports.json').read_text()))
-    from tools.guest_exports import annotate as annotate_exports, bf_exports, maple_exports
+    from tools.guest_exports import annotate as annotate_exports, bf_exports, maple_exports, annotate_data
     annotate_exports(rows,{'ReBF2':bf_exports((args.bf/'generated/client/src/initializers/modules.inc').read_text()),
                            'ReMaple':maple_exports(args.maple)})
-    from tools.maple_stacks import attach as attach_maple_stacks, fingerprints
+    annotate_data(rows,fixture['import_kinds'])
+    from tools.maple_stacks import attach as attach_maple_stacks, fingerprints, return_matrix
     offline=json.loads((baseline/'maple-stack.json').read_text())
     if offline['sources']!=fingerprints(args.maple):
         raise ValueError('changed offline stack sources')
     attach_maple_stacks(rows,offline)
     from io import StringIO
-    ledger,summary=StringIO(),StringIO()
+    ledger,summary,returns=StringIO(),StringIO(),StringIO()
+    return_matrix(rows,baseline,offline,returns)
     print(generate(rows,audits,ledger))
     report(rows,summary)
-    for name,data in [('api-ledger',ledger),('api-coverage',summary)]:
+    for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns)]:
         (ROOT/'docs/plan'/f'{name}.csv').write_text(data.getvalue())

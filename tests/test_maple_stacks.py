@@ -44,3 +44,48 @@ class OfflineStacks(unittest.TestCase):
         del report['slots']['Test.dll!A']
         with self.assertRaises(ValueError):
             attach(self.rows,report)
+
+    def test_x87_stack(self):
+        from tools.maple_stacks import validate_slots
+        index={('msvcrt.dll','_ftol'):dict(convention='x87',words=0)}
+        called,checked=validate_slots(index,{'MSVCRT.dll!_ftol':[255,7,7,4]})
+        self.assertEqual(checked,called)
+        self.assertEqual(checked['msvcrt.dll','_ftol'],7)
+        for malformed in ([255,7,7,8],[0,7,7,4],[255,7,8,4]):
+            with self.assertRaises(ValueError):
+                validate_slots(index,{'MSVCRT.dll!_ftol':malformed})
+
+    def test_game_reports(self):
+        import json
+        from pathlib import Path
+        from tools.maple_stacks import game_returns
+        baseline=Path(__file__).resolve().parents[1]/'docs/baselines'
+        def load(name):
+            return json.loads((baseline/f'maple-{name}.json').read_text())
+        ref=load('audio-api')
+        offline=load('stack')
+        import csv
+        with (baseline.parent/'plan/api-ledger.csv').open() as stream:
+            index={(r['dll'],r['api']):dict(convention=r['convention'],words=int(r['stack_words'] or 0))
+                   for r in csv.DictReader(stream) if r['project']=='ReMaple'}
+        def verify(data):
+            return game_returns(index,ref,data,offline)
+        original=load('audio-stack')
+        self.assertEqual(set(verify(original)),{'cold','warm'})
+        with self.assertRaises(ValueError):
+            verify(dict(original,wasm='a'*64))
+        for field in ('resolved','absent','calls','stacks'):
+            data=load('audio-stack')
+            items=data['reports']['warm'][field]
+            if field=='stacks':
+                items.pop()
+            else:
+                items.popitem()
+            with self.assertRaises(ValueError):
+                verify(data)
+        data=load('audio-stack')
+        slots=data['reports']['cold']['stacks']
+        i=next(i for i,s in enumerate(slots) if '!ExitProcess ' in s)
+        slots[i]=slots[i].replace(' 1 1 0 0 0 0 0',' 1 1 1 8 0 0 0')
+        with self.assertRaisesRegex(ValueError,'unreviewed'):
+            verify(data)

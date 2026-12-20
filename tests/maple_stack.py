@@ -41,7 +41,7 @@ def instrument(kit,policy):
     return once(policy,'#include "imports.cpp"',kit)
 
 
-def run(project):
+def run(project,after=None):
     from maple_browser import compare
     from maple_config import configure
     source=project/'runtime/import-policy.cpp'
@@ -72,7 +72,10 @@ def run(project):
         args[args.index(str(source))]=str(private)
         args[1:1]=['-iquote',str(runtime),'-iquote',str(source.parent)]
         subprocess.run(args,cwd=entry['directory'],check=True,env=env)
-        return compare(project,build,objects,reference_dir=control,replay_clock=True,stack=True)
+        data=compare(project,build,objects,reference_dir=control,replay_clock=True,stack=True)
+        if after:
+            after(build,data)
+        return data
 
 
 if __name__=='__main__':

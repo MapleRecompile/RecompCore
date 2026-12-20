@@ -156,6 +156,7 @@
       "msvcr71.dll!__pctype_func": 2,
       "msvcr71.dll!_fileno": 2,
       "msvcr71.dll!_fstat": 2,
+      "msvcr71.dll!_ftime": 2,
       "msvcr71.dll!_gcvt": 1,
       "msvcr71.dll!_getcwd": 2,
       "msvcr71.dll!_getpid": 2,
@@ -223,10 +224,19 @@
       "msvcr71.dll!wcscmp": 2,
       "msvcr71.dll!wcslen": 2,
       "msvcr71.dll!wcstombs": 4,
+      "msvcrt.dll!_CIasin": 2,
+      "msvcrt.dll!_CIcosh": 2,
+      "msvcrt.dll!_CIexp": 2,
+      "msvcrt.dll!_CIfmod": 2,
+      "msvcrt.dll!_CIsinh": 2,
+      "msvcrt.dll!_CIsqrt": 3,
+      "msvcrt.dll!_CItanh": 3,
       "msvcrt.dll!_controlfp": 4,
       "msvcrt.dll!_fpclass": 10,
       "msvcrt.dll!_isnan": 9,
+      "msvcrt.dll!_strdate": 2,
       "msvcrt.dll!_strdup": 1,
+      "msvcrt.dll!_strtime": 2,
       "msvcrt.dll!_vsnprintf": 3,
       "msvcrt.dll!atof": 3,
       "msvcrt.dll!atoi": 3,
@@ -237,7 +247,7 @@
       "msvcrt.dll!wcslen": 2,
       "msvcrt.dll!wcstombs": 4
     },
-    "trace": "045ed2b1d78755dcfa0119320e22c02f699b1241fb9a5e6f838d40145339931e",
+    "trace": "5dc375c646c108f88b014ab92e1ad4a6d9676011346da7384a33ae9b7addc451",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "msvcr71.dll!_CIfmod": 0,
@@ -254,6 +264,7 @@
       "msvcr71.dll!__pctype_func": 0,
       "msvcr71.dll!_fileno": 1,
       "msvcr71.dll!_fstat": 2,
+      "msvcr71.dll!_ftime": 1,
       "msvcr71.dll!_gcvt": 4,
       "msvcr71.dll!_getcwd": 2,
       "msvcr71.dll!_getpid": 0,
@@ -321,10 +332,19 @@
       "msvcr71.dll!wcscmp": 2,
       "msvcr71.dll!wcslen": 1,
       "msvcr71.dll!wcstombs": 3,
+      "msvcrt.dll!_CIasin": 0,
+      "msvcrt.dll!_CIcosh": 0,
+      "msvcrt.dll!_CIexp": 0,
+      "msvcrt.dll!_CIfmod": 0,
+      "msvcrt.dll!_CIsinh": 0,
+      "msvcrt.dll!_CIsqrt": 0,
+      "msvcrt.dll!_CItanh": 0,
       "msvcrt.dll!_controlfp": 2,
       "msvcrt.dll!_fpclass": 2,
       "msvcrt.dll!_isnan": 2,
+      "msvcrt.dll!_strdate": 1,
       "msvcrt.dll!_strdup": 1,
+      "msvcrt.dll!_strtime": 1,
       "msvcrt.dll!_vsnprintf": 4,
       "msvcrt.dll!atof": 1,
       "msvcrt.dll!atoi": 1,
@@ -344,6 +364,118 @@
       "__getmainargs": 5,
       "__p__commode": 0,
       "__set_app_type": 1
+    }
+  },
+  "import_kinds": {
+    "bf2voipserver.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "06b66699959d3ed2dad9aef8637857075c5b4a13dcbed0783ff322fedf3f10de",
+      "total": 6
+    },
+    "binkw32.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "892a51c4056efcb22297a3b44a3491e3f5888f28b08ed1b17030f24acffedb44",
+      "total": 10
+    },
+    "d3dx9_25.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "4c54df27ce84d21b2924e64ff79b13e7876ce85d8e0c9c1d0abd8da73888187a",
+      "total": 51
+    },
+    "dbghelp.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "c33e7ecbf0903fa279dd7ec6b0395e33568b2581d8d5d2797839d876b6e1ef81",
+      "total": 2
+    },
+    "dice_py.dll": {
+      "data": [
+        "PyCObject_Type",
+        "PyExc_RuntimeError",
+        "PyFloat_Type",
+        "PyInt_Type",
+        "PyString_Type",
+        "PyTuple_Type",
+        "Py_NoSiteFlag",
+        "Py_VerboseFlag",
+        "_Py_NoneStruct"
+      ],
+      "forwarded": [],
+      "sha256": "a7febf8b95f31715590a9ccbbccf13cf8d80c402184155cde0d4f5d01f14341e",
+      "total": 47
+    },
+    "dinput8.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "8b577d8570c89c779b7b48a16d288e81c77a22cf2575a57011b3baacfb7b6e04",
+      "total": 1
+    },
+    "memory.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "6940da10520c59ba857144efc0541f399d2c1f659ea8e2abd5fcde0fb670689f",
+      "total": 14
+    },
+    "msvcp71.dll": {
+      "data": [
+        "??_7?$basic_ios@DU?$char_traits@D@std@@@std@@6B@",
+        "??_7ios_base@std@@6B@",
+        "?_Id_cnt@id@locale@std@@0HA",
+        "?cout@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A",
+        "?id@?$ctype@D@std@@2V0locale@2@A",
+        "?id@?$ctype@G@std@@2V0locale@2@A",
+        "?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB",
+        "?npos@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@2IB",
+        "_FInf"
+      ],
+      "forwarded": [],
+      "sha256": "df96156f6a548fd6fe5672918de5ae4509d3c810a57bffd2a91de45a3ed5b23b",
+      "total": 206
+    },
+    "msvcr71.dll": {
+      "data": [
+        "_HUGE",
+        "_acmdln",
+        "_adjust_fdiv",
+        "_daylight",
+        "_iob",
+        "_sys_errlist",
+        "_sys_nerr",
+        "_timezone",
+        "_tzname"
+      ],
+      "forwarded": [],
+      "sha256": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe",
+      "total": 234
+    },
+    "novinthfx.dll": {
+      "data": [
+        "Haptics"
+      ],
+      "forwarded": [],
+      "sha256": "0a7c44754963d63fa3db8793ea6f605a56b8523911c9c390330069f7a73a0595",
+      "total": 96
+    },
+    "pcregexp.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "3d58b7b7625f71511528f15698381a1d2e6aaed3b7fc8b4b232867d76d1f161d",
+      "total": 7
+    },
+    "textureatlasbuilder.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "23f3f1366477003b8a7d40356871985a20cf03b46d2972efc508fa0073e094a8",
+      "total": 2
+    },
+    "zlib122.dll": {
+      "data": [],
+      "forwarded": [],
+      "sha256": "c7d224c2cfe8d38582c1b21a6ebb6033b2ec66cab01e8fbf016ae73ff0fe3e99",
+      "total": 9
     }
   },
   "kernel": {
