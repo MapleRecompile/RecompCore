@@ -83,3 +83,24 @@ class Candidate(unittest.TestCase):
             self.promote(change)
         self.assertEqual((self.root/'current').resolve(),self.old)
         self.assertFalse(list(self.root.glob('release-*')))
+
+    def test_adapter_timeout_cleanup(self):
+        import subprocess
+        from recompcore.candidate import browser_runner
+        script=self.root/'replay.py'
+        script.write_text("""import signal, tempfile, time
+from pathlib import Path
+def stop(*args):
+    raise SystemExit(1)
+signal.signal(signal.SIGTERM,stop)
+with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='profile-'):
+    try:
+        time.sleep(30)
+    finally:
+        Path(__file__).with_suffix('.closed').touch()
+""")
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.promote(browser_runner(script,timeout=1))
+        self.assertTrue(script.with_suffix('.closed').exists())
+        self.assertFalse(list(self.root.glob('profile-*')))
+        self.assertEqual((self.root/'current').resolve(),self.old)

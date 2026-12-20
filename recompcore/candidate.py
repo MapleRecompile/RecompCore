@@ -115,7 +115,22 @@ def browser_runner(script, timeout=300):
 
     def run(stage,scene,seed,build):
         request=dict(stage=str(stage),scene=scene,seed=seed,build=build)
-        result=subprocess.run([sys.executable,'-B',script],input=json.dumps(request),text=True,
-                              check=True,stdout=subprocess.PIPE,timeout=timeout)
-        return json.loads(result.stdout)
+        command=[sys.executable,'-B',script]
+        # subprocess.run(timeout=...) kills Python before its private fixture
+        # contexts can close the browser, game server and database in order.
+        with subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as child:
+            try:
+                output,_=child.communicate(json.dumps(request),timeout=timeout)
+            except BaseException:
+                if child.poll() is None:
+                    child.terminate()
+                    try:
+                        child.communicate(timeout=120)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                        child.communicate()
+                raise
+            if child.returncode:
+                raise subprocess.CalledProcessError(child.returncode,command)
+            return json.loads(output)
     return run
