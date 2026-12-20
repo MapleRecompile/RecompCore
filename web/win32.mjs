@@ -125,3 +125,58 @@ export function coreClearVariant(guest,p,release){
     guest.fill(0,p,p+16)
     return 0
 }
+
+// Process heap and PAGE_READWRITE regions backed by a consumer's Wasm allocator.
+export function coreMemory(guest,{alloc,release},error){
+    const regions=new Map(), blocks=new Set()
+    function fail(code){error(code);return 0}
+    function reserve(size){
+        try{return alloc(size)}
+        catch(e){if(!e.message.startsWith('heap exhausted'))throw e;return 0}
+    }
+    return {
+        heapAlloc(heap,flags,n){
+            if(heap!==0x100||flags&~9)return fail(87)
+            const ptr=reserve(Math.max(1,n))
+            if(!ptr)return 0
+            if(flags&8)guest.fill(0,ptr,ptr+n)
+            blocks.add(ptr)
+            return ptr
+        },
+        heapFree(heap,flags,ptr){
+            if(heap!==0x100||flags&~1||!blocks.delete(ptr))return fail(87)
+            release(ptr)
+            return 1
+        },
+        virtualAlloc(a,b,c,d){
+            if(!b||d!==4||!c||c&~0x3000)return fail(87)
+            if(a){
+                if(c===0x1000)for(const [base,{size}] of regions)
+                    if(a>=base&&a+b<=base+size)return a&~4095
+                return fail(487)
+            }
+            const size=Math.ceil(b/4096)*4096
+            const raw=reserve(size+65535)
+            if(!raw)return fail(8)
+            const value=Math.ceil(raw/65536)*65536
+            regions.set(value,{raw,size})
+            guest.fill(0,value,value+size)
+            return value
+        },
+        virtualFree(a,b,c){
+            if(c===0x8000&&!b&&regions.has(a)){
+                release(regions.get(a).raw)
+                regions.delete(a)
+                return 1
+            }
+            if(c===0x4000)for(const [base,{size}] of regions){
+                if(!b&&a===base)b=size
+                if(b&&a>=base&&a+b<=base+size){
+                    guest.fill(0,Math.floor(a/4096)*4096,Math.ceil((a+b)/4096)*4096)
+                    return 1
+                }
+            }
+            return fail(487)
+        }
+    }
+}

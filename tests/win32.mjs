@@ -68,3 +68,19 @@ for(const type of [0x4008,8,0]){
     assert.equal(coreClearVariant(heap,4,p=>freed.push(p)),0)
 }
 assert.deepEqual(freed,[32])
+import {coreMemory} from '../web/win32.mjs'
+const mem=new Uint8Array(200000).fill(7)
+let next=16
+const memory=coreMemory(mem,{alloc:n=>{next+=n;return next-n},release:p=>freed.push(p)},n=>error=n)
+const block=memory.heapAlloc(0x100,8,8)
+assert.equal(mem[block],0)
+assert.equal(memory.heapFree(0x100,0,block),1)
+assert.equal(memory.heapFree(0x100,0,block),0)
+const region=memory.virtualAlloc(0,8192,0x3000,4)
+assert.equal(region,65536)
+mem[region]=mem[region+4096]=9
+assert.equal(memory.virtualFree(region+2,8,0x4000),1)
+assert.equal(mem[region],0)
+assert.equal(mem[region+4096],9)
+assert.equal(memory.virtualFree(region,0,0x8000),1)
+assert.equal(memory.virtualFree(region,0,0x8000),0)
