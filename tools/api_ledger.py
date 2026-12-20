@@ -873,9 +873,23 @@ def attach_contracts(rows,project,baseline,fixture):
                         row.update(returns='void',argument_bits=[32,32],error='unhandled throw aborts',
                                    blocking=None,thread='guest',browser='none',
                                    declaration='ReMaple VC8 throw_exception alias stdcall/2')
-                    kit_only=False
+                    kit_only=handler=='k_IsDebuggerPresent'
                     if suite=='compat' and row['dll']=='kernel32.dll':
-                        failure={'k_IsBadWritePtr':'none','k_LocalAlloc':'NULL','k_LocalFree':'input handle',
+                        adapters={'guest_get_std':('GetStdHandle',1,'INVALID_HANDLE_VALUE'),
+                                  'guest_set_std':('SetStdHandle',2,'FALSE'),
+                                  'guest_load_a':('LoadLibraryExA',3,'NULL'),
+                                  'guest_load_w':('LoadLibraryExW',3,'NULL')}
+                        if handler in adapters:
+                            api,n,error=adapters[handler]
+                            if (len(bindings)!=1 or bindings[0]['source']!='runtime/startup.cpp'
+                                    or bindings[0]['arguments']!=str(n) or row['api']!=api
+                                    or row.get('convention')!='stdcall' or row.get('words')!=n):
+                                raise ValueError('unexpected kernel adapter '+handler)
+                            row.update(process_location='runtime/guest_kernel.hpp::'+handler,
+                                       error=error,thread='guest',browser='none',
+                                       blocking=None if handler.startswith('guest_load') else False)
+                        failure={'k_IsBadCodePtr':'nonzero','k_OutputDebugStringA':'none',
+                                 'k_IsDebuggerPresent':'none (fixed FALSE)','k_IsBadWritePtr':'none','k_LocalAlloc':'NULL','k_LocalFree':'input handle',
                                  'k_GetCommandLineW':'NULL','k_GetEnvironmentStrings':'NULL',
                                  'k_lstrlenA':'none','k_lstrlenW':'none',
                                  'k_GetTempPathW':'zero or required length'}
@@ -1708,6 +1722,7 @@ _CALLBACKS={
         'msacm32.dll':{'acmDriverAddA':'driver procedure','acmDriverEnum':'driver enumerator',
                        'acmFormatEnumA':'format enumerator'},
         'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
+                        'LoadLibraryExA':'DLL entry','LoadLibraryExW':'DLL entry',
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
         'msvcr71.dll':{'qsort':'comparator'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},

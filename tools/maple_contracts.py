@@ -237,6 +237,15 @@ def run(project,suite,verify=False):
         name='contract' if suite=='contracts' else suite
         files={name+'-bodies.inc':subprocess.check_output(
             [sys.executable,'-B',tools/extractor,*flags],cwd=project,env=env)}
+    if suite=='compat':
+        header=(Path(__file__).resolve().parents[1]/'runtime/guest_kernel.hpp').read_bytes()
+        startup=(project/'runtime/startup.cpp').read_text()
+        if (header!=(project/'runtime/guest_kernel.hpp').read_bytes()
+                or header.removeprefix(b'#pragma once') not in files['compat-bodies.inc']
+                or startup.count('#include "guest_kernel.hpp"')!=1
+                or 'extended && guest_library_request(c, api.ends_with("W"))' not in startup
+                or 'guest_streams = {};' not in startup):
+            raise ValueError('different guest kernel adapter')
     if suite=='ui':
         core=Path(__file__).resolve().parents[1]
         header=(core/'runtime/guest_windows.hpp').read_bytes()

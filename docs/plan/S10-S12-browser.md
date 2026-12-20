@@ -1765,3 +1765,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - i686 MinGW 静态检查结构和常量。原生与 Wasm waveout 测试覆盖注册顺序、句柄、查询、设置、错误和关闭复位，通过模拟主机检查播放增益。两种配置的 miles.cpp 均通过 Wasm 语法检查。未做浏览器实机音频或性能测试。
 - 核对固定版本 mss32.dll 的 12 个导出后缀与返回清栈量，逐一比对其中 11 个入口的 13 个直接调用点。quick_shutdown 没有直接调用点。栈槽无法证明参数类型或运行行为，12 项均保留未验证。
 - Core 201 项单测与账本复验通过。ReMaple 部分验证增至 628，未验证降至 142。回退时将 Core 和 ReMaple 本批变更分别还原至 `c532837`、`ed89390`，ReBF2 保持 `9cf27af`。
+
+### S11.2–S11.6 标准句柄、扩展模块加载和诊断
+
+- ReMaple `eccb48a` 将 GetStdHandle、SetStdHandle 接到三个独立的进程槽。未重定向的槽沿用原句柄查询。验证置空、原始句柄值、无效选择器、原句柄保留和重置。未替换 CRT 已缓存的流。
+- LoadLibraryExA/W 复用 XP 模块检查和原加载器，范围限已映射或已支持的模块、空文件句柄、零标志、260 个单元内终止的名称。验证引用增减、边界截断和错误返回。隔离测试模拟挂接，真实 DLL 入口可重入。原 GetStdHandle 场景计数来自历史基线，本次未复跑浏览器。
+- 以模拟映像和跳板验证 IsBadCodePtr，在日志入口捕获 OutputDebugStringA。IsDebuggerPresent 固定返回假，仅计 ABI。原生及 Wasm compat、network，Wasm 启动单元语法检查、202 项 Core 单测及双项目账本通过。ReMaple 未验证降至 137。未运行性能测试。
+- 回退时将本批 Core 与 ReMaple 变更分别还原到 `0b46fa9` 和 `d164f7d`。ReBF2 保持 `9cf27af`。

@@ -464,6 +464,15 @@ class Declarations(unittest.TestCase):
                 generate([dict(row,candidate=candidate)],{},StringIO())
         self.assertEqual(generate([dict(row,candidate='web/boot.mjs')],{},StringIO())[('ReBF2','unverified')],1)
 
+    def test_extended_module_callbacks(self):
+        from tools.api_ledger import checked_blocking
+        for api in ('LoadLibraryExA','LoadLibraryExW'):
+            row=dict(project='ReMaple',dll='kernel32.dll',api=api,calls={},
+                     thread='guest',browser='none',error='NULL',blocking=None)
+            self.assertEqual(checked_blocking(row,partial=True),'callback: DLL entry')
+            with self.assertRaises(ValueError):
+                checked_blocking(dict(row,blocking=False),partial=True)
+
     def test_checked_blocking(self):
         from tools.api_ledger import checked_blocking
         row=dict(project='ReBF2',dll='msvcrt.dll',api='qsort',calls={'cold':1},
