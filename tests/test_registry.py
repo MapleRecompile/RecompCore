@@ -24,7 +24,7 @@ class RegistryTests(unittest.TestCase):
             row=dict(base,**change)
             annotate_declaration(row,declarations)
             self.assertEqual(row['status'],'conflict')
-        with self.assertRaisesRegex(ValueError,'missing OpenAL'):
+        with self.assertRaisesRegex(ValueError,'missing Emscripten OpenAL'):
             annotate_declaration(base,{})
 
     def test_ordinal_declarations_and_bindings(self):
@@ -81,6 +81,29 @@ class RegistryTests(unittest.TestCase):
             bad=row.copy()
             annotate_declaration(bad,{key:shape})
             self.assertEqual(bad['status'],'conflict')
+
+    def test_zlib_prototypes(self):
+        import json
+        from pathlib import Path
+        from recompcore.registry import annotate_declaration, annotate, bf_contracts
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/zlib-x86.json').read_text())
+        contracts=bf_contracts()
+        self.assertEqual(len(declarations),9)
+        for identity,(_,params,_,_) in declarations.items():
+            dll,api=identity.split('!')
+            row=dict(dll=dll,api=api)
+            annotate(row,contracts)
+            annotate_declaration(row,declarations)
+            self.assertNotEqual(row.get('status'),'conflict')
+            self.assertEqual(row['declaration'],f'zlib 1.3.1 i686 cdecl/{len(params)}')
+            self.assertEqual(row['argument_bits'],[32]*len(params))
+        init=dict(dll='zlib122.dll',api='inflateInit2_')
+        for change in [dict(returns='void'),dict(words=3),dict(convention='stdcall')]:
+            row=dict(init,**change)
+            annotate_declaration(row,declarations)
+            self.assertEqual(row['status'],'conflict')
+        with self.assertRaisesRegex(ValueError,'missing zlib'):
+            annotate_declaration(init,{})
 
     def test_stack(self):
         r = Registry()

@@ -197,6 +197,10 @@ def enrich(rows, bf, maple):
     if not audio or any(not key.startswith('bf2openal.dll!') or key in declarations for key in audio):
         raise ValueError('invalid OpenAL declaration inventory')
     declarations.update(audio)
+    codec=json.loads((root/'docs/baselines/zlib-x86.json').read_text())
+    if not codec or any(not key.startswith('zlib122.dll!') or key in declarations for key in codec):
+        raise ValueError('invalid zlib declaration inventory')
+    declarations.update(codec)
     from recompcore.registry import INTERLOCKED
     interlocked=json.loads((root/'docs/baselines/interlocked-x86.json').read_text())
     if interlocked.keys()!=INTERLOCKED or INTERLOCKED.intersection(declarations):

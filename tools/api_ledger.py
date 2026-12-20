@@ -161,6 +161,12 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    '__iob_func':'Stable guest stream table address and room for three 32-byte FILE objects.',
+    '__pctype_func':'Stable character table and five C locale classifications.',
+    '__p__fmode':'Guest mode word survives a second lookup.',
+    '__p__commode':'Separate from the file mode word.',
+    '_ismbblead':'Fixed non-lead result for four bytes in the single-byte C locale.',
+    '___mb_cur_max_func':'Fixed single-byte C locale only.',
     '_CIfmod':'x87 signed remainder, negative zero, zero divisor and infinities. Guest errno unchanged.',
     'getenv':'Explicit guest environment, case-insensitive lookup, pointer shared with envp, absent and null name.',
     '_getpid':'Configured guest PID only. No host process data.',
@@ -287,9 +293,9 @@ CODEC_SCOPE={
     'deflateInit2_':'Raw DEFLATE with negative window bits.',
     'deflate':'Finish raw and wrapped streams, check lengths and decode with Node zlib.',
     'deflateEnd':'Release raw and wrapped streams and clear guest state.',
-    'inflateInit2_':'Raw DEFLATE, invalid stream size and reuse after errors.',
-    'inflate':'Invalid block, truncated input and split output with exact bytes.',
-    'inflateEnd':'Release after success and failure, reject repeated release.',
+    'inflateInit2_':'Raw DEFLATE, null version, invalid stream size, duplicate init and reuse after errors.',
+    'inflate':'Invalid block, truncation, split output, invalid guest spans and retry without state loss.',
+    'inflateEnd':'Release after success and failure, reject cleared state and repeated release.',
 }
 
 
@@ -369,6 +375,10 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')
+        elif suite=='crt' and api=='___mb_cur_max_func':
+            row.update(abi_only=f'crt_dispatch.mjs ({n})',scope=scopes[api])
+        elif suite=='crt' and (dll,api) in audited and api in scopes:
+            row.update(scope=f'crt_dispatch.mjs ({n}) '+scopes[api])
         elif suite=='kernel' and (dll,api) in audited and api.startswith('Interlocked'):
             row.update(scope=f'kernel_dispatch.mjs ({n}) '+scopes[api])
         elif suite=='system' and (dll,api) in audited:

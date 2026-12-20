@@ -1,0 +1,11 @@
+{
+  "zlib122.dll!adler32": ["uLong", ["uLong", "const Bytef *", "uInt"], [32, 32, 32], "cdecl"],
+  "zlib122.dll!crc32": ["uLong", ["uLong", "const Bytef *", "uInt"], [32, 32, 32], "cdecl"],
+  "zlib122.dll!deflate": ["int", ["z_streamp", "int"], [32, 32], "cdecl"],
+  "zlib122.dll!deflateEnd": ["int", ["z_streamp"], [32], "cdecl"],
+  "zlib122.dll!deflateInit2_": ["int", ["z_streamp", "int", "int", "int", "int", "int", "const char *", "int"], [32, 32, 32, 32, 32, 32, 32, 32], "cdecl"],
+  "zlib122.dll!deflateInit_": ["int", ["z_streamp", "int", "const char *", "int"], [32, 32, 32, 32], "cdecl"],
+  "zlib122.dll!inflate": ["int", ["z_streamp", "int"], [32, 32], "cdecl"],
+  "zlib122.dll!inflateEnd": ["int", ["z_streamp"], [32], "cdecl"],
+  "zlib122.dll!inflateInit2_": ["int", ["z_streamp", "int", "const char *", "int"], [32, 32, 32, 32], "cdecl"]
+}

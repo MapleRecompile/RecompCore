@@ -884,3 +884,15 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   使用 ReBF2 tools/vendor 的 pefile 和 capstone。五个内置函数仅用于编译核对参数与返回类型。
   栈参数读取位置和返回清理由本地 XP i386 导出函数独立核对，证据记录在 interlocked-x86.json。
   774 条实调记录中声明空白从 29 降至 20。85 项单测、1,128 条 MinGW 和 25 条 OpenAL 声明复核通过。
+
+### S11.2 和 S11.4 CRT 及压缩接口
+
+- 在 MinGW 复核命令后加 `--zlib ../Battlefield2_Recompile/generated/client/src/zlib`。
+  用实际适配器所用 zlib 1.3.1 头文件按 i686 核对 9 个 cdecl 原型、56 字节 z_stream 和 14 个字段偏移。
+  检查范围为适配器接口，未经原版 zlib122.dll 行为对照。
+- ReBF2 fbd3297 在调用私有 Wasm 压缩模块前检查整个客户缓冲区、流结构重叠和状态标记。
+  模拟坏参数后验证客户输出与流计数不变，修复参数后同一流能完整解压。9 个入口共 38 次调度。
+  另复跑 tests/codec.mjs 的跨分块读写。没有增加自定义内存分配回调。
+- CRT 扩展 MinGW 声明提取，加入多字节头文件。67 个入口共 169 次调度，含流表、字符表、文件模式与提交模式。
+  固定单字节区域设置只覆盖 C 区域，___mb_cur_max_func 仍为未验证。
+  86 项单测和双项目清单复核通过。774 条实调记录中声明空白从 20 降至 13，行为覆盖等级未变。

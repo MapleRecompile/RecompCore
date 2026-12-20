@@ -182,10 +182,10 @@ def annotate_declaration(row, declarations):
         raise ValueError('missing ordinal prototype '+identity)
     if identity in INTERLOCKED and identity not in declarations:
         raise ValueError('missing XP interlocked declaration '+identity)
-    openal=row['dll']=='bf2openal.dll'
+    library={'bf2openal.dll':'Emscripten OpenAL','zlib122.dll':'zlib 1.3.1'}.get(row['dll'])
     if identity not in declarations:
-        if openal:
-            raise ValueError('missing OpenAL declaration '+identity)
+        if library:
+            raise ValueError(f'missing {library} declaration '+identity)
         return
     result,params,widths,*offset=declarations[identity]
     if not result or len(params)!=len(widths) or any(n not in (32,64) for n in widths):
@@ -193,9 +193,9 @@ def annotate_declaration(row, declarations):
     words=sum(widths)//32
     convention='stdcall'
     variadic=offset==['cdecl','...']
-    if openal:
+    if library:
         if offset!=['cdecl']:
-            raise ValueError('invalid OpenAL convention '+identity)
+            raise ValueError(f'invalid {library} convention '+identity)
         registered=row.get('returns','unknown')
         if registered!='unknown' and registered.replace(' *','*')!=result.replace(' *','*'):
             row['status']='conflict'
@@ -210,7 +210,7 @@ def annotate_declaration(row, declarations):
     elif offset==['cdecl'] and row['dll'] in ('msvcrt.dll','msvcr71.dll'):
         convention='cdecl'
         offset=[]
-    source='Emscripten OpenAL' if openal else 'MinGW'
+    source=library or 'MinGW'
     if identity in INTERLOCKED:
         if (offset or result!='LONG' or params!=['volatile LONG *']+['LONG']*(len(params)-1)
                 or widths!=[32]*len(params) or row.get('returns','unknown') not in ('LONG','unknown')):
@@ -534,6 +534,7 @@ def bf_contracts():
         add(dll,'___lc_codepage_func','cdecl',0,'unsigned','none')
         add(dll,'___lc_handle_func','cdecl',0,'pointer','none')
         if dll=='msvcr71.dll':
+            add(dll,'___mb_cur_max_func','cdecl',0,'int','none')
             # Zero stack inputs in the locked DLL, checked by tests/locale_abi.py.
             add(dll,'___setlc_active_func','cdecl',0,'int','none')
             add(dll,'___unguarded_readlc_active_add_func','cdecl',0,'int *','none')

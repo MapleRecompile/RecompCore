@@ -69,9 +69,9 @@ def crt_signatures(compile_text,keys):
     """Check fixed C prototypes against the 32-bit legacy CRT headers."""
     headers='#define _USE_32BIT_TIME_T 1\n'+''.join(
         f'#include <{name}.h>\n' for name in
-        'stdio stdlib string math time wchar float ctype wctype io direct process locale signal'.split())
+        'stdio stdlib string math time wchar float ctype wctype mbctype mbstring io direct process locale signal'.split())
     wanted={(dll,api) for dll,api in keys if dll in ('msvcrt.dll','msvcr71.dll')
-            and not api.startswith(('_CI','__'))}
+            and not api.startswith('_CI')}
     return fixed_cdecl(compile_text,headers,wanted)
 
 
@@ -132,6 +132,25 @@ def variadic_signatures(compile_text,keys):
             source+=f'_Static_assert(sizeof({param})==4, "unexpected slot width");\n'
         rows[dll+'!'+api]=['int',params,[32]*len(params),'cdecl','...']
     compile_text(source,'-fsyntax-only')
+    return rows
+
+
+def zlib_signatures(include,folder,keys):
+    """Check the linked codec's C interface and every guest-visible z_stream field."""
+    if '#define ZLIB_VERSION "1.3.1"' not in (folder/'zlib.h').read_text():
+        raise ValueError('unexpected BF2 zlib headers')
+    def compile_text(source,*flags):
+        return subprocess.check_output(['clang','-target','i686-w64-windows-gnu','-isystem',str(include),
+                                        '-I',str(folder),'-x','c','-',*flags],input=source,text=True)
+    wanted={(dll,api) for dll,api in keys if dll=='zlib122.dll'}
+    headers='#include <zlib.h>\n_Static_assert(sizeof(z_stream)==56, "guest stream size");\n'
+    fields='next_in avail_in total_in next_out avail_out total_out msg state zalloc zfree opaque data_type adler reserved'
+    for index,field in enumerate(fields.split()):
+        headers+=f'_Static_assert(__builtin_offsetof(z_stream,{field})=={index*4}, "{field}");\n'
+    rows=fixed_cdecl(compile_text,headers,wanted)
+    missing={dll+'!'+api for dll,api in wanted}-rows.keys()
+    if not rows or missing:
+        raise ValueError('missing zlib declarations '+str(sorted(missing)))
     return rows
 
 
@@ -293,6 +312,7 @@ if __name__=='__main__':
     parser.add_argument('--verify',action='store_true')
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--interlocked',action='store_true',help='check XP export stacks against MinGW intrinsic types')
+    group.add_argument('--zlib',type=Path,help='BF2 generated/client/src/zlib for codec prototypes only')
     group.add_argument('--openal',action='store_true',help='use the Emscripten system/include directory for OpenAL only')
     parser.add_argument('--xp-exports',type=Path,help='verify OLE Automation and Winsock export ordinals in local XP fixtures')
     args=parser.parse_args()
@@ -305,6 +325,9 @@ if __name__=='__main__':
             parser.error('--interlocked requires --xp-exports')
         data=interlocked_signatures(args.include,args.xp_exports)
         output=ROOT/'docs/baselines/interlocked-x86.json'
+    elif args.zlib:
+        data=zlib_signatures(args.include,args.zlib,keys)
+        output=ROOT/'docs/baselines/zlib-x86.json'
     elif args.openal:
         data=openal_signatures(args.include,keys)
         output=ROOT/'docs/baselines/openal-x86.json'
