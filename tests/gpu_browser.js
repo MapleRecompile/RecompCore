@@ -43,7 +43,9 @@ try{
             @fragment fn d9_ps_main()->@location(0) vec4f {return vec4f(1,0,0,1);}`})
         const program={vertexKey:'vs',fragmentKey:'ps',vertexBuffers:[],samplerIndices:[],
             vertexModule:module,fragmentModule:module}
-        const pipeline=mask=>target.pipelineFor(program,{stencilFront:{},stencilBack:{},extraWriteMasks:[],
+        const green={...program,fragmentModule:device.createShaderModule({code:
+            '@fragment fn d9_ps_main()->@location(0) vec4f {return vec4f(0,1,0,1);}'})}
+        const pipeline=(mask,shader=program)=>target.pipelineFor(shader,{stencilFront:{},stencilBack:{},extraWriteMasks:[],
             colorFormats:['rgba8unorm'],writeMask:mask},'triangle-list')
         const first=pipeline(15)
         if(first!==pipeline(15)||first===pipeline(1))throw Error('D9WG state mismatch')
@@ -54,11 +56,12 @@ try{
         try{
             const group=device.createBindGroup({layout:first.getBindGroupLayout(0),
                 entries:[{binding:0,resource:{buffer:uniform}}]})
-            for(const mask of [15,1,15]){
+            for(const [mask,shader,expected] of [[15,program,'255,0,0,255'],[1,program,'255,0,255,255'],
+                    [15,green,'0,255,0,255'],[15,program,'255,0,0,255']]){
                 const encoder=device.createCommandEncoder()
                 const pass=encoder.beginRenderPass({colorAttachments:[{view:texture.createView(),
                     loadOp:'clear',clearValue:[0,0,1,1],storeOp:'store'}]})
-                pass.setPipeline(pipeline(mask))
+                pass.setPipeline(pipeline(mask,shader))
                 pass.setBindGroup(0,group,[0])
                 pass.draw(3)
                 pass.end()
@@ -67,7 +70,7 @@ try{
                 await read.mapAsync(GPUMapMode.READ)
                 const pixel=new Uint8Array(read.getMappedRange()).join(',')
                 read.unmap()
-                if(pixel!==(mask===15?'255,0,0,255':'255,0,255,255'))throw Error('D9WG pixel '+pixel)
+                if(pixel!==expected)throw Error('D9WG pixel '+pixel)
             }
         }finally{texture.destroy();read.destroy();uniform.destroy()}
         const error=await device.popErrorScope()
