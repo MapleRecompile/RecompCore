@@ -1626,10 +1626,21 @@ Core `4e95d03`，ReBF2 `f7a9eb0`，ReMaple 本地 `5e1ee6e`。可分别回退到
 
 - Core `60d1a4d`，ReBF2 `702b877`，ReMaple 本地 `a5a836f`。上轮分别为 `68a098f`、`f7a9eb0`、`5e1ee6e`。
 - ReBF2 从固定映像核对 5 个资源目录，在 Wasm 内存核验 7 份图标、图标组和版本数据摘要。
-  [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,475 次共同调用。新增资源路径另行验证。
+  [新旧分派对照](../baselines/bf-dispatch-resources.json)覆盖 8 组 2,475 次共同调用。新增资源路径另行验证。
 - JS 与 ReMaple 原生及 Wasm 测试共用合成 PE32，检查名称、数字 ID、语言选择、损坏目录和失效句柄。
   [FindResourceW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-findresourcew) 返回映像内条目。
   ReBF2 的 [FreeResource](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-freeresource) 返回 FALSE，数据随模块卸载失效。
 - 只折叠 ASCII 大小写。默认按中性、项目语言（美式或英式英语）、首个可用项选择，ReMaple 指定非零语言时仅精确匹配。未覆盖外部 MUI。
 - 两项目各增加 6 项隔离验证，本轮未重跑完整浏览器场景。ReBF2 部分验证 674 项，未验证 550 项。
   ReMaple 部分验证 458 项，未验证 312 项，另有 4 项 XP 可选 FLS 探测缺失。
+
+### S11.2–6 注册表、系统环境与文件完成状态
+
+- Core `d124e60`，ReBF2 `1cabbf1`，ReMaple 本地 `e3d92f0`。上轮分别为 `06a8ebd`、`702b877`、`a5a836f`。
+- ReMaple 新增 13 项隔离验证。原生和 Wasm 执行启动白名单及注册表注册函数，核对参数数量、句柄、跨 A/W 默认值、UTF-16 字节数、短缓冲和越界写入。使用内存注册表，未验证持久化和访问控制。
+  同轮核对环境变量读写、系统和临时目录、宽字符长度、XP 内存布局及英式控制台代码页 850。
+- ReBF2 新增 1 项隔离验证。以独立偏移读写覆盖层文件，保留文件指针，检查事件、EOF、追加和错误返回。
+  [GetOverlappedResult](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getoverlappedresult) 读取立即完成的结果。
+  外部挂起请求轮询返回 996，等待返回 50，尚未支持异步排队。
+- [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,573 次共同调用，另有 33 次新增文件分派检查。
+  未复跑完整浏览器场景。ReBF2 部分验证 675 项，未验证 549 项。ReMaple 部分验证 471 项，未验证 299 项，另有 4 项可选 FLS 缺失。

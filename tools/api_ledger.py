@@ -127,9 +127,9 @@ def attach_environment_contracts(rows):
             raise ValueError('unexpected environment registration '+api)
         expected.pop(api)
         if api.endswith('VariableA'):
-            row.update(abi_only='environment::'+kit,blocking=False,thread='guest',browser='none',
+            row.update(isolated='environment::'+kit,blocking=False,thread='guest',browser='none',
                        error='FALSE' if api.startswith('Set') else 'zero or required length',
-                       scope='Generated handler only. Case-insensitive lookup, short buffer, invalid key and deletion. Startup gate unchanged.')
+                       scope='Case-insensitive lookup, short buffer, invalid key and deletion. Startup allowlist exercised in compat.')
             continue
         wide=api.endswith('W')
         handler=('release_' if release else '')+'environment_snapshot<'+str(wide).lower()+'>'
@@ -404,6 +404,8 @@ def attach_contracts(rows,project,baseline,fixture):
     locale_bindings={
         'GetThreadLocale':('default_locale',0,'Pinned English UK thread default.'),
         'GetUserDefaultLCID':('default_locale',0,'Pinned English UK user default.'),
+        'GetConsoleCP':('oem_page',0,'Fixed UK console input code page 850.'),
+        'GetConsoleOutputCP':('oem_page',0,'Fixed UK console output code page 850.'),
         'GetOEMCP':('oem_page',0,'Pinned English UK OEM page 850.'),
         'IsValidLocale':('valid_english_locale',2,'US and UK locale profiles, installed and supported modes only.'),
         'LCMapStringA':('map_string_ansi',6,'CP1252 upper and lower, in-place, NUL count, overlap and short buffer.')}
@@ -508,7 +510,6 @@ def attach_contracts(rows,project,baseline,fixture):
                                  'k_GetTempPathW':'zero or required length'}
                         if handler in failure:
                             row.update(error=failure[handler],blocking=False,thread='guest',browser='none')
-                        kit_only=handler in ('k_lstrlenW','k_GetTempPathW')
                     if suite=='io' and row['dll']=='kernel32.dll':
                         file_errors={'k_GetFileAttributesW':'INVALID_FILE_ATTRIBUTES','k_CreateFileW':'INVALID_HANDLE_VALUE',
                                      'k_FindFirstFileW':'INVALID_HANDLE_VALUE','k_FindNextFileW':'FALSE',
@@ -549,7 +550,7 @@ def attach_contracts(rows,project,baseline,fixture):
     if (project/'tools/vendor/recomp-kit'/user_source).read_bytes()!=(ROOT/'vendor/recomp-kit'/user_source).read_bytes():
         raise ValueError('different guest User32 implementation')
     attach_input_contracts(rows)
-    if 'environment' not in exercised:
+    if 'environment' not in exercised or 'compat' not in exercised:
         raise ValueError('missing generated environment evidence')
     attach_environment_contracts(rows)
     if 'wait' in exercised:
@@ -649,11 +650,12 @@ KERNEL_SCOPE={
     'LoadLibraryA':'PSAPI shim lookup and missing library. No DllMain execution.',
     'LoadLibraryExA':'Zero flags, PSAPI shim and missing library. No DllMain execution.',
     'MultiByteToWideChar':'ASCII, CP1252 and UTF-8, NUL, size query, short output and invalid flags.',
-    'ReadFile':'Short read after extension, EOF and denied append-only handle.',
+    'GetOverlappedResult':'Inline disk completion, counts, EOF, invalid handles and ranges, pending poll. No queued wait provider.',
+    'ReadFile':'Short reads, EOF, denied append-only handle and inline overlapped offsets with event delivery.',
     'SetFilePointer':'Absolute offsets before shrink and zero extension.',
     'SetProcessWorkingSetSize':'Fixed unsupported error. No host working set changes.',
     'WideCharToMultiByte':'ASCII, CP1252 substitution, UTF-8 surrogate pair, invalid pointers and short buffers.',
-    'WriteFile':'Shared overlay write, read-only rejection, append and console output with scrolling.',
+    'WriteFile':'Shared overlay write, read-only rejection, append, console output and inline overlapped writes.',
     'InterlockedIncrement':'New LONG, wraparound, adjacent words and LastError.',
     'InterlockedDecrement':'New LONG, wraparound, adjacent words and LastError.',
     'InterlockedExchange':'Old LONG, bitwise complement stored, adjacent words and LastError.',

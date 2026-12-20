@@ -1,8 +1,8 @@
 {
   "compat": {
-    "bodies": "526ac64f3d402141ef4a83b6a48de552a74385c595708e5ce09b3c1f4e6fa4fd",
-    "inputs": "896ee95a095c008d8a861396c241c19cdd06482c514e2b433ceb4ae98bed264a",
-    "test": "e7f73e95eda29efa194cf27ee0f6925308c0b24e59d6add053e41d7c55949755"
+    "bodies": "1849fee45e11ac276a673e627553bc1a5307cfd1b51a0dcb6453cc8829d10bb8",
+    "inputs": "8188fb127c43b3a4c6480bfb7e73f143bfa0ab66cf78bbd263f17bf1bc132d1c",
+    "test": "4130109cf8e07cc5bf24238b3b70072d6fc9e6c9bda1487bfbca31803032c702"
   },
   "contracts": {
     "bodies": "ec0459a803451a0aecaedb80e83d303e566706fa9c556957d498bfffefad71f2",
@@ -63,9 +63,9 @@
     "test": "33655c353b500d3d7c0779a33f760051256f7f64e1ddf6729ddcfe18311c8b39"
   },
   "nls": {
-    "bodies": "d515101a245a695184e225a7662fa0670ec4f6eee72db05921461036d20d8929",
-    "inputs": "7f7d0c5ff8a56d4ab2894d7a1237f3757da1cc2502f962f28a2ed780c5093db7",
-    "test": "dd61d55d9a65dddb2a1e7c08199088f83111acec79efecd6a2ef05ca2d25a4a4"
+    "bodies": "ae5b51f43805acdb52e81d4556d969d49df59ad52ed84bdc1d8ccb1d4eae3cb3",
+    "inputs": "d0fd593d12463094fd4840a74bd60b0e01a9693b5df0592ae63439745214454c",
+    "test": "505a77e019f69bb1fe74c7c74cccf23393264a030cf7f319f0fb9141b1ead657"
   },
   "registration": {
     "bodies": "1591367066f82d5db692949d6dfd45f6a6e472dc8d09ea3f8509efbdd0fd239c",
@@ -73,7 +73,7 @@
     "test": "8b9cbe135a82b5c7647f3b758b61dc03692c948f7b2cda204a056c8272a257a5"
   },
   "resources": {
-    "bodies": "afbb193b2ef5c134229a767f2f93c21a306b64e5bdd4663c7e17aa5b696dc89f",
+    "bodies": "a96e838b10e0c4f60edb8cf955ac58e738cc2c91e21222b3ac09dae582629aa9",
     "inputs": "facbc244a850c4a7d430fc208a31e980b20d8a8f77a0c6f4c1eca7ef2c654929",
     "test": "fad01176b59700be98f37f8c14eedc956ada5f69c7f7008dbecd534890e5db23"
   },

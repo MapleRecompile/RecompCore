@@ -36,7 +36,7 @@ class VmLedger(unittest.TestCase):
             rows.append(dict(project='ReMaple',dll='kernel32.dll',api=name,convention='stdcall',
                              words=words,implementation='kernel32.cpp::k_'+name))
         attach_environment_contracts(rows)
-        self.assertTrue(all('abi_only' in r and 'isolated' not in r for r in rows[4:]))
+        self.assertTrue(all('isolated' in r and 'abi_only' not in r for r in rows[4:]))
         self.assertEqual([r['error'] for r in rows[:4]],['NULL','NULL','FALSE','FALSE'])
         for r in rows[:4]:
             self.assertIn('snapshot<'+str(r['api'].endswith('W')).lower()+'>',r['environment_location'])

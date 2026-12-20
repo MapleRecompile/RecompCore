@@ -46,6 +46,7 @@ int main(){
     assert(invoke("GetUserDefaultLCID",{})==0x809);
     assert(invoke("GetThreadLocale",{})==0x809);
     assert(invoke("GetOEMCP",{})==850);
+    assert(invoke("GetConsoleCP",{})==850 && invoke("GetConsoleOutputCP",{})==850);
     assert(invoke("IsValidLocale",{0x809,1})&&invoke("IsValidLocale",{0x409,2}));
     assert(!invoke("IsValidLocale",{0x411,2})&&!invoke("IsValidLocale",{0x809,4}));
     for(bool wide:{false,true}){

@@ -1,9 +1,9 @@
 {
   "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
-  "new": "60f7c4fff9e1cc730d76782ec4c01bc102e9bd86fd76b5ade82bf20ca7d6a77b",
-  "old": "a4fd61f01bee10c785e7f0ddde7d71719ea3d2ea3291464c7b283f5b051a92ef",
-  "reference": "f7a9eb0abc5de5155d09eeb289e1fc6aee799b79",
-  "report": "96edf5a0ca5621dffebfe75393724db003a0a5dd138ff9470641dc63a92e34ac",
+  "new": "d54a215f3dcbb315c32ebd69595d8a76be0edc39a40839f490af37a7ddfdef0e",
+  "old": "60f7c4fff9e1cc730d76782ec4c01bc102e9bd86fd76b5ade82bf20ca7d6a77b",
+  "reference": "702b877358dabb03c4a487a04e31d7caba274390",
+  "report": "f231fcd7697175d09a47670e2d077669a1eaa1ba014ddf31d902d9c99db6aa66",
   "suites": {
     "audio": {
       "calls": 77,
@@ -24,10 +24,10 @@
       "trace": "b66f18b7ca2f5b287b0b8163aafcde1e90d2ecb53bd0fb74d12ed65d2fc7b0a5"
     },
     "kernel": {
-      "calls": 878,
-      "interfaces": 113,
-      "signature": "4af1f72d5d183d12455450e74766f33119ecd6a1361917b425e9bf8d4b672f83",
-      "trace": "1b58b0449d5fe6e7dff5ad5a7caee15bfc1fc9955a3315db6d063749b01fc5f2"
+      "calls": 976,
+      "interfaces": 119,
+      "signature": "0fc07fb81a464ef74f35542e8e4738df4a5cf6a2bef71aff82394c88fa40db91",
+      "trace": "1d6cf4b133c2392ad672128fa36a1e8b4380b90b4ceabadb42d17dc68c6b56ce"
     },
     "optional": {
       "calls": 13,
@@ -54,6 +54,6 @@
       "trace": "ab12e0c44474d5a0ba8df9f23b8bb6d8ddc7d228e1d1aada6ca276db4c928792"
     }
   },
-  "tests": "4c3ca8b9ab12a6c50f2e8b4e9602f5923523ee09404adf81042c2a9354562171",
+  "tests": "7ccb4331ff8815f58f34511f42c6b9e74ce813bb742234cb2c158c79417c3571",
   "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
 }
