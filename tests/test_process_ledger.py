@@ -1,15 +1,15 @@
 import unittest
-from tools.api_ledger import PROCESS_BINDINGS,attach_process_contracts,classify
+from tools.api_ledger import RESOURCE_BINDINGS,attach_resource_contracts,PROCESS_BINDINGS,attach_process_contracts,classify
 from recompcore.registry import annotate_maple_isolated
 
 
 class ProcessLedger(unittest.TestCase):
-    def rows(self):
+    def rows(self,bindings=PROCESS_BINDINGS):
         return [dict(project='ReMaple',dll='user32.dll' if api.startswith('MessageBox') else 'kernel32.dll',
                      api=api,words=n,convention='stdcall',calls={},resolved={},absent={},
                      status='stub' if api in ('OpenProcess','SetConsoleCtrlHandler','TerminateThread','FatalAppExitA') else 'unverified',
                      project_bindings=[dict(handler=h,arguments=str(n),source='runtime/startup.cpp')])
-                for api,(h,n,_) in PROCESS_BINDINGS.items()]
+                for api,(h,n,_) in bindings.items()]
 
     def test_reviewed_overrides(self):
         rows=self.rows()
@@ -30,3 +30,18 @@ class ProcessLedger(unittest.TestCase):
                 attach_process_contracts(rows)
         with self.assertRaises(ValueError):
             attach_process_contracts(self.rows()[:-1])
+
+    def test_resource_evidence(self):
+        rows=self.rows(RESOURCE_BINDINGS)
+        with self.assertRaises(ValueError):
+            attach_resource_contracts(rows,{})
+        attach_resource_contracts(rows,{'resources'})
+        for row in rows:
+            self.assertEqual(classify(row,{})[0],'partial')
+            self.assertIn('pe_resources.hpp',row['resource_location'])
+        for patch in (dict(words=0),dict(duplicate=True),dict(project_bindings=[]),
+                      dict(convention='cdecl'),dict(abi_only=True)):
+            rows=self.rows(RESOURCE_BINDINGS)
+            rows[0].update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                attach_resource_contracts(rows,{'resources'})

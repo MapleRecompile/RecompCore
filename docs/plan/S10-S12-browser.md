@@ -1614,10 +1614,22 @@ Core `4e95d03`，ReBF2 `f7a9eb0`，ReMaple 本地 `5e1ee6e`。可分别回退到
   使用有界诊断并按退出码 1 结束客户运行，未实现交互窗口。
 - 原生和 Wasm 的 io、nls 夹具、ReMaple 启动单元 Wasm 语法检查及 6 项边界和绑定测试通过。
   未重新链接或回放完整 ReMaple。Core Python 165 项与 Node win32 通过。ReBF2 files、threads、
-  input、offline、固定版本检查通过。旧版 [8 组 2,425 次调用](../baselines/bf-dispatch-pair.json)
+  input、offline、固定版本检查通过。旧版 [8 组 2,425 次调用](../baselines/bf-dispatch-process.json)
   一致。新版 Kernel32 113 项 878 次，User32 36 项 178 次，系统分发 71 项 299 次。
 - ReBF2 用 core_scene.run 复验 startup，种子 1。冷暖启动各 310 个调用键，三个 DLL 返回，
   两轮 800×600 RGBA 首帧均为 `09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981`。
   未触发此次新增的退出、状态查询、控制处理或对话框路径。
 - ReBF2 部分验证 668 项，未验证 556 项。ReMaple 部分验证 452 项，未验证 318 项。
   4 个静态空处理函数已有受限实现。剩余 4 个缺失项均为 XP 动态 FLS 探测，保留缺失记录。
+
+### S11.2–6 PE32 映像资源
+
+- Core `60d1a4d`，ReBF2 `702b877`，ReMaple 本地 `a5a836f`。上轮分别为 `68a098f`、`f7a9eb0`、`5e1ee6e`。
+- ReBF2 从固定映像核对 5 个资源目录，在 Wasm 内存核验 7 份图标、图标组和版本数据摘要。
+  [新旧分派对照](../baselines/bf-dispatch-pair.json)覆盖 8 组 2,475 次共同调用。新增资源路径另行验证。
+- JS 与 ReMaple 原生及 Wasm 测试共用合成 PE32，检查名称、数字 ID、语言选择、损坏目录和失效句柄。
+  [FindResourceW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-findresourcew) 返回映像内条目。
+  ReBF2 的 [FreeResource](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-freeresource) 返回 FALSE，数据随模块卸载失效。
+- 只折叠 ASCII 大小写。默认按中性、项目语言（美式或英式英语）、首个可用项选择，ReMaple 指定非零语言时仅精确匹配。未覆盖外部 MUI。
+- 两项目各增加 6 项隔离验证，本轮未重跑完整浏览器场景。ReBF2 部分验证 674 项，未验证 550 项。
+  ReMaple 部分验证 458 项，未验证 312 项，另有 4 项 XP 可选 FLS 探测缺失。

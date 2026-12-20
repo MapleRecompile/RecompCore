@@ -359,6 +359,35 @@ def attach_process_contracts(rows):
         raise ValueError('missing guest process contracts '+str(sorted(expected)))
 
 
+RESOURCE_BINDINGS={
+    'FindResourceA':('guest_find_resource_a',3,'Integer IDs, CP1252 names, #decimal IDs, missing type or name.'),
+    'FindResourceW':('guest_find_resource_w',3,'UTF-16 names, #decimal IDs, invalid pointers, UK fallback.'),
+    'FindResourceExW':('guest_find_resource_ex_w',4,'Type before name, exact language and absent language.'),
+    'LoadResource':('guest_load_resource',2,'Image-backed payload, invalid or cross-module entry.'),
+    'LockResource':('guest_lock_resource',1,'Validated guest data pointer, interior pointer and detached module.'),
+    'SizeofResource':('guest_sizeof_resource',2,'Guest data length, module ownership and detached image.')}
+
+
+def attach_resource_contracts(rows,exercised):
+    if 'resources' not in exercised:
+        raise ValueError('missing PE resource evidence')
+    pending=dict(RESOURCE_BINDINGS)
+    for row in rows:
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or row['api'] not in pending:
+            continue
+        name,width,scope=pending.pop(row['api'])
+        bindings=row.get('project_bindings',[])
+        if (len(bindings)!=1 or bindings[0].get('source')!='runtime/startup.cpp'
+                or bindings[0].get('handler')!=name or bindings[0].get('arguments')!=str(width)
+                or row.get('status')=='conflict' or row.get('duplicate') or row.get('words')!=width
+                or row.get('convention')!='stdcall' or row.get('opt_in') or row.get('abi_only')):
+            raise ValueError('unexpected PE binding '+row['api'])
+        row.update(isolated='resources::'+name,scope='Synthetic mapped PE32. '+scope,
+                   resource_location='runtime/pe_resources.hpp::'+name)
+    if pending:
+        raise ValueError('missing PE resource bindings '+str(sorted(pending)))
+
+
 def attach_contracts(rows,project,baseline,fixture):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -508,6 +537,7 @@ def attach_contracts(rows,project,baseline,fixture):
     validate_vm(json.loads((baseline/'maple-vm.json').read_text()))
     attach_vm_contracts(rows,exercised['vm'],fixture['vm'])
     attach_process_contracts(rows)
+    attach_resource_contracts(rows,exercised)
     attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
     attach_page_attributes(rows,exercised['vm'])
     if not {'io','registration'}<=exercised.keys():
@@ -554,6 +584,12 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
+    'FindResourceA':'Mapped icons and DLL version records, numeric and #decimal lookup, missing type and detached module.',
+    'FindResourceW':'UTF-16 #decimal identifiers, unknown resource name and invalid pointer.',
+    'LoadResource':'Mapped resource SHA-256 checks, misaligned entry and wrong module.',
+    'LockResource':'Payload start only. Reject interior and detached pointers.',
+    'SizeofResource':'Seven mapped payload lengths, invalid entries and detached modules.',
+    'FreeResource':'Obsolete call returns FALSE without unloading or changing LastError. Payload remains lockable.',
     'ExitProcess':'Linked Wasm guest execution stops with full 32-bit exit code at the import boundary.',
     'GetExitCodeProcess':'Current guest process only. Pseudo handle, query access, invalid output, closed handle and denied query.',
     'CompareStringA':'English CP1252 comparison, secondary case weight, explicit and terminated lengths, invalid flags and pointers.',
@@ -1320,7 +1356,7 @@ def generate(rows, audited, out):
         if partial and not row.get('scope','').strip():
             raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
+        locations=[row[k] for k in ('resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

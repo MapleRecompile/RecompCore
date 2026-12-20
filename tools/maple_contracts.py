@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout nls intro wait heap environment vm unwind seh'.split()
+SUITES='contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout nls resources intro wait heap environment vm unwind seh'.split()
 
 
 def environment_bodies(project,env):
@@ -115,6 +115,23 @@ def run(project,suite,verify=False):
         files={suite+'.inc':code.encode()}
     elif suite=='environment':
         files={'environment-bodies.inc':environment_bodies(project,env)}
+    elif suite=='resources':
+        core=Path(__file__).resolve().parents[1]
+        src=core/'tests/pe_guest.cpp'
+        header=(core/'runtime/pe_resources.hpp').read_bytes()
+        if header!=(project/'runtime/pe_resources.hpp').read_bytes():
+            raise ValueError('PE resource wrappers differ from Core')
+        startup=(project/'runtime/startup.cpp').read_text()
+        start=startup.index('const ImportShim pe_resources[]')
+        end='imports_register(pe_resources, std::size(pe_resources));'
+        registered=startup[start:startup.index(end,start)+len(end)]
+        start=startup.index('constexpr std::string_view approved[]',startup.index('static bool allowed('))
+        approved=startup[start:startup.index('};',start)+2]
+        words=json.loads((core/'tests/pe_image.json').read_text())
+        if not words or any(type(a)!=int or type(b)!=int or not (0<=a<=4092 and 0<=b<=0xffffffff) for a,b in words):
+            raise ValueError('invalid PE test image')
+        image='static constexpr unsigned image_words[][2]={'+','.join('{%du,%du}'%(a,b) for a,b in words)+'};'
+        files={'pe_resources.hpp':header,'pe-fixture.inc':(approved+'\n'+registered+'\n'+image).encode()}
     elif suite=='nls':
         core=Path(__file__).resolve().parents[1]
         src=core/'tests/nls_guest.cpp'
@@ -183,7 +200,7 @@ def run(project,suite,verify=False):
                      'tools/vendor/recomp-kit','runtime','platforms/wasm']:
             options.extend(['-I',project/base])
         options.append(src)
-        if suite in ('compat','io','nls'):
+        if suite in ('compat','io','nls','resources'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])
         if suite=='sound':
             options.extend([project/'tools/bin/s7/build/generated/s7_mixer.cpp',
