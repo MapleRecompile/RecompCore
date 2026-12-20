@@ -14,7 +14,31 @@ def digest(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
-def launch(project,folder,binary):
+def clock_probe(glue,script,trace):
+    # Only intercept the two Emscripten clock imports during guest execution.
+    # The page, its watchdog, and the browser continue to use live time.
+    for name,expr in [('date_now','Date.now()'),('get_now','performance.timeOrigin + performance.now()')]:
+        marker=f'var _emscripten_{name} = () => {expr};'
+        if glue.count(marker)!=1:
+            raise ValueError('unknown Emscripten clock '+name)
+        glue=glue.replace(marker,f'var _emscripten_{name} = () => globalThis.s11Clock ? globalThis.s11Clock("{name}",()=>{expr}) : {expr};')
+    anchor='const exit=module.callMain('
+    if script.count(anchor)!=1 or script.count('postMessage({exit,')!=1:
+        raise ValueError('missing Worker clock boundary')
+    hook="""const clock=[], replay=TRACE
+            globalThis.s11Clock=(kind,live)=>{
+                const at=clock.length
+                if(at>=8192 || (replay && replay[at]?.[0]!==kind)) throw Error('clock divergence '+at)
+                const value=replay ? replay[at][1] : live()
+                if(!Number.isFinite(value)) throw Error('invalid clock value')
+                clock.push([kind,value])
+                return value
+            }
+            """.replace('TRACE',json.dumps(trace,allow_nan=False))
+    return glue,script.replace(anchor,hook+anchor).replace('postMessage({exit,','postMessage({clock,exit,')
+
+
+def launch(project,folder,binary,*,record=False,trace=None):
     folder.mkdir()
     tools=folder/'tools'
     (tools/'s7').mkdir(parents=True)
@@ -37,13 +61,15 @@ def launch(project,folder,binary):
     glue=(binary/(name+'.js')).read_text()
     if glue.count('var ENV = {};')!=1:
         raise ValueError('unexpected Emscripten environment')
-    (dest/(name+'.js')).write_text(glue.replace('var ENV = {};','var ENV = {V083_TRACE_RESOLUTIONS:"1"};'))
     worker=folder/'web/worker.js'
     script=worker.read_text().replace('        const print = line => {', '''        const counts=[],lookups=[]
         const print = line => {
             if(line.startsWith('S11_RESOLVE '))lookups.push(line)
             if(line.startsWith('S8_API ')||line.startsWith('S8_BOUNDARY '))counts.push(line)''')
     script=script.replace('postMessage({exit,milestones,','postMessage({exit,counts,lookups,milestones,')
+    if record or trace is not None:
+        glue,script=clock_probe(glue,script,trace)
+    (dest/(name+'.js')).write_text(glue.replace('var ENV = {};','var ENV = {V083_TRACE_RESOLUTIONS:"1"};'))
     worker.write_text(script)
     server=tools/'s7/serve.mjs'
     server.write_text(server.read_text().replace('text.length>16384','text.length>524288'))
@@ -56,13 +82,17 @@ def launch(project,folder,binary):
     guest,=reports[0]['passes']
     if guest['exit']!=0 or 'S6_MODAL connection_error' not in guest['milestones']:
         raise ValueError(guest['milestones'])
+    if record and not guest.get('clock'):
+        raise ValueError('no clock observations')
+    if trace is not None and guest.get('clock')!=trace:
+        raise ValueError('incomplete clock replay')
     if guest['sha']!=digest(binary/(name+'.wasm')):
         raise ValueError('unexpected Wasm')
     print('offline',guest['sha'],guest['milestones'],len(guest['counts']),len(guest['lookups']),flush=True)
     return guest
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None):
+def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -89,8 +119,11 @@ def compare(project,build,objects,events=None,*,reference_dir=None):
     subprocess.run(legacy,cwd=base,check=True,env=dict(os.environ,BINARYEN_CORES='1'))
     if before!=inputs() or baseline_objects!=[digest(path) for path in references]:
         raise ValueError('objects changed during reference link')
-    old=launch(project,build/'old',reference)
-    new=launch(project,build/'new',build)
+    old=launch(project,build/'old',reference,record=replay_clock)
+    trace=old.get('clock')
+    if replay_clock:
+        print('clock inputs',Counter(name for name,_ in trace),flush=True)
+    new=launch(project,build/'new',build,trace=trace)
     def inspect(guest):
         counts=Counter()
         for line in guest['counts']:
@@ -113,13 +146,25 @@ def compare(project,build,objects,events=None,*,reference_dir=None):
     changed=differences(old,new)
     if events:
         Path(events).write_text('\n'.join(new['lookups']+new['counts'])+'\n')
-    if changed:
-        repeat=launch(project,build/'repeat',reference)
-        differences(old,repeat)
-        raise ValueError('offline traces differ')
+    if changed or replay_clock:
+        repeat=launch(project,build/'repeat',reference,trace=trace)
+        if differences(old,repeat) or changed:
+            raise ValueError('offline traces differ')
 
 
-def winmm_compare(project,build,stepped=False):
+def audio_route(project,build):
+    import sys
+    sys.path[:0]=[str(project/'tools/s6'),str(Path(__file__).resolve().parents[1])]
+    from core_scene import run,ROUTES
+    from recompcore.candidate import replay_frames
+    for folder in (build/'reference',build):
+        sha=digest(folder/'v083-startup.wasm')
+        rows=run(folder,'audio',0,sha)
+        frames=replay_frames(rows,'audio',0,sha,'v083-startup.wasm',ROUTES['audio'])
+        print('audio',sha,len(frames),sum(f.get('sound',False) for f in frames),flush=True)
+
+
+def winmm_compare(project,build,stepped=False,replay_clock=False):
     # Recompile exactly the two gated units for both configurations.
     # Neither side writes to Ninja's build or dependency database.
     base=project/'build/wasm'
@@ -145,7 +190,8 @@ def winmm_compare(project,build,stepped=False):
             args[1:1]=['-iquote',str(project/'runtime'),'-include','atomic']
         for enabled,folder in [(0,build/'control'),(1,build)]:
             (folder/obj).parent.mkdir(parents=True,exist_ok=True)
-            command=args.copy()
+            # A configured build may already enable the device adapters.
+            command=[flag for flag in args if flag not in ('-DV083_CORE_WINMM=1','-DV083_CORE_WINMM=0')]
             for flag,suffix in [('-MT',''),('-MF','.d'),('-o','')]:
                 i=command.index(flag)+1
                 if command[i]!=str(obj)+suffix:
@@ -155,7 +201,7 @@ def winmm_compare(project,build,stepped=False):
             subprocess.run(command,cwd=base,check=True,env=dict(os.environ,TMPDIR=str(build),
                            EMCC_CORES='1',BINARYEN_CORES='1'))
         objects.append(str(obj))
-    compare(project,build,objects,reference_dir=build/'control')
+    compare(project,build,objects,reference_dir=build/'control',replay_clock=replay_clock)
 
 
 if __name__=='__main__':
@@ -166,14 +212,19 @@ if __name__=='__main__':
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--winmm',action='store_true',help='compare offline startup after an isolated media relink')
     group.add_argument('--binary',type=Path,help='directory with the paired startup JS and Wasm')
-    parser.add_argument('--stepped',action='store_true',help='advance guest milliseconds per clock read in both temporary WinMM builds')
+    parser.add_argument('--audio',action='store_true',help='follow offline parity with cold and warm private audio routes')
+    clocks=parser.add_mutually_exclusive_group()
+    clocks.add_argument('--replay-clock',action='store_true',help='replay the control Worker clock inputs on both builds')
+    clocks.add_argument('--stepped',action='store_true',help='advance guest milliseconds per clock read in both temporary WinMM builds')
     args=parser.parse_args()
-    if args.stepped and not args.winmm:parser.error('--stepped requires --winmm')
+    if (args.stepped or args.replay_clock) and not args.winmm:parser.error('clock controls require --winmm')
+    if args.audio and not args.replay_clock:parser.error('--audio requires --winmm --replay-clock')
     project=args.project.resolve()
     binary=(args.binary or project/'build/wasm/bin').resolve()
     with tempfile.TemporaryDirectory(prefix='core-maple-diagnostic-') as private:
         if args.winmm:
-            winmm_compare(project,Path(private),args.stepped)
+            winmm_compare(project,Path(private),args.stepped,args.replay_clock)
+            if args.audio:audio_route(project,Path(private))
             raise SystemExit(0)
         result=launch(project,Path(private)/'client',binary)
         for marker in ['S3_MILESTONE pe_entry ','S3_MILESTONE winmain ','S3_COUNTER instructions=']:
