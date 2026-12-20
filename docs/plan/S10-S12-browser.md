@@ -1084,3 +1084,22 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - ReMaple 本地 `c8025e4`，`tests/entry_relink.py --browser --heap-kernel`
   重链 `aae47469`，音频和四转冷、热启动共 22 个检查点通过。Core 103 项单测通过。
   当前 ReBF2 部分验证 474、未验证 750，ReMaple 部分验证 379、未验证 387、缺失 8。
+
+### S11.2、S11.4、S11.6 字节串和整数转换
+
+- ReBF2 `4d347a0` 固定 Core `ce369c6`。strstr、strspn 和 strcspn 按原始字节定位。
+  strcpy 和 strcat 写入前验证长度。_strdup 处理分配失败，_strupr 和 _strlwr
+  只改变 ASCII 字母。wcstombs 和 mbstowcs 采用单字节 C 区域设置，检查截断、
+  查询长度、终止符、越界和 EILSEQ。未覆盖其他代码页。
+- strtol、strtoul、_strtoi64、_strtoui64、atoi、atol 使用同一整数转换函数。
+  `node tests/crt.mjs` 检查 2 至 36 进制边界。运行
+  `python3 -B tests/crt_integer.py ../MapleStory_v083_Recompile` 对比 Core JS
+  和套件 crt_strings.cpp 的原生及 Wasm 模板，3,040 组返回位、结束位置和 errno 一致。
+  模板测试使用模拟客户内存和寄存器。ReMaple 未改运行时，也未增加场景覆盖。
+- ReBF2 的 CRT 分发从 68 项 182 次扩至 88 项 240 次，检查实际 EDX:EAX、
+  栈、输出、线程及 errno。八组独立分发均检查非易失通用寄存器和线程。
+  启动相对 `bf65766` 仍通过 86,756 次直接返回和 10 次恢复。
+  `stack_checked` 保留启动计数，独立测试次数另见 evidence 或 isolated_scope。
+  ReBF2 部分验证 484 项、未验证 740 项。未复跑 Oman 场景。
+  回退可恢复 ReBF2 `c043258` 的 web/boot.mjs、版本文件及分发测试，
+  并恢复 Core `d800481` 的清单、基线和生成工具。
