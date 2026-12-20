@@ -220,6 +220,10 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    **{op:'Guest x87 return, retained lower stack value and domain error.'
+       for op in ('sin','cos','tan','acos','asin','sqrt')},
+    'log':'Guest x87 result, zero range error and negative domain error.',
+    'exp':'Guest x87 overflow, infinite input and errno.',
     'atoi':'Decimal leading zero, negative overflow and ERANGE.',
     'atol':'Positive decimal overflow and ERANGE.',
     '_strdup':'Independent raw byte copy and guest allocation.',
@@ -314,9 +318,9 @@ USER_SCOPE={
     'GetAsyncKeyState':'KeyW pressed and consumed transition bit.',
     'GetKeyState':'KeyW down and up.',
     'GetKeyboardLayout':'Fixed guest US layout used for key conversion.',
-    'GetKeyboardState':'KeyW high bit and truncated output.',
-    'MapVirtualKeyExA':'US W scan code and unshifted character. Unknown mapping returns zero.',
-    'ToAsciiEx':'US W with and without Shift. Invalid state buffer.',
+    'GetKeyboardState':'KeyW down and up, output guards and truncated output.',
+    'MapVirtualKeyExA':'US W, Shift, extended Left and punctuation. Unknown mapping returns zero.',
+    'ToAsciiEx':'US W, Shift, Ctrl, Caps Lock, punctuation, key up, unmapped key and truncated buffers.',
     'ShowCursor':'Nested visibility counts and pointer lock intent.',
     'SetCursor':'Install and clear simulated cursor.',
     'LoadImageA':'Simulated cursor resource and unsupported bitmap.',
@@ -701,9 +705,10 @@ if __name__=='__main__':
             raise ValueError(name)
         audits[key]=count
     from itertools import chain
-    from tools.game_calls import events as game_events
+    from tools.game_calls import events as game_events, compare_rounds
     from tools.maple_calls import replay_evidence,check_xp_tls
     round_data=json.loads((baseline/'bf-oman-api.json').read_text())
+    compare_rounds(round_data,json.loads((baseline/'bf-oman-replay.json').read_text()))
     if round_data['wasm']!=json.loads(bf.read_text())['wasm']:
         raise ValueError('round and startup evidence belong to different builds')
     rows=inventory({'ReBF2':bf_imports(args.bf),'ReMaple':maple_imports(args.maple)},
@@ -739,6 +744,16 @@ if __name__=='__main__':
     for row in rows:
         annotate_maple_isolated(row)
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))
+    from tools.msvc_signatures import annotate as annotate_msvc
+    annotate_msvc(rows,json.loads((baseline/'msvc-imports.json').read_text()))
+    from tools.guest_exports import annotate as annotate_exports, bf_exports, maple_exports
+    annotate_exports(rows,{'ReBF2':bf_exports((args.bf/'generated/client/src/initializers/modules.inc').read_text()),
+                           'ReMaple':maple_exports(args.maple)})
+    from tools.maple_stacks import attach as attach_maple_stacks, fingerprints
+    offline=json.loads((baseline/'maple-stack.json').read_text())
+    if offline['sources']!=fingerprints(args.maple):
+        raise ValueError('changed offline stack sources')
+    attach_maple_stacks(rows,offline)
     from io import StringIO
     ledger,summary=StringIO(),StringIO()
     print(generate(rows,audits,ledger))

@@ -33,6 +33,22 @@ def events(data):
                        scene='oman-'+mode,count=count)
 
 
+def compare_rounds(reference,candidate):
+    # Both sessions include live input and frame-dependent calls. Compare
+    # per-mode coverage separately from the exact dynamic call totals.
+    for report in (reference,candidate):
+        list(events(report))
+    if reference['wasm']!=candidate['wasm']:
+        raise ValueError('different Oman binaries')
+    changes={}
+    for mode,before in reference['calls'].items():
+        after=candidate['calls'][mode]
+        if before.keys()!=after.keys():
+            raise ValueError(('Oman coverage changed',mode,before.keys()-after.keys(),after.keys()-before.keys()))
+        changes[mode]={key:after[key]-n for key,n in before.items() if n!=after[key]}
+    return changes
+
+
 if __name__=='__main__':
     bf=Path(sys.argv[1]).resolve()
     sys.path.insert(0,str(bf/'tools'))

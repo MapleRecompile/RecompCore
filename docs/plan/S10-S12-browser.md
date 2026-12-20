@@ -1103,3 +1103,37 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
   ReBF2 部分验证 484 项、未验证 740 项。未复跑 Oman 场景。
   回退可恢复 ReBF2 `c043258` 的 web/boot.mjs、版本文件及分发测试，
   并恢复 Core `d800481` 的清单、基线和生成工具。
+
+### S11.2、S11.6 离线调用栈及 DLL 导出
+
+- `python3 -B tests/maple_stack.py ../MapleStory_v083_Recompile <新文件>`
+  使用临时构建目录和当前启动、NLS、音频、内核及分发代码。旧缓存启动对象没有 S8 报告，
+  所以两侧均重编上述单元。基准 `f7c0ac73`、插桩 `6f0cce8d` 和时钟回放均到达
+  离线连接错误界面。调用、查询、里程碑一致，fallback 为 0。
+- [栈记录](../baselines/maple-stack.json) 各项依次为槽位 argc、进入次数、普通返回次数、
+  清栈字节数。argc 255 表示调用方清理参数。136 项共 36,315 次进入，131 项共
+  36,308 次返回核对了 ESP、EIP、原返回地址、EBX、EBP、ESI、EDI 和客户线程。
+  清单 stack_checked 只计普通返回。两种 Wait 各两次、ExitProcess、RaiseException 和
+  __CxxFrameHandler3 各一次未观察到普通返回。未在此报告验证其恢复或展开状态。
+  仅覆盖离线启动，未验证不计入 S8 的自由运行路径。
+- 从 [347 个修饰名](../baselines/msvc-imports.json) 识别 297 个标量或指针签名，
+  为 296 行补充调用约定、栈宽度及返回类型。用 `tools/msvc_signatures.py` 传入两项目路径
+  和 `--tool /opt/homebrew/opt/llvm/bin/llvm-undname` 复核。类按值传递、函数指针、
+  fastcall 和数据导出仍需其他证据。核对生成的模块表和锁定的 PE 导出表后，
+  标注 ReBF2 327 个和 ReMaple 55 个客户导出位置。14 个 COM 导出采用 combaseapi.h
+  声明，12 个 Miles 导出只记录 stdcall 和栈总宽度。均未据此提升行为验证等级。
+  调用约定空白剩 ReBF2 147 行、ReMaple 49 行。
+
+### S11.4–6 Oman、数学错误及键盘
+
+- ReBF2 `4d347a0` 两轮通过，热启动少观察到 sqrt、GetKeyboardLayout、
+  GetKeyboardState、MapVirtualKeyExA 和 ToAsciiEx。无法单凭次数确定原因。
+  补充 Shift、Ctrl、Caps Lock、释放和输出边界测试。Core `63c155c` 统一一元
+  数学函数的域和范围错误，核对 x87 返回值、下层栈值和 errno，尚未验证 FPU 状态字。
+- ReBF2 `fe225f7` [新回放](../baselines/bf-oman-replay.json) 与
+  [原回放](../baselines/bf-oman-api.json) 使用同一 Wasm。冷、热各 11 步，
+  两轮均覆盖原 434 个接口，五项再次出现。冷启动 114 项、热启动 118 项调用次数不同。
+  选图及加载画面摘要与原记录相同，其他画面仅热启动菜单相同。未声明逐帧或逐次等价。
+  api_ledger 校验两份报告的路由、Wasm 和接口集合，保留原覆盖矩阵的调用次数。
+- 启动对照、94 项 CRT、21 项 User32、113 项单测及声明检查通过。ReBF2 部分验证
+  490 项，未验证 734 项。回退可恢复 ReBF2 `4d347a0` 和 Core `488409b` 的相关文件。

@@ -37,6 +37,16 @@ class GameCalls(unittest.TestCase):
             data['frames'][mode+'/loading']='240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec'
             data['frames'][mode+'/turn']='c'*64
             data['frames'][mode+'/move']='d'*64
+        from copy import deepcopy
+        from tools.game_calls import compare_rounds
+        other=deepcopy(data)
+        other['calls']['cold']=dict(counts,**{'DSOUND.dll!2':3})
+        self.assertEqual(compare_rounds(data,other),dict(cold={'DSOUND.dll!2':2},warm={}))
+        with self.assertRaisesRegex(ValueError,'binaries'):
+            compare_rounds(data,dict(other,wasm='f'*64))
+        del other['calls']['cold']['DSOUND.dll!2']
+        with self.assertRaisesRegex(ValueError,'coverage changed'):
+            compare_rounds(data,other)
         observations=list(events(data))
         self.assertEqual(len(observations),4)
         self.assertEqual(observations[-1]['api'],'#2')

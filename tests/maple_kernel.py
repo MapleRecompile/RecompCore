@@ -11,7 +11,6 @@ import tempfile
 
 root=Path(__file__).resolve().parents[1]
 project=Path(sys.argv[1]).resolve()
-src=project/'generated/v083'
 heap='--heap' in sys.argv
 if heap and (set(sys.argv[2:])-{'--heap','--browser'}):
     raise ValueError('use --heap alone or with --browser')
@@ -26,11 +25,8 @@ env=dict(os.environ,RECOMP_CORE_ROOT=str(root),PYTHONDONTWRITEBYTECODE='1')
 with tempfile.TemporaryDirectory() as folder:
     build=Path(folder).resolve()
     env.update(TMPDIR=str(build),EMCC_CORES='1',BINARYEN_CORES='1')
-    subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,'-G','Ninja',
-                    '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON','-DREMAPLE_SOURCE_BUILD=ON',f'-DS3_GAME_DIR={src}/wasm',f'-DSEED_DIR={src}/src',
-                    '-DV083_STRICT_AOT=OFF','-DV083_SIZE_TRIAL=OFF','-DV083_WRITE_GUARD=OFF',
-                    '-DS4_NATIVE_MEDIA=OFF',*options,'-DCMAKE_C_FLAGS=-pthread',
-                    '-DCMAKE_CXX_FLAGS=-pthread -fwasm-exceptions -Wno-error'],env=env,check=True)
+    from maple_config import configure
+    configure(project,build,env,options)
     if heap:
         commands=json.loads((build/'compile_commands.json').read_text())
         for target in ('recomp_runtime','recomp_runtime_testing'):

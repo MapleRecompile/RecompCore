@@ -1,0 +1,830 @@
+{
+  "reference": "f7c0ac73d9f84deb9523d347442519535ff1869a92d2e3ad7c81634f6a02f62b",
+  "slots": {
+    "KERNEL32.dll!CreateEventW": [
+      4,
+      6,
+      6,
+      20
+    ],
+    "KERNEL32.dll!DisableThreadLibraryCalls": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "KERNEL32.dll!GetCurrentProcessId": [
+      0,
+      3,
+      3,
+      4
+    ],
+    "KERNEL32.dll!GetModuleFileNameW": [
+      3,
+      3,
+      3,
+      16
+    ],
+    "KERNEL32.dll!GetSystemInfo": [
+      1,
+      4,
+      4,
+      8
+    ],
+    "KERNEL32.dll!GetSystemTimeAsFileTime": [
+      1,
+      3,
+      3,
+      8
+    ],
+    "KERNEL32.dll!GetVersionExW": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "KERNEL32.dll!InterlockedCompareExchange": [
+      3,
+      9,
+      9,
+      16
+    ],
+    "KERNEL32.dll!InterlockedExchangeAdd": [
+      2,
+      17,
+      17,
+      12
+    ],
+    "KERNEL32.dll!IsProcessorFeaturePresent": [
+      1,
+      4,
+      4,
+      8
+    ],
+    "KERNEL32.dll!LoadLibraryW": [
+      1,
+      2,
+      2,
+      8
+    ],
+    "KERNEL32.dll!QueryPerformanceCounter": [
+      1,
+      4,
+      4,
+      8
+    ],
+    "KERNEL32.dll!QueryPerformanceFrequency": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "KERNEL32.dll!WaitForMultipleObjects": [
+      4,
+      2,
+      0,
+      0
+    ],
+    "KERNEL32.dll!lstrcatA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "MSVCRT.dll!?raw_name@type_info@@QBEPBDXZ": [
+      0,
+      5,
+      5,
+      4
+    ],
+    "MSVCRT.dll!__dllonexit": [
+      255,
+      29,
+      29,
+      4
+    ],
+    "MSVCRT.dll!_initterm": [
+      255,
+      1,
+      1,
+      4
+    ],
+    "MSVCRT.dll!_lrotl": [
+      255,
+      3556,
+      3556,
+      4
+    ],
+    "MSVCRT.dll!_lrotr": [
+      255,
+      11684,
+      11684,
+      4
+    ],
+    "MSVCRT.dll!free": [
+      255,
+      1,
+      1,
+      4
+    ],
+    "MSVCRT.dll!malloc": [
+      255,
+      1,
+      1,
+      4
+    ],
+    "MSVCRT.dll!memcpy": [
+      255,
+      1,
+      1,
+      4
+    ],
+    "MSVCRT.dll!memset": [
+      255,
+      2,
+      2,
+      4
+    ],
+    "MSVCRT.dll!wcslen": [
+      255,
+      1,
+      1,
+      4
+    ],
+    "OLEAUT32.dll!ord8": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "OLEAUT32.dll!ord9": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "SHLWAPI.dll!PathAppendW": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "SHLWAPI.dll!PathRemoveFileSpecW": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "USER32.dll!UnregisterClassA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "WS2_32.dll!ord115": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "advapi32.dll!OpenProcessToken": [
+      3,
+      1,
+      1,
+      16
+    ],
+    "advapi32.dll!RegCloseKey": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "advapi32.dll!RegCreateKeyExA": [
+      9,
+      1,
+      1,
+      40
+    ],
+    "advapi32.dll!RegQueryValueExA": [
+      6,
+      17,
+      17,
+      28
+    ],
+    "advapi32.dll!RegSetValueExA": [
+      6,
+      20,
+      20,
+      28
+    ],
+    "kernel32.dll!CreateEventA": [
+      4,
+      11,
+      11,
+      20
+    ],
+    "kernel32.dll!CreateMutexA": [
+      3,
+      1,
+      1,
+      16
+    ],
+    "kernel32.dll!CreateProcessA": [
+      10,
+      1,
+      1,
+      44
+    ],
+    "kernel32.dll!CreateThread": [
+      6,
+      4,
+      4,
+      28
+    ],
+    "kernel32.dll!DecodePointer": [
+      1,
+      21,
+      21,
+      8
+    ],
+    "kernel32.dll!DeleteCriticalSection": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "kernel32.dll!DeleteFileA": [
+      1,
+      2,
+      2,
+      8
+    ],
+    "kernel32.dll!EncodePointer": [
+      1,
+      21,
+      21,
+      8
+    ],
+    "kernel32.dll!EnterCriticalSection": [
+      1,
+      695,
+      695,
+      8
+    ],
+    "kernel32.dll!ExitProcess": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "kernel32.dll!FindFirstFileA": [
+      2,
+      2,
+      2,
+      12
+    ],
+    "kernel32.dll!FindNextFileA": [
+      2,
+      17,
+      17,
+      12
+    ],
+    "kernel32.dll!FreeEnvironmentStringsW": [
+      1,
+      5,
+      5,
+      8
+    ],
+    "kernel32.dll!FreeLibrary": [
+      1,
+      19,
+      19,
+      8
+    ],
+    "kernel32.dll!GetACP": [
+      0,
+      5,
+      5,
+      4
+    ],
+    "kernel32.dll!GetCPInfo": [
+      2,
+      10,
+      10,
+      12
+    ],
+    "kernel32.dll!GetCommandLineA": [
+      0,
+      5,
+      5,
+      4
+    ],
+    "kernel32.dll!GetCurrentDirectoryA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "kernel32.dll!GetCurrentProcess": [
+      0,
+      2,
+      2,
+      4
+    ],
+    "kernel32.dll!GetCurrentThreadId": [
+      0,
+      22,
+      22,
+      4
+    ],
+    "kernel32.dll!GetEnvironmentStringsW": [
+      0,
+      5,
+      5,
+      4
+    ],
+    "kernel32.dll!GetFileType": [
+      1,
+      15,
+      15,
+      8
+    ],
+    "kernel32.dll!GetLastError": [
+      0,
+      1490,
+      1490,
+      4
+    ],
+    "kernel32.dll!GetLocalTime": [
+      1,
+      2,
+      2,
+      8
+    ],
+    "kernel32.dll!GetModuleFileNameA": [
+      3,
+      8,
+      8,
+      16
+    ],
+    "kernel32.dll!GetModuleHandleA": [
+      1,
+      67,
+      67,
+      8
+    ],
+    "kernel32.dll!GetProcAddress": [
+      2,
+      570,
+      570,
+      12
+    ],
+    "kernel32.dll!GetProcessHeap": [
+      0,
+      2180,
+      2180,
+      4
+    ],
+    "kernel32.dll!GetStartupInfoA": [
+      1,
+      6,
+      6,
+      8
+    ],
+    "kernel32.dll!GetStdHandle": [
+      1,
+      15,
+      15,
+      8
+    ],
+    "kernel32.dll!GetStringTypeW": [
+      4,
+      10,
+      10,
+      20
+    ],
+    "kernel32.dll!GetSystemDirectoryA": [
+      2,
+      2,
+      2,
+      12
+    ],
+    "kernel32.dll!GetTempPathA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "kernel32.dll!GetTickCount": [
+      0,
+      12,
+      12,
+      4
+    ],
+    "kernel32.dll!GetVersion": [
+      0,
+      2,
+      2,
+      4
+    ],
+    "kernel32.dll!GetVersionExA": [
+      1,
+      7,
+      7,
+      8
+    ],
+    "kernel32.dll!GetWindowsDirectoryA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "kernel32.dll!HeapAlloc": [
+      3,
+      3903,
+      3903,
+      16
+    ],
+    "kernel32.dll!HeapCreate": [
+      3,
+      5,
+      5,
+      16
+    ],
+    "kernel32.dll!HeapFree": [
+      3,
+      2440,
+      2440,
+      16
+    ],
+    "kernel32.dll!HeapReAlloc": [
+      4,
+      116,
+      116,
+      20
+    ],
+    "kernel32.dll!HeapSize": [
+      3,
+      776,
+      776,
+      16
+    ],
+    "kernel32.dll!InitializeCriticalSection": [
+      1,
+      20,
+      20,
+      8
+    ],
+    "kernel32.dll!InitializeCriticalSectionAndSpinCount": [
+      2,
+      51,
+      51,
+      12
+    ],
+    "kernel32.dll!InterlockedDecrement": [
+      1,
+      1686,
+      1686,
+      8
+    ],
+    "kernel32.dll!InterlockedExchange": [
+      2,
+      822,
+      822,
+      12
+    ],
+    "kernel32.dll!InterlockedIncrement": [
+      1,
+      885,
+      885,
+      8
+    ],
+    "kernel32.dll!IsBadReadPtr": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "kernel32.dll!IsValidCodePage": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "kernel32.dll!IsWow64Process": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "kernel32.dll!LCMapStringW": [
+      6,
+      25,
+      25,
+      28
+    ],
+    "kernel32.dll!LeaveCriticalSection": [
+      1,
+      694,
+      694,
+      8
+    ],
+    "kernel32.dll!LoadLibraryA": [
+      1,
+      19,
+      19,
+      8
+    ],
+    "kernel32.dll!MultiByteToWideChar": [
+      6,
+      652,
+      652,
+      28
+    ],
+    "kernel32.dll!RaiseException": [
+      4,
+      1,
+      0,
+      0
+    ],
+    "kernel32.dll!SetHandleCount": [
+      1,
+      5,
+      5,
+      8
+    ],
+    "kernel32.dll!SetLastError": [
+      1,
+      1487,
+      1487,
+      8
+    ],
+    "kernel32.dll!SetUnhandledExceptionFilter": [
+      1,
+      6,
+      6,
+      8
+    ],
+    "kernel32.dll!Sleep": [
+      1,
+      2,
+      2,
+      8
+    ],
+    "kernel32.dll!SystemTimeToFileTime": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "kernel32.dll!TlsAlloc": [
+      0,
+      6,
+      6,
+      4
+    ],
+    "kernel32.dll!TlsGetValue": [
+      1,
+      1672,
+      1672,
+      8
+    ],
+    "kernel32.dll!TlsSetValue": [
+      2,
+      10,
+      10,
+      12
+    ],
+    "kernel32.dll!VirtualAlloc": [
+      4,
+      2,
+      2,
+      20
+    ],
+    "kernel32.dll!WaitForSingleObject": [
+      2,
+      2,
+      0,
+      0
+    ],
+    "kernel32.dll!WideCharToMultiByte": [
+      8,
+      24,
+      24,
+      36
+    ],
+    "kernel32.dll!lstrcmpiA": [
+      2,
+      272,
+      272,
+      12
+    ],
+    "msvcr80.dll!__CxxFrameHandler3": [
+      255,
+      1,
+      0,
+      0
+    ],
+    "ole32.dll!CoInitialize": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "ole32.dll!CoUninitialize": [
+      0,
+      1,
+      1,
+      4
+    ],
+    "oleaut32.dll!VariantClear": [
+      1,
+      2,
+      2,
+      8
+    ],
+    "oleaut32.dll!VariantInit": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "user32.dll!CreateWindowExA": [
+      12,
+      1,
+      1,
+      52
+    ],
+    "user32.dll!DefWindowProcA": [
+      4,
+      3,
+      3,
+      20
+    ],
+    "user32.dll!DestroyWindow": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "user32.dll!DialogBoxParamA": [
+      5,
+      1,
+      1,
+      24
+    ],
+    "user32.dll!EndDialog": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "user32.dll!FindWindowA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "user32.dll!InSendMessage": [
+      0,
+      4,
+      4,
+      4
+    ],
+    "user32.dll!LoadIconA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "user32.dll!PeekMessageA": [
+      5,
+      2,
+      2,
+      24
+    ],
+    "user32.dll!PostQuitMessage": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "user32.dll!RegisterClassExA": [
+      1,
+      1,
+      1,
+      8
+    ],
+    "user32.dll!ShowWindow": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "user32.dll!wsprintfA": [
+      255,
+      1,
+      1,
+      4
+    ],
+    "version.dll!GetFileVersionInfoA": [
+      4,
+      1,
+      1,
+      20
+    ],
+    "version.dll!GetFileVersionInfoSizeA": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "version.dll!VerQueryValueA": [
+      4,
+      1,
+      1,
+      20
+    ],
+    "winmm.dll!timeGetTime": [
+      0,
+      30,
+      30,
+      4
+    ],
+    "ws2_32.dll!WSAAsyncSelect": [
+      4,
+      3,
+      3,
+      20
+    ],
+    "ws2_32.dll!WSACleanup": [
+      0,
+      1,
+      1,
+      4
+    ],
+    "ws2_32.dll!WSAGetLastError": [
+      0,
+      3,
+      3,
+      4
+    ],
+    "ws2_32.dll!WSAStartup": [
+      2,
+      1,
+      1,
+      12
+    ],
+    "ws2_32.dll!closesocket": [
+      1,
+      3,
+      3,
+      8
+    ],
+    "ws2_32.dll!connect": [
+      3,
+      3,
+      3,
+      16
+    ],
+    "ws2_32.dll!inet_addr": [
+      1,
+      3,
+      3,
+      8
+    ],
+    "ws2_32.dll!ntohl": [
+      1,
+      10,
+      10,
+      8
+    ],
+    "ws2_32.dll!ntohs": [
+      1,
+      10,
+      10,
+      8
+    ],
+    "ws2_32.dll!shutdown": [
+      2,
+      3,
+      3,
+      12
+    ],
+    "ws2_32.dll!socket": [
+      3,
+      3,
+      3,
+      16
+    ]
+  },
+  "sources": {
+    "import-policy.cpp": "1705f67211b417e76116152b0d2dd28ddc5ca6cdcc85c4a045bc83363f837d46",
+    "imports.cpp": "74d72190651a5837b093aff83ef0e31f829ebac02c4ecb3b0e688d6ee701cfee",
+    "maple_browser.py": "cee2115705cef81129c6ec112a0609a0787c4ed1ccc930aac5f2f0989752a579",
+    "maple_config.py": "615a2f59877ad260a73e1ff642365471c7dcbc23c76538222b2814f3b8fd96b0",
+    "maple_stack.inc": "ce3b78e398c46ac519d79e57b1323e503bb4ea5b365a898f2b9e7ea03e419d92",
+    "maple_stack.py": "d59ecdb4bba3e9360a64aaa28ec5cf7f18ff18b6e4fbb8dc730af9cf6d885c84"
+  },
+  "wasm": "6f0cce8d94fa4f85448e4539b31f572a639d89405ec1a5dbbc905bd9696ed74f"
+}
