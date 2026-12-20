@@ -9,9 +9,9 @@ import subprocess
 import tarfile
 import tempfile
 
-REFERENCE='27e2d1017ace026661770bce0a3b0a330824d3eb'
-# Frozen eight-suite report from Core 0a8db36, including all mapping inputs.
-REFERENCE_REPORT='218cb9029935ee9efe6d3299b92f7a3f7952d488be09fcb0b451a647ef1f7ac6'
+REFERENCE='3d5d8e966742d47dde08c5533afb15560d21fc33'
+# Frozen eight-suite report from Core 9095182, including all mapping inputs.
+REFERENCE_REPORT='fb2d6516371e9d537bc7d6f2aee156a10d1cd7e46706d240f69cd1704c3a6e5b'
 SUITES=('kernel','crt','user','system','audio','codec','winsock','optional')
 BASE=Path(__file__).resolve().parents[1]/'docs/baselines'
 

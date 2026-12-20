@@ -1677,7 +1677,7 @@ Core `4e95d03`，ReBF2 `f7a9eb0`，ReMaple 本地 `5e1ee6e`。可分别回退到
 ### S11.2–4、S11.6 客户内存、CRT 跳转与图像读取
 
 - ReBF2 `0f9c044` 验证 Memory.dll 的分配、逆序释放、最大分配限制设置和重置。通过独立导出读回每块大小和限制值。固定返回的统计接口不计入覆盖。CRT 检查数组释放、对齐分配、溢出、无效对齐、普通 x86 帧的 `_setjmp3` 和 `longjmp`。跨 SEH 链的展开与自定义展开参数仍不支持。
-- [客户 DLL 调用](../baselines/bf-guest-calls.json)在原有 Wasm 上验证 BMP 和 DDS 元数据，另含 4 项 Memory.dll、157 项 VC7 和其余 24 项 D3DX。以 ReBF2 `27e2d10` 和 Core `0a8db36` 为参照，[8 组新旧分派](../baselines/bf-dispatch-pair.json)的 2,734 次共同调用一致，CRT 测试增至 782 次。
+- [客户 DLL 调用](../baselines/bf-guest-calls.json)在原有 Wasm 上验证 BMP 和 DDS 元数据，另含 4 项 Memory.dll、157 项 VC7 和其余 24 项 D3DX。以 ReBF2 `27e2d10` 和 Core `0a8db36` 为参照，[8 组新旧分派](../baselines/bf-dispatch-jump.json)的 2,734 次共同调用一致，CRT 测试增至 782 次。
 - S10 入口恢复复用到图像读取。根据重定位的 MOV 和实测分派地址补齐 3,394 个入口，D3DX9_25 额外入口共 13,109 个。隔离重链复用本地已编译模块，替换入口表并加入新翻译单元。两份变更源码也分别通过链式编译。未替换共享构建，未复跑浏览器场景。
 - 隔离 Wasm SHA-256 为 `82f9cee11fb0dd9955dfb104d8521aa3dcfdf51f7bed605b561a7ff40d0a3352`。重新构建后用 `node tests/d3dx_exports.mjs 1 --png` 和 `node tests/d3dx_exports.mjs 4096 --png` 检查完整 PNG、两种截断输入和出错后重读。两轮 59 次调用的摘要均为 `a7363bbbc1ecc3dd8e26698d415e48b4e749fc2adc6bb6584b457d7e2b68f7f1`。仅验证元数据，未验证像素解码。
 - ReBF2 部分验证 874 项，未验证 350 项。ReMaple 部分验证 506 项，未验证 264 项，另有 4 项 XP 可选 FLS 缺失。
@@ -1693,3 +1693,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - [常规回放](../baselines/bf-oman-0f9c044.json)冷启动 434 项，重载 430 项。重载缺少 GetKeyboardLayout、GetKeyboardState、MapVirtualKeyExA 和 ToAsciiEx。与原归档相比，冷暖分别有 114 和 116 项调用频次不同。
 - [输入跟踪回放](../baselines/bf-oman-route-checks.json)两轮均为 430 项，都少上述 4 项。首次 Escape 在第 495 帧按下、496 帧松开，冷暖分别在 497、498 帧才消费按下。两轮均读完 8 个键盘事件，无丢弃。W 按下和释放的读取帧分别为 796/826 和 781/811。新增校验将键盘记录与动作帧交叉核对，并留存音频非零样本、播放与错误数、绘制计数和地图模块装卸顺序。此记录不证明新旧调用集合完全相同。
 - [ReMaple 新旧场景记录](../baselines/maple-file-scenes.json)由 `python3 -B tests/maple_file_routes.py ../MapleStory_v083_Recompile <未使用的输出文件>` 生成。对照版用 `V083_LEGACY_READONLY_FILES=1` 回退，当前版启用只读文件及 MMIO。两个版本各自通过音频、双向传送、背包开关、左右移动和技能 1121000。各有冷暖共 22 个检查点，音频路线各有 10 处非静音。仅离线启动回放时钟。私有世界中音频路线 12 对画面摘要均不同，四转路线 10 对中 2 对相同。已验证场景动作和服务端事件，未证明像素一致或新增接口在游戏中实际触发。
+
+### S11.2、S11.5–6 位图文字与媒体注册
+
+- Core `c711b50`、ReBF2 `781a30c` 新增 GetTextMetrics、GetCharacterPlacement、GetGlyphOutline 和 ExtTextOut 的 A/W 分派。选定的 LOGFONT 控制位图尺寸，使用自带 5×7 字形。检查 ANSI、UTF-16、字距、定位、输出边界、裁剪和当前位置。仅限 MM_TEXT、未旋转的等宽位图。非 ASCII 回退为问号。未覆盖真实字体轮廓、复杂排版、字形抗锯齿和字体语言能力查询。
+- `node tests/win32.mjs` 在恢复句柄后逐一对照 95 个可打印 ASCII 字符的掩码和两种 DIB 写入结果。ReBF2 的 `node tests/system_dispatch.mjs` 检查实际客户调用、返回值和寄存器。系统组从 71 项 299 次增至 79 项 377 次。以 ReBF2 `3d5d8e9` 和 Core `9095182` 的冻结夹具[对照 8 组分派](../baselines/bf-dispatch-pair.json)，2,757 次共同调用一致。可通过恢复旧版 boot.mjs 和配套 Core 引用回退。
+- ReMaple 本地 `18d0a49` 通过真实注册表查找 9 个接口并核对参数数目。原生和 Wasm 均验证矩形重叠复制、反向缩放、ANSI 字体参数、模拟宽字符绘制、默认声音设备枚举和 ACM 驱动、格式回调。未改变 ReMaple 运行时。
+- 本轮 17 项仅计隔离测试。未复跑完整游戏场景。ReBF2 部分验证 882 项、未验证 342 项。ReMaple 部分验证 530 项、未验证 240 项，另有 4 项 XP 可选 FLS 缺失。

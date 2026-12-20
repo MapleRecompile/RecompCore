@@ -630,6 +630,9 @@ def bf_contracts():
         ('LONG','zero',{'SetBitmapBits':3}),
         ('COLORREF','CLR_INVALID',{'SetBkColor':2,'SetTextColor':2}),
         ('UINT','GDI_ERROR',{'SetTextAlign':2}),
+        ('WINBOOL','FALSE',{'GetTextMetricsA':2,'GetTextMetricsW':2,'ExtTextOutA':8,'ExtTextOutW':8}),
+        ('DWORD','zero',{'GetCharacterPlacementA':6,'GetCharacterPlacementW':6}),
+        ('DWORD','GDI_ERROR',{'GetGlyphOutlineA':7,'GetGlyphOutlineW':7}),
     ]:
         for api,words in entries.items():
             add('gdi32.dll',api,'stdcall',words,result,error)
@@ -807,7 +810,12 @@ def _maple_isolated_contracts():
     group('user32','IsWindow InSendMessage','predicate','window')
     group('user32','EqualRect IsRectEmpty PtInRect','predicate')
     group('user32','IntersectRect UnionRect','FALSE on empty or invalid rectangle')
-    group('user32','OffsetRect SetRectEmpty','FALSE')
+    group('user32','OffsetRect SetRectEmpty CopyRect InflateRect','FALSE')
+    group('user32','DrawTextA','zero','graphics')
+    group('gdi32','CreateFontA','NULL','graphics')
+    group('dsound','DirectSoundEnumerateA','failed HRESULT','audio',None)
+    group('msacm32','acmDriverDetailsA','nonzero MMRESULT','audio')
+    group('msacm32','acmDriverAddA acmDriverEnum acmFormatEnumA','nonzero MMRESULT','audio',None)
     group('user32','MsgWaitForMultipleObjects','WAIT_FAILED','window',True)
     group('user32','SetWindowsHookExA','NULL','input')
     return table
@@ -829,8 +837,13 @@ def annotate_maple_isolated(row,*,partial=False):
         # The kit null entry remains in the ledger alongside the active project override.
         bindings=row.get('project_bindings',[])
         handler=row['isolated'].partition('::')[2]
+        source='runtime/startup.cpp'
+        if (row['dll'],row['api'])==('gdi32.dll','CreateFontA'):
+            source='backends/graphics/gdi-text.cpp'
+            if row['isolated']!='registration::create_ansi' or row.get('words')!=14:
+                raise ValueError('unexpected ANSI font registration')
         if (row.get('opt_in') or len(bindings)!=1 or not handler or handler=='nullptr'
-                or bindings[0].get('handler')!=handler or bindings[0].get('source')!='runtime/startup.cpp'):
+                or bindings[0].get('handler')!=handler or bindings[0].get('source')!=source):
             raise ValueError('unverified null shim override '+row['api'])
     error,browser,wait=contract
     row.update(error=error,browser=browser,blocking=wait,thread='guest')

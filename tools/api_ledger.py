@@ -340,6 +340,47 @@ PROCESS_BINDINGS={
     'MessageBoxW':('guest_dialog_wide',4,'UTF-16 default button parity with kit, null strings and invalid address. Headless.')}
 
 
+MEDIA_ENTRIES={
+    ('dsound.dll','DirectSoundEnumerateA'):('backends/audio/miles.cpp','enumerate_default_sound',2,
+        'Browser endpoint callback, null callback and allocation failure.'),
+    ('msacm32.dll','acmDriverAddA'):('backends/audio/acm.cpp','driver_add',5,
+        'Driver load callback, failed load and successful local registration.'),
+    ('msacm32.dll','acmDriverDetailsA'):('backends/audio/acm.cpp','driver_details',3,
+        'Short structure and MPEG Layer-3 description.'),
+    ('msacm32.dll','acmDriverEnum'):('backends/audio/acm.cpp','driver_enum',3,
+        'Default and local drivers, callback arguments and filtered enumeration.'),
+    ('msacm32.dll','acmFormatEnumA'):('backends/audio/acm.cpp','format_enum',5,
+        'Twenty supported formats, exact match and early callback stop.'),
+    ('gdi32.dll','CreateFontA'):('backends/graphics/gdi-text.cpp','create_ansi',14,
+        'LOGFONT height, weight and ASCII family forwarded to simulated wide call.'),
+    ('user32.dll','DrawTextA'):('backends/graphics/gdi-text.cpp','draw_text_ansi',5,
+        'Null-terminated text, simulated wide result and rejection of DT_MODIFYSTRING.'),
+    ('user32.dll','CopyRect'):('runtime/startup.cpp','copy_rect',2,
+        'Copy, overlapping regions and invalid rectangles.'),
+    ('user32.dll','InflateRect'):('runtime/startup.cpp','adjust_rect<true>',3,
+        'All edges, signed shrink and invalid rectangles.'),
+}
+
+
+def attach_media_entries(rows):
+    pending=MEDIA_ENTRIES.copy()
+    for row in rows:
+        key=row['dll'],row['api']
+        if row['project']!='ReMaple' or key not in pending:
+            continue
+        source,handler,n,scope=pending.pop(key)
+        entries=row.get('project_bindings',[])
+        if (row.get('duplicate') or row.get('status')=='conflict' or row.get('words')!=n
+                or row.get('convention')!='stdcall' or row.get('argument_bits')!=[32]*n
+                or len(entries)!=1 or entries[0].get('source')!=source
+                or entries[0].get('handler')!=handler or entries[0].get('arguments')!=str(n)
+                or row.get('opt_in') or row.get('abi_only')):
+            raise ValueError('unexpected media registration '+row['api'])
+        row.update(isolated='registration::'+handler,scope=scope)
+    if pending:
+        raise ValueError('missing media registrations '+str(sorted(pending)))
+
+
 READONLY_BINDINGS={
     'CreateDirectoryA':(2,'readonly_create_a'),
     'CreateDirectoryW':(2,'readonly_create_w'),
@@ -594,6 +635,7 @@ def attach_contracts(rows,project,baseline,fixture):
     if not {'io','registration'}<=exercised.keys():
         raise ValueError('missing clipboard evidence')
     attach_clipboard_contracts(rows)
+    attach_media_entries(rows)
     if 'input' not in exercised:
         raise ValueError('missing guest input evidence')
     user_source=Path('runtime/user32.cpp')
@@ -1027,6 +1069,14 @@ SYSTEM_SCOPE={
     'gdi32.dll!CreateDIBSection':'Anonymous RGB 24/32-bit, row padding, page alignment, signed height and invalid section or output.',
     'gdi32.dll!SelectObject':'Previous brush, font and bitmap, stale handles and exclusive bitmap selection.',
     'gdi32.dll!GetCurrentObject':'Brush, bitmap and font selections. Unknown type and stale DC.',
+    'gdi32.dll!GetTextMetricsA':'Bitmap TEXTMETRICA size and metrics, selected font, invalid DC and output.',
+    'gdi32.dll!GetTextMetricsW':'Bitmap TEXTMETRICW size and metrics, selected font, invalid DC and output.',
+    'gdi32.dll!GetCharacterPlacementA':'ASCII identity order, advances, caret, classes, glyph indices, extent limit and invalid array.',
+    'gdi32.dll!GetCharacterPlacementW':'ASCII in UTF-16, identity order, advances, caret, classes, extent limit and invalid array.',
+    'gdi32.dll!GetGlyphOutlineA':'ASCII bitmap font, identity MAT2, metrics, packed and gray masks, size probe and bounds.',
+    'gdi32.dll!GetGlyphOutlineW':'ASCII bitmap font, identity MAT2, metrics, packed and gray masks, size probe and bounds.',
+    'gdi32.dll!ExtTextOutA':'Bottom-up 24-bit memory DC, ASCII bitmap, spacing, clipping, colors and current position.',
+    'gdi32.dll!ExtTextOutW':'Top-down 32-bit memory DC, ASCII in UTF-16, spacing, clipping, colors and current position.',
     'gdi32.dll!CreateFontIndirectA':'Copy LOGFONTA including CP1252 face and reject truncated input. No rasterization.',
     'gdi32.dll!CreateFontIndirectW':'Copy LOGFONTW and reject truncated input. No rasterization.',
     'gdi32.dll!GetObjectA':'Brush, LOGFONTA fallback and BITMAP or DIBSECTION output, size probe and guards.',
@@ -1351,6 +1401,9 @@ _CALLBACKS={
     },
     'ReMaple':{
         'winmm.dll':{'midiOutLongMsg':'MOM_DONE'},
+        'dsound.dll':{'DirectSoundEnumerateA':'output device enumerator'},
+        'msacm32.dll':{'acmDriverAddA':'driver procedure','acmDriverEnum':'driver enumerator',
+                       'acmFormatEnumA':'format enumerator'},
         'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
         'msvcr71.dll':{'qsort':'comparator'},

@@ -799,3 +799,31 @@ class GeneratedAutomation(unittest.TestCase):
                 attach_readonly_contracts([dict(rows[0],**change),*rows[1:]])
         with self.assertRaisesRegex(ValueError,'missing read-only'):
             attach_readonly_contracts(rows[1:])
+
+    def test_media_entry_contracts(self):
+        from tools.api_ledger import MEDIA_ENTRIES,attach_media_entries,checked_blocking
+        from recompcore.registry import annotate_maple_isolated
+        rows=[]
+        for (dll,api),(source,fn,n,_) in MEDIA_ENTRIES.items():
+            entry=dict(source=source,handler=fn,arguments=str(n))
+            rows.append(dict(project='ReMaple',dll=dll,api=api,words=n,argument_bits=[32]*n,
+                             convention='stdcall',project_bindings=[entry],calls={}))
+        attach_media_entries(rows)
+        self.assertEqual(len(rows),9)
+        font=next(row for row in rows if row['api']=='CreateFontA')
+        font['status']='stub'
+        with self.assertRaisesRegex(ValueError,'unverified null shim'):
+            annotate_maple_isolated(dict(font,project_bindings=[dict(font['project_bindings'][0],source='runtime/startup.cpp')]),partial=True)
+        for row in rows:
+            annotate_maple_isolated(row,partial=True)
+            wait=checked_blocking(row,partial=True)
+            if row['api'] in ('acmDriverEnum','acmDriverAddA','acmFormatEnumA','DirectSoundEnumerateA'):
+                self.assertTrue(wait.startswith('callback: '))
+            else:
+                self.assertIs(wait,False)
+        for patch in (dict(project_bindings=[]),dict(duplicate=True),dict(convention='cdecl'),
+                      dict(words=1),dict(abi_only='negative'),dict(argument_bits=[64])):
+            with self.assertRaisesRegex(ValueError,'unexpected media'):
+                attach_media_entries([dict(rows[0],**patch),*rows[1:]])
+        with self.assertRaisesRegex(ValueError,'missing media'):
+            attach_media_entries(rows[:-1])
