@@ -145,6 +145,8 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ### S10 · 入口修复、重链与场景复测
 
+功能复验已覆盖两端的主场景、实际 Wasm 摘要、失败注入及候选拒绝。游戏场景使用已有构建，入口删除及重链使用隔离夹具。新候选的完整游戏重链和发布验证仍独立保留。
+
 复用 Core 的 `recompcore/entries.py`、`sections.py` 和 `translate.py`。ReMaple 从 `runtime/startup.cpp` 和 `tools/s6/entry_codegen.py` 接入，替换修复流程对 Native 构建及其审计文件的依赖。ReBF2 从 `runtime/driver.cpp` 的分发失败处采集信息，通过 `tools/build_client.py` 使用对象缓存。浏览器只报告异常和运行测试，翻译、编译、重链由宿主工具完成。
 
 - [ ] **S10.1（1–2 人日）统一异常记录。** 保存构建及映像哈希、模块、RVA、调用位置、转移类型、寄存器、有限栈快照、线程、场景步骤和复现参数。区分实际跳转目标与调用方地址。按版本、模块、RVA 去重。
@@ -163,6 +165,8 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 
 ### S12 · WebGPU Pipeline Cache 统一
 
+三代真实设备的像素、自动布局、编译常量、图集恢复和旧实例退出已通过。运行中驱动故障与全材质覆盖仍未验证。按本轮范围跳过性能和压力测试。
+
 从 ReBF2 的 `web/gpu/d9wg_pipeline_state.js`、`d3d9_executor.js` 和 `webgpu_host.js` 提取公共逻辑。ReMaple 的 `web/gpu.mjs` 与 `web/tiles.mjs` 分别验证渲染和计算管线。复用现有上传与脏行处理，游戏的着色器翻译和特效规则留在各项目。
 
 - [x] **S12.1（2–3 人日）统一缓存键和查找。** 按 GPUDevice 和设备代次隔离缓存。L0 复用当前管线，L1 缓存程序变体，L2 维护设备级有效条目。删除或清空 L2 后，L0/L1 不得返回旧对象。合并同键并发创建请求，失败后允许重试。
@@ -174,6 +178,8 @@ python3 MapleStory_v083_Recompile/tools/s9/bootstrap.py wasm --check
 **缓存键边界**　纳入着色器内容、入口点、编译常量、布局、顶点格式、图元拓扑、条带索引格式、颜色目标格式与写掩码、混合、深度模板、剔除和多重采样。纹理和缓冲对象实例、Uniform 内容、视口、裁剪矩形及混合常量属于动态状态。尺寸变化时，如管线描述未变，只重建相关纹理和绑定。GPU 对象不跨会话持久化。
 
 ### S11 · Win32 兼容层统一
+
+当前证据区分声明、实际调用、隔离语义检查和逐调用对照。WinMM 的 mixerOpen 已在 ReMaple 适配层补正，固定套件签名仍单列冲突。完整 L1/L2 验收保持开放。
 
 **覆盖范围**　L1 覆盖 ReBF2 和 ReMaple 所需的全部已确认 API，包括动态解析的实际目标。L2 补齐这些 API 的主要行为、错误路径及线程语义。L3 面向其他 Windows x86 应用的扩展留待后续。v1.0 验收以 L1 和 L2 为准。
 

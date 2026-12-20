@@ -1,6 +1,6 @@
 # S10、S12、S11 功能复验（2026-12-20）
 
-早期复验使用 Core `a5b861a`，后续版本见下文。本轮不采集性能基线。ReBF2 主构建保持原样，ReMaple 两份候选仅用于离线对照，未替换发布产物。没有连接游戏服务器。
+早期复验使用 Core `a5b861a`，后续版本见下文。本轮不采集性能基线。ReBF2 主构建保持原样，ReMaple 两份候选仅用于离线对照，未替换发布产物。后续 ReMaple 场景仅连接临时的本机合成测试服。
 
 ## S10 入口恢复
 
@@ -12,7 +12,7 @@ Core `4198238`、`3665713`、`b2eb753`、`7c5202c`。两个项目各选一个由
 
 ReBF2 `1372a92` 使用完整 `bf2fx.wasm`。两次独立启动均在三个 DLL 返回后达到首帧，800×600 RGBA 回读摘要一致。浏览器实际加载的 Wasm 摘要为 `c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2`，图像摘要为 `09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981`。首帧未与原生参考图比较。
 
-真实游戏发布仍需项目提供完整的场景适配器。两端完整游戏的场景脚本、输入与音频回放、菜单至实战及返回、登录至切图及技能仍待验证。夹具的复用不代表浏览器跨页面缓存验收。
+后续两端游戏版本均已用实际页面回放，详见下文双轮场景。夹具的复用不代表浏览器跨页面缓存验收。
 
 ## S12 图形
 
@@ -32,7 +32,7 @@ Core `9dabaf3`、`ae27927`、`d2cbcbd`、`11664a3`、`8b4218a`、`5a1f277`、`a5
 
 ReMaple 在既有构建对象上隔离重链。两端使用相同的带诊断启动对象，旧内核产物为 `055d163b119067272011e7bcb1fd14f8bfb2f71f70e7ada93ddf603616aa7fbf`，新内核产物为 `c999f8c4d05fa4f1664b45068be8bda9d2e04f908b2e4130cd2d6e298e3ba04a`。**严格对照未通过**。第一轮指令数为 12,076,697 和 12,076,670。复验旧、新、旧分别为 12,076,649、12,076,647、12,076,647，均为零回退。复验三次各 API 次数及动态查找结果多重集相同。相同旧产物也有波动，尚不能确定原因。保留严格比较失败和默认旧内核。
 
-[覆盖矩阵](api-coverage.csv) 中 static 为不同静态键数。resolved 和 absent 统计不同查找目标，不当作实调。project_bindings 为 ReMaple 项目注册或别名候选。abi_conflicts 只覆盖已解析的签名。名称匹配、占位实现和成功解析不等于行为验证。两端 44 行具有显式参数槽宽度。尚未完成 L1/L2 全量签名、逐调用对照、异常展开、页面保护、CRT、User32、GDI、网络及音频的双端统一。
+[覆盖矩阵](api-coverage.csv) 中 static 为不同静态键数。resolved 和 absent 统计不同查找目标，不当作实调。project_bindings 为 ReMaple 项目注册或别名候选。abi_conflicts 只覆盖已解析的签名。名称匹配、占位实现和成功解析不等于行为验证。早期 44 行具有显式参数槽宽度，后续增加 MinGW 交叉核对。尚未完成 L1/L2 全量签名、逐调用对照、异常展开、页面保护、CRT、User32、GDI、网络及音频的双端统一。
 
 ## 复现与回退
 
@@ -49,7 +49,7 @@ python3 tests/maple_kernel.py "$M"
 python3 tests/maple_kernel.py "$M" --browser
 ```
 
-复算矩阵使用[已采集的离线计数](../baselines/maple-offline-api.json)。可设置 MAPLE_EVENTS 保存本地对照的原始计数，聚合文件以完整日志行为键、重复次数为值。
+以下脚本仅复算早期启动子集。完整矩阵用文末的 api_ledger.py 重新生成。复算子集使用[已采集的离线计数](../baselines/maple-offline-api.json)。可设置 MAPLE_EVENTS 保存本地对照的原始计数，聚合文件以完整日志行为键、重复次数为值。
 
 ```sh
 (
@@ -84,18 +84,18 @@ ReMaple 验证 16/32 位切换、尺寸、计算、空图集拒绝、计算初�
 
 [逐项 API 证据](api-ledger.csv) 和 [按 DLL 汇总](api-coverage.csv) 可用
 `PYTHONPATH=../Battlefield2_Recompile/tools/vendor python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile`
-从本地导入表及两个启动摘要重新生成。ReBF2 摘要来自 `tools/compare_boot.py` 对照 `bf65766`
+从本地导入表、两个启动摘要及下文 Oman 双轮回放摘要重新生成。ReBF2 启动摘要来自 `tools/compare_boot.py` 对照 `bf65766`
 的 `--audit` 报告，仅保留 calls、resolutions、audited、wasm 字段。ReMaple 来源为已归档的离线 Chrome 启动报告。
 
 | 项目 | 去重后全部键 | 静态 | 完整实现已验证 | 部分验证 | 缺失 | 未验证 |
 |---|---:|---:|---:|---:|---:|---:|
-| ReBF2 | 1083 | 1066 | 0 | 13 | 0 | 1070 |
+| ReBF2 | 1224 | 1066 | 0 | 13 | 0 | 1211 |
 | ReMaple | 685 | 549 | 0 | 249 | 30 | 406 |
 
 分母按项目、大小写归一的 DLL、区分大小写的名称或序号合并。包括运行时接口及查询失败的可选项。
 ReBF2 部分验证指启动路径的 225 次逐调用对照。ReMaple 部分验证只指独立接口夹具，细节见 isolated_scope 列。缺失包括无项目覆盖的空实现和仅查询失败的 4 个 XP FLS 接口。
 OpenProcess 可查到地址，固定版本 kit 中的处理器为空。别名、分支命中、调用次数、固定成功返回及单独列出测试路径均不能证明行为正确。
-空白 ABI 字段没有可用证据。未跑 API 跟踪的场景包括 ReBF2 菜单、加载、部署、实战及返回菜单和 ReMaple 登录、明珠港移动、背包、切图、四转技能及音频。
+空白 ABI 字段没有可用证据。ReBF2 回放按整轮汇总，未按步骤分摊调用。未跑 API 跟踪的场景包括 ReMaple 登录、明珠港移动、背包、切图、四转技能及音频。
 按当前分母，S11.2 及后续应优先核对已观测接口，再审查剩余静态声明。缺少后续场景的动态分母，暂不能可靠估算完整 L2 工期。
 
 ### S10.2 候选版本切换
@@ -103,12 +103,12 @@ OpenProcess 可查到地址，固定版本 kit 中的处理器为空。别名、
 Core `9558f93`，ReBF2 `4c4ae32`，ReMaple `4b3e555`。原命令仍只生成候选。
 仅在提供 `--link --browser-runner <项目适配器.py> --release-root <隔离发布目录>` 时尝试安装。
 `--out` 指定一个未使用路径，用其父目录暂存本次工作，须与发布目录同卷。
-项目适配器从 stdin 接收含 stage、scene、seed、build 的 JSON，在实际页面中调用 web/scenarios.mjs 的 replay，
+项目适配器从 stdin 接收含 stage、scene、seed、build 的 JSON，按各端输入协议运行实际页面，
 将其结果数组作为唯一 stdout。项目适配器属于受信任的测试代码，结果字段无法独立证明浏览器运行。
 先跑原失败场景，再按各端工具中的场景清单运行。拒绝未到达失败步骤、缺少冷或热启动、哈希变化、夹具和重复入口。
 验证后将 verified.json 及产物一起切换到隔离路径 current，保留前版。未切换任何现有游戏构建。
 `tests/test_candidate.py` 覆盖发布事务。两端 `tests/recover_wasm.py --failures` 通过，
-完整游戏尚未提供全部场景适配器。回退时取消发布参数，继续使用原构建。
+完整新候选仍需在重链之后验证。回退时取消发布参数，继续使用原构建。
 
 ### S11.3–6 功能复验
 
@@ -179,7 +179,7 @@ Core `2ebbb76`，ReBF2 `22de700`。文件、CRT 流、枚举、线程、进程�
 
 `python3 -B tools/win32_signatures.py /opt/homebrew/opt/mingw-w64/toolchain-i686/i686-w64-mingw32/include --verify`
 使用 Apple Clang 21 的 i686 Windows GNU 目标，读取本机 MinGW 头文件并比较声明、按 4 字节对齐的参数宽度与 stdcall 修饰名。
-保留 563 个名称及 DLL 组合，应用于 756 行。输入取自项目导入清单，头文件只证明声明，不证明 DLL 导出或具体绑定。
+扩展 WinINet、输入法、音频、DirectX、网络等头文件后，保留 652 个名称及 DLL 组合，应用于 846 行。输入取自项目导入清单，头文件只证明声明，不证明 DLL 导出或具体绑定。
 `argument_bits` 表示各参数在栈上的占位，例如 PtInRect 的 POINT 按值占 64 位。没有将 C 可变参数推断为固定长度。
 接着运行 `python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile` 更新表格。
 新声明不会提高测试覆盖等级。
@@ -208,3 +208,39 @@ ReMaple 的适配器为 `tools/s6/core_scene.py`，使用固定合成角色和�
   `tests/core_diagnostic.mjs` 验证 S3_STOP、构建及有限上下文一次上传，连续记录不串行混用。
   Core 的超时夹具验证先退出并清理适配器再返回失败。未切换主游戏，未将已安装游戏回放计作完整新候选重链。
   回退时取消发布参数，逆序还原上述消费端提交并按各自 rev 重新安装。
+
+### S10.2、S12.2 补充检查
+
+- Core `376314c`、ReBF2 `89b547b`、ReMaple `f5c9d3c`。保留引擎模块校验，额外解析函数类型、表、内存、全局量及异常标签。
+  本地模块分别读出 13/25 和 59/47 个导入/导出。ReMaple 仅允许固定长度的间接函数表扩容，类型必须相同。
+  `tests/test_wasm_abi.py` 验证同名异签名、类型索引重排、共享内存、全局量可变性、表缩小和截断。
+  解析器限定当前 wasm32 链接器使用的标量、引用与常量初始化格式。未覆盖 GC 递归类型。
+- Core `37683e1` 的 Chrome 测试在三代真实设备上改变同一计算着色器的编译常量，读回 1、2、1。
+  第二条管线使用第一条管线的自动布局绑定组时，预期的验证错误被独立作用域捕获，后续正确绑定继续绘制。
+
+### S11.4–5 时间、文件和异常
+
+- Core `e411ed4`、`d41b2b2`，ReBF2 `1f0a373`、`b838676`。运行 `node tests/time.mjs`、
+  `node tests/win32.mjs`。客体 SYSTEMTIME、FILETIME、显式时区偏移、相对夏令时规则及跨年切换通过，
+  未覆盖历史时区数据库。A/W 文件属性查询按虚拟挂载写入，未知时间写零。支持目录、64 位大小、失败时保留输出。
+  原有系统时钟和文件路径可分别用 coreTime=false、coreFileIO=false 复查。时间变更后复跑固定时钟调用对照与选图，均通过。
+- Core `02cf281`，运行 `python3 -B tests/unwind.py`。在临时目录提取固定版 VC8 展开实现，
+  Native 和 Wasm 均通过按值和按引用两种双层注册帧测试。检查搜索、三个清理动作、捕获、析构、非易失寄存器、
+  客体栈、FS 链和实际 setjmp/longjmp 落点。调度器与客体回调是测试替身，不证明游戏内跨线程展开或混合 SEH 可用。
+
+### S10.3、S11.1 和 S11.6 单人场景调用
+
+在 Core 目录运行 `python3 -B tools/game_calls.py ../Battlefield2_Recompile <未使用的输出文件>`。
+使用 ReBF2 的现有英文离线安装与 bf2fx.wasm。回放逻辑见 ReBF2 `b9ea604`。
+[双轮摘要](../baselines/bf-oman-api.json) 仅保存各轮调用计数、场景名、实际模块与画面摘要。
+使用与启动对照相同的 Wasm。未提交截图、账号、游戏数据或原始报告。
+
+- 冷启动和重载各完成 11 步。选图和加入画面摘要分别以 `1189e032d0e4` 和 `240adbaaac11` 开头。
+  暂停菜单与主菜单会共享像素特征。等待暂停画面再点击退出，必须同时看到菜单且 aidll.dll 已卸载。
+  两轮返回摘要均以 `5f8931f44c54` 开头。移动场景逐帧摘要可能变化，不要求不同运行完全相同。
+- 两轮各记录 434 个不同接口，包括 COM 方法。与启动的 128 个接口相比多观察到 306 个。
+  其中一部分已有静态导入记录。调用次数包含每轮启动，不能视为独立阶段的增量。
+  早先缺少卸载事件的尝试已拒绝。实际调用不证明栈、错误码、内存及线程语义均正确。
+- 两轮使用文件定位修改之前的宿主。后续 Core `b80a69e`、ReBF2 `dfbe8a8` 检查 SetFilePointer
+  高位输入输出地址。越界返回 998 且不移动文件指针，合法的低位全一时清除错误码。
+  `node tests/win32.mjs` 覆盖跨 4 GiB、负偏移和无效缓冲区。可用 coreFileIO=false 回退。

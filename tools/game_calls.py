@@ -1,0 +1,51 @@
+"""Capture import counts for an isolated, validated ReBF2 offline round."""
+import json
+from pathlib import Path
+import re
+import sys
+
+
+def events(data):
+    if not re.fullmatch('[a-f0-9]{64}',data['wasm']):
+        raise ValueError('invalid Wasm digest')
+    if data['scene']!='return-menu' or set(data['calls'])!={'cold','warm'}:
+        raise ValueError('expected both browser sessions')
+    states='menu maps selection loading joined selected spawn turn move disconnect returned'.split()
+    expected={mode+'/'+state for mode in data['calls'] for state in states}
+    if set(data['frames'])!=expected or not all(re.fullmatch('[a-f0-9]{64}',h) for h in data['frames'].values()):
+        raise ValueError('incomplete browser frame evidence')
+    previews={'a2eac1935cacea844fd0eaf56425f655d044182502a5f636f65d7fb5e2452a97',
+              '1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2'}
+    joined='240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec'
+    for mode,counts in data['calls'].items():
+        frames={state:data['frames'][mode+'/'+state] for state in states}
+        if frames['selection'] not in previews or frames['loading']!=joined:
+            raise ValueError('unexpected map preview or join screen')
+        if len({frames[k] for k in ('spawn','turn','move')})!=3:
+            raise ValueError('static gameplay')
+        if not counts or not counts.get('USER32.dll!DispatchMessageA'):
+            raise ValueError('missing menu calls')
+        for name,count in counts.items():
+            dll,api=name.split('!',1)
+            if not dll or not api or type(count) is not int or count<=0:
+                raise ValueError('invalid browser import')
+            yield dict(project='ReBF2',dll=dll,api='#'+api if api.isdecimal() else api,
+                       scene='oman-'+mode,count=count)
+
+
+if __name__=='__main__':
+    bf=Path(sys.argv[1]).resolve()
+    sys.path.insert(0,str(bf/'tools'))
+    from core_scene import digest,run
+    web=bf/'build/web'
+    build=digest(web/'bf2fx.wasm')
+    calls={}
+    rows=run(web,'return-menu',1,build,observe_calls=calls.update)
+    data=dict(scene='return-menu',wasm=build,calls=calls,
+              frames={row['mode']+'/'+row['state']:row['hash'] for row in rows})
+    print(len(list(events(data))),'observations')
+    if digest(web/'bf2fx.wasm')!=build:
+        raise ValueError('browser build changed')
+    with Path(sys.argv[2]).open('x') as out:
+        json.dump(data,out,indent=2,sort_keys=True)
+        out.write('\n')

@@ -1,4 +1,4 @@
-"""Rebuild per-interface evidence from two compact startup reports and local imports."""
+"""Rebuild per-interface evidence from startup reports, offline gameplay and local imports."""
 import argparse
 import csv
 import json
@@ -136,8 +136,13 @@ if __name__=='__main__':
         if key in audits or type(count) is not int or count<=0:
             raise ValueError(name)
         audits[key]=count
+    from itertools import chain
+    from tools.game_calls import events as game_events
+    round_data=json.loads((baseline/'bf-oman-api.json').read_text())
+    if round_data['wasm']!=json.loads(bf.read_text())['wasm']:
+        raise ValueError('round and startup evidence belong to different builds')
     rows=inventory({'ReBF2':bf_imports(args.bf),'ReMaple':maple_imports(args.maple)},
-                   events(bf,baseline/'maple-offline-api.json'))
+                   chain(events(bf,baseline/'maple-offline-api.json'),game_events(round_data)))
     rows=list(enrich(rows,args.bf,args.maple))
     attach_contracts(rows,args.maple.resolve(),baseline)
     attach_stacks(rows,json.loads(bf.read_text()),json.loads((baseline/'bf-stack.json').read_text()))

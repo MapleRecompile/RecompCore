@@ -15,9 +15,25 @@ HEADERS="""#include <winsock2.h>
 #include <shlobj.h>
 #include <commctrl.h>
 #include <tlhelp32.h>
+#define PSAPI_VERSION 1
 #include <psapi.h>
+#include <wininet.h>
+#include <imm.h>
+#include <mmreg.h>
+#include <msacm.h>
+#include <shlwapi.h>
+#include <vfw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include <dinput.h>
+#include <dbghelp.h>
+#include <iphlpapi.h>
+#include <icmpapi.h>
+#include <lm.h>
 """
-DLLS=set('kernel32 user32 advapi32 ws2_32 wsock32 winmm gdi32 ole32 oleaut32 shell32 comctl32 psapi'.split())
+DLLS=set('kernel32 user32 advapi32 ws2_32 wsock32 winmm gdi32 ole32 oleaut32 shell32 comctl32 psapi '
+         'wininet imm32 msacm32 shlwapi avifil32 dsound d3d9 dinput8 dbghelp iphlpapi icmp '
+         'netapi32 version crypt32 shfolder'.split())
 
 
 def extract(include,keys):
