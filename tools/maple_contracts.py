@@ -259,6 +259,10 @@ def run(project,suite,verify=False):
             raise ValueError('mapping probe missing')
         table=',\n'.join('{'+','.join(str(n)+'u' for n in row)+'}' for row in cases)
         files['io-bodies.inc']+=('\n#define CORE_MAPPING_CASES 1\nstatic constexpr unsigned mapping_cases[][7]={'+table+'};\n').encode()
+        legacy=(core/'runtime/legacy_files.hpp').read_bytes()
+        if (legacy!=(project/'runtime/legacy_files.hpp').read_bytes()
+                or legacy.removeprefix(b'#pragma once') not in files['io-bodies.inc']):
+            raise ValueError('legacy file implementation differs or missing from fixture')
         mmio=(core/'runtime/readonly_mmio.hpp').read_bytes()
         if mmio!=(project/'runtime/readonly_mmio.hpp').read_bytes() or mmio.removeprefix(b'#pragma once') not in files['io-bodies.inc']:
             raise ValueError('MMIO handlers differ from Core or are absent from fixture')

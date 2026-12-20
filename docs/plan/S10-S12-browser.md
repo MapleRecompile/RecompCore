@@ -1752,3 +1752,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReMaple `7f836c4` 在 continue_startup 下接入 15 个入口。TCP 支持本地监听、积压队列、接受连接、缓冲区背压和半关闭，UDP 支持本地报文、来源地址、窥读与截断。地址仅限 IPv4 回环与通配绑定，缓冲区选项只约束本地通道。本地收发按非阻塞处理，不开放主机监听或 UDP 外发。原有外部 TCP 通道仍走既有地址限制。
 - 手动复位事件接入客户内核等待。检查等待任一或全部事件、超时切片、事件清除、连接失败错误槽、半关闭后不重复通知。仅支持由 WSACreateEvent 创建的事件，不支持警报式等待或完成例程。本地 [WSARecv](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsarecv) 和 WSASend 使用事件通知，[WSAGetOverlappedResult](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsagetoverlappedresult) 覆盖未完成、等待中完成和结果读取。关闭套接字取消挂起请求。外部 TCP 仅支持同步收发。
 - 原生与 Wasm 的 network、compat 通过。网络测试使用实际 Wasm 后端逻辑和模拟传输、事件表与调度器，检查 ESP、返回地址及保留寄存器。另通过原生和 Wasm 的 Winsock 编译单元语法检查、启动单元 Wasm 语法检查、Core 198 项单测、ReMaple 4 项边界测试与双项目账本复核。ws2_32.dll 在 ReMaple 的 44 项及 ReBF2 的 29 项均为部分验证。未跑完整浏览器与性能测试。回退到 Core `5d0ede1` 和 ReMaple `502699f` 对应文件，ReBF2 保持 `9cf27af`。
+
+### S11.2、S11.4、S11.6 只读文件、控制台与宽字符路径
+
+- ReMaple `ed89390` 增加 16 个处理函数并验证已有 GetPrivateProfileStringW，共 17 项部分验证。OpenFile 和 _lopen 以 CreateFileA 只读句柄接入 ReadFile 与 CloseHandle。覆盖 OFSTRUCT 重开、存在性检查、名称过长、关闭后访问和写入被拒绝时的文件大小、内容、游标及错误码。只读挂载拒绝截断和刷新。[GetTempFileNameA](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-gettempfilenamea) 仅支持调用方指定非零编号，不创建文件。
+- 控制台使用客户标准句柄，WriteFile 只接受同步标准输出和错误输出。WriteConsoleW 按 UTF-16 单元返回长度。容量与卷信息沿用模拟 FAT32 参数。检查指定客户目录、文件存在性、INI 枚举、短缓冲区、整数默认值和 [UrlEscapeW](https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-urlescapew) 的空格、查询、百分号、路径段及 UTF-8 转义。未覆盖全部 Shell 标志或真实终端模式。
+- io 使用临时文件和模拟导入分派，调用真实文件、标准句柄和 INI 处理函数。io、registration、compat、network、nls、resources 原生和 Wasm 测试、Core 200 项单测、ReMaple 4 项边界测试、启动单元 Wasm 语法检查与双项目账本复核通过。未跑完整浏览器或性能测试。定义 V083_LEGACY_READONLY_FILES 可关闭这组路由。回退到 Core `f129be0` 和 ReMaple `7f836c4`，ReBF2 保持 `9cf27af`。

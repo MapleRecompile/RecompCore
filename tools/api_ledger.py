@@ -575,6 +575,56 @@ READONLY_BINDINGS={
 }
 
 
+LEGACY_FILES={
+    'OpenFile':('kernel32.dll',3,'legacy_files::open_file','HFILE_ERROR'),
+    '_lopen':('kernel32.dll',2,'legacy_files::lopen','HFILE_ERROR'),
+    'SetEndOfFile':('kernel32.dll',1,'legacy_files::truncate_file','FALSE'),
+    'FlushFileBuffers':('kernel32.dll',1,'legacy_files::flush','FALSE'),
+    'WriteFile':('kernel32.dll',5,'legacy_files::write_file','FALSE'),
+    'WriteConsoleA':('kernel32.dll',5,'legacy_files::console_a','FALSE'),
+    'WriteConsoleW':('kernel32.dll',5,'legacy_files::console_w','FALSE'),
+    'GetConsoleMode':('kernel32.dll',2,'legacy_files::console_mode','FALSE'),
+    'GetVolumeInformationW':('kernel32.dll',8,'legacy_files::volume','FALSE'),
+    'GetDiskFreeSpaceExW':('kernel32.dll',4,'legacy_files::space','FALSE'),
+    'GetTempFileNameA':('kernel32.dll',4,'legacy_files::temp_name','zero'),
+    'SHGetSpecialFolderPathW':('shell32.dll',4,'legacy_files::special_folder','FALSE'),
+    'SHGetFolderPathW':('shfolder.dll',5,'legacy_files::folder_path','HRESULT'),
+    'PathFileExistsW':('shlwapi.dll',1,'legacy_files::exists','FALSE'),
+    'GetPrivateProfileIntW':('kernel32.dll',4,'legacy_files::profile_int','default'),
+    'UrlEscapeW':('shlwapi.dll',4,'legacy_files::url_escape','HRESULT'),
+    'GetPrivateProfileStringW':('kernel32.dll',6,'k_GetPrivateProfileStringW','default or zero'),
+}
+
+
+def attach_legacy_files(rows):
+    pending=set(LEGACY_FILES)
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or api not in LEGACY_FILES:
+            continue
+        dll,n,handler,error=LEGACY_FILES[api]
+        if row['dll']!=dll:
+            continue
+        entries=row.get('project_bindings',[])
+        if api=='GetPrivateProfileStringW':
+            location='kernel32_wide.cpp::'+handler
+            binding=not entries and row.get('implementation')==location
+        else:
+            location='runtime/legacy_files.hpp::'+handler
+            binding=(len(entries)==1 and entries[0].get('source')=='runtime/startup.cpp'
+                     and entries[0].get('handler')==handler and entries[0].get('arguments')==str(n))
+        if (api not in pending or not binding or row.get('duplicate') or row.get('status')=='conflict'
+                or row.get('words')!=n or row.get('convention')!='stdcall' or row.get('argument_bits')!=[32]*n
+                or row.get('isolated')!='io::'+handler or not row.get('scope') or row.get('abi_only')):
+            raise ValueError('invalid legacy file binding '+api)
+        pending.remove(api)
+        io=api not in ('UrlEscapeW','GetTempFileNameA','GetConsoleMode','WriteConsoleA','WriteConsoleW')
+        row.update(file_location=location,error=error,thread='guest',browser='filesystem' if io else 'none',
+                   blocking=io and api not in ('SetEndOfFile','FlushFileBuffers','WriteFile'))
+    if pending:
+        raise ValueError(('missing legacy file bindings',sorted(pending)))
+
+
 def attach_readonly_contracts(rows):
     expected={('winmm.dll' if api.startswith('mmio') else 'kernel32.dll',api):entry
               for api,entry in READONLY_BINDINGS.items()}
@@ -864,6 +914,7 @@ def attach_contracts(rows,project,baseline,fixture):
                        ROOT/'vendor/recomp-kit/runtime',exercised)
     attach_process_contracts(rows)
     attach_readonly_contracts(rows)
+    attach_legacy_files(rows)
     attach_resource_contracts(rows,exercised)
     attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
     attach_named_mappings(rows)

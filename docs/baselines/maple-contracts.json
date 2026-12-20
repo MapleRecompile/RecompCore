@@ -1,6 +1,6 @@
 {
   "compat": {
-    "bodies": "ea5366afe4478818240e7b64256c3ab2871e4ef4a8ca4a7d19dca668d690aa26",
+    "bodies": "8d987ce88a5893e5cabee7a9ddb8ec8961d5e080b23981e6c8d58e6a345c2fbf",
     "inputs": "637dc6354ee353213f24c52729d6b1c844004b6bafa488096df3bbd6103ac026",
     "test": "c9d8d2d584fae3ed0f75d2b146808efdd666b20dcdf701e57ce384b7039fdce1"
   },
@@ -51,19 +51,19 @@
     "test": "4e9f282a553beb3702ed2166decd614cd3cc6ecdd124ccc16b834580bbf8a843"
   },
   "io": {
-    "bodies": "7045926e722359bd9671bb3503a86e6f3c6eda91e6b6684a0386fd3ab51343c6",
-    "inputs": "a9536c0e5e8f75f383693cab1688a0b99df0e0736e654bf3c59eee6a94046ec9",
+    "bodies": "12b4cd4bfca0fe2072a3045a83078763b4c8d46c6a3b36036936b05cc2691e25",
+    "inputs": "b398c254718b407f44d9dd5da31d3ab0e7f675bff0250cec5ad3a725663d99d7",
     "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
     "stack_bytes": 16777216,
-    "test": "6dc2607834b24650b4fdcb23077d790b9d44a1f7d4d3bb1baa5544098f904a08"
+    "test": "8595bbfce46665d8ee28adba95a805c3227d8a26e0a99bf552fa93b36146d695"
   },
   "network": {
-    "bodies": "1def15e9a35e5e9b86d64d86db7970c1ea23041960cb1f7cf0ffe0345863fa54",
+    "bodies": "131aa98a7cda62c85025b3868eac165dfc23781225b759c821bdedcd29c3bb19",
     "inputs": "3b8809dbe938bd5f6d9103b849743718a40d353d33151ad9c1832848a21c915f",
     "test": "dd2413ecfeafc983c8b82d00aff47465aefe1ba6d33808d68f1302042c281ff0"
   },
   "nls": {
-    "bodies": "0eab9a3f3a117824a7a7e1af357de2b20695b188d5b8f2d0df74709ea0177aa9",
+    "bodies": "6df4b1bbd10fa645f6d943c07c3debb1173007d4209cd05a6e1249eb8684874c",
     "inputs": "bd74ec4f763caffce5e1a71501614a996c0b20db8fb6f2d55e469b2806e36634",
     "test": "4861b487af185f14912279c0f8bafea3dadf1cc179c2e2859d37324711fd3baa"
   },
@@ -78,7 +78,7 @@
     "test": "37fe36a438eb9d46b3d24d8268334db25605092c64b556d7e140189e71015f2b"
   },
   "resources": {
-    "bodies": "06a38db1d8d2268af81bba2996fd230631a87b5bfe91e0bafdcc3354cc8d4b12",
+    "bodies": "7b5d3ec86d7d05fcf6871c5d8e9a5a947789ddbb20e0c69b16c9ddd0fe4472dd",
     "inputs": "facbc244a850c4a7d430fc208a31e980b20d8a8f77a0c6f4c1eca7ef2c654929",
     "test": "fad01176b59700be98f37f8c14eedc956ada5f69c7f7008dbecd534890e5db23"
   },
