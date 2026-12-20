@@ -333,6 +333,12 @@ def enrich(rows, bf, maple):
         if row['project']=='ReBF2':
             if row['dll'] in ('idirect3d9','idxdiagprovider','idxdiagcontainer') and key in contracts:
                 row['candidate']='web/d3d9.mjs'
+            if key==('msvcr71.dll','swprintf') and key in game and 'declaration' not in row:
+                # The modern header adds a capacity argument absent from VC71.
+                from tools.legacy_crt import annotate as annotate_legacy
+                if row.get('argument_bits')==[] and row.get('words') is None:
+                    del row['argument_bits']
+                annotate_legacy([row],json.loads((root/'docs/baselines/legacy-crt.json').read_text()))
             if key in game and key not in shared and 'declaration' not in row:
                 row['declaration']='ReBF2 dispatcher'
                 if key[0]=='msvcr71.dll' and key[1] in ('___setlc_active_func','___unguarded_readlc_active_add_func'):

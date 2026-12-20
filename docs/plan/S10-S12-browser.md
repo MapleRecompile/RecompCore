@@ -1740,3 +1740,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReMaple `296f59a` 在 continue_startup 下接入 9 个导入。OleInitialize 和 OleUninitialize 与 COM 共用 STA 计数。任务内存使用客户堆，覆盖 [CoTaskMemRealloc](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-cotaskmemrealloc) 失败保留、空指针和零长度释放。[OleRun](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-olerun) 经客户虚表查询 IRunnableObject，验证接口缺失以及 Run 返回失败后释放。
 - [CreateStreamOnHGlobal](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-createstreamonhglobal)、GetHGlobalFromStream 和 GlobalSize 复用剪贴板内存表。仅支持新建或可移动块，每块一个根流，克隆共享内容且独立定位。位置与大小限 32 位，CopyTo 仅支持本地流，区域锁返回失败，直接模式没有事务。验证 14 个虚表槽的参数字数、短读、越界、锁定期间扩容失败和最后一次释放。
 - ole 原生与 Wasm 测试使用模拟堆、回调和跳板。registration、io、compat、network 双端复测通过。Core 194 项单测、ReMaple 4 项边界测试、启动和剪贴板单元 Wasm 语法检查通过。未跑完整浏览器和性能测试。ReMaple 577 项部分验证、193 项未验证、4 项可选缺失。ReBF2 保持 `aeca1b2`。回退时同步还原到 ReMaple `e6e674d` 和 Core `a40f164` 对应文件。
+
+### S11.2、S11.4–6 旧版 CRT 的格式化和内存管理
+
+- ReBF2 `9cf27af` 的分派器接入 printf、fprintf、vfprintf 和旧式 swprintf。后者按 VC71 的两个固定参数解析。验证 UTF-8 字节数、UTF-16 终止符、64 位 va_list 参数、嵌入零、负数补零、文件位置和关闭后的 errno。标准输出沿用跟踪通道，未验证真实终端。字符转换仍限现有格式化器的格式子集。
+- ReMaple `502699f` 的 continue_startup 新接入 8 个别名。连同已注册入口共新增 12 项部分验证，包括两个 DLL 各自的 sprintf、_onexit，以及 VC71 的 _snprintf、_vsnprintf、fprintf、sscanf、getenv、realloc、标量和数组 delete。验证实际 VC8 函数和别名注册，I/O 测试检查返回地址、ESP 和被调用方保留寄存器。环境、堆与回调使用测试替身，显式调用 cexit 检查逆序，未验证进程退出。
+- Core 196 项单测、ReMaple 4 项边界测试、启动单元 Wasm 语法检查、registration 和 io 等原生与 Wasm 用例、ReBF2 formatter 和 strings 测试通过。双项目账本复核通过，其中 ReBF2 CRT 分派覆盖 194 个接口、793 次调用。未跑浏览器与性能测试。回退基线为 Core `e529535`、ReBF2 `aeca1b2`、ReMaple `296f59a`。

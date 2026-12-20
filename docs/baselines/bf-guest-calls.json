@@ -3005,6 +3005,6 @@
     "tests/msvcp_exports.mjs": "24e9924e533f7c4903cef673e57ac31c9eb4b3badee2ff2ebd9c9952edb1f0b3",
     "tests/pcregexp_exports.mjs": "20f0dd316868a0d1136e2e90ecda4d61eb1ab83d31cdc19e0e179e5b847b7e7d",
     "tests/python_exports.mjs": "197c09066e793ed57adba9556a711278133c6a5b10ef116fcb816e7431a4b4e5",
-    "web/strings.mjs": "ad34964fa197e6f00eff1708359ae40642ec739f9b0fb9339a852cd8b10b9cc2"
+    "web/strings.mjs": "5cfbad405ef3a79a722f91025309dcdf10cbc04b56fbe46bdb26b0c5d49243ce"
   }
 }

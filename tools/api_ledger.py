@@ -999,6 +999,10 @@ KERNEL_SCOPE={
 
 
 CRT_SCOPE={
+    'printf':'Formatted byte count on trace-only guest stdout, including UTF-8.',
+    'fprintf':'Guest varargs, embedded zero, negative zero-padding, binary file and closed stream.',
+    'vfprintf':'Guest va_list, 64-bit integer and invalid stream errno.',
+    'swprintf':'VC71 two-word prefix, wide string, zero padding and UTF-16 terminator.',
     'free':'Release three separately allocated calendar strings.',
     '_fileno':'Stream handle as descriptor, EBADF after close.',
     '_fpclass':'Finite, subnormal, signed zero, infinities and quiet and signaling NaN.',
@@ -1421,7 +1425,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                    and any(row.get('calls',{}).get('oman-'+mode) for mode in ('cold','warm')))
         else:
             cc='x87' if api.startswith('_CI') else 'cdecl'
-            minimum={'_setjmp3':2,'_snprintf':3,'sprintf':2,'sscanf':2}.get(api)
+            minimum={'_setjmp3':2,'_snprintf':3,'sprintf':2,'sscanf':2,'swprintf':2,'fprintf':2,'printf':1}.get(api)
             width_ok=expected==words if minimum is None else expected is None and words>=minimum
             valid=dll in ('msvcr71.dll','msvcrt.dll') and row.get('convention')==cc and width_ok
         scope_key=key if suite in ('system','optional') else api
@@ -1661,6 +1665,9 @@ def check_called_shape(row,*,partial=False):
         if python and widths!=[32]*PY_VARARGS[row['api']]:
             raise ValueError('invalid Python fixed words')
         prefix=('CPython 2.3.4' if python else 'MinGW')+f' i686 cdecl/{sum(widths)//32}+...'
+        if row.get('project')=='ReBF2' and row['dll']=='msvcr71.dll' and row['api']=='swprintf':
+            prefix='Wine 10 + MinGW i686 fixed prefix'
+            valid=valid and widths==[32,32]
         valid=valid and convention=='cdecl' and bool(widths) and row.get('declaration')==prefix
     else:
         valid=valid and type(words) is int and sum(widths)==32*words

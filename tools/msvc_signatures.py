@@ -97,6 +97,11 @@ def annotate(rows,table):
                 row.get('words') not in (None,words) or
                 row.get('argument_bits') and row['argument_bits']!=widths):
             raise ValueError(('MSVC declaration mismatch',name,spec,row.get('convention'),row.get('words')))
+        if (row.get('project')=='ReMaple' and row['dll']=='msvcr71.dll'
+                and name in ('??3@YAXPAX@Z','??_V@YAXPAX@Z') and not row.get('declaration')):
+            if (row.get('convention'),row.get('argument_bits'),row.get('returns'))!=spec:
+                raise ValueError('mismatched VC71 delete alias '+name)
+            row['declaration']=f'llvm-undname i686 {cc}/{words}'
         if not row.get('convention') and not row.get('declaration') and not row['calls']:
             row.update(convention=cc,words=words,argument_bits=widths,returns=result,
                        declaration=f'llvm-undname i686 {cc}/{words}')

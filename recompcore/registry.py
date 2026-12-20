@@ -452,6 +452,8 @@ def startup_contracts():
     for dll in ['msvcr71.dll','msvcr80.dll','msvcrt.dll']:
         def crt(returns,failure,names,**kw):
             group(dll,returns,failure,names,cc='cdecl',**kw)
+        if dll=='msvcr80.dll':
+            crt('void','none','??_V@YAXPAX@Z:1')
         crt('void','none','free:1 _initterm:2 __set_app_type:1 ??3@YAXPAX@Z:1')
         if dll=='msvcr71.dll':
             crt('long long','errno','_atoi64:1 _wtoi64:1')
@@ -578,6 +580,9 @@ def bf_contracts():
                              ('SizeofResource',2,'DWORD'),('FreeResource',1,'BOOL')]:
         error='always FALSE (image-backed)' if api=='FreeResource' else 'zero'
         add('kernel32.dll',api,'stdcall',words,result,error)
+    for api in ('printf','fprintf','vfprintf','swprintf'):
+        add('msvcr71.dll',api,'cdecl',3 if api=='vfprintf' else None,'int','negative',
+            'filesystem' if api in ('fprintf','vfprintf') else 'none')
     add('kernel32.dll','GetExitCodeProcess','stdcall',2,'BOOL','FALSE')
     add('kernel32.dll','TerminateProcess','stdcall',2,'BOOL','FALSE or nonlocal exit')
     add('user32.dll','MessageBoxA','stdcall',4,'int','zero','window')
