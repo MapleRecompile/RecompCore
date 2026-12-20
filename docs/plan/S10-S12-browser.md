@@ -960,3 +960,16 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - Core wait、ReBF2 threads 和 kernel_dispatch 通过，内核 55 项共 244 次分发。
   启动对照覆盖 86,756 次直接返回及 10 次恢复，88 项单测通过。回退时配对恢复
   Core `00fcb0d` 与 ReBF2 `26c0756` 的对应文件。
+
+### S11.3、S11.6 ReMaple 对象等待对照
+
+- ReMaple `e9cfab6` 配合 Core 的 `V083_CORE_WAIT`，持有调度权的客户线程置位事件、
+  最终释放互斥量或释放信号量时，立即检查相关等待，先处理已到期者。修正错误句柄、
+  非法计数和失败时写回旧计数。原有命名信号量、宿主信号、定时器和退出调度仍待复核。
+- `RECOMP_KIT_ROOT="$PWD/../MapleStory_v083_Recompile/tools/vendor/recomp-kit" python3 -B tests/maple_kernel.py ../MapleStory_v083_Recompile --wait --browser --compare-wait`
+  在私有目录生成内核。原生和 Wasm 分别抽取原版及生成函数，用确定的时钟、线程表和客户内存复现
+  置位后立即重置及释放失败写回问题，核对新版的自动和手动事件、等待全部、递归锁、遗弃锁、
+  竞争获取、超时、溢出、重复句柄及错误码。另通过 JS/Wasm wait 对照及 88 项单测。
+- Chrome 两组均开启 Core TLS，仅切换 WAIT。旧版 `b2116785`、新版 `527d65e5`、旧版回放
+  的调用计数、动态解析和里程碑一致，均到达离线连接错误，12,076,685 条指令，fallback=0。
+  本次没有重跑音频或四转路线，默认配置和覆盖表保持原状。关闭 V083_CORE_WAIT 即可回退。

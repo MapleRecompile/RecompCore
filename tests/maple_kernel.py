@@ -25,6 +25,9 @@ with tempfile.TemporaryDirectory() as folder:
     paired='--tls-paired' in sys.argv
     trace='--tls-calls' in sys.argv or paired
     clear='--reference-clear' in sys.argv
+    compare_wait_only='--compare-wait' in sys.argv
+    if compare_wait_only and (trace or '--wait' not in sys.argv or '--browser' not in sys.argv):
+        raise ValueError('--compare-wait requires --browser --wait without TLS tracing')
     if paired and ('--tls-calls' in sys.argv or not clear):
         raise ValueError('use --tls-paired with --reference-clear, separately from raw --tls-calls')
     if clear and not trace:
@@ -59,6 +62,9 @@ with tempfile.TemporaryDirectory() as folder:
     if '--wait' in sys.argv and ('if (!core_valid_wait_handles(handles_, count)) {' not in code
             or code.count('core_try_wait(')!=2):
         raise ValueError('missing preflight, initial wait or deferred wait')
+    if "--wait" in sys.argv:
+        from maple_wait import compare_wait
+        compare_wait(build,env,(project/"tools/vendor/recomp-kit/runtime/kernel32.cpp").read_text(),code)
     def extract(signature):
         matches=re.findall('^'+re.escape(signature)+r' \{.*?^\}',code,re.M|re.S)
         if len(matches)!=1:
@@ -81,16 +87,21 @@ with tempfile.TemporaryDirectory() as folder:
 
     if '--browser' in sys.argv:
         from maple_browser import compare
-        # Keep the media, NLS, wait and startup code identical in both links.
-        # Reconfigure just the private tree and build a control kernel without
-        # the Core TLS changes, using the exact same compiler arguments.
+        # Keep the media, NLS and startup code identical in both links.
+        # Reconfigure just the private tree and build a control kernel with only
+        # the selected switch disabled, using the same compiler arguments.
         control=build/'control'
         for obj in objects:
             (control/obj).parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(build/obj,control/obj)
-        subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,'-DV083_CORE_TLS=OFF'],
+        subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,
+                        '-DV083_CORE_WAIT=OFF' if compare_wait_only else '-DV083_CORE_TLS=OFF'],
                        check=True,env=env)
-        if 'core_tls_mutex' in (build/'generated/s4_kernel32.cpp').read_text():
+        if compare_wait_only:
+            reference=kernel.read_text()
+            if 'core_tls_mutex' not in reference or 'core_try_wait(' in reference or 'core_signal_waiters(' in reference:
+                raise ValueError('wait control did not preserve TLS or restore the original waits')
+        elif 'core_tls_mutex' in kernel.read_text():
             raise ValueError('TLS switch did not restore the reference kernel')
         if trace:
             reference=kernel.read_text()
