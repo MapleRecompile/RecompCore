@@ -9,6 +9,8 @@ class WaitLedger(unittest.TestCase):
             source='kernel32_wide.cpp' if api=='CreateEventW' else 'kernel32.cpp'
             row=dict(project='ReMaple',dll='kernel32.dll',api=api,words=words,
                      convention='stdcall',implementation=source+'::k_'+api)
+            if api=='OpenEventW':
+                del row['implementation']
             if api=='OpenMutexA':
                 del row['implementation']
                 row['project_bindings']=[dict(source='runtime/startup.cpp',handler='open_mutex_ansi')]
@@ -37,6 +39,18 @@ class WaitLedger(unittest.TestCase):
         binding=next(row['project_bindings'][0] for row in rows if row['api']=='OpenMutexA')
         binding['handler']='unverified'
         with self.assertRaises(ValueError):
+            attach_wait_contracts(rows)
+
+
+    def test_generated_entries(self):
+        rows=self.rows()
+        lookup={r['api']:r for r in rows}
+        lookup['GetExitCodeThread']['abi_only']='io::k_GetExitCodeThread'
+        attach_wait_contracts(rows)
+        self.assertNotIn('abi_only',lookup['GetExitCodeThread'])
+        self.assertTrue(lookup['GetExitCodeThread']['blocking'])
+        lookup['OpenEventW']['implementation']='kernel32.cpp::other'
+        with self.assertRaisesRegex(ValueError,'OpenEventW'):
             attach_wait_contracts(rows)
 
 

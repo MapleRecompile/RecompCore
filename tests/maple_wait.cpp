@@ -49,9 +49,15 @@ void set_last_error(unsigned n){ last_error=n; }
 void set_eax(X86 *c,unsigned n){ c->r[R_EAX]=n; }
 unsigned arg(X86 *c,unsigned i){ return c->args[i]; }
 uint32_t ids[2];
-bool gm_valid(unsigned p,unsigned n){ return (p==16 && n==4) || (p==32 && n==8); }
+bool gm_valid(unsigned p,unsigned n){ return ((p==42 || p==43) && n==2) || (p==16 && n==4) || (p==32 && n==8); }
 unsigned rd32(unsigned p){ assert(p==32 || p==36); return ids[(p-32)/4]; }
 void wr32(unsigned p,unsigned n){ assert(gm_valid(p,4)); output=n; }
+static unsigned yields, close_at_yield, finish_at_yield;
+void guest_yield(){
+    ++yields;
+    if(close_at_yield)table.erase(close_at_yield);
+    if(finish_at_yield)table.at(finish_at_yield).exit_code=61;
+}
 #define LOGV(...)
 #define LOGW(...)
 #ifdef CANDIDATE
@@ -224,5 +230,44 @@ int main(){
 #else
     assert(original==alias && call(k_CloseHandle,original) && call(k_SetEvent,original));
     assert(call(k_CloseHandle,alias));
+#endif
+    ids[0]=e;ids[1]=m;
+    auto thread=handle_new(H_THREAD);
+    table.at(thread).exit_code=259;
+    assert(call(k_GetExitCodeThread,thread,16) && output==259 && last_error==123 && yields==1);
+    assert(trace(wait(owner,thread))==258);
+#ifdef CANDIDATE
+    for(auto bad:{0u,17u,UINT32_MAX}){
+        assert(!call(k_GetExitCodeThread,thread,bad) && last_error==998 && output==259 && yields==1);
+    }
+#endif
+    finish_at_yield=thread;
+    assert(call(k_GetExitCodeThread,thread,16) && output==61 && last_error==123 && yields==2);
+    assert(trace(wait(owner,thread))==0);
+    finish_at_yield=0;
+    close_at_yield=thread;
+    output=55;
+    assert(!call(k_GetExitCodeThread,thread,16) && last_error==6 && output==55 && yields==3);
+    assert(!call(k_GetExitCodeThread,thread,16) && last_error==6 && yields==3);
+#ifdef CANDIDATE
+    const auto before=table.size();
+    auto open_event=[](unsigned name){return call(k_OpenEventW,0x1f0003,0,name);};
+    assert(!open_event(0) && last_error==87);
+    assert(!open_event(UINT32_MAX) && last_error==87);
+    assert(!open_event(42) && last_error==2);
+    auto another=call(k_CreateMutexA,0,0,43);
+    assert(!open_event(43) && last_error==6 && table.at(another).references==1);
+    assert(call(k_CloseHandle,another));
+    auto created=call(k_CreateEventA,0,0,0,42);
+    auto opened=open_event(42);
+    assert(opened && opened!=created && !last_error && table.at(created).references==2);
+    assert(call(k_CloseHandle,created) && !call(k_CloseHandle,created));
+    auto later=open_event(42);
+    assert(later && later!=opened && later!=created);
+    assert(wait(first,opened,0,false,100)==999);
+    assert(call(k_SetEvent,later) && !first.blocked && !first.wait_result);
+    assert(wait(owner,opened)==258);
+    assert(call(k_CloseHandle,later) && call(k_CloseHandle,opened));
+    assert(!open_event(42) && last_error==2 && table.size()==before);
 #endif
 }

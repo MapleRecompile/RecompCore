@@ -180,6 +180,10 @@ def run(project,suite,verify=False):
         if process!=(project/'runtime/guest_process.hpp').read_bytes():
             raise ValueError('guest process handlers differ from Core')
         files['guest_process.hpp']=process
+        section=(core/'runtime/readonly_mapping.hpp').read_bytes()
+        if (section!=(project/'runtime/readonly_mapping.hpp').read_bytes()
+                or section.removeprefix(b'#pragma once') not in files['io-bodies.inc']):
+            raise ValueError('different read-only section ownership')
         vectors=(core/'tests/mapping_cases.json').read_bytes()
         cases=json.loads(vectors)
         if not cases or any(len(row)!=7 or any(type(n) is not int or not 0<=n<=0xffffffff for n in row)

@@ -1,6 +1,6 @@
 {
   "compat": {
-    "bodies": "7001c3f96fdc25f0bf27cec7ffd1364a93709ace2ca4aa0ed4fe20f92d7aa949",
+    "bodies": "072d6aaaa3725f0b3590b78ca5d14aa2a4f52676339033d74cfe572a6a321065",
     "inputs": "637dc6354ee353213f24c52729d6b1c844004b6bafa488096df3bbd6103ac026",
     "test": "c9d8d2d584fae3ed0f75d2b146808efdd666b20dcdf701e57ce384b7039fdce1"
   },
@@ -51,14 +51,14 @@
     "test": "4e9f282a553beb3702ed2166decd614cd3cc6ecdd124ccc16b834580bbf8a843"
   },
   "io": {
-    "bodies": "c0dc66079c94a82105f6ea530ccc70daf3fdb01dcddf9b7657e4c50e73a8c873",
-    "inputs": "3d63b472544e78ce80971fea3b2fbdcd62834ac3cc05730449f6a82fa7cb703e",
+    "bodies": "a917368717a9ed2aae6762a135be420af66056341d2fb8cf32bd910a82eba9da",
+    "inputs": "f56ce5d31c52de8bc732fd84d458420073a05b08715c92211aa959b53f3158de",
     "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
     "stack_bytes": 16777216,
-    "test": "1933f13cd606ccd69cc1f62b61b75b1b5fb46fe9cbd46b8e5047d0a13be846bd"
+    "test": "4c115f60bde0b3f3e5893f8f59cccb4d5d0ae7ffd36ce9e2ba9a94fed172485c"
   },
   "network": {
-    "bodies": "5e04a586ee3e5d70914078ae4a7da0ab7cb3a465e1fc12a35d35a8e466ea1441",
+    "bodies": "1b1ceb102b8ede4c23c517ec0da1fefb9758e9113a6780d3946943908f1d7fa6",
     "inputs": "4b29dedc348f11c266ee486ed6fb9b32bbb5d13114aa4e71a921b40340794270",
     "test": "a39b8c2d47b75641107abadedee14abcd959c9115cb057750cf665f2b9dd7290"
   },
@@ -119,9 +119,9 @@
     "vm_parity.mjs": "bdb0741bf6fe01186091363ecd77d5108ca6dea5de5c46d4d3bd69808deea44b"
   },
   "wait": {
-    "bodies": "38dbc4f2f7564b366b4aef7b6696f177767c7c368a977aa59ec9a8a487c0e090",
-    "extractor": "8f1d81ad4d58d3e060ad91de6917c8d771b41c8eeac543e8137441f3c1dd7d30",
-    "test": "abf661bcec0c888e799af8b699ad0e9c95fb82c620b0319b5746c74fd3aab80c"
+    "bodies": "4f19935dbf8745f96912a017aca8912d794fdd7e330589333ee8c4ee6dc9ea7d",
+    "extractor": "216e65f1f669346a6694655f6587d9ef84f018dc3f11f99c112622c2340dc007",
+    "test": "d34569cbf39422bea85ab20a46cdd774a5d66381d178adb06a61101387e32976"
   },
   "waveout": {
     "bodies": "94371c7cd4432be041fe7334d3d89b85d21b4de473ce37c7083b0b67c378a7f3",

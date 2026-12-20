@@ -1720,3 +1720,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - Core 和消费端共同使用 `runtime/xp_path.hpp`，测试时逐字节核对文件。处理盘符、UNC、点段、文件名、空格和反斜杠，不访问宿主文件。[PathRemoveBackslashW](https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathremovebackslashw) 检查返回地址和盘符根目录。[StrToIntExW](https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-strtointexw) 检查十进制、十六进制和低 32 位。六个入口均限制在 260 个 UTF-16 单元以内，含终止符。未覆盖设备路径和长路径。
 - `python3 -B tools/maple_contracts.py ../MapleStory_v083_Recompile --suite nls --suite compat --suite network --suite resources` 对应四组原生与 Wasm 测试通过。两个启动编译单元通过 Wasm 语法检查。Core 187 项单测和 ReMaple 4 项边界测试通过。历史 S8 的 test_contract_matrix 9 项未通过，改动前的 `18d0a49` 已有 11 份注册输入与 module-closure.json 哈希不同，保留原报告。
 - 仅新增隔离验证，未复跑浏览器全场景或性能测试。ReMaple 部分验证 540 项、未验证 230 项，另有 4 项 XP 可选 FLS 缺失。ReBF2 保持 `aeca1b2`。回退时一并还原 ReMaple 注册、白名单、Core 头文件、测试和账本。
+
+### S11.3–4、S11.6 命名映射、事件和线程退出
+
+- Core `cfd051a`、ReMaple 本地 `1d247a1`。WZ 只读映射通过共享引用分别保留句柄和视图。A/W 同名打开返回不同句柄，保留首次创建的长度。关闭最后一个句柄后仍可通过存活视图重新打开。最后一个引用释放后用 fstat 验证底层文件已关闭。FlushViewOfFile 仅检查只读视图范围，拒绝填充区、失效地址和溢出，无写回。测试覆盖 ASCII 跨宽度和 UTF-16 中文名。未实现继承、访问控制、一般文件写映射和跨类型全局名称冲突。
+- 新建 Core Wasm 配置下的 OpenEventW 复用事件引用，检查错误类型、关闭顺序、等待和唤醒。测试使用已解码的名称。GetExitCodeThread 检查真实线程句柄、输出地址范围和让出执行权后句柄有效性。模拟结束和关闭时机，未覆盖复制的当前线程伪句柄。回退时恢复 ReMaple `38d6f88` 的相关文件和旧 Core 引用 `0134875`。
+- `tools/maple_contracts.py` 的 io、wait、heap、vm、compat、network 套件通过原生和 Wasm 验证。wait 对比原内核和生成内核。启动、WZ 映射和新生成的内核均通过 Wasm 语法检查。Core 189 项单测和 ReMaple 4 项边界测试通过。未改历史 S8 报告，未运行性能或完整浏览器场景。
+- 本轮 5 项仅计隔离验证。ReMaple 部分验证 545 项、未验证 225 项，另有 4 项 XP 可选 FLS 缺失。ReBF2 维持 `aeca1b2`，部分验证 978 项、未验证 246 项。

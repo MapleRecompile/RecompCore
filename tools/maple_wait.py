@@ -24,11 +24,16 @@ def compare_wait(build,env,project,generated,verify=False):
                'k_CloseHandle','k_GetProcessHeap','k_HeapCreate','k_HeapDestroy','k_FindClose','create_event_named','create_mutex_named',
                'k_CreateEventA','k_CreateMutexA','timer_fire','object_available',
                'object_take','release_mutexes_of_locked','sched_satisfy_locked',
-               'sched_wait_objects','sched_wake_all','wait_multiple_objects',
+               'sched_wait_objects','sched_wake_all','wait_multiple_objects','k_GetExitCodeThread',
                'k_WaitForSingleObject','k_WaitForMultipleObjects','open_mutex_named']
         if name=='candidate':
             names.insert(names.index('sched_satisfy_locked'),'core_wait_probe')
-            names.append('core_signal_waiters')
+            names.extend(['core_signal_waiters','k_OpenEventW'])
+            allowed=startup[startup.index('if (continue_startup && (api == "CreateFileMappingA"'):].split('return true;',1)[0]
+            for api,n in [('OpenEventW',3),('GetExitCodeThread',2)]:
+                entry='{"KERNEL32.dll", "%s", %d, k_%s},'%(api,n,api)
+                if source.count(entry)!=1 or allowed.count('api == "'+api+'"')!=1:
+                    raise ValueError('missing generated wait entry '+api)
         names+=['k_CreateSemaphoreA','k_ReleaseSemaphore','k_SetEvent','k_ResetEvent','k_ReleaseMutex']
         objects,=re.findall(r'^enum HKind \{.*?^\};\s+struct HObj \{.*?^\};',source,re.M|re.S)
         (build/'objects.inc').write_text(objects+'\n')

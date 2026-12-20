@@ -32,6 +32,8 @@ WAIT_SCOPE={
     'CreateEventA':(4,'Named auto-reset event, alias signalling and reuse.'),
     'CreateEventW':(4,'Reopen a named ANSI event through the wide entry. Names already decoded.'),
     'CreateMutexA':(3,'Initial ownership, named alias and release through the alias.'),
+    'OpenEventW':(3,'Decoded event name, missing and wrong type, distinct aliases, blocked wake and last close. No access control.'),
+    'GetExitCodeThread':(2,'Active, finished and closed during simulated yield, invalid output rejected before yield. Real thread handles only.'),
     'OpenMutexA':(3,'Missing name, event collision and independent mutex alias. Names already decoded.'),
     'CreateSemaphoreA':(4,'Invalid counts, name collision and shared count on reopen.'),
     'ReleaseSemaphore':(3,'Overflow, invalid count or output, prior count, atomic wait-all and deadline.'),
@@ -57,7 +59,9 @@ def attach_wait_contracts(rows):
         bindings=row.get('project_bindings',[])
         handler='k_'+api
         source='kernel32_wide.cpp' if api=='CreateEventW' else 'kernel32.cpp'
-        if api=='OpenMutexA':
+        if api=='OpenEventW':
+            valid=not bindings and not row.get('implementation') and not row.get('candidate')
+        elif api=='OpenMutexA':
             handler='open_mutex_ansi'
             valid=(len(bindings)==1 and bindings[0].get('handler')==handler
                    and bindings[0].get('source')=='runtime/startup.cpp')
@@ -73,8 +77,11 @@ def attach_wait_contracts(rows):
         if old:
             row['scope']+=' Original kit fixture: '+old+'.'
         row['wait_location']='generated/s4_kernel32.cpp via runtime/wait.cmake'
-        if api in ('OpenMutexA','HeapDestroy','FindClose'):
-            row.update(error='NULL' if api=='OpenMutexA' else 'FALSE',thread='guest',
+        if api=='GetExitCodeThread':
+            row.pop('abi_only',None)
+            row.update(error='FALSE',thread='guest',browser='none',blocking=True)
+        if api in ('OpenMutexA','OpenEventW','HeapDestroy','FindClose'):
+            row.update(error='NULL' if api.startswith('Open') else 'FALSE',thread='guest',
                        browser='filesystem' if api=='FindClose' else 'none',blocking=False)
     if seen!=WAIT_SCOPE.keys():
         raise ValueError(('missing wait registrations',sorted(WAIT_SCOPE.keys()-seen)))
@@ -142,6 +149,32 @@ def attach_environment_contracts(rows):
         raise ValueError(('missing environment registrations',sorted(expected)))
 
 
+NAMED_MAPPINGS={
+    'OpenFileMappingA':(3,'open_mapping_a','ANSI open, independent close, missing name and null input.'),
+    'OpenFileMappingW':(3,'open_mapping_w','Wide open after final handle close with live view, access and invalid input.'),
+    'FlushViewOfFile':(2,'flush_view','Read-only view range validation including padding, stale addresses and overflow. No writeback.')}
+
+
+def attach_named_mappings(rows):
+    pending=set(NAMED_MAPPINGS)
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or api not in NAMED_MAPPINGS:
+            continue
+        n,handler,detail=NAMED_MAPPINGS[api]
+        entries=row.get('project_bindings',[])
+        if (api not in pending or len(entries)!=1 or entries[0].get('source')!='runtime/resources/wz-mapping.cpp'
+                or entries[0].get('handler')!=handler or entries[0].get('arguments')!=str(n)
+                or row.get('duplicate') or row.get('status') in ('conflict','stub') or row.get('words')!=n
+                or row.get('convention')!='stdcall'):
+            raise ValueError('unexpected named mapping '+api)
+        row.update(isolated='io::'+handler,scope='Read-only WZ mappings only. '+detail,
+                   error='FALSE' if api=='FlushViewOfFile' else 'NULL',blocking=False,thread='guest',browser='none')
+        pending.remove(api)
+    if pending:
+        raise ValueError('missing named mapping registrations')
+
+
 def attach_mapping_contracts(rows,io,kernel):
     import hashlib
     vectors=(ROOT/'tests/mapping_cases.json').read_bytes()
@@ -177,6 +210,8 @@ def attach_mapping_contracts(rows,io,kernel):
         elif row.get('candidate')!='web/boot.mjs' or not row['isolated'].startswith('kernel_dispatch.mjs'):
             raise ValueError('changed mapping dispatcher '+api)
         pending.remove(key)
+        if key==('ReMaple','CreateFileMappingA'):
+            row['scope']+=' Named creation, cross-width reopen, first size retained and backing descriptor closed on last release.'
         row['scope']+=' Shared read-only mapping matrix with '+str(len(cases))+' cases across ReBF2 and ReMaple native/Wasm.'
     if pending:
         raise ValueError('missing mapping contracts')
@@ -643,6 +678,7 @@ def attach_contracts(rows,project,baseline,fixture):
     attach_readonly_contracts(rows)
     attach_resource_contracts(rows,exercised)
     attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
+    attach_named_mappings(rows)
     attach_page_attributes(rows,exercised['vm'])
     if not {'io','registration'}<=exercised.keys():
         raise ValueError('missing clipboard evidence')

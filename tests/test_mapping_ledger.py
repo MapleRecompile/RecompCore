@@ -1,6 +1,6 @@
 import hashlib
 import unittest
-from tools.api_ledger import ROOT, attach_mapping_contracts, attach_dispatch, WINSOCK_SCOPE
+from tools.api_ledger import NAMED_MAPPINGS, attach_named_mappings, ROOT, attach_mapping_contracts, attach_dispatch, WINSOCK_SCOPE
 
 
 class MappingLedger(unittest.TestCase):
@@ -34,6 +34,18 @@ class MappingLedger(unittest.TestCase):
                 target.update(original)
         with self.assertRaises(ValueError):
             attach_mapping_contracts(self.rows[:-1],self.io,self.kernel)
+
+    def test_named_handles(self):
+        rows=[dict(project='ReMaple',dll='kernel32.dll',api=api,words=n,convention='stdcall',
+                   project_bindings=[dict(source='runtime/resources/wz-mapping.cpp',handler=handler,arguments=str(n))])
+              for api,(n,handler,_) in NAMED_MAPPINGS.items()]
+        attach_named_mappings(rows)
+        self.assertEqual([r['error'] for r in rows],['NULL','NULL','FALSE'])
+        with self.assertRaises(ValueError):
+            attach_named_mappings(rows[:-1])
+        rows[0]['project_bindings'][0]['handler']='open_mapping_w'
+        with self.assertRaises(ValueError):
+            attach_named_mappings(rows)
 
     def test_socket_imports(self):
         probe=dict(wasm='build',audited=[])
