@@ -645,6 +645,55 @@ def attach_resource_contracts(rows,exercised):
         raise ValueError('missing PE resource bindings '+str(sorted(pending)))
 
 
+SOCKET_ROUTES={
+    'WSAGetOverlappedResult':(5,'local_net::overlapped_result'),
+    'bind':(3,'local_net::bind_socket'),
+    'listen':(2,'local_net::listen_socket'),
+    'accept':(3,'local_net::accept_socket'),
+    'sendto':(6,'local_net::send_to'),
+    'recvfrom':(6,'local_net::receive_from'),
+    'setsockopt':(5,'local_net::set_option'),
+    'getsockopt':(5,'local_net::get_option'),
+    'WSACreateEvent':(0,'local_net::create_event'),
+    'WSACloseEvent':(1,'local_net::close_event'),
+    'WSASetEvent':(1,'local_net::set_event'),
+    'WSAResetEvent':(1,'local_net::reset_event'),
+    'WSAEventSelect':(3,'local_net::event_select'),
+    'WSAEnumNetworkEvents':(3,'local_net::enum_events'),
+    'WSAWaitForMultipleEvents':(5,'local_net::wait_events'),
+}
+
+
+def attach_socket_routes(rows,mapping,exercised):
+    if 'network' not in exercised:
+        raise ValueError('missing network evidence')
+    pending=set(SOCKET_ROUTES)
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='ws2_32.dll' or api not in SOCKET_ROUTES:
+            continue
+        n,handler=SOCKET_ROUTES[api]
+        bindings=row.get('project_bindings',[])
+        if (api not in pending or row.get('duplicate') or len(bindings)!=1
+                or bindings[0].get('source')!='backends/network/winsock.cpp'
+                or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=str(n)
+                or row.get('convention')!='stdcall' or row.get('words')!=n
+                or row.get('argument_bits')!=[32]*n or row.get('status')=='conflict'
+                or mapping.get(handler,[None])[0]!='network' or not mapping[handler][1]):
+            raise ValueError('unexpected guest socket route '+api)
+        pending.remove(api)
+        wait=api in ('WSAWaitForMultipleEvents','WSAGetOverlappedResult')
+        failure={'WSAGetOverlappedResult':'FALSE','WSACreateEvent':'NULL','WSACloseEvent':'FALSE','WSASetEvent':'FALSE',
+                 'WSAResetEvent':'FALSE','accept':'INVALID_SOCKET'}.get(api,'SOCKET_ERROR')
+        pump=api in ('WSAEnumNetworkEvents','WSAEventSelect','WSAWaitForMultipleEvents')
+        row.update(isolated='network::'+handler,scope=mapping[handler][1],
+                   socket_location='runtime/guest_sockets.hpp::'+handler,thread='guest',
+                   blocking=wait,browser='network' if pump else 'none',
+                   error='WSA_WAIT_FAILED' if api=='WSAWaitForMultipleEvents' else failure)
+    if pending:
+        raise ValueError(('missing guest socket routes',sorted(pending)))
+
+
 def attach_contracts(rows,project,baseline,fixture):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -825,6 +874,7 @@ def attach_contracts(rows,project,baseline,fixture):
     if 'ole' not in exercised:
         raise ValueError('missing OLE evidence')
     attach_ole_routes(rows)
+    attach_socket_routes(rows,mapping,exercised)
     attach_media_entries(rows)
     if 'input' not in exercised:
         raise ValueError('missing guest input evidence')

@@ -230,6 +230,10 @@ def run(project,suite,verify=False):
             if (core/'vendor/recomp-kit/runtime'/name).read_bytes()!=(project/'tools/vendor/recomp-kit/runtime'/name).read_bytes():
                 raise ValueError('different User32 extension '+name)
     if suite=='network':
+        sockets=(Path(__file__).resolve().parents[1]/'runtime/guest_sockets.hpp').read_bytes()
+        if (sockets!=(project/'runtime/guest_sockets.hpp').read_bytes() or
+                sockets.removeprefix(b'#pragma once') not in files['network-bodies.inc']):
+            raise ValueError('guest socket handlers differ from Core or are absent from fixture')
         header=(Path(__file__).resolve().parents[1]/'runtime/offline_winsock.hpp').read_bytes()
         if header!=(project/'runtime/offline_winsock.hpp').read_bytes() or header.removeprefix(b'#pragma once') not in files['network-bodies.inc']:
             raise ValueError('offline Winsock handlers differ from Core or are absent from fixture')

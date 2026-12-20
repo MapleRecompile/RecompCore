@@ -1,6 +1,6 @@
 {
   "compat": {
-    "bodies": "d2f83448aab7f903edc8dc90b08bbbf385b84d66ea0bb8c7f458330eb8f07e44",
+    "bodies": "ea5366afe4478818240e7b64256c3ab2871e4ef4a8ca4a7d19dca668d690aa26",
     "inputs": "637dc6354ee353213f24c52729d6b1c844004b6bafa488096df3bbd6103ac026",
     "test": "c9d8d2d584fae3ed0f75d2b146808efdd666b20dcdf701e57ce384b7039fdce1"
   },
@@ -58,9 +58,9 @@
     "test": "6dc2607834b24650b4fdcb23077d790b9d44a1f7d4d3bb1baa5544098f904a08"
   },
   "network": {
-    "bodies": "45875d2fd79e0341a72a427e399c8c1da16c39a15e3be18b0b521c0458ba7aed",
-    "inputs": "4b29dedc348f11c266ee486ed6fb9b32bbb5d13114aa4e71a921b40340794270",
-    "test": "a39b8c2d47b75641107abadedee14abcd959c9115cb057750cf665f2b9dd7290"
+    "bodies": "1def15e9a35e5e9b86d64d86db7970c1ea23041960cb1f7cf0ffe0345863fa54",
+    "inputs": "3b8809dbe938bd5f6d9103b849743718a40d353d33151ad9c1832848a21c915f",
+    "test": "dd2413ecfeafc983c8b82d00aff47465aefe1ba6d33808d68f1302042c281ff0"
   },
   "nls": {
     "bodies": "0eab9a3f3a117824a7a7e1af357de2b20695b188d5b8f2d0df74709ea0177aa9",

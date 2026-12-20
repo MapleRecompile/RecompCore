@@ -1746,3 +1746,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `9cf27af` 的分派器接入 printf、fprintf、vfprintf 和旧式 swprintf。后者按 VC71 的两个固定参数解析。验证 UTF-8 字节数、UTF-16 终止符、64 位 va_list 参数、嵌入零、负数补零、文件位置和关闭后的 errno。标准输出沿用跟踪通道，未验证真实终端。字符转换仍限现有格式化器的格式子集。
 - ReMaple `502699f` 的 continue_startup 新接入 8 个别名。连同已注册入口共新增 12 项部分验证，包括两个 DLL 各自的 sprintf、_onexit，以及 VC71 的 _snprintf、_vsnprintf、fprintf、sscanf、getenv、realloc、标量和数组 delete。验证实际 VC8 函数和别名注册，I/O 测试检查返回地址、ESP 和被调用方保留寄存器。环境、堆与回调使用测试替身，显式调用 cexit 检查逆序，未验证进程退出。
 - Core 196 项单测、ReMaple 4 项边界测试、启动单元 Wasm 语法检查、registration 和 io 等原生与 Wasm 用例、ReBF2 formatter 和 strings 测试通过。双项目账本复核通过，其中 ReBF2 CRT 分派覆盖 194 个接口、793 次调用。未跑浏览器与性能测试。回退基线为 Core `e529535`、ReBF2 `aeca1b2`、ReMaple `296f59a`。
+
+### S11.2、S11.3、S11.5、S11.6 本地 Winsock 与事件
+
+- ReMaple `7f836c4` 在 continue_startup 下接入 15 个入口。TCP 支持本地监听、积压队列、接受连接、缓冲区背压和半关闭，UDP 支持本地报文、来源地址、窥读与截断。地址仅限 IPv4 回环与通配绑定，缓冲区选项只约束本地通道。本地收发按非阻塞处理，不开放主机监听或 UDP 外发。原有外部 TCP 通道仍走既有地址限制。
+- 手动复位事件接入客户内核等待。检查等待任一或全部事件、超时切片、事件清除、连接失败错误槽、半关闭后不重复通知。仅支持由 WSACreateEvent 创建的事件，不支持警报式等待或完成例程。本地 [WSARecv](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsarecv) 和 WSASend 使用事件通知，[WSAGetOverlappedResult](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsagetoverlappedresult) 覆盖未完成、等待中完成和结果读取。关闭套接字取消挂起请求。外部 TCP 仅支持同步收发。
+- 原生与 Wasm 的 network、compat 通过。网络测试使用实际 Wasm 后端逻辑和模拟传输、事件表与调度器，检查 ESP、返回地址及保留寄存器。另通过原生和 Wasm 的 Winsock 编译单元语法检查、启动单元 Wasm 语法检查、Core 198 项单测、ReMaple 4 项边界测试与双项目账本复核。ws2_32.dll 在 ReMaple 的 44 项及 ReBF2 的 29 项均为部分验证。未跑完整浏览器与性能测试。回退到 Core `5d0ede1` 和 ReMaple `502699f` 对应文件，ReBF2 保持 `9cf27af`。
