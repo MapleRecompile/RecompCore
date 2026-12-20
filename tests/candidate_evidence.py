@@ -49,5 +49,15 @@ for root,tool,wasm,flag in (
         result=subprocess.run(command,cwd=root,env=env,capture_output=True,text=True)
         if result.returncode==0 or expected not in result.stderr:
             raise RuntimeError(result.stdout+result.stderr[-900:])
+        if root==bf:
+            record.pop('build')
+            raw.write_text(json.dumps(dict(records=[record])))
+        else:
+            raw.write_text(f'S3_STOP unknown_indirect_call {pc:08x} 00401010\nS3_THREAD 5\n')
+        publish=[*command,'--link','--browser-runner',tmp/'absent.py','--release-root',tmp/'releases']
+        result=subprocess.run(publish,cwd=root,env=env,capture_output=True,text=True)
+        if result.returncode==0 or 'matching Worker build observation' not in result.stderr:
+            raise RuntimeError(result.stdout+result.stderr[-900:])
+        assert not (tmp/'releases').exists()
         assert not out.exists()
         print(root.name,'versioned observation, replay parameters, terminal rejection OK')
