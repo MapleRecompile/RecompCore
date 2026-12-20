@@ -123,6 +123,24 @@ def annotate(row, contracts):
                thread=contract.thread,browser=contract.browser)
 
 
+def annotate_declaration(row, declarations):
+    """Cross-check a candidate handler without overwriting conflicting evidence."""
+    identity=row['dll']+'!'+row['api']
+    if identity not in declarations:
+        return
+    result,params,widths=declarations[identity]
+    if not result or len(params)!=len(widths) or any(n not in (32,64) for n in widths):
+        raise ValueError('invalid MinGW signature '+identity)
+    words=sum(widths)//32
+    row['declaration']=f'MinGW i686 stdcall/{words}'
+    if row.get('convention','unknown') not in ('unknown','stdcall') or row.get('words') not in (None,words):
+        row['status']='conflict'
+        return
+    row.update(convention='stdcall',words=words,argument_bits=widths)
+    if row.get('returns','unknown')=='unknown':
+        row['returns']=result
+
+
 def startup_contracts():
     """Declaration evidence for x86 guest calls. COM counts include the object pointer."""
     table=kernel_contracts()
@@ -150,6 +168,19 @@ def startup_contracts():
     group(k,'HMODULE','NULL','LoadLibraryA:1 LoadLibraryW:1 LoadLibraryExA:3 LoadLibraryExW:3',blocking=None)
     group(k,'LONG','none','InterlockedDecrement:1 InterlockedIncrement:1 InterlockedExchange:2 InterlockedCompareExchange:3')
     group(k,'int','0','MultiByteToWideChar:6 WideCharToMultiByte:8')
+    group('winmm.dll','MMRESULT','nonzero','mixerOpen:5 mixerClose:1 mixerGetDevCapsA:3 mixerGetLineControlsA:3 mixerGetLineInfoA:3 mixerGetControlDetailsA:3 mixerSetControlDetails:3 waveOutGetID:2',browser='audio',blocking=None)
+    ws='ws2_32.dll'
+    group(ws,'SOCKET','INVALID_SOCKET','socket:3 WSASocketW:6',browser='network')
+    group(ws,'SOCKET','INVALID_SOCKET','accept:3',browser='network',blocking=True)
+    group(ws,'int','SOCKET_ERROR','bind:3 getsockname:3 getsockopt:5 ioctlsocket:3 listen:2 setsockopt:5 shutdown:2 WSAAsyncSelect:4 WSAEventSelect:3 WSAEnumNetworkEvents:3',browser='network')
+    group(ws,'int','SOCKET_ERROR','connect:3 closesocket:1 recv:4 recvfrom:6 select:5 send:4 sendto:6 WSAConnect:7 WSASend:7',browser='network',blocking=True)
+    group(ws,'int','nonzero','WSAStartup:2',browser='network',blocking=None)
+    group(ws,'int','SOCKET_ERROR','WSACleanup:0',browser='network',blocking=None)
+    group(ws,'int','none','WSAGetLastError:0')
+    group(ws,'void','none','WSASetLastError:1')
+    group(ws,'u_long','none','htonl:1 ntohl:1')
+    group(ws,'u_short','none','htons:1 ntohs:1')
+    group(ws,'pointer','NULL','gethostbyaddr:3 gethostbyname:1 getservbyname:2 getservbyport:2',browser='network',blocking=True)
     group('advapi32.dll','LSTATUS','nonzero','RegOpenKeyA:3 RegOpenKeyW:3 RegOpenKeyExA:5 RegOpenKeyExW:5 RegCloseKey:1 RegQueryValueExA:6 RegQueryValueExW:6')
     group('shell32.dll','HRESULT','FAILED(hr)','SHGetFolderPathW:5 SHGetFolderPathA:5',browser='filesystem')
     group('gdi32.dll','HBRUSH','NULL','CreateSolidBrush:1')

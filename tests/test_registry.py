@@ -116,3 +116,20 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual((row['checked'],row['deferred']),(2,1))
         with self.assertRaises(ValueError):
             attach_stacks([dict(row,calls={'node-startup':1})],data,data)
+
+class Declarations(unittest.TestCase):
+    def test_x86(self):
+        from recompcore.registry import annotate_declaration
+        from pathlib import Path
+        import json
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/win32-x86.json').read_text())
+        point=dict(dll='user32.dll',api='PtInRect')
+        annotate_declaration(point,declarations)
+        self.assertEqual((point['argument_bits'],point['words']),([32,64],3))
+        bad=dict(dll='winmm.dll',api='mixerOpen',words=6,convention='stdcall')
+        annotate_declaration(bad,declarations)
+        self.assertEqual(bad['status'],'conflict')
+        self.assertEqual(bad['words'],6)
+        other=dict(dll='another.dll',api='PtInRect')
+        annotate_declaration(other,declarations)
+        self.assertNotIn('words',other)

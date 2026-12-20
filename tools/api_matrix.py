@@ -82,10 +82,11 @@ def enrich(rows, bf, maple):
     from dataclasses import asdict
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from recompcore.registry import kit_registry, startup_contracts, annotate
+    from recompcore.registry import kit_registry, startup_contracts, annotate, annotate_declaration
     kit = kit_registry(root/'vendor/recomp-kit/runtime')
     overrides = maple_bindings(maple)
     contracts = startup_contracts()
+    declarations=json.loads((root/'docs/baselines/win32-x86.json').read_text())
     cases = set(re.findall(r"case '([^']+)'", (bf/'web/boot.mjs').read_text()))
     for row in rows:
         key = row['dll'], row['api']
@@ -110,6 +111,7 @@ def enrich(rows, bf, maple):
                 signatures.add((row['convention'],row['words']))
             merge_signatures(row,signatures)
         annotate(row, contracts)
+        annotate_declaration(row,declarations)
         if row['project'] == 'ReBF2' and row['api'] in cases:
             row['candidate'] = 'web/boot.mjs'  # case match alone cannot prove DLL routing
         if row['project']=='ReBF2':

@@ -94,7 +94,7 @@ def generate(rows, audited, out):
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','api','owners','calls','resolved','absent','coverage','evidence',
                      'location_or_candidate','convention','stack_words','argument_bits','returns',
-                     'failure','blocking','thread','browser','duplicate','isolated_scope','stack_checked','callback_checked'])
+                     'failure','blocking','thread','browser','duplicate','isolated_scope','stack_checked','callback_checked','declaration'])
     seen=set()
     counts=Counter()
     for row in rows:
@@ -116,7 +116,7 @@ def generate(rows, audited, out):
                   for field in ('calls','resolved','absent')]
         writer.writerow([*key,'|'.join(row['owners']),*activity,status,evidence,'|'.join(locations),
                          row.get('convention'),row.get('words'),'|'.join(map(str,row.get('argument_bits',[]))),
-                         *(row.get(k) for k in ('returns','error','blocking','thread','browser','duplicate')),row.get('scope'),row.get('checked'),row.get('deferred')])
+                         *(row.get(k) for k in ('returns','error','blocking','thread','browser','duplicate')),row.get('scope'),row.get('checked'),row.get('deferred'),row.get('declaration')])
     if audited.keys()-seen:
         raise ValueError('audit outside inventory')
     return counts

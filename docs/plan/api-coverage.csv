@@ -62,7 +62,7 @@ ReMaple,shlwapi.dll,10,0,2,0,2,0,0,0,0,2,0
 ReMaple,user32.dll,40,0,14,9,20,54,1,82,0,28,0
 ReMaple,version.dll,3,0,3,0,3,3,0,0,0,0,0
 ReMaple,wininet.dll,24,0,0,0,0,0,0,0,0,0,0
-ReMaple,winmm.dll,43,0,1,0,30,40,17,1,0,3,0
+ReMaple,winmm.dll,43,0,1,0,30,40,17,1,0,4,1
 ReMaple,ws2_32.dll,39,0,12,2,44,28,0,27,0,18,0
 ReMaple,zlz.dll,3,0,0,0,0,0,0,0,0,0,0
-ReMaple,TOTAL,549,0,136,22,36315,351,29,271,4,178,0
+ReMaple,TOTAL,549,0,136,22,36315,351,29,271,4,179,1

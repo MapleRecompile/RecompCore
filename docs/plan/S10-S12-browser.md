@@ -174,3 +174,17 @@ Core `2ebbb76`，ReBF2 `22de700`。文件、CRT 流、枚举、线程、进程�
   在两次绘制间覆盖原客户上传数据并销毁设备，拒绝有空洞的增量，随后用零新增字节恢复绘制，
   校验全部 800×600 像素以及客户帧未被覆盖。原有双端三代设备、16/32 位、尺寸变化和关闭测试同时通过。
   两端开发锁均为 `935b91c`。回退时逆序撤销上述消费端提交并重新安装还原后的 rev。
+
+### S11.2 头文件签名复核
+
+`python3 -B tools/win32_signatures.py /opt/homebrew/opt/mingw-w64/toolchain-i686/i686-w64-mingw32/include --verify`
+使用 Apple Clang 21 的 i686 Windows GNU 目标，读取本机 MinGW 头文件并比较声明、按 4 字节对齐的参数宽度与 stdcall 修饰名。
+保留 563 个名称及 DLL 组合，应用于 756 行。输入取自项目导入清单，头文件只证明声明，不证明 DLL 导出或具体绑定。
+`argument_bits` 表示各参数在栈上的占位，例如 PtInRect 的 POINT 按值占 64 位。没有将 C 可变参数推断为固定长度。
+接着运行 `python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile` 更新表格。
+新声明不会提高测试覆盖等级。
+
+唯一冲突为 ReMaple 的 mixerOpen。固定套件注册 6 槽，MinGW 声明和 ReBF2 为 5 槽。
+ReMaple `ab974c9` 在媒体初始化中登记 5 槽适配器，无设备时返回 MMSYSERR_NODRIVER，保持输出参数不变。
+Native 和 Wasm 的隔离 sound 测试通过。未重链主游戏或取得该接口的实际调用，所以矩阵仍显示底层 6 槽冲突和 5 槽声明。
+撤销项目提交可恢复原来的未审核调用拦截。固定版本的第三方代码未修改。
