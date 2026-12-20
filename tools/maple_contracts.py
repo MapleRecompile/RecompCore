@@ -5,10 +5,11 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout'.split()
+SUITES='contracts hot system io compat ui factory gdi network input sound graphics throw waveout intro'.split()
 
 
 def run(project,suite,verify=False):
@@ -25,6 +26,12 @@ def run(project,suite,verify=False):
         kit=project/'tools/vendor/recomp-kit'
         files={Path(name).name:(kit/name).read_bytes() for name in (
             'dx/waveout.cpp','runtime/imports.h','runtime/guest.h','runtime/x86.h','dx/host_api.h')}
+    elif suite=='intro':
+        src=Path(__file__).resolve().parents[1]/'tests/intro.cpp'
+        source=(project/'runtime/resources/lazy-wz.cpp').read_bytes()
+        entry=source[source.index(b'X86 *s6_intro_worker;'):source.index(b'// Let the foreground')]
+        join=source[source.index(b'static void s6_join_intro_wz('):source.index(b'void s5_enable_lazy_wz(')]
+        files={'intro-bodies.inc':entry+join}
     elif suite=='throw':
         source=(project/'tools/vendor/recomp-kit/runtime/msvc_eh.cpp').read_bytes()
         files={'throw-'+name+'.inc':source[source.index(begin):source.index(end)]
@@ -38,9 +45,9 @@ def run(project,suite,verify=False):
         raise ValueError('empty guest fixture')
     hashes=dict(bodies=hashlib.sha256(b'\0'.join(files.values())).hexdigest(),
                 test=hashlib.sha256(src.read_bytes()).hexdigest())
-    if verify:
-        return hashes
     with TemporaryDirectory(prefix='core-abi-') as tmp:
+        env['TMPDIR']=tmp
+        env['EMCC_CORES']='1'
         folder=Path(tmp)
         (folder/"tools/bin/s8/semantics").mkdir(parents=True)
         if suite!='waveout':
@@ -57,12 +64,34 @@ def run(project,suite,verify=False):
             options.extend([project/'tools/bin/s7/build/generated/s7_mixer.cpp',
                             project/'tools/vendor/recomp-kit/host/audio_math.cpp',
                             '-I',project/'tools/vendor/recomp-kit/host/audio'])
+        # Hash project inputs from both preprocessing paths, including .inc
+        # implementations and separately linked mixer translation units.
+        dependencies={}
+        core=Path(__file__).resolve().parents[1]
+        wasm=['-fwasm-exceptions','-sALLOW_MEMORY_GROWTH','-sENVIRONMENT=node','-sNODERAWFS']
+        for compiler in (['c++'],['em++','-fwasm-exceptions']):
+            rules=subprocess.check_output([*compiler,*options,'-MM','-MT','test'],
+                                          cwd=folder,env=env,text=True,timeout=120)
+            for rule in rules.replace(chr(92)+'\n',' ').splitlines():
+                if not rule.startswith('test:'):
+                    raise ValueError('unexpected dependency rule '+rule)
+                for name in shlex.split(rule[5:]):
+                    path=(folder/name).resolve(strict=True)
+                    for prefix,root in [('maple',project),('core',core)]:
+                        if path.is_relative_to(root):
+                            key=prefix+'/'+path.relative_to(root).as_posix()
+                            dependencies[key]=hashlib.sha256(path.read_bytes()).hexdigest()
+                            break
+        if not dependencies:
+            raise ValueError('empty project dependencies '+suite)
+        hashes['inputs']=hashlib.sha256(json.dumps(dependencies,sort_keys=True).encode()).hexdigest()
+        if verify:
+            return hashes
         def check(*cmd):
             subprocess.run(cmd,cwd=folder,env=env,check=True,timeout=120,stdout=sys.stderr)
         check('c++',*options,'-o','native')
         check('./native')
-        check('em++',*options,'-fwasm-exceptions','-sALLOW_MEMORY_GROWTH','-sENVIRONMENT=node',
-              '-sNODERAWFS','-o','guest.js')
+        check('em++',*options,*wasm,'-o','guest.js')
         check('node','guest.js')
     print(suite,'native + wasm OK',file=sys.stderr,flush=True)
     if hashes!=run(project,suite,verify=True):

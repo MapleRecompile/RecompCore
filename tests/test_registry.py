@@ -207,3 +207,48 @@ class Declarations(unittest.TestCase):
         data[key][1][0]='IDirect3D9 *'
         with self.assertRaises(ValueError):
             annotate_declaration(row,data)
+
+    def test_maple_generated_dispatch(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from tools.maple_com import check
+        root=Path(__file__).resolve().parents[1]
+        kit=root/'vendor/recomp-kit'
+        key='dsound.dll!IDirectSoundBuffer::QueryInterface'
+        data=json.loads((root/'docs/baselines/win32-x86.json').read_text())
+        with TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            (folder/'s4_d3d8.cpp').write_text('')
+            path=folder/'s4_dsound.cpp'
+            raw=(kit/'dx/dsound.cpp').read_text()
+            path.write_text(raw)
+            with self.assertRaisesRegex(ValueError,'generated vtable'):
+                check(kit,{key:data[key]},folder)
+            path.write_text(raw.replace('3, com_QueryInterface','3, buffer_query_interface'))
+            self.assertTrue(check(kit,{key:data[key]},folder)[key].endswith('[0]=buffer_query_interface'))
+            key='d3d8.dll!IDirect3DTexture8::AddDirtyRect'
+            (folder/'s4_d3d8.cpp').write_text((kit/'dx/d3d8.cpp').read_text())
+            with self.assertRaisesRegex(ValueError,'dirty rectangle'):
+                check(kit,{key:data[key]},folder)
+
+    def test_ambiguous_macro_aliases(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from tools.maple_bindings import isolated_handlers
+        import json
+        with TemporaryDirectory() as tmp:
+            project=Path(tmp)
+            kit=project/'tools/vendor/recomp-kit'
+            kit.mkdir(parents=True)
+            (kit/'crt.cpp').write_text('test')
+            candidate=dict(source='tools/vendor/recomp-kit/crt.cpp',handler='length<1>',
+                           arguments='ARGC_CDECL',alias_of='msvcr80.dll!strlen')
+            for count,target,valid in [(1,'strlen',True),(2,'strlen',False),(1,'strcpy',False)]:
+                row=dict(dll='msvcrt.dll',api='strlen',convention='cdecl',status='unverified',
+                         calls={'cold':1},project='ReMaple',project_bindings=[dict(alias_of='msvcr80.dll!'+target)])
+                reply=json.dumps({'msvcrt.dll!strlen':[candidate]*count})
+                with patch('tools.maple_bindings.subprocess.check_output',return_value=reply):
+                    isolated_handlers([row],project,kit)
+                self.assertEqual('checked_handler' in row,valid)

@@ -90,7 +90,7 @@ ReMaple 验证 16/32 位切换、尺寸、计算、空图集拒绝、计算初�
 | 项目 | 去重后全部键 | 静态 | 完整实现已验证 | 部分验证 | 缺失 | 未验证 |
 |---|---:|---:|---:|---:|---:|---:|
 | ReBF2 | 1224 | 1066 | 0 | 13 | 0 | 1211 |
-| ReMaple | 774 | 549 | 0 | 261 | 23 | 490 |
+| ReMaple | 774 | 549 | 0 | 355 | 23 | 396 |
 
 分母按项目、大小写归一的 DLL、区分大小写的名称或序号合并。包括运行时接口及查询失败的可选项。
 ReBF2 部分验证指启动路径的 225 次逐调用对照。ReMaple 部分验证只指独立接口夹具，细节见 isolated_scope 列。缺失包括无项目覆盖的空实现和仅查询失败的 4 个 XP FLS 接口。
@@ -346,7 +346,7 @@ done
 
 归档位于 `docs/baselines/maple-{fourth-job,audio}-api.json`。四转路线每轮五个画面检查点，音频路线每轮六个。
 冷启动及重载各有 338 个调用键。校验每轮调用总数、解析记录、画面状态和跨路线 Wasm 哈希。
-合并离线记录后，ReMaple 340 个已调用接口中 246 个有局部行为证据，94 个仍未验证。
+合并离线记录后，最初有 246 个已调用接口关联了局部行为证据。其余 94 个的核对见下文。
 两项目共 774 个已调用接口均有调用约定，其中 7 个栈字数未确定。两个内部线程入口按实际注册取值，
 `_ftol` 按别名目标的 x87 寄存器约定记录。未观测到 mixerOpen 调用，底层冲突保留。
 
@@ -372,3 +372,18 @@ python3 -B -m recompcore.candidate "$ROOT" "$ORIGINAL" "$WASM" --expected "$PREV
 原先没有 current 链接时，退回原版会移除该链接。旧清单缺少前版证据时不能用新命令切换。
 `python3 -B -m unittest discover -s tests -p test_candidate.py` 使用临时文件和模拟回放测试两种目录结构、
 两次连续回退与恢复、过期请求、证据不全、伴随文件变化、竞争和替换失败。未安装或回退运行中的游戏。
+
+### S11.2、S11.5–6 核对生成后的设备表及宏注册
+
+ReMaple 340 个有调用记录的接口均已关联至少一项隔离检查。另有 15 个未观测到调用的接口有局部证据。
+仍有 23 个缺失及 396 个未验证项。未做逐调用全状态比较，固定返回值和模拟设备只能说明夹具中的分支。
+
+- 核对 build/wasm/generated 的 s4_d3d8.cpp、s4_dsound.cpp 和固定套件虚表。
+  DirectSound 缓冲区 QueryInterface 使用项目的 buffer_query_interface。
+  AddDirtyRect 关联 graphics 中的 D8 转 D9 转发检查，排除旧套件直接返回失败的对照分支。
+- 用消费端 boundaries.py 展开宏，核对唯一候选、别名目标、源文件和调用约定。拒绝把多义匹配算成已验证。
+- 新增 intro 夹具，提取 load_intro 和 s6_join_intro_wz，模拟资源读取、等待与关闭。
+  覆盖退出中断、不等待自身、一次超时后恢复、只关闭一次、寄存器与 LastError 恢复。
+- 在 Core 下运行 `python3 -B tools/maple_contracts.py ../MapleStory_v083_Recompile --report docs/baselines/maple-contracts.json`。
+  15 组 Native 及 Wasm 测试通过。清单重建时通过两种预处理器复查项目依赖，包括引用的头文件、实现片段和混音器，
+  另行校验提取的实现及测试本身。需保留 ReMaple 本地构建生成的源码。上述结果不表示 L1/L2 已通过。

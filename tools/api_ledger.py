@@ -36,6 +36,9 @@ def attach_contracts(rows,project,baseline):
     mapping=json.loads(subprocess.check_output([sys.executable,'-B','-c',
         'import boundaries as b,json;print(json.dumps({h:[b.contract_suite(h),s] for h,s in b.CONTRACTS.items()}))'],
         cwd=project/'tools/s8'))
+    from tools.maple_bindings import isolated_handlers
+    isolated_handlers(rows,project,ROOT/'vendor/recomp-kit')
+    mapping['load_intro']=['intro','Guest loader order, teardown cancellation, no self-join, poll and close once with simulated waits, registers and LastError.']
     mapping['throw_exception']=['throw','Entry checks and dispatch choice only. No guest unwinding.']
     for row in rows:
         if row['project']!='ReMaple' or row['status']=='conflict':
@@ -58,6 +61,9 @@ def attach_contracts(rows,project,baseline):
                 handlers.add(target.partition('::')[2])
             else:
                 handlers.add(binding['handler'])
+        if row.get('checked_handler'):
+            handlers.discard('')
+            handlers.add(row['checked_handler'])
         if len(handlers)==1:
             handler=handlers.pop()
             if (device and row['dll']=='winmm.dll' and 'waveout' in exercised and
@@ -66,6 +72,9 @@ def attach_contracts(rows,project,baseline):
                 row['scope']='PCM8 mono headers, queue, clock completion, reset and close with a stepped host clock.'
             elif handler in mapping:
                 suite,scope=mapping[handler]
+                if handler=='IF_D3DTEXTURE8_AddDirtyRect':
+                    suite='graphics'
+                    scope='Generated D8/D9 dirty-rectangle forwarding, full texture and invalid rectangles.'
                 if suite in exercised:
                     row['isolated']=suite+'::'+handler
                     row['scope']=scope
@@ -172,7 +181,7 @@ if __name__=='__main__':
     from tools.maple_com import check as check_maple
     declarations=json.loads((baseline/'win32-x86.json').read_text())
     methods={'ReBF2':check_com(args.bf,declarations),
-             'ReMaple':check_maple(ROOT/'vendor/recomp-kit',declarations)}
+             'ReMaple':check_maple(ROOT/'vendor/recomp-kit',declarations,args.maple/'build/wasm/generated')}
     for row in rows:
         identity=row['dll']+'!'+row['api']
         if identity in methods[row['project']]:
