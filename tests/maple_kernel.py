@@ -26,6 +26,9 @@ with tempfile.TemporaryDirectory() as folder:
         objects.append(entry['output'])
         subprocess.run(shlex.split(entry['command']),cwd=entry['directory'],env=env,check=True)
     code=(build/'generated/s4_kernel32.cpp').read_text()
+    if '--wait' in sys.argv and ('if (!core_valid_wait_handles(handles_, count)) {' not in code
+            or code.count('core_try_wait(')!=2):
+        raise ValueError('missing preflight, initial wait or deferred wait')
     functions=re.findall(r'^(?:void k_|bool kf_)Tls(?:Get|Set)Value\(X86 \*c\) \{.*?^\}',code,re.M|re.S)
     if len(functions)!=4 or 'std::atomic<bool> g_tls_used[TLS_SLOTS]{};' not in code:
         raise ValueError('unexpected TLS implementation')

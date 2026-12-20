@@ -1,6 +1,8 @@
 # Host handles, scheduling and the choice of waiter stay in the project.
 # Both the immediate check and the deferred wake must consume identically.
 string(PREPEND S4_KERNEL_CODE "#include \"${CMAKE_CURRENT_LIST_DIR}/wait.hpp\"\n")
+snapshot_replace("if (!count || count > MAXIMUM_WAIT_OBJECTS_) {"
+                 "if (!core_valid_wait_handles(handles_, count)) {")
 function(core_wait_replace first last replacement)
     string(FIND "${S4_KERNEL_CODE}" "${first}" begin)
     string(FIND "${S4_KERNEL_CODE}" "${last}" end)
