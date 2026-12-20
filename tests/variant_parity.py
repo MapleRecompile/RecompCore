@@ -1,15 +1,10 @@
 """Compare ReMaple's native/Wasm VARIANT handlers with the shared guest byte implementation."""
-import json
+from hot_parity import capture
 from pathlib import Path
-import os
-import subprocess
 import sys
-import tempfile
 
 root=Path(__file__).resolve().parents[1]
 project=Path(sys.argv[1]).resolve()
-tools=project/'tools/s8'
-env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',EMCC_CORES='1',BINARYEN_CORES='1')
 # Each case writes a source variant at 128 and a preexisting integer destination
 # at 144. A referent at 200 can itself be another variant. Capture all 16 bytes.
 cases=[]
@@ -51,28 +46,10 @@ int main(){
     }
 }
 """
-with tempfile.TemporaryDirectory(prefix='rc-variants-') as tmp:
-    work=Path(tmp)
-    env['TMPDIR']=tmp
-    bodies=subprocess.check_output([sys.executable,'-B',tools/'contract_sources.py','--hot'],cwd=project,env=env)
-    (work/'hot-bodies.inc').write_bytes(bodies)
-    prefix,mark,_=(tools/'hot.test.cpp').read_text().partition('int main(){')
-    if not mark:
-        raise ValueError('missing guest arena harness')
-    rows=','.join('{%du,%du,%du,%d}'%case for case in cases)
-    (work/'driver.cpp').write_text(prefix+driver.replace('CASES',rows))
-    opts=['-std=c++20','-UNDEBUG','-iquote',tools]
-    for path in ('backends','tools/bin/s3/gen','tools/vendor/recomp-kit/runtime','tools/vendor/recomp-kit','runtime','platforms/wasm'):
-        opts.extend(['-I',project/path])
-    def run(*args,stdin=None):
-        return subprocess.check_output(args,cwd=work,env=env,input=stdin,timeout=120)
-    run('c++',*opts,'driver.cpp','-o','native')
-    native=run('./native')
-    run('em++',*opts,'driver.cpp','-fwasm-exceptions','-sENVIRONMENT=node','-o','guest.js')
-    wasm=run('node','guest.js')
-    js=run('node',root/'tests/variant_parity.mjs',stdin=json.dumps(cases).encode())
-    for i,(expected,a,b) in enumerate(zip(native.splitlines(),wasm.splitlines(),js.splitlines(),strict=True)):
-        if not expected==a==b:
-            raise ValueError((cases[i],expected,a,b))
-    assert len(native.splitlines())==len(cases)
-    print(len(cases),'VARIANT cases matched across native, Wasm and JS')
+rows=','.join('{%du,%du,%du,%d}'%case for case in cases)
+native,wasm,js=capture(project,driver.replace('CASES',rows),root/'tests/variant_parity.mjs',cases)
+for i,(expected,a,b) in enumerate(zip(native.splitlines(),wasm.splitlines(),js.splitlines(),strict=True)):
+    if not expected==a==b:
+        raise ValueError((cases[i],expected,a,b))
+assert len(native.splitlines())==len(cases)
+print(len(cases),'VARIANT cases matched across native, Wasm and JS')

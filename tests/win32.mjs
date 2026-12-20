@@ -554,3 +554,55 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
     assert.throws(()=>op('Unknown'),TypeError)
     assert.deepEqual(Array.from(new Uint8Array(storage)),before)
 }
+
+// Exercise non-zero view offsets and the shared backing used by Wasm workers.
+import {coreConvertText} from '../web/win32.mjs'
+for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
+    const view=new DataView(new Memory(2048),13,2000)
+    const bytes=new Uint8Array(view.buffer,view.byteOffset,view.byteLength)
+    let error
+    function convert(toBytes,page,flags,p,n,q,size,fallback=0,used=0){
+        error=0
+        const count=coreConvertText(view,toBytes,page,flags,p,n,q,size,fallback,used,e=>error=e)
+        return [count,error]
+    }
+    for(const [page,first,last] of [[1252,0x20ac,0xff],[437,0xc7,0xa0],[1,0xc7,0xa0],[0,0x20ac,0xff]]){
+        for(let i=0;i<256;i++)bytes[1+i]=i
+        bytes.fill(0xcc,300,1200)
+        assert.deepEqual(convert(false,page,0,1,256,300,256),[256,0])
+        assert.equal(view.getUint16(300+256,true),first)
+        assert.equal(view.getUint16(300+510,true),last)
+        assert.equal(bytes[812],0xcc)
+        assert.deepEqual(convert(true,page,0,300,256,850,256,0,1200),[256,0])
+        assert.equal(view.getUint32(1200,true),0)
+        assert.deepEqual(bytes.slice(850,1106),bytes.slice(1,257))
+        assert.equal(bytes[1106],0xcc)
+    }
+    bytes.set([0xef,0xbb,0xbf,65,0,66],1)
+    assert.deepEqual(convert(false,65001,0,1,-1,0,0),[3,0])
+    assert.deepEqual(convert(false,65001,0,1,6,300,4),[4,0])
+    assert.deepEqual([300,302,304,306].map(i=>view.getUint16(i,true)),[0xfeff,65,0,66])
+    bytes.fill(0xdd,100,110)
+    assert.deepEqual(convert(true,65001,0,300,-1,100,4),[0,122])
+    assert(bytes.slice(100,110).every(v=>v===0xdd))
+    assert.deepEqual(convert(true,65001,0,300,-1,100,5),[5,0])
+    assert.deepEqual(bytes.slice(100,105),bytes.slice(1,6))
+    view.setUint16(300,0xd800,true)
+    assert.deepEqual(convert(true,65001,128,300,1,100,3),[0,1113])
+    assert.deepEqual(convert(true,65001,0,300,1,100,3),[3,0])
+    assert.deepEqual([...bytes.slice(100,103)],[239,191,189])
+    bytes.set([0xc0,0xaf],1)
+    assert.deepEqual(convert(false,65001,8,1,2,300,4),[0,1113])
+    assert.deepEqual(convert(false,65001,0,1,2,300,4),[2,0])
+    assert.equal(view.getUint16(300,true),0xfffd)
+    assert.deepEqual(convert(true,1252,0,300,1,100,1,0,1200),[1,0])
+    assert.equal(bytes[100],63)
+    assert.equal(view.getUint32(1200,true),1)
+    bytes[1999]=1
+    assert.deepEqual(convert(false,0,0,1999,-1,300,4),[0,998])
+    assert.deepEqual(convert(false,0,0,1,1,1999,1),[0,998])
+    assert.deepEqual(convert(true,0,0,300,1,100,1,0,1999),[0,998])
+    for(const [p,n,q,size] of [[0,1,300,1],[1,0,300,1],[1,-2,300,1],[1,1,1,1],[1,1,0,1],[1,1,300,-1]])
+        assert.deepEqual(convert(false,0,0,p,n,q,size),[0,87])
+    assert.deepEqual(convert(false,99999,0,1,1,300,1),[0,87])
+}

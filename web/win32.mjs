@@ -601,3 +601,85 @@ export function coreInterlocked(guest,api,p,value,comparand){
         default:throw new TypeError('unknown interlocked operation '+api)
     }
 }
+
+// Code pages used by the guest's ANSI and OEM defaults. Undefined CP1252
+// bytes keep their C1 control values. Use explicit tables in Node and browsers.
+const coreSingleBytePages={
+    850:"ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´\u00ad±‗¾¶§÷¸°¨·¹³²■\u00a0",
+    1252:"€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ\u00a0¡¢£¤¥¦§¨©ª«¬\u00ad®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ",
+    437:"ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0",
+}
+export function coreConvertText(view,toBytes,page,flags,src,count,out,capacity,fallback,used,error){
+    const fail=code=>{error(code);return 0}
+    const unit=toBytes?2:1,utf8=page===65001
+    const ansi=page===0
+    if(ansi||page===3)page=1252
+    if(page===1)page=437
+    const table=coreSingleBytePages[page]
+    if(!utf8 && !table)return fail(87)
+    if(utf8 && (fallback||used))return fail(87)
+    const allowed=utf8?(toBytes?0x80:8):(toBytes?0x400:9)
+    if(flags&~allowed)return fail(1004)
+    count|=0
+    if(!src||!count||count< -1||(capacity|0)<0||src===out||(!out&&capacity))return fail(87)
+    if((used&&!coreGuestRange(view,used,4))||(fallback&&!coreGuestRange(view,fallback,1)))return fail(998)
+    if(count===-1){
+        count=0
+        for(let at=src;;at+=unit){
+            if(!coreGuestRange(view,at,unit))return fail(998)
+            count++
+            if(!(toBytes?view.getUint16(at,true):view.getUint8(at)))break
+        }
+    }
+    if(!coreGuestRange(view,src,count*unit))return fail(998)
+    // XP preserves the ANSI prefix on a short default WideCharToMultiByte call.
+    let result,substituted=false
+    if(toBytes){
+        if(utf8){
+            let text=''
+            for(let i=0;i<count;i++)text+=String.fromCharCode(view.getUint16(src+2*i,true))
+            if(flags&0x80){
+                for(const ch of text){
+                    const cp=ch.codePointAt(0)
+                    if(cp>=0xd800&&cp<=0xdfff)return fail(1113)
+                }
+            }
+            result=new TextEncoder().encode(text)
+        }else{
+            result=new Uint8Array(count)
+            const replacement=fallback?view.getUint8(fallback):63
+            for(let i=0;i<count;i++){
+                const cp=view.getUint16(src+2*i,true)
+                if(cp<128){result[i]=cp;continue}
+                const index=table.indexOf(String.fromCharCode(cp))
+                if(index<0){substituted=true;result[i]=replacement}
+                else result[i]=128+index
+            }
+        }
+    }else if(utf8){
+        // Copy shared Wasm bytes before passing them to TextDecoder.
+        const bytes=new Uint8Array(view.buffer,view.byteOffset+src,count).slice()
+        try{result=new TextDecoder('utf-8',{fatal:!!(flags&8),ignoreBOM:true}).decode(bytes)}
+        catch(e){if(e instanceof TypeError)return fail(1113);throw e}
+    }else{
+        result=''
+        for(let i=0;i<count;i++){
+            const v=view.getUint8(src+i)
+            result+=v<128?String.fromCharCode(v):table[v-128]
+        }
+    }
+    if(capacity){
+        if(capacity<result.length){
+            if(toBytes&&ansi&&!flags&&!fallback&&!used){
+                if(!coreGuestRange(view,out,capacity))return fail(998)
+                new Uint8Array(view.buffer,view.byteOffset+out,capacity).set(result.subarray(0,capacity))
+            }
+            return fail(122)
+        }
+        if(!coreGuestRange(view,out,result.length*(toBytes?1:2)))return fail(998)
+        if(toBytes)new Uint8Array(view.buffer,view.byteOffset+out,result.length).set(result)
+        else for(let i=0;i<result.length;i++)view.setUint16(out+2*i,result.charCodeAt(i),true)
+    }
+    if(used)view.setUint32(used,+substituted,true)
+    return result.length
+}
