@@ -139,6 +139,63 @@ try{
     })
 }finally{retained.close()}
 await devices.at(-1).lost
+// Lose a live device after submission, first on a framebuffer update and
+// then on a delta-only compute batch. Both requests must finish exactly once.
+const interrupted=await presenter(document.createElement('canvas'))
+const complete=GPUQueue.prototype.onSubmittedWorkDone
+const mapping=GPUBuffer.prototype.mapAsync
+try{
+    const start=devices.length
+    const frame=new ArrayBuffer(8)
+    const data={width:2,height:2,pitch:4,bpp:16,frame}
+    await interrupted.draw(data,true)
+    new Uint16Array(frame)[3]=0xf800
+    if(await interrupted.draw(data,true)!==1)throw Error('reused guest frame lost its last row')
+    const lose=async()=>{
+        const device=devices.at(-1)
+        device.destroy()
+        await device.lost
+    }
+    GPUQueue.prototype.onSubmittedWorkDone=async function(...args){
+        GPUQueue.prototype.onSubmittedWorkDone=complete
+        await complete.apply(this,args)
+        await lose()
+    }
+    const draws=await Promise.all([interrupted.draw(data,true),interrupted.draw(data,true)])
+    if(devices.length!==start+1||draws.join(',')!=='1,0')throw Error('in-flight frame recovery')
+    await checkTiles(async batch=>{
+        if(!batch.an){
+            new Uint8Array(batch.heap,batch.atlas,4).fill(0)
+            GPUBuffer.prototype.mapAsync=async function(...args){
+                GPUBuffer.prototype.mapAsync=mapping
+                await mapping.apply(this,args)
+                await lose()
+            }
+        }
+        await interrupted.compute(batch)
+    })
+    if(devices.length!==start+2)throw Error('in-flight tile recovery')
+    await interrupted.draw({...data,width:0,pitch:0,frame:new ArrayBuffer(0)}).then(
+        ()=>{throw Error('accepted invalid dimensions')},
+        e=>{if(!e.message.includes('Invalid framebuffer'))throw e})
+    let attempts=0
+    GPUQueue.prototype.onSubmittedWorkDone=async function(...args){
+        if(++attempts>2)throw Error('unbounded render retry')
+        await complete.apply(this,args)
+        await lose()
+    }
+    try{
+        await interrupted.draw(data)
+        throw Error('persistent loss accepted')
+    }catch(e){if(!e.message.includes('closed or lost')||attempts!==2)throw e}
+    GPUQueue.prototype.onSubmittedWorkDone=complete
+    if(await interrupted.draw(data,true)!==1)throw Error('recovery after failed retry')
+}finally{
+    GPUQueue.prototype.onSubmittedWorkDone=complete
+    GPUBuffer.prototype.mapAsync=mapping
+    interrupted.close()
+}
+await devices.at(-1).lost
 // Force a failed initialization and close a presenter while its replacement
 // is still compiling. Neither device may become the next canvas owner.
 const createCompute=GPUDevice.prototype.createComputePipelineAsync
