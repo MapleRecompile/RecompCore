@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import shlex
@@ -31,6 +32,15 @@ def winmm_registration(project,kit):
     parts=[function(imports,s) for s in ('std::map<std::string, ImportShim> &registry()',
         'std::set<std::string> &registered_dlls()', 'std::string lower_dll(', 'std::string key_of(',
         'void imports_register(')]
+    devices=[]
+    for api,words in re.findall(r'\{"winmm.dll", "(\w+)", (\d+),',miles):
+        if api=='mixerOpen':
+            continue
+        stub=f'{{"WINMM.dll", "{api}", {words}, nullptr}}'
+        if misc.count(stub)!=1:
+            raise ValueError('unexpected WinMM stub '+api)
+        devices.append(stub)
+    parts.append('const ImportShim legacy_devices[] = {'+','.join(devices)+'};')
     parts.extend([function(misc,'void m_mixerNoDriver('),'const ImportShim legacy='+legacy+';',
                   miles[miles.index('void mixer_no_driver('):miles.index('void enumerate_default_sound(')],
                   'void install(){binding::'+install+'}'])

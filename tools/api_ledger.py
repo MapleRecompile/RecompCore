@@ -77,10 +77,13 @@ def attach_contracts(rows,project,baseline):
                     suite='graphics'
                     scope='Generated D8/D9 dirty-rectangle forwarding, full texture and invalid rectangles.'
                 if suite in exercised:
-                    if 'opt_in' in row or 'replaced_words' in row:
+                    if 'opt_in' in row or 'replaced_words' in row or row.get('wasm_winmm'):
                         if 'waveout' not in exercised:
                             raise ValueError('missing WinMM registration evidence')
-                        scope=('Opt-in only. ' if 'opt_in' in row else 'Kit registration replaced. ')+scope
+                        if row.get('wasm_winmm'):
+                            scope='Fresh Wasm default only. Cached OFF builds retain the null shim. '+scope
+                        else:
+                            scope=('Opt-in only. ' if 'opt_in' in row else 'Kit registration replaced. ')+scope
                     if 'replaced_words' in row:
                         row['abi_only']=suite+'::'+handler
                     else:

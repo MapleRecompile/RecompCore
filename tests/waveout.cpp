@@ -56,7 +56,11 @@ static uint32_t call(const char *name,std::initializer_list<uint32_t> args){
     uint32_t p=1028;
     for(auto x:args){wr32(p,x);p+=4;}
     cpu.r[R_EAX]=0xcccccccc;
+    for(unsigned i=1;i<8;i++) if(i!=R_ESP) cpu.r[i]=0xfeed0000u+i;
     row.fn(&cpu);
+    for(unsigned i=1;i<8;i++) if(i!=R_ESP) assert(cpu.r[i]==0xfeed0000u+i);
+    p=1028;
+    for(auto x:args){assert(rd32(p)==x);p+=4;}
     assert(cpu.r[R_ESP]==1024 && rd32(1024)==0x401000);
     return cpu.r[R_EAX];
 }
@@ -77,6 +81,14 @@ void check(){
     assert(registry().at(mixer).argc_stdcall==6);
     slots[mixer]=0;
     entries.push_back({legacy.fn,legacy.argc_stdcall});
+    // A late registration must also update each already-resolved null slot.
+    for(const auto &stub:legacy_devices){
+        assert(!stub.fn);
+        binding::imports_register(&stub,1);
+        const auto key=key_of(stub.dll,stub.name);
+        assert(slots.emplace(key,entries.size()).second);
+        entries.push_back({nullptr,stub.argc_stdcall});
+    }
     install();
     assert(entries[0].argc==5 && entries[0].fn==mixer_no_driver);
     assert(registry().size()==std::size(winmm_devices));
@@ -84,10 +96,20 @@ void check(){
         const auto key=key_of("WINMM.dll",row.name);
         const auto &bound=registry().at(key);
         assert(bound.fn==row.fn && bound.argc_stdcall==row.argc_stdcall);
+        const auto &tramp=entries.at(slots.at(key));
+        assert(tramp.fn==bound.fn && tramp.argc==bound.argc_stdcall);
         assert(registered.emplace(row.name,bound).second);
     }
     wr32(64,0x12345678);
     assert(call("mixerOpen",{64,0,0,0,0})==6 && rd32(64)==0x12345678);
+    for(auto name:{"auxGetDevCapsA","waveInGetDevCapsA"}) assert(call(name,{0,64,48})==2);
+    for(auto name:{"auxGetVolume","auxSetVolume"}) assert(call(name,{0,64})==2);
+    assert(!call("waveInGetNumDevs",{}));
+    for(auto name:{"waveInClose","waveInStart","waveInStop","waveInReset"}) assert(call(name,{42})==5);
+    for(auto name:{"waveInPrepareHeader","waveInUnprepareHeader","waveInAddBuffer"})
+        assert(call(name,{42,64,32})==5);
+    assert(call("waveInOpen",{64,~0u,128,0,0,1})==6 && rd32(64)==0x12345678);
+    assert(call("waveInOpen",{64,~0u,128,0,0,0})==6 && !rd32(64));
     assert(call("waveOutGetNumDevs",{})==1);
     assert(call("waveOutGetDevCapsA",{0,768,52})==0);
     const auto formats=rd32(808);

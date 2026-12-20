@@ -128,6 +128,19 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(row['status'],'conflict')
         self.assertIsNone(rows.resolve('msvcrt.dll','sprintf').words)
 
+    def test_winmm_build_profile(self):
+        from tools.api_matrix import winmm_default
+        option='option(V083_CORE_WINMM "devices" OFF)'
+        self.assertFalse(winmm_default(option))
+        wasm=option.replace('OFF','${EMSCRIPTEN}')+"""
+if(V083_CORE_WINMM)
+    set_property(SOURCE startup.cpp ../backends/audio/miles.cpp APPEND PROPERTY COMPILE_DEFINITIONS V083_CORE_WINMM=1)
+endif()"""
+        self.assertTrue(winmm_default(wasm))
+        for invalid in (wasm.replace('startup.cpp ',''),wasm.replace('=1','=0'),option+'\n'+wasm):
+            with self.assertRaises(ValueError):
+                winmm_default(invalid)
+
     def test_winmm_default_and_opt_in(self):
         from tools.api_matrix import maple_winmm
         from tools.api_ledger import classify
@@ -152,6 +165,12 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(status,'missing')
         self.assertIn('V083_CORE_WINMM',detail)
         self.assertIn('sound::wave_input_open',detail)
+        del row['opt_in']
+        maple_winmm(row,[capture],enabled=True)
+        self.assertTrue(row['wasm_winmm'])
+        self.assertEqual(classify(row,{})[0],'partial')
+        del row['isolated']
+        self.assertEqual(classify(row,{})[0],'unverified')
 
     def test_stack_provenance(self):
         from tools.api_ledger import attach_stacks

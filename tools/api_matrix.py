@@ -102,10 +102,24 @@ def maple_stack_binding(key,entry,startup):
     return 'stdcall',int(entry['arguments'])
 
 
-def maple_winmm(row,bindings):
-    # The default media startup registers only the first entry of this table.
-    # Keep disabled handlers separate from default coverage and retain the
-    # original kit width as provenance for the live mixerOpen override.
+def winmm_default(cmake):
+    # Report fresh Wasm configurations only. Older binaries and cached OFF
+    # builds retain the legacy table regardless of the source default.
+    options=re.findall(r'^option\(V083_CORE_WINMM "[^"]+" (OFF|\$\{EMSCRIPTEN\})\)$',cmake,re.M)
+    if len(options)!=1:
+        raise ValueError('unknown WinMM build default')
+    if options[0]=='OFF':
+        return False
+    rule="""if(V083_CORE_WINMM)
+    set_property(SOURCE startup.cpp ../backends/audio/miles.cpp APPEND PROPERTY COMPILE_DEFINITIONS V083_CORE_WINMM=1)
+endif()"""
+    if cmake.count(rule)!=1:
+        raise ValueError('unknown WinMM compilation scope')
+    return True
+
+
+def maple_winmm(row,bindings,*,enabled=False):
+    # Retain the original kit width as provenance for the mixerOpen override.
     if (row['dll']!='winmm.dll' or len(bindings)!=1 or
             bindings[0].get('source')!='backends/audio/miles.cpp'):
         return
@@ -116,7 +130,10 @@ def maple_winmm(row,bindings):
                 and row.get('words')==6 and row.get('convention')=='stdcall'):
             row.update(words=5,replaced_words=6)
     elif row.get('status')=='stub':
-        row['opt_in']='V083_CORE_WINMM'
+        if enabled:
+            row['wasm_winmm']=True
+        else:
+            row['opt_in']='V083_CORE_WINMM'
 
 
 def enrich(rows, bf, maple):
@@ -145,6 +162,7 @@ def enrich(rows, bf, maple):
     bind_dx_shims(kit,root/'vendor/recomp-kit')
     from tools.maple_contracts import winmm_registration
     winmm_registration(maple, maple/'tools/vendor/recomp-kit')
+    winmm_enabled=winmm_default((maple/'runtime/CMakeLists.txt').read_text())
     overrides = maple_bindings(maple)
     shared = startup_contracts()
     handler=('msvcr80.dll','__CxxFrameHandler3')
@@ -167,7 +185,7 @@ def enrich(rows, bf, maple):
             row.update(asdict(kit[key]), duplicate=key in kit.duplicates)
         if row['project'] == 'ReMaple' and key in overrides:
             row['project_bindings'] = overrides[key]
-            maple_winmm(row,overrides[key])
+            maple_winmm(row,overrides[key],enabled=winmm_enabled)
             signatures=set()
             if row.get('words') is not None:
                 signatures.add((row['convention'],row['words']))
