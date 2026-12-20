@@ -125,6 +125,7 @@ def kernel_contracts():
         ('SetEndOfFile',1,'BOOL','FALSE'),
         ('ReadFile',5,'BOOL','FALSE'), ('WriteFile',5,'BOOL','FALSE'),
         ('GetProcAddress',2,'pointer','NULL'), ('GetSystemTimeAsFileTime',1,'void','none'),
+        ('GetProcessHeap',0,'HANDLE','none'),
         ('HeapAlloc',3,'pointer','NULL'), ('HeapFree',3,'BOOL','FALSE'),
         ('VirtualAlloc',4,'pointer','NULL'), ('VirtualFree',3,'BOOL','FALSE')]:
         io = name in ('ReadFile','WriteFile','GetFileSize','GetFileSizeEx','SetFilePointer','SetEndOfFile')

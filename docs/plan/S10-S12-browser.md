@@ -1064,3 +1064,23 @@ python3 -B tests/maple_kernel.py "$M" --wait --browser --tls-calls --reference-c
 - wait 夹具原生及 Wasm 通过，覆盖进程堆及私有堆、查找和映射，未测模块句柄和分配块归属。
   复跑上文 --peer-wait --default-wait，旧版 `9d38ce53`、新版 `4e127bfa` 和旧版回放
   均通过双线程及离线启动检查。99 项单测通过。未重跑音频及四转。关闭 WAIT 可回退。
+
+### S11.2–3、S11.6 进程堆和私有堆
+
+- ReBF2 `c043258` 从 Core 读取进程堆标识。过大的请求、跨堆释放、页与堆块混用、
+  无效标志和重复释放由 kernel_dispatch 检查。分配失败后保留低地址空间，
+  合并空闲块后重新判断保留区边界。guest_heap 覆盖普通和存档模式。
+  启动对照通过，内核分发 56 项、254 次调用。未实现 BF2 私有堆。
+- ReMaple 固定 Core `ce0b726`。Wasm 可用 `V083_CORE_HEAP=ON`，依赖 WAIT。
+  关闭 HEAP 即回退，也是默认值。正式和测试目标均使用带归属标记的内存实现。
+  移动时保留标记，释放时清除。销毁只回收所属块。进程堆与 CRT 继续共享。
+  `tests/maple_kernel.py ../MapleStory_v083_Recompile --heap` 比较原生与 Wasm，
+  验证连续 16 次销毁重用、碎片合并、失败保留、跨堆拒绝和无 WAIT 配置拒绝。
+  未覆盖创建容量限制和仅允许原址扩展的标志。
+- 追加 `--browser` 对比旧版 `f6d5a6d1`、新版 `9da71e40` 和旧版回放。
+  9,420 次调用一致，含 GetProcessHeap 2,180、HeapCreate 5、HeapAlloc 3,903、
+  HeapFree 2,440、HeapReAlloc 116、HeapSize 776。逐项检查参数、栈、返回地址、
+  线程、LastError 和返回值。启动未调用 HeapDestroy，销毁回收仅有独立测试。
+- ReMaple 本地 `c8025e4`，`tests/entry_relink.py --browser --heap-kernel`
+  重链 `aae47469`，音频和四转冷、热启动共 22 个检查点通过。Core 103 项单测通过。
+  当前 ReBF2 部分验证 474、未验证 750，ReMaple 部分验证 379、未验证 387、缺失 8。

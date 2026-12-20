@@ -153,6 +153,11 @@ with tempfile.TemporaryDirectory() as folder:
             if exercise(build,env,False)!=result:
                 raise ValueError('valid heap operations differ across kernels')
             if '--browser' not in sys.argv:
+                rejected=subprocess.run(['emcmake','cmake','-S',project/'runtime','-B',build,
+                    '-DV083_CORE_HEAP=ON','-DV083_CORE_WAIT=OFF'],env=env,
+                    stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+                if not rejected.returncode or 'V083_CORE_HEAP requires checked heap handles' not in rejected.stdout:
+                    raise ValueError(rejected.stdout[-1000:])
                 sys.exit(0)
             kernel.write_text(heap_probe(kernel.read_text()))
         if compare_wait_only:

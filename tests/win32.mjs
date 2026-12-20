@@ -109,6 +109,13 @@ const mem=new Uint8Array(200000).fill(7)
 let next=16
 const memory=coreMemory(mem,{alloc:n=>{next+=n;return next-n},release:p=>freed.push(p)},n=>error=n)
 const block=memory.heapAlloc(0x100,8,8)
+assert.equal(memory.processHeap,0x100)
+error=123
+assert.equal(memory.heapAlloc(memory.processHeap,0,0xffffffff),0)
+assert.equal(error,123)
+assert.equal(next,24)
+assert.equal(memory.heapFree(0,0,block),0)
+assert(memory.blocks.has(block))
 assert.equal(mem[block],0)
 assert.equal(memory.heapFree(0x100,0,block),1)
 assert.equal(memory.heapFree(0x100,0,block),0)
