@@ -1542,6 +1542,28 @@
     "runtime": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe",
     "stack_inputs": 0
   },
+  "mixer": {
+    "counts": {
+      "winmm.dll!mixerClose": 5,
+      "winmm.dll!mixerGetControlDetailsA": 11,
+      "winmm.dll!mixerGetDevCapsA": 3,
+      "winmm.dll!mixerGetLineControlsA": 7,
+      "winmm.dll!mixerGetLineInfoA": 7,
+      "winmm.dll!mixerOpen": 8,
+      "winmm.dll!mixerSetControlDetails": 12
+    },
+    "trace": "8c8c6981b86147c9d91ed862a735d88c5e972fa02dfdab58c6d5f0cc61a103dd",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
+    "words": {
+      "winmm.dll!mixerClose": 1,
+      "winmm.dll!mixerGetControlDetailsA": 3,
+      "winmm.dll!mixerGetDevCapsA": 3,
+      "winmm.dll!mixerGetLineControlsA": 3,
+      "winmm.dll!mixerGetLineInfoA": 3,
+      "winmm.dll!mixerOpen": 5,
+      "winmm.dll!mixerSetControlDetails": 3
+    }
+  },
   "optional": {
     "counts": {
       "bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ": 3,

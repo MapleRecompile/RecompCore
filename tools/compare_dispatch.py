@@ -12,6 +12,10 @@ import tempfile
 REFERENCE='ff0ca182031acc23ba180b23bc0229917f67b863'
 # Frozen eight-suite report from Core 81e2c45, including all mapping inputs.
 REFERENCE_REPORT='2da78e9f0d4adee1efbfc3a9a2381cbc5079c40e3276a5429e1cd24289125034'
+# ReBF2 before the PCM mixer. Pinned against Core c5221d1, after guest
+# priority support changed the older sharing fixture's expected errors.
+MIXER_REFERENCE='f5bae95236336c4a1878e8c91aab57fb698aa74b'
+MIXER_REPORT='ee91ce562ed6fb578be573d0a627ec09fbea317cdfa51d2249758a7acd96a14f'
 SUITES=('kernel','crt','user','system','audio','codec','winsock','optional')
 BASE=Path(__file__).resolve().parents[1]/'docs/baselines'
 
@@ -51,12 +55,13 @@ def verify_reference(report,vectors,expected=REFERENCE_REPORT):
         raise ValueError('frozen dispatch result differs from the previous release')
 
 
-def run(project):
+def run(project,*,mixer=False):
+    reference,report=(MIXER_REFERENCE,MIXER_REPORT) if mixer else (REFERENCE,REFERENCE_REPORT)
     project=project.resolve()
     assets=project/'build/web'
     wasm=json.loads((BASE/'bf-import-parity.json').read_text())['wasm']
     tests=['tests/'+s+'_dispatch.mjs' for s in (*SUITES,'guest')]
-    archive=subprocess.check_output(['git','archive',REFERENCE,'web',*tests],cwd=project)
+    archive=subprocess.check_output(['git','archive',reference,'web',*tests],cwd=project)
     with tempfile.TemporaryDirectory(prefix='core-dispatch-') as tmp:
         root=Path(tmp)
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
@@ -76,24 +81,25 @@ def run(project):
             return results
         old=sources(root/'web')
         left=capture()
-        verify_reference(left,vectors)
+        verify_reference(left,vectors,report)
         shutil.rmtree(root/'web')
         shutil.copytree(project/'web',root/'web')
         new=sources(root/'web')
         right=capture()
         if fixture!=sources(root/'tests') or new!=sources(project/'web'):
             raise ValueError('dispatch inputs changed')
-        return dict(reference=REFERENCE,wasm=wasm,tests=fixture,old=old,new=new,
-                    mapping_vectors=digest(vectors),report=REFERENCE_REPORT,suites=compare(left,right,wasm))
+        return dict(reference=reference,wasm=wasm,tests=fixture,old=old,new=new,
+                    mapping_vectors=digest(vectors),report=report,suites=compare(left,right,wasm))
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project',type=Path)
     parser.add_argument('--write',action='store_true')
+    parser.add_argument('--mixer',action='store_true',help='use the pre-mixer priority-aware reference')
     args=parser.parse_args()
-    data=run(args.project)
-    path=BASE/'bf-dispatch-sharing.json'
+    data=run(args.project,mixer=args.mixer)
+    path=BASE/('bf-dispatch-mixer.json' if args.mixer else 'bf-dispatch-sharing.json')
     if args.write:
         path.write_text(json.dumps(data,sort_keys=True,indent=2)+'\n')
     elif json.loads(path.read_text())!=data:

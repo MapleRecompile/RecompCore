@@ -1833,6 +1833,43 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                        scope=scopes[scope_key])
 
 
+MIXER_CASES={
+    'mixerOpen':(5,8,'Independent handles, invalid device, callback rejection and missing context.'),
+    'mixerClose':(1,5,'Close, repeated close, context destruction and stale handle after recreation.'),
+    'mixerGetDevCapsA':(3,3,'Full and short speaker caps, truncated output rejection.'),
+    'mixerGetLineInfoA':(3,7,'Destination, line ID, component, target type, invalid size and stale handle.'),
+    'mixerGetLineControlsA':(3,7,'Volume and mute by ID, type and enumeration. Invalid line, type, size and output.'),
+    'mixerGetControlDetailsA':(3,11,'Uniform master volume and mute readback. Reset and malformed structures.'),
+    'mixerSetControlDetails':(3,12,'Gain combined with OpenAL listener, mute, range and malformed structures.'),
+}
+
+
+def attach_playback_mixer(rows,fixture):
+    sample=fixture['mixer']
+    expected={'winmm.dll!'+name for name in MIXER_CASES}
+    if (sample['wasm']!=fixture['wasm'] or not re.fullmatch('[0-9a-f]{64}',sample['trace'])
+            or sample['words'].keys()!=expected or sample['counts'].keys()!=expected):
+        raise ValueError('incomplete mixer evidence')
+    pending=expected.copy()
+    for row in rows:
+        key=row['dll']+'!'+row['api']
+        if row['project']!='ReBF2' or key not in expected:continue
+        words,n,scope=MIXER_CASES[row['api']]
+        prior='abi_only' if row['api']=='mixerClose' else 'isolated'
+        if (key not in pending or row.get('candidate')!='web/boot.mjs' or row.get('convention')!='stdcall'
+                or row.get('words')!=words or row.get('argument_bits')!=[32]*words
+                or row.get('calls') or row.get('status') in ('stub','conflict')
+                or row.get(prior)!=f"system_dispatch.mjs ({fixture['system']['counts'][key]})"
+                or type(sample['words'][key]) is not int or sample['words'][key]!=words
+                or type(sample['counts'][key]) is not int or sample['counts'][key]!=n):
+            raise ValueError('unexpected mixer route '+key)
+        pending.remove(key)
+        previous=row.pop(prior)
+        row.update(isolated=f'{previous} + mixer_dispatch.mjs ({n})',
+                   scope=scope+' One active guest context and simulated Web Audio sink. No mixer callbacks.')
+    if pending:raise ValueError('missing mixer inventory')
+
+
 def check_optional_exports(rows,evidence):
     bink=evidence['bink']['words']
     seen=set()
@@ -2215,6 +2252,7 @@ if __name__=='__main__':
     check_crt_locale(rows,fixture['crt_exports']['nls'])
     subprocess.run(['node',ROOT/'tests/token_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
+    attach_playback_mixer(rows,fixture)
     attach_contracts(rows,args.maple.resolve(),baseline,fixture)
     from recompcore.registry import annotate_maple_isolated
     for row in rows:
@@ -2268,6 +2306,11 @@ if __name__=='__main__':
     if guest_report!=json.loads((baseline/'bf-guest-calls.json').read_text()):
         raise ValueError('changed ReBF2 guest exports')
     attach_guest_calls(rows,guest_report,bf_tables,fixture)
+    from tools import bf_memory_final
+    final=json.loads((baseline/'bf-memory-final.json').read_text())
+    if bf_memory_final.replay(args.bf,final['reference'])!=final['replay']:
+        raise ValueError('changed Final Memory.dll execution')
+    bf_memory_final.attach(rows,final,fixture,guest_report['memory'])
     from tools.legacy_crt import annotate as annotate_legacy_crt
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
     from tools import maple_crt,maple_data

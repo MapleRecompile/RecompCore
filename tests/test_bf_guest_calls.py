@@ -225,3 +225,52 @@ class GuestCalls(unittest.TestCase):
             row.update(change)
             with self.assertRaises(ValueError):
                 self.apply_report()
+
+
+class FinalMemory(unittest.TestCase):
+    def setUp(self):
+        from tools.bf_memory_final import TYPES
+        self.archive=json.loads(BASELINE.with_name('bf-memory-final.json').read_text())
+        self.fixture=json.loads(BASELINE.with_name('bf-import-parity.json').read_text())
+        self.memory=json.loads(BASELINE.read_text())['memory']
+        self.rows=[]
+        for api,entry in self.memory['entries'].items():
+            name=api[1:].split('@')[0]
+            if name not in TYPES:continue
+            kind,n=TYPES[name]
+            self.rows.append(dict(project='ReBF2',dll='memory.dll',api=api,convention='cdecl',
+                                  words=n,argument_bits=[32]*n,returns=kind,calls={},
+                                  abi_only=f"memory_exports.mjs ({entry['calls']})"))
+
+    def apply(self):
+        from tools.bf_memory_final import attach
+        attach(self.rows,self.archive,self.fixture,self.memory)
+
+    def test_original_observations(self):
+        self.apply()
+        self.assertEqual(len(self.rows),9)
+        for row in self.rows:
+            self.assertIn('memory_final.mjs',row['isolated'])
+            self.assertNotIn('abi_only',row)
+            self.assertFalse(row['calls'])
+            cases=[c for c in self.archive['reference']['cases'] if c['api']==row['api']]
+            self.assertEqual(len({c['before'][0] for c in cases}),3)
+            for case in cases:
+                expected=case['before'].copy()
+                expected[4]+=4
+                expected[8]=self.archive['reference']['ret']
+                if row['returns']!='void':expected[0]=0
+                if row['returns']=='__int64':expected[2]=0
+                self.assertEqual(case['after'],expected)
+
+    def test_reject_drift(self):
+        for field in ('returns','words','convention','abi_only'):
+            self.setUp()
+            self.rows[0][field]=None
+            with self.assertRaises(ValueError):self.apply()
+        self.setUp()
+        self.archive['reference']['cases'][0]['after'][0]^=1
+        with self.assertRaises(ValueError):self.apply()
+        self.setUp()
+        self.archive['replay']['wasm']='wrong'
+        with self.assertRaises(ValueError):self.apply()

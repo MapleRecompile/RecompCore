@@ -2068,3 +2068,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - UI 原生和 Wasm 分别验证四种提示、默认音、无输出、声道不足、复用及重复关闭。另用项目离线混音器渲染至 48 kHz，核对双声道、非静音、无削波及正常结束或主动停止后的静音。
 - 离线时钟顺序曾在候选和参考复跑各失配一次。栈回放只对两种时钟读取顺序冲突允许最多两次新 Worker 重试，仍须从头匹配同一条完整记录。参考 3e182cdd5d15、栈检查 7e2cae3ef266。音频与四转冷暖各 340 个接口，查找次数相符，栈错误为零。各组仅解析 MessageBeep 9 次，无场景调用。
 - 回退到 Core e318db1、ReMaple 本地 06f3eef 或公开 281c72c。ReBF2 f5bae95 未改，未测性能。
+
+### S11.2、S11.3、S11.5–6 ReBF2 混音器、优先级及 Final 内存导出
+
+- ReBF2 3c0c5b0 将 7 个 WinMM mixer 接口接入当前客户 OpenAL 上下文。53 次分派覆盖独立句柄、重复关闭、上下文销毁及重建、单条扬声器线路、音量和静音读写、无设备、短缓冲区、参数及标志错误。主音量乘以监听器增益。模拟 Web Audio 输出，未改宿主音量，不支持回调、多线路及独立左右声道。保留未选择上下文时的原失败路径。
+- 同步 ReBF2 5936d2a 的客户优先级状态至 Core。旧共享基线的测试预期 SetThreadPriority 失败，与当前实现冲突。保留该归档，新增 `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile --mixer` 用改动前 f5bae95 和 Core c5221d1 已存 8 组测试摘要校验。[3281 次共同调用](../baselines/bf-dispatch-mixer.json)一致，新增混音器用例单列。
+- ReBF2 260bc49 对照锁定 Memory.dll 的 9 个 Final 导出。用 `tools.bf_memory_final.collect(bf, maple)` 调用本地 Unicorn 执行原版 i386，每个入口 3 组初始寄存器，带参数入口使用空、有效和范围外指针。原版只读返回地址。账本用[合成寄存器记录](../baselines/bf-memory-final.json)复跑步长 1 和 4096 的 Wasm，检查 IAT、寄存器、返回地址、栈、输入区、DLL 映像、线程和错误槽。仅验证原版已关闭统计和通知时的零值或直接返回，未验 EFLAGS 或调试构建功能。
+- 283 项单测、Core win32、ReBF2 audio、双项目账本通过。未跑性能任务或重放 Oman。回退到 Core c5221d1 和 ReBF2 f5bae95，Maple 公开 main 40e69fe 未改。

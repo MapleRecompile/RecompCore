@@ -66,7 +66,7 @@ def parity(project):
     for suite in ('exit_tables','threads'):
         subprocess.run(['node',f'tests/{suite}.mjs'],cwd=project,check=True)
     print(len(result['counts']),'linked interfaces',sum(result['counts'].values()),'isolated comparisons')
-    for suite in ('kernel','crt','audio','user','winsock','codec','system','optional'):
+    for suite in ('kernel','crt','audio','user','winsock','codec','system','optional','mixer'):
         command=['node',f'tests/{suite}_dispatch.mjs']
         vectors=None
         if suite=='kernel':
