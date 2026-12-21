@@ -20,7 +20,9 @@ struct Block {U pc;void (*fn)(X86*);};
 #include "guest.inc"
 
 constexpr U sp=0x20000,ret=0x30000,teb=0x40000,lock=0x50000,url=0x51000,props=0x60000;
-static U guard,phase;
+constexpr U manager=0x1057ea88,vectorBase=manager+0x20dc8,items=0x71000;
+static U guard,phase,inner,freed,target;
+static bool releasing;
 static U steps,releases,callbacks,reply,budget,allocated;
 static std::set<U> live;
 void s3_instruction(X86*,U pc,U n,uint64_t low,uint64_t high){
@@ -39,14 +41,33 @@ void recomp_call(X86 *c,U pc){
     U result=0,n=0;
     switch(pc){
     case 0x104d1160:
+        if(releasing&&phase==1){
+            assert(a(0)==manager+0x20db8);
+            inner=c->r[R_ECX];assert(inner==c->r[R_EBP]-16);
+            phase=2;n=1;break;
+        }
         assert(!phase&&a(0)==0x105c5eac&&rd32(lock+12)==42);
-        for(U i=0;i<4;++i)assert(rd32(c->r[R_EBP]+8+4*i)==11*(i+1));
+        if(releasing)assert(rd32(c->r[R_EBP]+8)==target);
+        else for(U i=0;i<4;++i)assert(rd32(c->r[R_EBP]+8+4*i)==11*(i+1));
         guard=c->r[R_ECX];assert(guard==c->r[R_EBP]-4);
         phase=1;n=1;break;
     case 0x10490c10:
         assert(phase==1&&a(0)==11);
         phase=2;break;
+    case 0x10517860:
+        assert(phase==2&&a(0)>=items&&a(1)==a(0)+4&&a(1)+a(2)==rd32(vectorBase+4));
+        assert(a(1)+a(2)<=items+20);
+        memmove(g_mem+a(0),g_mem+a(1),a(2));result=a(0);break;
+    case 0x1054217c:assert(phase==2&&target);result=0x8765;break;
+    case 0x10542178:
+        assert(phase==2&&a(0)==0x8765&&!a(1)&&a(2)==target);
+        for(U p=items;p<rd32(vectorBase+4);p+=4)assert(rd32(p)!=target);
+        ++freed;n=3;result=1;break;
     case 0x104d1190:
+        if(releasing&&inner){
+            assert(phase==2&&c->r[R_ECX]==inner);
+            inner=0;break;
+        }
         assert(phase==2&&c->r[R_ECX]==guard);
         phase=3;result=0xdead;break;
     case 0xfa42a0:assert(a(0)==0xfd82f8||(a(0)==0xfd8348&&a(2)==1));break;
@@ -142,6 +163,31 @@ int main(){
     wr32(0xfe618c,NewDispatch);
     Case dispatch{"NewDispatch",NMCO_CallNMFunc};
     assert(dispatch({11,22,33,44})==0&&phase==3);
+    // Start with a constructed manager and five tracked pointers.
+    wr32(0xfe6198,NewRelease);
+    wr32(0x105a2478,1);
+    for(U i:{0x1054217cu,0x10542178u})wr32(i,i);
+    wr32(vectorBase,items);wr32(vectorBase+4,items+20);wr32(vectorBase+8,items+20);
+    for(U i=0;i<5;++i)wr32(items+4*i,url+16*i);
+    Case release{"NewRelease",NMCO_MemoryFree};
+    auto drop=[&](U p,U count){
+        phase=0;target=p;
+        release({p});
+        assert(phase==3&&!inner&&freed==count&&rd32(vectorBase)==items);
+        assert(rd32(vectorBase+4)==items+20-count*4&&rd32(vectorBase+8)==items+20);
+    };
+    releasing=true;
+    drop(0,0);
+    drop(url+80,0);
+    drop(url+16,1);
+    assert(rd32(items)==url&&rd32(items+4)==url+32&&rd32(items+8)==url+48);
+    drop(url+16,1);
+    drop(url+64,2);
+    drop(url,3);
+    drop(url+32,4);
+    drop(url+48,5);
+    drop(url+48,5);
+    releasing=false;
     for(U v:{0u,1033u}){
         assert(!NMCO_SetLocale_test({v}));
         assert(!NMCO_SetLocaleAndRegion_test({v,1}));
@@ -175,6 +221,6 @@ int main(){
     for(auto test:{NMCO_CallNMFunc_test,NMCO_MemoryFree_test,NMCO_SetLocale_test,NMCO_SetLocaleAndRegion_test,
                    NMCO_SetPatchOption_test,NMCO_SetUseFriendModuleOption_test,NMCO_SetUseNGMOption_test,
                    NMCO_SetVersionFileUrlA_test,ijlInit_test,ijlFree_test,ijlRead_test,ijlWrite_test})test.report();
-    dispatch.report();
+    dispatch.report();release.report();
     free(g_mem);
 }

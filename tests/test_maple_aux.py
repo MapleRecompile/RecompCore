@@ -45,19 +45,36 @@ class AuxiliaryExports(unittest.TestCase):
         with self.assertRaises(ValueError):
             maple_aux.attach(self.rows,self.report)
 
-    def test_dynamic_dispatch(self):
-        row=dict(project='ReMaple',dll=maple_aux.NEW,api=maple_aux.DISPATCH,owners=[],calls={},
-                 absent={},resolved={'chrome-offline':1},status='unverified')
-        guest_exports.annotate([row],{'ReMaple':{maple_aux.NEW:{maple_aux.DISPATCH:1}}})
-        frame=dict(pop=0,ebp_reads=[8,12,16,20],entry='558bec')
-        with self.assertRaises(ValueError):
-            guest_stack.attach(row,dict(frame,ebp_reads=[8,12,16]))
-        guest_stack.attach(row,frame)
-        for change in (dict(words=3),dict(resolved={}),dict(calls={'scene':1}),dict(owners=['MapleStory.exe'])):
+    def dynamic_rows(self):
+        rows=[dict(project='ReMaple',dll=maple_aux.NEW,api=api,owners=[],calls={},
+                   absent={},resolved={'chrome-offline':1},status='unverified')
+              for api in (maple_aux.DISPATCH,maple_aux.RELEASE)]
+        guest_exports.annotate(rows,{'ReMaple':{maple_aux.NEW:{r['api']:1 for r in rows}}})
+        for row,reads in zip(rows,([8,12,16,20],[8])):
+            frame=dict(pop=0,ebp_reads=reads,entry='558bec')
             with self.assertRaises(ValueError):
-                maple_aux.attach_dispatch([dict(row,**change)],self.report)
-        maple_aux.attach_dispatch([row],self.report)
-        check_called_shape(row,partial=True)
-        self.assertEqual(classify(row,{})[0],'partial')
-        self.assertTrue(checked_blocking(row,partial=True))
-        self.assertFalse(row['calls'])
+                guest_stack.attach(row,dict(frame,ebp_reads=reads[:-1]))
+            guest_stack.attach(row,frame)
+        return rows
+
+    def test_dynamic_dispatch(self):
+        rows=self.dynamic_rows()
+        maple_aux.attach_dispatch(rows,self.report)
+        for row,n,ret in zip(rows,[4,1],['U32','void']):
+            check_called_shape(row,partial=True)
+            self.assertEqual(row['argument_bits'],[32]*n)
+            self.assertEqual(row['returns'],ret)
+            self.assertEqual(classify(row,{})[0],'partial')
+            self.assertTrue(checked_blocking(row,partial=True))
+            self.assertFalse(row['calls'])
+
+    def test_dynamic_drift(self):
+        for i in range(2):
+            for change in (dict(words=3),dict(resolved={}),dict(calls={'scene':1}),dict(owners=['MapleStory.exe'])):
+                rows=self.dynamic_rows()
+                rows[i].update(change)
+                with self.assertRaises(ValueError):
+                    maple_aux.attach_dispatch(rows,self.report)
+        self.report['results']['NewRelease']['calls']-=1
+        with self.assertRaises(ValueError):
+            maple_aux.attach_dispatch(self.dynamic_rows(),self.report)

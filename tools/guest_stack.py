@@ -129,10 +129,11 @@ def attach(row,record):
         words=record['caller_words']
         convention='cdecl'
         source='IAT caller cleanup + plain RET'
-    elif dll=='nmconew.dll' and api=='NMCO_CallNMFunc':
-        if reads!=[8,12,16,20] or not entry.startswith('558bec'):
+    elif dll=='nmconew.dll':
+        words={'NMCO_CallNMFunc':4,'NMCO_MemoryFree':1}[api]
+        if reads!=list(range(8,8+4*words,4)) or not entry.startswith('558bec'):
             raise ValueError('unexpected NMCO callback frame')
-        words,convention=4,'cdecl'
+        convention='cdecl'
         source='NMCO callback forwarding + frame reads + plain RET'
     elif reads and entry.startswith(('558bec','b8')):
         # PCOM's three serialization/factory wrappers enter via an SEH

@@ -1,5 +1,5 @@
 {
-  "code": "59f509553e60cc52240580795c299910f2a64538d6d91958522665da9c93be44",
+  "code": "13ee45270be8dc26e0c8d59ec9123016da4e80f6c4ce31899ea0ab2f396cb7d4",
   "images": {
     "ijl15.dll": "be741d3e1da126ee17682962d4afd95b58378252a98fe9cfd0a61b5a39c458b2",
     "nmcogame.dll": "080f905f4780dbc4fcb568fc36b799a8703d22f7d18b675f09b951bbe20db031",
@@ -42,6 +42,10 @@
       "calls": 1,
       "instructions": 183
     },
+    "NewRelease": {
+      "calls": 9,
+      "instructions": 3231
+    },
     "ijlFree": {
       "calls": 2,
       "instructions": 282
@@ -59,5 +63,5 @@
       "instructions": 198
     }
   },
-  "test": "c3b735019aaf0b6c0f40d56478288d47487b9bf3a240ca5ccd9509a7219496fd"
+  "test": "f30f0510d4c44d45ec89723a195b655001ada27ceb88d772e08f2c45e7a4850d"
 }
