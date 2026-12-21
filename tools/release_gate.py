@@ -111,6 +111,51 @@ def identity(rows):
     return hashlib.sha256(json.dumps(sorted(records),separators=(',',':')).encode()).hexdigest()
 
 
+def check_failure_evidence(rows,linked,task):
+    """Require actual cases for the final review, independent of the gap labels."""
+    index={(r['project'],r['dll'],r['api']):r for r in rows}
+    cases={}
+    for name,count in [('allocator_paths',30),('vc7_boundaries',12),('crt_refusal',1)]:
+        suite=linked[name]
+        script=DOCS.parent/'tests'/(name+'.mjs')
+        if (suite['wasm']!=linked['wasm'] or
+                hashlib.sha256(script.read_bytes()).hexdigest()!=suite['fixture']):
+            raise ValueError('stale failure evidence '+name)
+        entries=suite['entries']
+        targets=suite['checks'] if name=='vc7_boundaries' else entries
+        if len(targets)!=count:
+            raise ValueError('incomplete failure evidence '+name)
+        for api in targets:
+            entry=entries[api]
+            dll=entry.get('lib','msvcr71.dll' if name=='crt_refusal' else 'msvcp71.dll')
+            key=('ReBF2',dll,api)
+            row=index[key]
+            if (key in cases or script.name not in row['isolated_scope'] or
+                    str(entry['words'])!=row['stack_words']):
+                raise ValueError(('unlinked failure evidence',key))
+            cases[key]=name
+            if name=='allocator_paths':
+                if (entry['rejected']<=0 or row['failure']!=entry['outcome'] or
+                        entry['attempts']!=(2 if entry['outcome']=='exact capacity retry' else 1)):
+                    raise ValueError(('invalid allocation refusal',key))
+            elif name=='vc7_boundaries':
+                if not entry['calls'] or targets[api]!=row['failure']:
+                    raise ValueError(('invalid boundary case',key))
+            elif entry['calls']!=2 or 'ENOMEM' not in row['isolated_scope']:
+                raise ValueError('missing CRT refusal')
+    unwind=linked['vc7_unwind']
+    if (unwind['states']!=[0,1,1,0] or unwind['wasm']!=linked['wasm'] or
+            unwind['fixture']!=hashlib.sha256((DOCS.parent/'tests/vc7_unwind.mjs').read_bytes()).hexdigest() or
+            'vc7_unwind.mjs' not in index['ReBF2','msvcp71.dll',unwind['api']]['isolated_scope']):
+        raise ValueError('missing guest unwind transitions')
+    for api,n in [('ZtlTaskMemAllocImp',2),('ZtlTaskMemReallocImp',1)]:
+        row=index['ReMaple','maplestory.exe',api]
+        sample=task['results'][api]
+        if (sample.get('access_violations')!=n or not sample['calls'] or not row['resolved'] or
+                '0xc0000005' not in row['failure'] or 'maple_taskmem.cpp' not in row['evidence']):
+            raise ValueError('missing guest SEH transfer '+api)
+
+
 def report(files):
     def read(name):
         return list(csv.DictReader(StringIO(files[name])))
@@ -118,6 +163,9 @@ def report(files):
     modules=inventory(rows)
     if identity(rows)!=INVENTORY_SHA256:
         raise ValueError('review changed L1 targets, bindings or ABI')
+    base=DOCS/'baselines'
+    check_failure_evidence(rows,json.loads((base/'bf-release-exports.json').read_text()),
+                           json.loads((base/'maple-taskmem.json').read_text()))
     deltas=StringIO()
     differences([dict(r,calls=counts(r['calls'])) for r in rows],
                 StringIO(files['bf-return-checks']),StringIO(files['maple-return-checks']),deltas)

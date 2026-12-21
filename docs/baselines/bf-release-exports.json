@@ -1,4 +1,290 @@
 {
+  "allocator_paths": {
+    "entries": {
+      "??0?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z": {
+        "attempts": 1,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": ".?AVbad_alloc@std@@",
+        "rejected": 4,
+        "retry": 0,
+        "words": 3
+      },
+      "??0?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z": {
+        "attempts": 1,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": ".?AVbad_alloc@std@@",
+        "rejected": 4,
+        "retry": 0,
+        "words": 2
+      },
+      "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ": {
+        "attempts": 1,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": ".?AVbad_alloc@std@@",
+        "rejected": 24,
+        "retry": 0,
+        "words": 0
+      },
+      "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 49,
+        "words": 1
+      },
+      "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 49,
+        "words": 1
+      },
+      "??0?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAE@ABV01@@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 112,
+        "retry": 98,
+        "words": 1
+      },
+      "??0?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAE@PBG@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 112,
+        "retry": 98,
+        "words": 1
+      },
+      "??0?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z": {
+        "attempts": 1,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": ".?AVbad_alloc@std@@",
+        "rejected": 4,
+        "retry": 0,
+        "words": 3
+      },
+      "??0?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z": {
+        "attempts": 1,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": ".?AVbad_alloc@std@@",
+        "rejected": 4,
+        "retry": 0,
+        "words": 2
+      },
+      "??0?$basic_stringstream@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAE@ABV?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@1@H@Z": {
+        "attempts": 1,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": ".?AVbad_alloc@std@@",
+        "rejected": 4,
+        "retry": 0,
+        "words": 3
+      },
+      "??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@ABV01@@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 49,
+        "words": 1
+      },
+      "??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@PBD@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 49,
+        "words": 1
+      },
+      "??4?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV01@ABV01@@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 112,
+        "retry": 98,
+        "words": 1
+      },
+      "??4?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV01@PBG@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 112,
+        "retry": 98,
+        "words": 1
+      },
+      "??Y?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@ABV01@@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 64,
+        "words": 1
+      },
+      "??Y?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@D@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 32,
+        "retry": 17,
+        "words": 1
+      },
+      "??Y?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@PBD@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 64,
+        "words": 1
+      },
+      "??Y?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV01@ABV01@@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 112,
+        "retry": 112,
+        "words": 1
+      },
+      "??Y?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV01@G@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 32,
+        "retry": 18,
+        "words": 1
+      },
+      "??Y?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV01@PBG@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 112,
+        "retry": 112,
+        "words": 1
+      },
+      "?_Register@facet@locale@std@@QAEXXZ": {
+        "attempts": 1,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": ".?AVbad_alloc@std@@",
+        "rejected": 8,
+        "retry": 0,
+        "words": 0
+      },
+      "?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 64,
+        "words": 1
+      },
+      "?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBD@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 64,
+        "words": 1
+      },
+      "?append@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV12@PBG@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 112,
+        "retry": 112,
+        "words": 1
+      },
+      "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBD@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 64,
+        "retry": 49,
+        "words": 1
+      },
+      "?bf_malloc@memory@hfe@dice@@YAPAXIH@Z": {
+        "attempts": 1,
+        "handler": 0,
+        "lib": "memory.dll",
+        "outcome": "null",
+        "rejected": 132,
+        "retry": 0,
+        "words": 2
+      },
+      "?create@ITextureAtlas@textureatlas@@SIPAV12@PAUIDirect3DDevice9@@@Z": {
+        "attempts": 1,
+        "handler": 0,
+        "lib": "textureatlasbuilder.dll",
+        "outcome": "null",
+        "rejected": 92,
+        "retry": 0,
+        "words": 0
+      },
+      "?create@ITextureAtlasConfiguration@textureatlas@@SIPAV12@XZ": {
+        "attempts": 1,
+        "handler": 0,
+        "lib": "textureatlasbuilder.dll",
+        "outcome": "null",
+        "rejected": 92,
+        "retry": 0,
+        "words": 0
+      },
+      "?push_back@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXD@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 32,
+        "retry": 17,
+        "words": 1
+      },
+      "?push_back@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEXG@Z": {
+        "attempts": 2,
+        "handler": 1,
+        "lib": "msvcp71.dll",
+        "outcome": "exact capacity retry",
+        "rejected": 32,
+        "retry": 18,
+        "words": 1
+      }
+    },
+    "fixture": "d9602948f521bc1d87eb46cecfcbf41f659a72c0d2f7fa3bf3707af484c343a2",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
+  "crt_refusal": {
+    "entries": {
+      "malloc": {
+        "calls": 2,
+        "words": 1
+      }
+    },
+    "fixture": "6f6c700bc285fd6a6db827642f6716af4272daf2f8886b261a87d1b01aba4ba3",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "fixture": "6f3ab1a11ca2db202454e03ac619bcf9fc95b65551cbc69b007b9119be1f9a73",
   "math": {
     "calls": 7,
@@ -2121,6 +2407,272 @@
     "fixture": "7a5485b15207e6bd3431a12be074259ef473eccd24987fcf86d5d80cd1165f7c",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
+  "vc7_boundaries": {
+    "calls": 40,
+    "checks": {
+      "??0?$basic_ios@DU?$char_traits@D@std@@@std@@IAE@XZ": "null stream buffer sets badbit, virtual base teardown",
+      "??0?$basic_istream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N1@Z": "null stream buffer sets badbit, virtual base teardown",
+      "??1ios_base@std@@UAE@XZ": "null stream buffer sets badbit, virtual base teardown",
+      "??1locale@std@@QAE@XZ": "custom ctype facet, absent slot, streambuf callback and locale lifetime across teardown",
+      "??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@D@Z": "assign embedded NUL and verify terminator",
+      "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@P6AAAVios_base@1@AAV21@@Z@Z": "guest manipulators update flags while failbit remains set",
+      "??A?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAADI@Z": "last valid character and embedded NUL",
+      "?_Getfacet@locale@std@@QBEPBVfacet@12@I@Z": "custom ctype facet, absent slot, streambuf callback and locale lifetime across teardown",
+      "?getloc@ios_base@std@@QBE?AVlocale@2@XZ": "custom ctype facet, absent slot, streambuf callback and locale lifetime across teardown",
+      "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEXABVlocale@2@@Z": "custom ctype facet, absent slot, streambuf callback and locale lifetime across teardown",
+      "?swap@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXAAV12@@Z": "self swap and empty versus heap storage",
+      "?uncaught_exception@std@@YA_NXZ": "stream failbit alone is not an active C++ exception"
+    },
+    "dll": "msvcp71.dll",
+    "entries": {
+      "??0?$basic_ios@DU?$char_traits@D@std@@@std@@IAE@XZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 16264,
+        "words": 0
+      },
+      "??0?$basic_istream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N1@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 28736,
+        "words": 4
+      },
+      "??0?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "RendDX9.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 100156,
+        "words": 2
+      },
+      "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 8095,
+        "words": 0
+      },
+      "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "Memory.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 8384,
+        "words": 1
+      },
+      "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 7799,
+        "words": 0
+      },
+      "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "Memory.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 7821,
+        "words": 0
+      },
+      "??1ios_base@std@@UAE@XZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 11406,
+        "words": 0
+      },
+      "??1locale@std@@QAE@XZ": {
+        "calls": 3,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 13626,
+        "words": 0
+      },
+      "??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@D@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 26746,
+        "words": 1
+      },
+      "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@P6AAAVios_base@1@AAV21@@Z@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 33864,
+        "words": 1
+      },
+      "??A?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAADI@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "SwiffPlayer.dll"
+        ],
+        "rva": 17564,
+        "words": 1
+      },
+      "??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "RendDX9.dll",
+          "SwiffPlayer.dll"
+        ],
+        "rva": 79255,
+        "words": 0
+      },
+      "?_Getcat@?$ctype@D@std@@SAIPAPBVfacet@locale@2@@Z": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 16954,
+        "words": 1
+      },
+      "?_Getfacet@locale@std@@QBEPBVfacet@12@I@Z": {
+        "calls": 6,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 173317,
+        "words": 1
+      },
+      "?clear@ios_base@std@@QAEXH_N@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 174802,
+        "words": 2
+      },
+      "?getloc@ios_base@std@@QBE?AVlocale@2@XZ": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 7212,
+        "words": 1
+      },
+      "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEXABVlocale@2@@Z": {
+        "calls": 1,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe",
+          "RendDX9.dll"
+        ],
+        "rva": 35487,
+        "words": 1
+      },
+      "?swap@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXAAV12@@Z": {
+        "calls": 2,
+        "cc": "thiscall",
+        "owners": [
+          "BF2.exe"
+        ],
+        "rva": 132028,
+        "words": 1
+      },
+      "?uncaught_exception@std@@YA_NXZ": {
+        "calls": 1,
+        "cc": "cdecl",
+        "owners": [
+          "AIDLL.dll",
+          "BF2.exe",
+          "BF2Audio.dll",
+          "PCRegExp.dll",
+          "RendDX9.dll",
+          "SwiffPlayer.dll",
+          "TextureAtlasBuilder.dll"
+        ],
+        "rva": 169904,
+        "words": 0
+      }
+    },
+    "fixture": "648e33fb102f7ac8ff7d6a557f0332e6473bd06a3a1c765f83502489dc6b1880",
+    "trace": "1b964e413c7f35e61159f1133062709fa0938962cc35bb1b4e1d6192b42eb095",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "vc7_contention": {
     "entries": {
       "??0_Lockit@std@@QAE@H@Z": {
@@ -2141,6 +2693,17 @@
       }
     },
     "fixture": "9b3a074a2c3feb696db9c082ed66fe3201da699ab8adbc19852f634608af4d52",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
+  "vc7_unwind": {
+    "api": "?uncaught_exception@std@@YA_NXZ",
+    "fixture": "b81ab0a23c40b79830a7399b7779763ebbc7bd8a89311f1cf1b7abed8f67ca50",
+    "states": [
+      0,
+      1,
+      1,
+      0
+    ],
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
   "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"

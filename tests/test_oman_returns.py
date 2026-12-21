@@ -30,6 +30,20 @@ class OmanReturns(unittest.TestCase):
             self.assertEqual(check_sample(row,3,Contract(cc,n,'test'),{}),(3,0,0))
         with self.assertRaises(ValueError):check_sample(row,3,Contract('thiscall',1,'test'),{})
 
+    def test_held_escape(self):
+        import json
+        from pathlib import Path
+        from tools.oman_returns import check_join_input
+        path=Path(__file__).resolve().parents[1]/'docs/baselines/bf-oman-join-two.json'
+        data=json.loads(path.read_text())
+        check_join_input(data)
+        for change in [dict(join_frames=1),dict(sync_input=False),dict(input={})]:
+            with self.assertRaises(ValueError):
+                check_join_input(dict(data,**change))
+        data['input']['cold']['keyboard']['dropped']+=1
+        with self.assertRaises(ValueError):
+            check_join_input(data)
+
     def test_browser_report(self):
         from pathlib import Path
         from tools.oman_returns import return_matrix

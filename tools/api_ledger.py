@@ -2509,7 +2509,9 @@ if __name__=='__main__':
     from io import StringIO
     ledger,summary,returns=StringIO(),StringIO(),StringIO()
     return_matrix(rows,baseline,offline,returns)
-    from tools.oman_returns import return_matrix as oman_matrix
+    from tools.oman_returns import return_matrix as oman_matrix,single_frame
+    single_frame(rows,json.loads((baseline/'bf-oman-bink.json').read_text()),
+                 json.loads((baseline/'bf-oman-single.json').read_text()),args.bf)
     oman_returns=StringIO()
     oman_matrix(rows,round_data,json.loads((baseline/'bf-oman-stack.json').read_text()),args.bf,oman_returns)
     from tools.input_evidence import route_sites,attach_sites,compare_join,check_registry_round,check_window_round

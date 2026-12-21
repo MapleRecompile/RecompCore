@@ -1,10 +1,21 @@
 // Run the linked client's allocator. The process heap and uncontended lock
 // are local substitutes. All guest instructions must match the pinned PE.
 #define GUEST_SIZE 0x1000000u
+#include "seh.h"
 #include "maple_client.hpp"
 #include <csetjmp>
 static std::jmp_buf refused;
-static U limit,requested;
+static U limit,requested,faults,allocFaults,resizeFaults;
+static bool resizing;
+// Observe the real generated blocks at the guest exception dispatcher.
+extern "C" int recomp_seh_raise(X86 *c,U code,U flags,U nargs,U args){
+    assert(limit&&requested>limit&&!c->r[R_EAX]);
+    assert(code==0xc0000005&&flags==0&&nargs==2);
+    assert(args==c->r[R_ESP]-16&&rd32(args)==1&&!rd32(args+4));
+    ++faults;
+    ++(resizing?resizeFaults:allocFaults);
+    std::longjmp(refused,1);
+}
 constexpr U pool=0xbf0b00;
 static U cursor=0x100000,locks,frees;
 static std::map<U,U> heap;
@@ -25,7 +36,7 @@ void recomp_call(X86 *c,U pc){
         assert(arg(c,0)==0x123456&&!arg(c,1)&&size>=4&&size<65536);
         if(limit&&size>limit){
             requested=size;
-            std::longjmp(refused,1);
+            result=0;n=3;break;
         }
         result=cursor;cursor+=(size+31)&~15u;
         assert(cursor<0x400000&&heap.emplace(result,size).second);
@@ -49,6 +60,16 @@ int main(){
     Entry alloc{"ZtlTaskMemAllocImp",ZtlTaskMemAllocImp};
     Entry release{"ZtlTaskMemFreeImp",ZtlTaskMemFreeImp};
     Entry resize{"ZtlTaskMemReallocImp",ZtlTaskMemReallocImp};
+    // A failed initial pool expansion terminates via guest SEH. Restart the
+    // isolated fixture before testing successful pool and direct allocations.
+    limit=1;
+    if(!setjmp(refused)){
+        alloc({16});
+        assert(false);
+    }
+    assert(faults==1&&heap.empty()&&cursor==0x100000);
+    memset(g_mem+pool,0,48);
+    limit=0;
     release({0});
     for(U size:{1,16,17,32,33,64,65,128}){
         U cap=size<=16?16:size<=32?32:size<=64?64:128;
@@ -80,14 +101,13 @@ int main(){
         for(U j=0;j<i;j++)assert(batch[i]!=batch[j]);
         release({batch[i]});
     }
-    // Stop at the mock heap boundary. This does not model a guest return
-    // from a failed HeapAlloc or a recovery by the original allocator.
+    // Return NULL to the actual guest blocks for both allocation paths.
     const U old=alloc({257});
     memset(g_mem+old,0x5b,257);
     const auto prior=heap;
     const U start=cursor,releases=frees;
     for(bool grow:{false,true}){
-        limit=256;requested=0;
+        resizing=grow;limit=256;requested=0;
         if(!setjmp(refused)){
             if(grow)resize({old,512});
             else alloc({512});
@@ -99,7 +119,11 @@ int main(){
         check_guest_state();
         limit=0;
     }
+    assert(faults==3);
     release({old});
-    alloc.report();release.report();resize.report();
+    // Keep SEH transfers separate from normal return counts.
+    for(auto *entry:{&alloc,&release,&resize})
+        printf("%s %u %u %u\n",entry->name,entry->count,entry->total,
+               entry==&alloc?allocFaults:entry==&resize?resizeFaults:0u);
     free(g_mem);
 }

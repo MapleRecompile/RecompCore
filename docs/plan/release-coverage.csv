@@ -31,8 +31,8 @@ ReBF2,idirectinputdevice8a,7,0,0,0,0,7,7,0,0,0,0
 ReBF2,idxdiagcontainer,5,0,0,0,0,5,5,0,0,0,0
 ReBF2,idxdiagprovider,3,0,0,0,0,3,3,0,0,0,0
 ReBF2,kernel32.dll,137,137,0,0,0,61,61,0,0,0,0
-ReBF2,memory.dll,14,14,0,0,0,0,0,0,1,0,0
-ReBF2,msvcp71.dll,206,206,0,0,9,0,0,0,39,0,0
+ReBF2,memory.dll,14,14,0,0,0,0,0,0,0,0,0
+ReBF2,msvcp71.dll,206,206,0,0,9,0,0,0,0,0,0
 ReBF2,msvcr71.dll,234,234,0,0,9,113,113,0,0,0,0
 ReBF2,msvcrt.dll,68,68,0,0,1,24,24,0,0,0,0
 ReBF2,novinthfx.dll,96,96,0,0,1,3,3,0,0,0,0
@@ -42,13 +42,13 @@ ReBF2,pcregexp.dll,7,7,0,0,0,0,0,0,0,0,0
 ReBF2,psapi.dll,4,2,2,0,0,3,3,0,0,0,0
 ReBF2,renddx9.dll,1,0,1,0,0,0,0,0,0,0,0
 ReBF2,shell32.dll,4,4,0,0,0,1,1,0,0,0,0
-ReBF2,textureatlasbuilder.dll,2,2,0,0,0,0,0,0,2,0,0
+ReBF2,textureatlasbuilder.dll,2,2,0,0,0,0,0,0,0,0,0
 ReBF2,user32.dll,42,42,0,0,0,28,28,0,0,0,0
 ReBF2,winmm.dll,7,7,0,0,0,0,0,0,0,0,0
 ReBF2,ws2_32.dll,29,29,0,0,0,19,19,0,0,0,0
 ReBF2,wsock32.dll,33,33,0,0,0,0,0,0,0,0,0
 ReBF2,zlib122.dll,9,9,0,0,0,3,3,0,0,0,0
-ReBF2,TOTAL,1224,1066,4,0,29,434,434,0,42,0,0
+ReBF2,TOTAL,1224,1066,4,0,29,434,434,0,0,0,0
 ReMaple,advapi32.dll,23,20,8,0,0,11,11,0,0,0,0
 ReMaple,canvas.dll,2,0,2,0,0,0,0,0,0,0,0
 ReMaple,d3d8.dll,33,1,1,0,0,33,33,0,0,0,0
@@ -61,7 +61,7 @@ ReMaple,ijl15.dll,4,4,0,0,0,0,0,0,0,0,0
 ReMaple,imm32.dll,14,0,14,0,0,7,6,1,0,0,0
 ReMaple,iphlpapi.dll,2,2,0,0,0,1,1,0,0,0,0
 ReMaple,kernel32.dll,219,201,102,4,0,107,100,7,0,0,0
-ReMaple,maplestory.exe,3,0,3,0,0,0,0,0,2,2,0
+ReMaple,maplestory.exe,3,0,3,0,0,0,0,0,0,0,0
 ReMaple,msacm32.dll,13,13,0,0,0,9,9,0,0,0,0
 ReMaple,mss32.dll,12,12,0,0,0,0,0,0,0,0,0
 ReMaple,msvcp71.dll,1,1,0,0,0,0,0,0,0,0,0
@@ -89,4 +89,4 @@ ReMaple,winmm.dll,43,43,1,0,0,9,9,0,0,0,0
 ReMaple,ws2_32.dll,44,39,27,0,0,16,15,1,0,0,0
 ReMaple,wzflashrenderer.dll,5,0,5,0,0,0,0,0,0,0,0
 ReMaple,zlz.dll,3,3,0,0,0,0,0,0,0,0,0
-ReMaple,TOTAL,770,549,293,4,3,342,326,16,2,2,0
+ReMaple,TOTAL,770,549,293,4,3,342,326,16,0,0,0

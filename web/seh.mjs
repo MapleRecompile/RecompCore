@@ -1,6 +1,6 @@
 // Cooperative i386 SEH. All callback frames and exception records reside in
 // guest memory. Only one guest can run while a host continuation is active.
-export function coreSeh({guest,r,get,put,teb,callback,continuations,terminate,isCppHandler}){
+export function coreSeh({guest,r,get,put,teb,callback,continuations,terminate,isCppHandler,onCppCleanup}){
     const cpp=0xe06d7363,end=0xffffffff
     let active,filtering=false
     function check(p,size){
@@ -169,7 +169,14 @@ export function coreSeh({guest,r,get,put,teb,callback,continuations,terminate,is
             while(i<path.length){
                 const {next,action}=path[i++]
                 put(frame+8,next)
-                if(action)return invoke(action,[],step,frame+12)
+                if(action){
+                    invoke(action,[],()=>{
+                        onCppCleanup?.(false)
+                        step()
+                    },frame+12)
+                    onCppCleanup?.(true)
+                    return
+                }
             }
             if(!hit)return done(1)
             invoke(hit.pc,[],pc=>{

@@ -1,10 +1,11 @@
 import csv
+import json
 from io import StringIO
 import subprocess
 import sys
 import unittest
 
-from tools.release_gate import DOCS,INPUTS,backlog,inventory,report
+from tools.release_gate import DOCS,INPUTS,backlog,inventory,report,check_failure_evidence
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -52,6 +53,22 @@ class ReleaseGateTests(unittest.TestCase):
             changed[key]='\n'.join(changed[key].splitlines()[:-1])+'\n'
             with self.subTest(key=key),self.assertRaises(ValueError):
                 report(changed)
+
+    def test_missing_failure_evidence(self):
+        base=DOCS/'baselines'
+        for name in ('allocator_paths','vc7_boundaries','crt_refusal','task'):
+            linked=json.loads((base/'bf-release-exports.json').read_text())
+            task=json.loads((base/'maple-taskmem.json').read_text())
+            if name=='task':
+                task['results']['ZtlTaskMemReallocImp']['access_violations']=0
+            elif name=='vc7_boundaries':
+                linked[name]['checks'].popitem()
+            elif name=='crt_refusal':
+                linked[name]['entries']['malloc']['calls']=1
+            else:
+                next(iter(linked[name]['entries'].values()))['rejected']=0
+            with self.subTest(name=name),self.assertRaises(ValueError):
+                check_failure_evidence(self.rows,linked,task)
 
     def test_abi_mismatch(self):
         changed=self.files.copy()

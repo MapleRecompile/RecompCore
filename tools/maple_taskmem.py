@@ -38,4 +38,4 @@ def run(project):
     source+='\n'+entry+'\nstatic const Block blocks[]={'
     source+=','.join(f'{{0x{k:x},fn_{k:08x}}}' for k in [*blocks,pc])+'};\n'
     return run_fixture(project,{DLL:image},source.encode(),'maple_taskmem',NAMES,
-                       ('calls','instructions'),[Path(__file__),ROOT/'tests/maple_client.hpp'])
+                       ('calls','instructions','access_violations'),[Path(__file__),ROOT/'tests/maple_client.hpp'])

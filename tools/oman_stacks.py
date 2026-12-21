@@ -39,12 +39,18 @@ def instrument(web):
     patch('worker.mjs','calls:vm.calls,','calls:{...vm.calls,__stack:vm.returnAudit},')
 
 
-def capture(bf,parameters=False):
+def capture(bf,parameters=False,two_frame_join=False):
     sys.path.insert(0,str(bf/'tools'))
     import core_scene as runner
     web=bf/'build/web'
     sha=runner.digest(web/'bf2fx.wasm')
     calls={}
+    observations={}
+    def observe(mode,trace,keyboard):
+        observations[mode]=dict(trace=trace,keyboard=keyboard)
+    options=dict(core_parameters=True) if parameters else {}
+    if two_frame_join:
+        options.update(sync_input=True,join_frames=2,observe_input=observe)
     with tempfile.TemporaryDirectory(prefix='core-oman-stack-') as folder:
         stage=Path(folder)
         (stage/'tools').symlink_to(bf/'tools')
@@ -63,7 +69,7 @@ def capture(bf,parameters=False):
         original=runner.ROOT
         try:
             runner.ROOT=stage
-            rows=runner.run(web,'return-menu',1,sha,observe_calls=calls.update,**({'core_parameters':True} if parameters else {}))
+            rows=runner.run(web,'return-menu',1,sha,observe_calls=calls.update,**options)
         finally:
             runner.ROOT=original
     replay_frames(rows,'return-menu',1,sha,'web/bf2fx.wasm',runner.ROUTES['return-menu'])
@@ -72,6 +78,12 @@ def capture(bf,parameters=False):
               stacks={k:v.pop('__stack') for k,v in calls.items()},
               frames={r['mode']+'/'+r['state']:r['hash'] for r in rows},
               routeChecks={r['mode']:r['routeChecks'] for r in rows if r['state']=='returned'})
+    if two_frame_join:
+        from tools.input_evidence import join_translation
+        for mode in ('cold','warm'):
+            check=join_translation(observations[mode],calls[mode])
+            print(mode,check)
+        data.update(input=observations,join_frames=2,sync_input=True)
     list(events(data))
     for mode,diff in round_differences(json.loads((ROOT/'docs/baselines/bf-oman-api.json').read_text()),data).items():
         print(mode,'missing',diff['missing'],'added',diff['added'])
@@ -83,9 +95,10 @@ if __name__=='__main__':
     parser.add_argument('project',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--parameters',action='store_true')
+    parser.add_argument('--two-frame-join',action='store_true',help='record synchronized two-frame Escape in the private browser controller')
     args=parser.parse_args()
     if args.output.exists():parser.error('output already exists')
-    data=capture(args.project.resolve(),args.parameters)
+    data=capture(args.project.resolve(),args.parameters,args.two_frame_join)
     with args.output.open('x') as out:
         json.dump(data,out,sort_keys=True,indent=2)
         out.write('\n')

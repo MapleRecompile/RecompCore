@@ -18,7 +18,7 @@ def collect(project):
         if left!=right or left['wasm']!=wasm:
             raise ValueError('different linked edge cases '+name)
         data[name]=left
-    for name in ('string_errors','string_edges','stream_errors','vc7_contention'):
+    for name in ('string_errors','string_edges','stream_errors','vc7_contention','allocator_paths','vc7_boundaries','crt_refusal','vc7_unwind'):
         script=TEST.with_name(name+'.mjs')
         left,right=[json.loads(subprocess.check_output(['node',script,project,str(step)],timeout=180))
                     for step in (1,4096)]
@@ -106,6 +106,58 @@ def attach(rows,data):
         raise ValueError('atan2 fixture mismatch')
     atan.update(error='IEEE result, errno preserved on tested operands',
                 scope=atan['scope']+' release_exports.mjs: four signed-zero pairs, infinities, either NaN input and errno sentinel.')
+    attach_remaining(index,data)
+
+
+def attach_remaining(index,data):
+    remaining={key for key,row in index.items() if 'untested' in (row.get('error') or '')}
+    paths=data['allocator_paths']['entries']
+    bounds=data['vc7_boundaries']
+    if (len(paths)!=30 or len(bounds['checks'])!=12 or
+            paths.keys() & bounds['checks'].keys() or
+            data['crt_refusal']['entries']!={'malloc':{'words':1,'calls':2}}):
+        raise ValueError('missing failure path')
+    malloc=index['msvcr71.dll','malloc']
+    malloc['scope']+=' crt_refusal.mjs checks NULL and ENOMEM on an oversized request through both host and linked Wasm dispatch.'
+    for api,entry in paths.items():
+        key=entry['lib'],api
+        row=index[key]
+        outcome=entry['outcome']
+        if (key not in remaining or row['words']!=entry['words'] or
+                row['convention']!={'msvcp71.dll':'thiscall','textureatlasbuilder.dll':'fastcall','memory.dll':'cdecl'}[key[0]]
+                or entry['rejected']<=0):
+            raise ValueError('unexpected allocation site '+api)
+        if outcome=='exact capacity retry':
+            if not entry['retry'] or entry['attempts']!=2 or entry['handler']!=1:
+                raise ValueError('missing guest retry '+api)
+            detail='Successful exact capacity retry with content and terminator verified.'
+        elif outcome=='.?AVbad_alloc@std@@':
+            if entry['attempts']!=1 or entry['handler']!=1:
+                raise ValueError('unexpected failure handler '+api)
+            detail='Noncontinuable bad_alloc and unhandled C++ exit.'
+        elif outcome=='null' and key[0]!='msvcp71.dll' and entry['attempts']==1:
+            detail='Returns NULL without a second allocation.'
+        else:
+            raise ValueError('unknown allocation outcome '+api)
+        row.update(error=outcome,scope=row['scope']+' allocator_paths.mjs forces one CRT refusal. '+detail)
+        remaining.remove(key)
+    for api,detail in bounds['checks'].items():
+        key='msvcp71.dll',api
+        row=index[key]
+        entry=bounds['entries'][api]
+        if (key not in remaining or entry['words']!=row['words'] or entry['cc']!=row['convention']
+                or sorted(row['owners'])!=entry['owners'] or not entry['calls'] or not detail):
+            raise ValueError('unexpected VC7 boundary '+api)
+        row.update(error=detail,scope=row['scope']+' vc7_boundaries.mjs checks '+detail+'.')
+        remaining.remove(key)
+    unwind=data['vc7_unwind']
+    if unwind['states']!=[0,1,1,0] or unwind['api']!='?uncaught_exception@std@@YA_NXZ':
+        raise ValueError('incomplete VC7 cleanup transitions')
+    for key in [('msvcp71.dll',unwind['api']),('msvcr71.dll','__uncaught_exception')]:
+        row=index[key]
+        row['scope']+=' vc7_unwind.mjs checks false before and after unwind, true in both guest cleanups.'
+    if remaining:
+        raise ValueError(('unreviewed guest cases',sorted(remaining)))
 
 
 if __name__=='__main__':

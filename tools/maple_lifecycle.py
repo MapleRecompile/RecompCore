@@ -33,13 +33,18 @@ def attach(rows,suite,report):
         if sample['calls']!=count or type(sample['instructions']) is not int or sample['instructions']<=count:
             raise ValueError('invalid lifecycle execution '+api)
         if task:
+            faults=sample.get('access_violations')
+            if type(faults) is not int or faults!=dict(zip(maple_taskmem.NAMES,(2,0,1)))[api]:
+                raise ValueError('missing task memory fault checks '+api)
             if (row.get('convention')!='stdcall' or row.get('words')!=width or
                     row.get('declaration')!='i386 stack reads + callee cleanup'):
                 raise ValueError('unexpected allocator ABI '+api)
             scope+=' Simulated process heap and uncontended lock.'
             if result!='void':
-                scope+=' Mock heap rejects a 516-byte request before continuation. Heap and existing block preserved at that point only.'
-            error='not applicable' if result=='void' else 'post-failure guest continuation untested'
+                scope+=' HeapAlloc returns NULL on a 516-byte request. Generated guest dispatches a write access violation before changing the old block or heap. No application recovery claimed.'
+            if api=='ZtlTaskMemAllocImp':
+                scope+=' Also checks the first pooled allocation failure.'
+            error='not applicable' if result=='void' else 'guest SEH 0xc0000005 on allocation failure'
         else:
             if (row.get('convention') or row.get('words') is not None or
                     row.get('declaration')!='i386 plain RET, no proven stack inputs, convention unresolved'):

@@ -36,6 +36,13 @@ class GuestLifecycle(unittest.TestCase):
                 self.assertEqual(wait,'callback: '+callback if callback else True)
                 self.assertEqual(row['argument_bits'],[32]*CASES[row['api']][0])
 
+    def test_allocator_transfers(self):
+        for api in maple_taskmem.NAMES:
+            rows,report=inputs(maple_taskmem)
+            report['results'][api]['access_violations']+=1
+            with self.assertRaisesRegex(ValueError,'fault checks'):
+                attach(rows,maple_taskmem,report)
+
     def test_binding_changes(self):
         for suite in maple_taskmem,maple_pcom:
             for change in [dict(words=10),dict(status='conflict'),dict(duplicate=True),

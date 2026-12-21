@@ -64,7 +64,32 @@ def check_sample(sample,total,contract,pops):
     return direct,resumed,fast
 
 
+def check_join_input(data):
+    from tools.input_evidence import join_translation
+    if data.get('join_frames')!=2 or data.get('sync_input') is not True or set(data.get('input',{}))!={'cold','warm'}:
+        raise ValueError('missing synchronized join')
+    for mode,sample in data['input'].items():
+        check=join_translation(sample,data['calls'][mode])
+        if check['up']-check['down']!=2 or not check['held'] or not check['translated']:
+            raise ValueError('missing held Escape translation '+mode)
+
+
+def single_frame(rows,reference,default,project):
+    # Additional run only. Never substitute this subset for the full ABI check.
+    from io import StringIO
+    from tools.input_evidence import IMPORTS
+    keys={(dll.lower(),api) for api,(dll,_) in IMPORTS.items() if api!='sqrt'}
+    expected={dll+'!'+api for api,(dll,_) in IMPORTS.items() if api!='sqrt'}
+    for mode in ('cold','warm'):
+        if expected.intersection(default['calls'][mode]) or len(default['calls'][mode])!=430:
+            raise ValueError('unexpected default key coverage')
+    subset=[r for r in rows if (r['dll'],r['api']) not in keys]
+    return_matrix(subset,reference,default,project,StringIO())
+
+
 def return_matrix(rows,reference,data,project,out):
+    if any(k in data for k in ('join_frames','sync_input','input')):
+        check_join_input(data)
     compare_rounds(reference,data)
     validate_route_checks(data['routeChecks'])
     pops=wasm_pops(project,data['wasm'])
