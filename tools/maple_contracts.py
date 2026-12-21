@@ -160,7 +160,7 @@ def legacy_unwind(project,core,kit,extract,env):
             'static bool s3_legacy_msvc_handler(uint32_t){return false;}\n'+extract(kit,generated))
 
 
-def run(project,suite,verify=False):
+def run(project,suite,verify=False,*,observer=None):
     if suite in ('heap','vm'):
         import runpy
         driver=Path(__file__).resolve().parents[1]/'tests/maple_heap.py'
@@ -519,8 +519,16 @@ def run(project,suite,verify=False):
         hashes['inputs']=hashlib.sha256(json.dumps(dependencies,sort_keys=True).encode()).hexdigest()
         if verify:
             return hashes
+        if observer:
+            probe=folder/'observed.cpp'
+            probe.write_text(observer.instrument(suite,src.read_text()))
+            options[options.index(src)]=probe
         def check(*cmd):
-            subprocess.run(cmd,cwd=folder,env=env,check=True,timeout=120,stdout=sys.stderr)
+            capture=observer and cmd[0] in ('./native','node')
+            proc=subprocess.run(cmd,cwd=folder,env=env,check=True,timeout=120,
+                                stdout=subprocess.PIPE if capture else sys.stderr)
+            if capture:
+                observer.record(suite,cmd[0],proc.stdout)
         check('c++',*options,'-o','native')
         check('./native')
         check('em++',*options,*wasm,'-o','guest.js')

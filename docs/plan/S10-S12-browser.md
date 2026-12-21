@@ -2171,3 +2171,24 @@ ReMaple 本地 68929bd 与远端 da79199 的树相同。使用现有构建对象
 - GetObjectA、CreateDIBSection 和 GetCurrentPosition 的输出摘要有变化，分别涉及可能包含指针的结构、位图地址和播放游标。timeGetTime、GetTickCount、EncodePointer 和 lstrcpyA 的返回也有变化。未固定在线时钟、地址及播放位置，不能据此判定输出等价。原图形、音频、计时和 CRT 处理路径保留。
 - WaitForSingleObject、MsgWaitForMultipleObjects、Sleep、GetKeyState、ImmNotifyIME、WSAGetLastError 和 recv 存在线程、返回、错误码或样本数变化。异步消息与网络到达次序未锁定，保留原等待、窗口和网络实现。ExitThread、ExitProcess、__CxxFrameHandler3 和 __recomp_crt_thread 没有正常返回，按既有退出与展开检查处理，不计作返回一致。
 - [分组索引](paired-coverage.csv)中 world 只纳入各有记录的场景都取得一致样本的接口。另有文件离线对照，因而 RegCloseKey、timeGetTime 和 WSAGetLastError 仍有 files 证据。ReMaple 326/342 个实调接口有至少一组一致样本，其余 12 个有差异、4 个无正常返回。差异仍完整保留。双项目回归与差异报告已完成，未据此认定所有接口全面兼容。未跑性能测试。两项目的临时世界、浏览器、构建和样本目录均已清理。
+
+### Maple L2 复核 12 个差异接口与 4 个无正常返回入口（2026-12-21）
+
+使用 ReMaple 68929bd 现有运行时与生成规则，在临时目录编译探针。未修改游戏代码、生产构建、默认开关或既有差异表。[16 项复核表](maple-l2.csv)按版本列出场景计数。controlled_cases 是同一场固定输入测试的观测数，不能按两版相加。
+
+1. `python3 -B tools/maple_l2.py ../MapleStory_v083_Recompile` 从真实处理函数的独立测试中提取顺序记录，逐条比较原生与 Wasm。两次运行均得到相同的 [651 条观测摘要](../baselines/maple-l2.json)。另跑旧版和 Core 等待实现的原生及 Wasm 测试，检查超时、无效句柄、立即成功、挂起与唤醒。
+2. `python3 -B tests/maple_l2_world.py ../MapleStory_v083_Recompile <空目录>` 依次运行关闭文件及注册表开关的对照版和默认版。音频与四转各冷暖两轮，共八轮，每轮 340 个接口。离线启动三次均至预期连接错误，fallback 为零。用 `python3 -B tools/maple_l2_evidence.py <同一目录> --write` 保存[场景证据](../baselines/maple-l2-world.json)，去掉 --write 复核同一批采集结果。临时世界与原始数据复核后已删除。
+3. `python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile` 将 16 项与原始配对缺口、契约和场景探针指纹核对。每轮核对调用数、正常返回数、栈清理、非易失寄存器、线程及既有异常退出清单。JSON 每行依次记录进入、返回、规则通过、失败、未分类、LastError 变化、空注册表键、位图布局摘要或双游标查询次数。RegCloseKey 仅作旁证，首次调用的键非零，是否仍有效尚未确定。
+
+| 接口 | 本轮可确认的行为与边界 |
+|---|---|
+| CreateDIBSection、GetObjectA | 各 118 次。校验分配范围、页对齐、宽高、行跨度、位深及返回的像素地址与所属位图一致。排除地址字段后，两版各路线的布局摘要一致。独立用例覆盖短输出、错误地址和 24 字节结构尾部哨兵。 |
+| IDirectSoundBuffer::GetCurrentPosition | 249,062 次查询均在对应缓冲区范围内或合法停止边界。245,460 次同时请求双游标，核对 10 毫秒写入提前量、块对齐与环形回绕。单输出只检查请求的游标。另测无效对象及两个输出均为空。 |
+| EncodePointer、lstrcpyA | 每进程按本地随机值核对编码公式，再比较五组解码结果。真实场景 72 次重复输入结果一致，96 次首次输入作为观察起点。192 次字符串复制均返回目标地址且逐字节含终止符一致，另测空串、空目标、越界及缺失终止符。 |
+| GetTickCount、Sleep | 时间读取 422,211 次、休眠 88,712 次，均保持调用前错误码。独立时钟检查轮询、截止时间、零时长、帧让出及恢复。浏览器绝对时间没有锁定。 |
+| WaitForSingleObject、MsgWaitForMultipleObjects | 普通返回均符合等待结果范围。八轮另有 16 次单对象等待未在原栈直接返回，与线程退出记录一致。独立测试覆盖对象优先、消息掩码和等待全部。 |
+| GetKeyState、ImmNotifyIME、recv | 分别检查 22、24、1,127 次返回，覆盖按键结果范围、布尔值、接收长度和输出边界。固定输入检查 256 个键的按下与释放、越界键、输入法提交及取消、无效操作、网络阻塞、窥读、短读、EOF 和错误。未覆盖切换键锁定状态或全部网络时序。 |
+| ExitProcess、ExitThread | 分别进入 8、16 次，正常返回均为零。独立测试通过跳转落点核对进程码 25、子线程码 57 和同步线程码 61。 |
+| __recomp_crt_thread、__CxxFrameHandler3 | 分别进入 8、16 次，正常返回均为零。独立检查两种线程入口的退出码、描述符释放及句柄关闭，以及异常匹配、展开和分派。真实场景只核对控制流计数，未把异常分派模拟为常规返回。 |
+
+共 1,012,931 次正常返回满足所列条件，零违规。原始[配对索引](paired-coverage.csv)仍保留 326/342 项一致样本，另 16 项在本表单独说明。各项规则只证明对应行为，未据此消除潜在的输入顺序差异、宣称所有分支等价或通过整个 S11 的 L1/L2 发布验收。未运行性能测试。

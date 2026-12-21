@@ -2530,5 +2530,8 @@ if __name__=='__main__':
     pairs=StringIO()
     media=StringIO()
     paired(ledger.getvalue(),baseline,pairs,media)
-    for name,data in [('media-differences',media),('paired-coverage',pairs),('call-differences',deltas),('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns),('bf-return-checks',oman_returns)]:
+    from tools.maple_l2_evidence import matrix as l2_matrix
+    l2=StringIO()
+    l2_matrix(pairs.getvalue(),l2)
+    for name,data in [('maple-l2',l2),('media-differences',media),('paired-coverage',pairs),('call-differences',deltas),('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns),('bf-return-checks',oman_returns)]:
         (ROOT/'docs/plan'/f'{name}.csv').write_text(data.getvalue())

@@ -1,0 +1,123 @@
+{
+  "contracts": {
+    "contracts": "4e570b041b6e508e334c7b37249e96cc4c21e2150530fda5424d48af600799bd",
+    "gdi": "4b94790b93e1ec5bd4ba621e9ae72770ec3b13a605922ac8eedda35a1709a79a",
+    "hot": "bbbeae78c590cfc7ac9c10a9bdb6ab550b4c8dc10dfe84e0d355c2b231d65b02",
+    "input": "1e8bf84ce39a1f873f9f488428176ccddd268bd9df8ee4c1bffca52cf5e863f9",
+    "io": "5c51053648211762742381ef5d0d11978738ae7d4581525b3c0cf56e83b20fb5",
+    "network": "0f3c5b875e24be54460eaa7d7b090c8614967183e2fefddf1b69cc9495906354",
+    "sound": "d54a0f273f2ad9b872bad0a428f49b58731e6f164aa60c4a5891e1be9bcbe837",
+    "system": "d9620c5cf08d0fb7b9d8e8d964c719cf18ceec093fff34f91483160cf7365f2a",
+    "ui": "3aeee2fc0a37a7cadcda6e04590542b255b838300d6b5c6ea6a6d29491a4a41c",
+    "wait": "92956d474771b59ba5ccad06058458d5a1aec39a768ca110004d349f2122a16c"
+  },
+  "interfaces": {
+    "CreateDIBSection": {
+      "cases": 3,
+      "kind": "controlled",
+      "suite": "gdi",
+      "trace": "71de61e6ff4b0ead8f07f606983143a60f5d6bf8f01a55944956f965301fe19a"
+    },
+    "EncodePointer": {
+      "cases": 5,
+      "kind": "controlled",
+      "suite": "system",
+      "trace": "844e652d5a9c20d0df69f81db6b832b4008c427c5e0e0a033e6be86672490762"
+    },
+    "ExitProcess": {
+      "cases": 1,
+      "kind": "transfer",
+      "suite": "io",
+      "trace": "69370d69a22d2ce5b5306345e86c4c1b14ba3af0d487b298cb4e43a8ea25f379"
+    },
+    "ExitThread": {
+      "cases": 2,
+      "kind": "transfer",
+      "suite": "io",
+      "trace": "64b36f39c24ad8ff28ed1e221a13d9e5e8a18316f53fc735aaa1980590991b4c"
+    },
+    "GetKeyState": {
+      "cases": 513,
+      "kind": "controlled",
+      "suite": "contracts",
+      "trace": "295b1918f5e556695cdcd2c1cbe0695196b39dcd57009b9ecbc550f3e5b1fa27"
+    },
+    "GetObjectA": {
+      "cases": 6,
+      "kind": "controlled",
+      "suite": "gdi",
+      "trace": "6717cce106045379c832dfc705bd283199f42a1ef450eafec6c41f5bfb555f02"
+    },
+    "GetTickCount": {
+      "cases": 81,
+      "kind": "controlled",
+      "suite": "system",
+      "trace": "7209d751c34bac72f4684e021c14f00f5387bf21e30139996ee0cb7177a1645b"
+    },
+    "IDirectSoundBuffer::GetCurrentPosition": {
+      "cases": 6,
+      "kind": "controlled",
+      "suite": "sound",
+      "trace": "0d8fd0b273eab223b5dd5195a706480bbcfb840d18055c37cd7abacdc14436d4"
+    },
+    "ImmNotifyIME": {
+      "cases": 4,
+      "kind": "controlled",
+      "suite": "input",
+      "trace": "c6519eb5c40c4a7ad7efec12c068281cfc933fabd32a97de939cd7019042750f"
+    },
+    "MsgWaitForMultipleObjects": {
+      "cases": 8,
+      "kind": "controlled",
+      "suite": "input",
+      "trace": "bd3e1400a3cf58630f9ae1cb9800697311aef8e623efb29f4a760c6daa000cdf"
+    },
+    "Sleep": {
+      "cases": 6,
+      "kind": "controlled",
+      "suite": "system",
+      "trace": "70470d8cac79bd2e6f4c1c53f6596c5a1b09af6c2ae6f01273441aefdbfb3938"
+    },
+    "WaitForSingleObject": {
+      "cases": 1,
+      "kind": "controlled",
+      "suite": "system",
+      "trace": "7feaa3d6720563bcfe282c9628993cb3d4d8bf7a783cdabd9ddc2489abaf08f8"
+    },
+    "__CxxFrameHandler3": {
+      "cases": 3,
+      "kind": "transfer",
+      "suite": "ui",
+      "trace": "c255772b9f5e20b1de2aff6a73358d6882c72ece4cd42a1d659f15f4a6a4ed49"
+    },
+    "__recomp_crt_thread": {
+      "cases": 2,
+      "kind": "transfer",
+      "suite": "io",
+      "trace": "6a26cb2ed1b3fca0d24db250137dab116bf21f44ccc82d2470a04268cb8502b6"
+    },
+    "lstrcpyA": {
+      "cases": 5,
+      "kind": "controlled",
+      "suite": "hot",
+      "trace": "2f88d2aa2ba12ad91435546ae860a8bdd488346ddb2faec9c6db44232c653438"
+    },
+    "recv": {
+      "cases": 5,
+      "kind": "controlled",
+      "suite": "network",
+      "trace": "d7401aee828279bd91df1bcdb73e4c4a0a344c296334a8c79121b78b0fcfb0f3"
+    }
+  },
+  "probes": {
+    "contracts": "c404362ffa98e528625a473fb5cc61d69fe410f8df393e384f4d343aa3213277",
+    "gdi": "8578fa786a214862ed0ddf6aea0e3ce967465905d649c199fb53fd5c501d4914",
+    "hot": "984ef1a8674f838ab3fe84daac1f50622da389f3e6c541aab10217efe3988562",
+    "input": "d373cffed4b4007bb451bfd960ad32583c3175b2516d98dd0cef508e64f3153b",
+    "io": "06f2819fcb74c82d324a6e09dce17d02a28453c676d370571c7d5836262a2048",
+    "network": "88a1b0e95f8cb5b13d0018a1f056387c1331751ce4f5b809b2a23aa07da217df",
+    "sound": "a2c476830d30be7ffa893e482117cd9ae467693814cd5b3c73f73b90dff6302e",
+    "system": "122dc287b2a3fdbc22b3021aa4cf94740589721f1be047d4dedcfba7805c4fe8",
+    "ui": "cb94ffb1c02c1e6d2b88231164a7d14524d84f00cc98feaa1a4b19c0ff64fd39"
+  }
+}
