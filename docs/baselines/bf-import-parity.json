@@ -1276,7 +1276,7 @@
   "kernel": {
     "counts": {
       "kernel32.dll!AllocConsole": 3,
-      "kernel32.dll!CloseHandle": 56,
+      "kernel32.dll!CloseHandle": 58,
       "kernel32.dll!CompareStringA": 9,
       "kernel32.dll!CopyFileW": 5,
       "kernel32.dll!CreateDirectoryA": 2,
@@ -1287,7 +1287,7 @@
       "kernel32.dll!CreateFileW": 4,
       "kernel32.dll!CreateMutexA": 2,
       "kernel32.dll!CreateSemaphoreA": 4,
-      "kernel32.dll!CreateThread": 13,
+      "kernel32.dll!CreateThread": 14,
       "kernel32.dll!DeleteCriticalSection": 1,
       "kernel32.dll!DeleteFileA": 9,
       "kernel32.dll!DeleteFileW": 7,
@@ -1319,7 +1319,7 @@
       "kernel32.dll!GetCurrentProcessId": 1,
       "kernel32.dll!GetCurrentThread": 1,
       "kernel32.dll!GetExitCodeProcess": 6,
-      "kernel32.dll!GetExitCodeThread": 8,
+      "kernel32.dll!GetExitCodeThread": 9,
       "kernel32.dll!GetFileSize": 7,
       "kernel32.dll!GetFullPathNameA": 3,
       "kernel32.dll!GetLastError": 1,
@@ -1330,7 +1330,7 @@
       "kernel32.dll!GetProcAddress": 6,
       "kernel32.dll!GetProcessAffinityMask": 3,
       "kernel32.dll!GetProcessHeap": 2,
-      "kernel32.dll!GetProcessTimes": 4,
+      "kernel32.dll!GetProcessTimes": 5,
       "kernel32.dll!GetStartupInfoA": 1,
       "kernel32.dll!GetStdHandle": 9,
       "kernel32.dll!GetSystemDirectoryA": 2,
@@ -1340,7 +1340,7 @@
       "kernel32.dll!GetTempFileNameA": 5,
       "kernel32.dll!GetTempFileNameW": 5,
       "kernel32.dll!GetTempPathA": 4,
-      "kernel32.dll!GetThreadTimes": 1,
+      "kernel32.dll!GetThreadTimes": 8,
       "kernel32.dll!GetTickCount": 3,
       "kernel32.dll!GetVersion": 1,
       "kernel32.dll!GetVersionExA": 1,
@@ -1404,7 +1404,7 @@
       "kernel32.dll!lstrcpyA": 2
     },
     "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
-    "trace": "4e48290e0fa827f08a994347d72e69f98dbda8a93aa6c36b464627c6568bad04",
+    "trace": "be97bfb332a3d6d7d13c547bca265da5e1e4ec3b528db7e01a99b9cde5715b8d",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "kernel32.dll!AllocConsole": 0,

@@ -1253,3 +1253,62 @@ import {coreCriticalSection,coreSignalSync,coreModuleDump} from '../web/win32.mj
         assert.equal(new TextDecoder('utf-16le').decode(dump.slice(start+4,start+6+word(start))),name+'\0')
     }
 }
+
+import {coreKernelHandles,coreCleanupThread} from '../web/win32.mjs'
+{
+    const handles=new Map(),view=new DataView(new ArrayBuffer(280),8,264)
+    let serial=20,error=0
+    const threads={
+        id:7,current:{kind:'thread',id:7},
+        create:(entry,arg,size,suspended)=>({kind:'thread',id:8,entry,arg,size,suspended:+suspended}),
+        waitMany(objects,all,timeout){
+            assert.equal(timeout,0)
+            return objects.every(waitable)?signalMany(objects,this.id,all)??258:-1
+        }
+    }
+    const kernel=coreKernelHandles({handles,next:()=>serial++,threads,view,pid:3,error:e=>error=e})
+    const task=kernel.create(512,900,44,4,260)
+    assert.equal(view.getUint32(260,true),8)
+    assert.equal(kernel.resume(task),1)
+    assert.equal(kernel.resume(task),0)
+    const process=kernel.process(1,1,3)
+    assert.equal(kernel.resume(process),-1)
+    assert.equal(error,6)
+    assert.equal(kernel.process(1,0,2),0)
+    assert.equal(error,87)
+    const sem=kernel.sync('CreateSemaphoreA','pool',1,2)
+    const alias=kernel.sync('CreateSemaphoreA','pool',0,2)
+    const event=kernel.sync('CreateEventA','',0,0)
+    const pair=(a,b,all=true)=>{
+        view.setUint32(256,a,true)
+        view.setUint32(260,b,true)
+        return kernel.waitMany(2,256,all,0)
+    }
+    for(const [count,p] of [[0,4],[65,4],[1,0],[2,257]]){
+        assert.equal(kernel.waitMany(count,p,true,0),-1)
+        assert.equal(error,87)
+    }
+    assert.equal(pair(sem,sem),-1)
+    assert.equal(error,87)
+    assert.equal(pair(sem,process),-1)
+    assert.equal(error,6)
+    assert.equal(pair(sem,alias),258)
+    assert.equal(handles.get(sem).count,1)
+    assert.equal(pair(event,alias,false),1)
+    assert.equal(handles.get(sem).count,0)
+    assert.equal(coreReleaseSemaphore(handles.get(sem),2),0)
+    assert.equal(pair(sem,alias),0)
+    assert.equal(handles.get(sem).count,0)
+    const mutex=kernel.sync('CreateMutexA','owner',1,0)
+    const other=kernel.sync('CreateMutexA','owner',1,0)
+    const released=[],exited=[]
+    const prefixes=['ws.hostent.','ws.inet_ntoa.','ws.protoent.','ws.servent.','crt.tm.','crt.asctime.','crt.strerror.']
+    prefixes.forEach((name,i)=>{handles.set(name+7,10+i);handles.set(name+8,20+i)})
+    coreCleanupThread(handles,7,p=>released.push(p),[{exit:id=>exited.push(id)}])
+    assert.deepEqual(exited,[7])
+    assert.deepEqual(released,[10,11,12,13,14,15,16])
+    prefixes.forEach((name,i)=>{assert(!handles.has(name+7));assert.equal(handles.get(name+8),20+i)})
+    assert.equal(signal(handles.get(other),8),128)
+    assert.equal(handles.get(mutex).owner,8)
+    assert.equal(handles.get(mutex).refs,2)
+}

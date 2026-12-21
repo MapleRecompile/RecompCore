@@ -1603,3 +1603,88 @@ export function coreDirectoryChanges(handles,next,notify,error){
     }
     return {open,change,reset}
 }
+
+// A handle can disappear while the scheduler still owns a task. Keep the
+// task object, not its numeric handle, in pending waits and saved contexts.
+export function coreKernelHandles({handles,next,threads,pid,view,error,start,clock}){
+    const fail=(code,result=0)=>{error(code);return result}
+    const add=object=>{
+        const id=next()
+        handles.set(id,object)
+        return id
+    }
+    const thread=id=>id===0xfffffffe?threads.current:handles.get(id)
+    const waited=value=>value===-1?fail(6,-1):value
+    return {
+        process(access,inherit,target){
+            if(target!==pid)return fail(87)
+            return add({process:1,access,inherit:!!inherit})
+        },
+        create(size,entry,arg,flags,out){
+            if(out&&!coreGuestRange(view,out,4))return fail(998)
+            const task=threads.create(entry,arg,size,!!(flags&4))
+            if(!task)return fail(8)
+            const handle=add(task)
+            if(out)view.setUint32(out,task.id,true)
+            return handle
+        },
+        resume(id){
+            const task=handles.get(id)
+            if(task?.kind!=='thread')return fail(6,-1)
+            const count=task.suspended
+            if(count)task.suspended--
+            return count
+        },
+        terminate(id,code){
+            const status=threads.terminate(thread(id),code)
+            return status?fail(status):1
+        },
+        status(id,out){
+            const task=thread(id)
+            if(task?.kind!=='thread')return fail(6)
+            if(!coreGuestRange(view,out,4))return fail(998)
+            view.setUint32(out,task.done?task.code:259,true)
+            return 1
+        },
+        times(process,id,creation,exit,kernel,user){
+            if(process){
+                const status=coreProcessError(handles,id,0x400)
+                if(status)return fail(status)
+            }else if(thread(id)?.kind!=='thread')return fail(6)
+            if(![creation,exit,kernel,user].every(p=>coreGuestRange(view,p,8)))return fail(998)
+            // Guest clock approximation, no per-thread CPU accounting.
+            view.setBigUint64(creation,coreFileTime(Math.floor(clock.timeOrigin+start)),true)
+            view.setBigUint64(exit,0n,true)
+            view.setBigUint64(kernel,0n,true)
+            view.setBigUint64(user,BigInt(Math.floor((clock.now()-start)*10000)),true)
+            return 1
+        },
+        sync(kind,name,initial,limit){
+            return coreOpenSync(handles,next,kind,name,()=>{
+                if(kind==='CreateMutexA')return {locked:+!!initial,owner:initial?threads.id:0}
+                if(kind==='CreateEventA')return {manual:!!initial,signaled:!!limit}
+                if(kind!=='CreateSemaphoreA')throw Error(kind)
+                return (initial|0)>=0&&(limit|0)>0&&initial<=limit?{count:initial,max:limit}:null
+            },error)
+        },
+        wait(id,timeout){
+            const object=handles.get(id)
+            return object?waited(threads.wait(object,timeout)):fail(6,-1)
+        },
+        waitMany(count,address,all,timeout){
+            if(!count||count>64||!coreGuestRange(view,address,count*4))return fail(87,-1)
+            const ids=Array.from({length:count},(_,i)=>view.getUint32(address+4*i,true))
+            if(new Set(ids).size!==count)return fail(87,-1)
+            return waited(threads.waitMany(ids.map(id=>handles.get(id)),!!all,timeout))
+        }
+    }
+}
+
+export function coreCleanupThread(handles,id,release,services){
+    for(const service of services)service.exit(id)
+    for(const prefix of ['ws.hostent.','ws.inet_ntoa.','ws.protoent.','ws.servent.','crt.tm.','crt.asctime.','crt.strerror.']){
+        const key=prefix+id
+        if(handles.has(key)){release(handles.get(key));handles.delete(key)}
+    }
+    coreThreadExit(handles,id)
+}

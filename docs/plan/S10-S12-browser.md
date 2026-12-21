@@ -1961,3 +1961,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `896e309` 将 JS 分派的临界区初始化、进入、尝试进入、离开、删除及事件置位、复位、互斥量和信号量释放接入 Core 的 web/win32.mjs。客户调度器负责阻塞和通知。保留原 Wasm 快速路径。补回上轮遗漏的执行页判断和模块转储生成器，sync_web.py 已检查生成内容一致。
 - [原有 8 组对照](../baselines/bf-dispatch-sync.json) 3137 次调用一致。新增 8 次客户分派调用覆盖两个线程的递归持锁、部分释放、等待恢复、最终交接及 LastError。4 个静态导入同时保留 JS/Wasm 对照。TryEnterCriticalSection 仅在 Core JS 测试覆盖，未计为 BF2 导入。另测无效范围、非持有者释放、模块名 UTF-16 和执行页撤销。
 - 启动对照、双项目账本、260 项单测及 node tests/win32.mjs 通过。未复跑浏览器或性能任务。回退到 Core `9695798`、ReBF2 `f038634`，ReMaple 保持 `f471c71`。
+
+### S11.3、S11.4、S11.6 线程句柄与退出清理
+
+- ReBF2 `3436d80` 接入 web/win32.mjs 的 coreKernelHandles。迁移 OpenProcess、CreateThread、ResumeThread、TerminateThread、GetExitCodeThread、GetThreadTimes、GetProcessTimes、三种命名同步对象的创建及两种等待入口。coreCleanupThread 统一线程服务退出、CRT 与 Winsock 线程缓冲释放和互斥量遗弃。调度器仍由项目持有。
+- [8 组旧用例](../baselines/bf-dispatch-handles.json) 3145 次调用一致。另增 12 次分派调用，验证关闭最后一个句柄后任务继续运行、重复关闭不减引用、错误类型与截断输出。GetThreadTimes 新增线程句柄检查，GetProcessTimes 要求进程查询权限。时间仍取模拟运行时钟。ResumeThread 和 WaitForMultipleObjects 在 Core JS 测试覆盖，未计入 BF2 导入。
+- 260 项单测、node tests/win32.mjs、node tests/wait.mjs、启动对照和双项目账本通过。未重跑浏览器或性能任务。回退到 Core `aba63f2`、ReBF2 `896e309`，ReMaple 保持 `f471c71`。
