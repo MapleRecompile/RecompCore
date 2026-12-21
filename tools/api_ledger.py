@@ -371,6 +371,8 @@ INPUT_IME={
 
 
 WINDOW_ROUTES={
+    'MessageBeep':('guest_windows::message_beep',1,'FALSE, ERROR_NOT_READY',
+                   'Four alert tones, fallback, channel reuse, exhaustion and shutdown. Separate offline mixer rendering. No hardware playback check.'),
     'GetWindowTextA':('guest_windows::title',3,'zero','Truncated WM_GETTEXT, terminator and invalid output.'),
     'GetWindowTextLengthA':('guest_windows::title_length<false>',1,'zero','Cached title byte length, ASCII and UTF-8.'),
     'GetWindowTextLengthW':('guest_windows::title_length<true>',1,'zero','Cached UTF-16 title length including a surrogate pair.'),
@@ -469,7 +471,7 @@ def attach_window_routes(rows):
             raise ValueError('changed window registration '+api)
         pending.remove(api)
         callback=api in _CALLBACKS['ReMaple']['user32.dll']
-        row.update(isolated='ui::'+handler,scope=scope,thread='guest',browser='window',
+        row.update(isolated='ui::'+handler,scope=scope,thread='guest',browser='audio' if api=='MessageBeep' else 'window',
                    error=error,blocking=None if callback else False)
     if pending:
         raise ValueError('missing window routes '+str(sorted(pending)))
@@ -1135,8 +1137,8 @@ def attach_contracts(rows,project,baseline,fixture):
     if (project/'tools/vendor/recomp-kit'/user_source).read_bytes()!=(ROOT/'vendor/recomp-kit'/user_source).read_bytes():
         raise ValueError('different guest User32 implementation')
     attach_input_contracts(rows)
-    if 'ui' not in exercised:
-        raise ValueError('missing User32 route evidence')
+    if not {'ui','beep'}<=exercised.keys():
+        raise ValueError('missing User32 or alert mixer evidence')
     attach_window_routes(rows)
     from tools.api_matrix import winmm_default
     if winmm_default((project/'runtime/CMakeLists.txt').read_text()):

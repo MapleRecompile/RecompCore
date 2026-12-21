@@ -1,9 +1,15 @@
 #pragma once
+#include "guest_beep.hpp"
 // Project adapter to the kit window table. Guest callbacks can destroy windows.
 namespace guest_windows {
 inline void invalid(X86 *c, unsigned code = 1400) {
     set_last_error(code);
     set_eax(c, 0);
+}
+
+inline void message_beep(X86 *c) {
+    if (!guest_beep::submit || !guest_beep::submit(arg(c, 0))) return invalid(c, 21); // ERROR_NOT_READY
+    set_eax(c, 1);
 }
 
 inline void title(X86 *c) {

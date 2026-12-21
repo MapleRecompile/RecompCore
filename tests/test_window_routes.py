@@ -21,6 +21,8 @@ class WindowRoutes(unittest.TestCase):
     def test_late_bindings(self):
         rows=self.windows()
         attach_window_routes(rows.values())
+        self.assertEqual(rows['MessageBeep']['browser'],'audio')
+        self.assertIs(rows['MessageBeep']['blocking'],False)
         self.assertEqual(rows['SetFocus']['implementation'],'user32_vcl.cpp::set_focus')
         self.assertEqual(rows['PostMessageW']['implementation'],'user32.cpp::u_PostMessageA')
         for item in rows.values():

@@ -4,6 +4,7 @@ from collections import Counter
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -118,6 +119,21 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
+def replay_worker(project,folder,binary,trace,*,stack):
+    # A browser worker may perform an extra time read while polling. Restart
+    # only on a clock-kind mismatch, with the entire original trace unchanged.
+    attempts=3 if stack and trace else 1
+    for attempt in range(attempts):
+        target=folder if not attempt else folder.with_name(f'{folder.name}-{attempt}')
+        try:
+            return launch(project,target,binary,trace=trace)
+        except RuntimeError as error:
+            mismatch=re.match(r'clock divergence [0-9]+ expected (?:date_now|get_now) got (?:date_now|get_now)\b',str(error))
+            if not mismatch or attempt+1==attempts:
+                raise
+            print(target.name,mismatch.group(),'restarting Worker',flush=True)
+
+
 def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False,peer=False,heap=False,stack=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
@@ -158,7 +174,7 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         raise ValueError('missing peer clock boundary')
     if replay_clock:
         print('clock inputs',Counter(name for name,_ in trace),flush=True)
-    new=launch(project,build/'new',build,trace=trace)
+    new=replay_worker(project,build/'new',build,trace,stack=stack)
     if tls_calls:
         from tls_trace import audit_shadow
         audit_shadow(new)
@@ -203,7 +219,7 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         Path(events).write_text('\n'.join(new['lookups']+new['counts'])+'\n')
     repeated=False
     if changed or replay_clock or wait_calls:
-        repeat=launch(project,build/'repeat',reference,trace=trace)
+        repeat=replay_worker(project,build/'repeat',reference,trace,stack=stack)
         repeated=differences(old,repeat)
         call_differences('control replay',repeat)
         if wait_calls:

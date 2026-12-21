@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='bitmap slots nomemory legacy policy internet contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
+SUITES='bitmap slots nomemory legacy policy internet contracts hot registration system io compat ui factory gdi network input sound beep graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
 
 
 def environment_bodies(project,env):
@@ -295,6 +295,10 @@ def run(project,suite,verify=False):
         entry=source[source.index(b'X86 *s6_intro_worker;'):source.index(b'// Let the foreground')]
         join=source[source.index(b'static void s6_join_intro_wz('):source.index(b'void s5_enable_lazy_wz(')]
         files={'intro-bodies.inc':entry+join}
+    elif suite=='beep':
+        src=Path(__file__).resolve().parents[1]/'tests/beep.cpp'
+        host=(tools/'sound.test.cpp').read_bytes()
+        files={'beep-host.inc':host[:host.index(b'constexpr unsigned K_DSBUFFER')]}
     elif suite=='throw':
         source=(project/'tools/vendor/recomp-kit/runtime/msvc_eh.cpp').read_bytes()
         files={'throw-'+name+'.inc':source[source.index(begin):source.index(end)]
@@ -359,6 +363,12 @@ def run(project,suite,verify=False):
         header=(core/'runtime/guest_windows.hpp').read_bytes()
         if header!=(project/'runtime/guest_windows.hpp').read_bytes():
             raise ValueError('window handlers differ from Core')
+        if (core/'runtime/guest_beep.hpp').read_bytes()!=(project/'runtime/guest_beep.hpp').read_bytes():
+            raise ValueError('different MessageBeep implementation')
+        miles=(project/'backends/audio/miles.cpp').read_text()
+        if ('void s4_start_miles_output(const char *capture_path)\n{\n    guest_beep::submit=guest_beep::play;' not in miles
+                or 'void s4_stop_miles_output()\n{\n    guest_beep::close();\n    host_audio_shutdown();' not in miles):
+            raise ValueError('changed MessageBeep lifecycle')
         for name in ('user32_wide.cpp','user32_vcl.cpp'):
             if (core/'vendor/recomp-kit/runtime'/name).read_bytes()!=(project/'tools/vendor/recomp-kit/runtime'/name).read_bytes():
                 raise ValueError('different User32 extension '+name)
@@ -423,7 +433,7 @@ def run(project,suite,verify=False):
         options.append(src)
         if suite in ('compat','io','nls','resources','ole','internet','policy','legacy','bitmap'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])
-        if suite=='sound':
+        if suite in ('sound','beep'):
             options.extend([project/'tools/bin/s7/build/generated/s7_mixer.cpp',
                             project/'tools/vendor/recomp-kit/host/audio_math.cpp',
                             '-I',project/'tools/vendor/recomp-kit/host/audio'])
