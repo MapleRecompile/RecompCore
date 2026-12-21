@@ -1996,3 +1996,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReMaple `ee4d820` 接入 runtime/guest_filters.hpp，SetUnhandledExceptionFilter 交换进程级回调，UnhandledExceptionFilter 调用已安装的回调。继续启动模式下注册 VC7.1 __CppXcptFilter，非 C++ 异常返回继续搜索。沿用 ReBF2 的无界面处理方式，缺省、递归进入及无效结果均返回执行处理程序。
 - 从启动注册表提取 3 项入口，在原生及 Wasm 上验证回调参数、过滤器替换、递归保护、恢复执行及模拟非局部跳转后原深度再次调用。客户回调由测试模拟，未验证跨线程异常或真实游戏异常落点。原有 RtlUnwind 用例仍通过。
 - 重新运行启动策略变化影响的 8 组原生与 Wasm 测试，检查启动文件 Wasm 语法。263 项单测和双项目账本通过，ReMaple 757 项部分验证、13 项未验证、4 项可选缺失。未复跑浏览器或性能任务。回退到 Core `6700e22`、ReMaple `d06e950`，ReBF2 保持 `0d91fbc`。
+
+### S11.2、S11.5、S11.6 VC7.1 异常展开与成对回放
+
+- ReMaple `0cc5a8b` 把 msvcr71.dll 的 __CxxFrameHandler 接到已注册的 VC8 __CxxFrameHandler3。仅对 msvcr71.dll 和 msvcrt.dll 忽略 DLL 名大小写，导出名仍精确匹配。原生和 Wasm 检查注册、EAX 中的 FuncInfo、值和引用捕获以及混合 SEH 清理。记录与客户回调由测试构造，尚未在游戏中观察到 VC7.1 入口。
+- 用同一批对象分别链接对照和插桩版本。离线回放核对时钟输入、调用与解析，36,317 次导入中新增 LookupPrivilegeValueA 和 AdjustTokenPrivileges 各一次。音频、四转冷暖启动每次均调用 340 个接口，两版的调用、解析、缺失名单分别一致，未要求游戏中调用次数或帧哈希逐项相同。四转对照组首次热启动在技能场景中断，原因未确定，按相同条件重跑冷暖均通过。
+- 后续可用 `python3 -B tests/maple_game_stack.py ../MapleStory_v083_Recompile 空目录 --paired` 同时采集两版。账本核对两侧 Wasm 哈希、栈返回，以及上述两项权限调用在五次启动中各出现一次。266 项单测及双项目账本通过。未做性能测试。回退到 Core `d32bbd6`、ReMaple `ee4d820`，ReBF2 保持 `0d91fbc`。

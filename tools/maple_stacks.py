@@ -8,9 +8,11 @@ import re
 def fingerprints(project):
     files=[project/'tools/vendor/recomp-kit/runtime/imports.cpp',project/'runtime/import-policy.cpp']
     tests=Path(__file__).resolve().parents[1]/'tests'
-    files.extend(project/'runtime'/name for name in ('heap-index.cmake','scheduler.cmake'))
+    files.extend(project/'runtime'/name for name in ('heap-index.cmake','scheduler.cmake','CMakeLists.txt','legacy_frame.hpp','legacy-msvc-eh.hpp',
+                                                    'guest_filters.hpp','clipboard.cpp','legacy-stdio.cmake'))
     files.extend(project/'runtime/resources'/name for name in ('automation.hpp','automation.cmake','error-info.inc'))
-    files.append(project/'tools/vendor/recomp-kit/runtime/oleaut32.cpp')
+    files.extend(project/'backends/audio'/name for name in ('miles.cpp','wave-mixer.inc','wave-device.cmake'))
+    files.extend(project/'tools/vendor/recomp-kit/runtime'/name for name in ('oleaut32.cpp','msvc_eh.cpp'))
     files.extend(tests.parent/'runtime'/name for name in ('heap-region.inc','heap-owner.cmake','heap-kernel.cmake'))
     files.extend(tests/name for name in ['maple_stack.inc','maple_stack.py','maple_browser.py','maple_config.py'])
     return {file.name:hashlib.sha256(file.read_bytes()).hexdigest() for file in files}
@@ -55,6 +57,19 @@ def summarize(data):
     if not counts or counts!=actual:
         raise ValueError(('incomplete stack report',counts-actual,actual-counts))
     return dict(reference=data['reference'],wasm=data['wasm'],slots=entries)
+
+
+def paired_counts(reference,raw,guest,probe):
+    from tools.maple_calls import summarize as check_counts
+    if (guest['sha']!=reference['reference'] or probe['sha']!=reference['wasm']
+            or Counter(guest['counts'])!=Counter(raw['counts'])
+            or guest['milestones']!=probe['milestones']
+            or any(Counter(probe[k])!=Counter(guest[k]) for k in ('counts','lookups'))
+            or summarize(dict(probe,reference=guest['sha'],wasm=probe['sha']))['slots']!=reference['slots']):
+        raise ValueError('changed paired offline replay')
+    lines=guest['counts']+guest['lookups']
+    check_counts(lines)
+    return Counter(lines)
 
 
 def attach(rows,report):
@@ -107,7 +122,8 @@ GAME_PENDING={
 
 def game_returns(index,baseline,data,offline):
     from tools.maple_calls import events
-    if data['wasm']!=offline['wasm'] or data['scene']!=baseline['scene']:
+    if (baseline['wasm']!=offline['reference'] or data['wasm']!=offline['wasm']
+            or data['scene']!=baseline['scene']):
         raise ValueError('different stack build or scene')
     list(events(data))
     result={}

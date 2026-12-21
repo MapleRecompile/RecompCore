@@ -1,5 +1,5 @@
 {
-  "reference": "41b5ea8b14771eb0a3e3fac5b096db91cc4321866f32964c746b4496d9a94c90",
+  "reference": "4d95c228a049f0fbf42135be412eaf71135ff6c74dd0dad12daf221701aa5ce5",
   "slots": {
     "KERNEL32.dll!CreateEventW": [
       4,
@@ -186,6 +186,18 @@
       1,
       1,
       12
+    ],
+    "advapi32.dll!AdjustTokenPrivileges": [
+      6,
+      1,
+      1,
+      28
+    ],
+    "advapi32.dll!LookupPrivilegeValueA": [
+      3,
+      1,
+      1,
+      16
     ],
     "advapi32.dll!OpenProcessToken": [
       3,
@@ -819,21 +831,31 @@
     ]
   },
   "sources": {
+    "CMakeLists.txt": "49c7f3d8daf5b6dc3c4288715df261b2b5650a6a82ce2141736f145ab27678c8",
     "automation.cmake": "44d0833fb13de395318dfa30f5f910d1374363eef3d163129234124c1672db1e",
     "automation.hpp": "df92fdbde1e1ffecb3781c3f956e336b7ff585aea294c379c9f549b76ed487c4",
+    "clipboard.cpp": "bc37d68d8ff96512e8544a4d264a0a97a1a3b06ebc2b0884b5b0b152b2fa2979",
     "error-info.inc": "1c2fa3f774b9b38abce0c67553f96f862c57ac232c1a8cf255ec85e4ae4b3e91",
+    "guest_filters.hpp": "c88da62cb695a7d9003ea73674e7cbb3c547d7aa7649e93c6f30b98232a51bd2",
     "heap-index.cmake": "8c6ca5ee624e32b27624179e982df0841cffeeecf544db993f865e02eb4bdf14",
     "heap-kernel.cmake": "acbc53e7f52897b4d60bebfafe64033a82fd73b1c3dabc12b6b77b539f461f64",
     "heap-owner.cmake": "3641078e834cae27f165636676ec42f90f5c6e89b0723023139a2b871a9168da",
     "heap-region.inc": "11afbd7c8450292ef3d6c1fbc0f6de54de1a2d19e6acd8646e87974bd59640c4",
-    "import-policy.cpp": "1705f67211b417e76116152b0d2dd28ddc5ca6cdcc85c4a045bc83363f837d46",
+    "import-policy.cpp": "6c0749e497503c686a7ef03aa34de69b8706b14d7fbeb765c24f87ff6fa0e25a",
     "imports.cpp": "74d72190651a5837b093aff83ef0e31f829ebac02c4ecb3b0e688d6ee701cfee",
-    "maple_browser.py": "cee2115705cef81129c6ec112a0609a0787c4ed1ccc930aac5f2f0989752a579",
+    "legacy-msvc-eh.hpp": "35536d68b84130324aea629089f524eedb9abe8d9add5c208571bd65a279c865",
+    "legacy-stdio.cmake": "c6b7cfc8e00bc43dbd3cc990070601606e70be6455b78a701b52312fd5bbbc83",
+    "legacy_frame.hpp": "5f2e4d0c955449dc953ec04513315e5b4435a60045e2d9ee23ca6270f43447da",
+    "maple_browser.py": "6e6133224bc11e0a401431cead6949db0380ab416d9748253de5c53f5ad47c42",
     "maple_config.py": "615a2f59877ad260a73e1ff642365471c7dcbc23c76538222b2814f3b8fd96b0",
     "maple_stack.inc": "ce3b78e398c46ac519d79e57b1323e503bb4ea5b365a898f2b9e7ea03e419d92",
-    "maple_stack.py": "5d39d772078e32dcf2f0c6079328fe42d6c97eb77445b4e84b384fd3162590d3",
+    "maple_stack.py": "fdd7c2619ecf451f84f503e1d7c80a2bce4a0f4f48d5b633c6a7a78897a85c72",
+    "miles.cpp": "86b9efa4e0a30652fa6574f1bd8050094e802db7554bcb37c3f76d79de584d52",
+    "msvc_eh.cpp": "f45fe5a8bb68485607792d1ea1689e414a20ef7324ba17f82efbef75978d5a53",
     "oleaut32.cpp": "0f1de65d58c39bb68bb1aa0d4e670f3ae3b2553cc7cdb21dbf728f044df8be56",
-    "scheduler.cmake": "b506f1a987a62c131fb9d10de2e75c07db4fe41a1b1a90a1270a951b8ecff845"
+    "scheduler.cmake": "b506f1a987a62c131fb9d10de2e75c07db4fe41a1b1a90a1270a951b8ecff845",
+    "wave-device.cmake": "449cf34b9e7e55d1c29a1c1225c7c4e70358c30a94d1fb203d1b1e251fbe2049",
+    "wave-mixer.inc": "5d5df3b04e12a10001da09af6bdf5d9efa18bec1ae205c85578d1cf58d04f9f8"
   },
-  "wasm": "4f5e2a8ff033e7ec08dba5ac5431e9109d6592480692ac4377698c04e6f82ad0"
+  "wasm": "4b9e44fd94bfbebc35a7e827fe14a0444a7b6431f29c437ede7575ba25ff86b6"
 }

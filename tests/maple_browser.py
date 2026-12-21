@@ -127,7 +127,14 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         raise ValueError('unexpected linker')
     args[args.index('-o')+1]=str(build/'v083-startup.js')
     for obj in objects:
-        args[args.index(obj)]=str(build/obj)
+        previous=obj
+        if obj not in args and obj.endswith('/generated/s4_waveout.cpp.o'):
+            previous='kit-dx/CMakeFiles/recomp_dx.dir/waveout.cpp.o'
+        if obj not in args and obj.endswith('/generated/crt_stdio.cpp.o'):
+            previous=obj.replace('/__/generated/','/')
+        if args.count(previous)!=1:
+            raise ValueError('unexpected base object '+previous)
+        args[args.index(previous)]=str(build/obj)
     def inputs():
         return [digest(base/item) for item in args if item.endswith(('.o','.a'))]
     before=inputs()

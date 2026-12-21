@@ -305,6 +305,8 @@
   "S8_API SHLWAPI.dll!PathRemoveFileSpecW 1": 1,
   "S8_API USER32.dll!UnregisterClassA 1": 1,
   "S8_API WS2_32.dll!ord115 1": 1,
+  "S8_API advapi32.dll!AdjustTokenPrivileges 1": 1,
+  "S8_API advapi32.dll!LookupPrivilegeValueA 1": 1,
   "S8_API advapi32.dll!OpenProcessToken 1": 1,
   "S8_API advapi32.dll!RegCloseKey 1": 1,
   "S8_API advapi32.dll!RegCreateKeyExA 1": 1,
@@ -410,5 +412,5 @@
   "S8_API ws2_32.dll!ntohs 10": 1,
   "S8_API ws2_32.dll!shutdown 3": 1,
   "S8_API ws2_32.dll!socket 3": 1,
-  "S8_BOUNDARY imports=36315 denied_snapshot=0 unavailable_netbios=0": 1
+  "S8_BOUNDARY imports=36317 denied_snapshot=0 unavailable_netbios=0": 1
 }

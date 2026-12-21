@@ -740,6 +740,11 @@ def attach_policy(rows,evidence):
         if row['project']!='ReMaple' or key not in expected:
             continue
         name,width,scope=expected.pop(key)
+        # Both privilege operations run once per startup, including offline failure.
+        expected_calls={}
+        if name in ('lookup','adjust'):
+            from tools.maple_calls import ROUTES
+            expected_calls={'chrome-offline':1,**{scene+'-'+mode:1 for scene in ROUTES for mode in ('cold','warm')}}
         ansi=name=='format_message'
         handler=name if ansi else 'guest_policy::'+name
         source='runtime/guest-dialog.cpp' if ansi else 'runtime/startup.cpp'
@@ -747,7 +752,7 @@ def attach_policy(rows,evidence):
         if (len(bindings)!=1 or bindings[0].get('source')!=source
                 or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=str(width)
                 or row.get('status') in ('stub','conflict') or row.get('duplicate') or row.get('opt_in')
-                or row.get('calls') or row.get('isolated') or row.get('abi_only')
+                or row.get('calls',{})!=expected_calls or row.get('isolated') or row.get('abi_only')
                 or row.get('convention')!='stdcall' or row.get('words')!=width
                 or row.get('argument_bits')!=[32]*width or not row.get('returns')):
             raise ValueError('invalid policy binding '+row['api'])
@@ -859,6 +864,25 @@ def attach_socket_routes(rows,mapping,exercised):
         raise ValueError(('missing guest socket routes',sorted(pending)))
 
 
+def attach_legacy_frame(row,exercised):
+    if row['project']!='ReMaple' or row['api']!='__CxxFrameHandler':
+        return False
+    entries=row.get('project_bindings',[])
+    table={'msvcr71.dll':'vc71_crt','msvcrt.dll':'legacy_crt'}.get(row['dll'])
+    if (not table or len(entries)!=1 or entries[0].get('table')!=table
+            or entries[0].get('alias_of')!='msvcr80.dll!__CxxFrameHandler3'
+            or entries[0].get('contract',{}).get('implementation')!='msvc_eh.cpp::frame_handler3'
+            or row.get('status')=='conflict' or row.get('convention')!='cdecl'
+            or row.get('words')!=4 or row.get('argument_bits')!=[32]*4
+            or row.get('returns')!='EXCEPTION_DISPOSITION'
+            or not {'registration','ui','unwind'}.issubset(exercised)):
+        raise ValueError('invalid legacy C++ frame binding '+row['dll'])
+    row.update(isolated='registration + ui + unwind::frame_handler3',
+               process_location='generated/msvc_eh.cpp::frame_handler3 via runtime/legacy_frame.hpp',
+               scope='Generated legacy handler lookup, FuncInfo in EAX, non-C++ search, mixed SEH cleanup and typed value/reference catches. Synthetic records and guest callbacks.')
+    return True
+
+
 def attach_exception_filter(row,exercised):
     routes={
         ('kernel32.dll','SetUnhandledExceptionFilter'):('exchange','stdcall',1,'Exchange, replace inside a callback and reset at startup.'),
@@ -926,7 +950,7 @@ def attach_contracts(rows,project,baseline,fixture):
     for row in rows:
         if row['project']!='ReMaple' or row['status']=='conflict':
             continue
-        if attach_exception_filter(row,exercised):
+        if attach_exception_filter(row,exercised) or attach_legacy_frame(row,exercised):
             continue
         # bind_dx_shims checks the pinned non-null precedence and rejects
         # inconsistent signatures before admitting any device handler.
@@ -1962,7 +1986,7 @@ _CALLBACKS={
                         'LoadLibraryExA':'DLL entry','LoadLibraryExW':'DLL entry','EnumSystemLocalesA':'locale enumerator',
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler','UnhandledExceptionFilter':'top-level filter'},
         'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_CxxThrowException':'cleanup or catch handler',
-                      '__CppXcptFilter':'top-level filter'},
+                      '__CppXcptFilter':'top-level filter','__CxxFrameHandler':'unwind or catch handler'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
         'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler',
                       '__CxxFrameHandler':'unwind or catch handler'},

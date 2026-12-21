@@ -14,6 +14,20 @@ class OfflineStacks(unittest.TestCase):
                                'S11_STACK Test.dll!B 255 1 1 4 0 0 0',
                                'S11_STACK Test.dll!C 0 1 1 4 0 0 0'])
 
+    def test_paired_counts(self):
+        from tools.maple_stacks import paired_counts
+        raw=self.data
+        raw['counts'].append('S8_BOUNDARY imports=5 denied_snapshot=0 unavailable_netbios=0')
+        lookup='S11_RESOLVE Test.dll!A 1'
+        control=dict(raw,sha=raw['reference'],lookups=[lookup,lookup],milestones=['entry','exit'])
+        probe=dict(control,sha=raw['wasm'])
+        report=summarize(raw)
+        self.assertEqual(paired_counts(report,raw,control,probe)[lookup],2)
+        for change in (dict(lookups=[lookup]),dict(milestones=['exit','entry']),
+                       dict(sha=control['sha']),dict(stacks=[]),dict(counts=[])):
+            with self.assertRaises(ValueError):
+                paired_counts(report,raw,control,dict(probe,**change))
+
     def test_slots(self):
         attach(self.rows,summarize(self.data))
         self.assertEqual([r['checked'] for r in self.rows],[3,1,1])
@@ -74,6 +88,8 @@ class OfflineStacks(unittest.TestCase):
         self.assertEqual(set(verify(original)),{'cold','warm'})
         with self.assertRaises(ValueError):
             verify(dict(original,wasm='a'*64))
+        with self.assertRaisesRegex(ValueError,'different stack build'):
+            game_returns(index,dict(ref,wasm=original['wasm']),original,offline)
         for field in ('resolved','absent','calls','stacks'):
             data=load('audio-stack')
             items=data['reports']['warm'][field]

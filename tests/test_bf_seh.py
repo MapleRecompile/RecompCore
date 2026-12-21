@@ -60,3 +60,21 @@ class MapleExceptionFilters(unittest.TestCase):
                     attach_exception_filter(dict(row,**patch),{'seh'})
             with self.assertRaises(ValueError):
                 attach_exception_filter(row,{})
+
+    def test_legacy_frame_alias_requires_all_three_suites(self):
+        from tools.api_ledger import attach_legacy_frame
+        suites={'ui','registration','unwind'}
+        for dll,table in [('msvcrt.dll','legacy_crt'),('msvcr71.dll','vc71_crt')]:
+            entry=dict(table=table,alias_of='msvcr80.dll!__CxxFrameHandler3',
+                       contract=dict(implementation='msvc_eh.cpp::frame_handler3'))
+            row=dict(project='ReMaple',dll=dll,api='__CxxFrameHandler',convention='cdecl',
+                     words=4,argument_bits=[32]*4,returns='EXCEPTION_DISPOSITION',
+                     project_bindings=[entry])
+            self.assertTrue(attach_legacy_frame(row,suites))
+            for suite in suites:
+                with self.assertRaises(ValueError):
+                    attach_legacy_frame(row,suites-{suite})
+            for patch in [dict(words=3),dict(convention='stdcall'),dict(project_bindings=[]),
+                          dict(project_bindings=[dict(entry,alias_of='msvcr80.dll!__CxxFrameHandler')])]:
+                with self.assertRaises(ValueError):
+                    attach_legacy_frame(dict(row,**patch),suites)

@@ -117,6 +117,24 @@ endif()
         return generated
 
 
+def legacy_unwind(project,core,kit,extract,env):
+    header=(core/'runtime/legacy_frame.hpp').read_bytes()
+    if header!=(project/'runtime/legacy_frame.hpp').read_bytes():
+        raise ValueError('legacy frame adapter differs from Core')
+    config=(project/'runtime/CMakeLists.txt').read_text()
+    patch=config[config.index('set(S3_MSVC_SOURCE '):config.index('include("legacy-stdio.cmake")')]
+    with TemporaryDirectory(prefix='core-frames-') as tmp:
+        folder=Path(tmp)
+        (folder/'CMakeLists.txt').write_text('cmake_minimum_required(VERSION 3.24)\nproject(Frames NONE)\n'+patch)
+        subprocess.run(['cmake','-S',folder,'-B',folder/'build','-DPOP_ROOT='+str(kit.parent)],
+                       env=env,check=True,stdout=subprocess.DEVNULL)
+        generated=(folder/'build/generated/msvc_eh.cpp').read_text()
+        if '/legacy_frame.hpp"' not in generated or generated.count('core_legacy_frame(symbol)')!=1:
+            raise ValueError('missing generated frame lookup')
+    return ('#define CORE_LEGACY_FRAME_TEST 1\n#include "legacy_frame.hpp"\n'
+            'static bool s3_legacy_msvc_handler(uint32_t){return false;}\n'+extract(kit,generated))
+
+
 def run(project,suite,verify=False):
     if suite in ('heap','vm'):
         import runpy
@@ -200,6 +218,7 @@ def run(project,suite,verify=False):
             code=extract(kit)
             if code!=extract(core/'vendor/recomp-kit/runtime'):
                 raise ValueError('different VC8 unwind implementations')
+            code=legacy_unwind(project,core,kit,extract,env)
         else:
             source=(kit/'seh.cpp').read_text()
             kernel=(kit/'kernel32.cpp').read_text()

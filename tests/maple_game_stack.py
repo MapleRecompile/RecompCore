@@ -1,14 +1,24 @@
 """Audit counted guest dispatch returns during both disposable world routes."""
+import argparse
 import json
+import subprocess
 from pathlib import Path
 import sys
 from maple_stack import run,root
 from tools.maple_calls import ROUTES,summarize,digest,events
-from tools.maple_stacks import fingerprints,summarize as offline
+from tools.maple_stacks import fingerprints,paired_counts,summarize as offline
 from recompcore.candidate import replay_frames
 
 
-def capture(project,folder,scenes):
+def capture_reference(project,folder,build,scenes,sha):
+    if digest(build/'v083-startup.wasm')!=sha:
+        raise ValueError('unexpected reference build')
+    for scene in scenes:
+        subprocess.run([sys.executable,'-B',root/'tools/maple_calls.py',project,build,scene,
+                        folder/f'maple-{scene}-api.json'],check=True)
+
+
+def capture(project,folder,scenes,paired=False):
     sys.path.insert(0,str(project/'tools/s6'))
     from core_scene import run as replay
     hashes=fingerprints(project)
@@ -23,6 +33,12 @@ def capture(project,folder,scenes):
         reference=offline(raw)
         reference['sources']=hashes
         save('maple-stack.json',reference)
+        if paired:
+            from maple_browser import launch
+            guest=launch(project,build/'api-control',build/'reference',record=True)
+            probe=launch(project,build/'api-probe',build,trace=guest['clock'])
+            save('maple-offline-api.json',paired_counts(reference,raw,guest,probe))
+            capture_reference(project,folder,build/'reference',scenes,reference['reference'])
         sha=reference['wasm']
         for scene in scenes:
             reports={}
@@ -48,4 +64,12 @@ def capture(project,folder,scenes):
 
 
 if __name__=='__main__':
-    capture(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),sys.argv[3:] or ROUTES)
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('project',type=Path)
+    parser.add_argument('folder',type=Path)
+    parser.add_argument('scenes',nargs='*')
+    parser.add_argument('--paired',action='store_true',help='also capture APIs on the uninstrumented link')
+    args=parser.parse_args()
+    if set(args.scenes)-ROUTES.keys():
+        parser.error('unknown route')
+    capture(args.project.resolve(),args.folder.resolve(),args.scenes or ROUTES,args.paired)

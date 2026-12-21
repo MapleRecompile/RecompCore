@@ -820,6 +820,7 @@ def _maple_isolated_contracts():
     group('msvcr80','__CxxFrameHandler3','exception disposition or fatal unwind error','none',None)
     group('msvcrt','_ftol','integer indefinite and x87 invalid flag')
     group('msvcr71','_ftol','integer indefinite and x87 invalid flag')
+    group('msvcr71','__CxxFrameHandler','exception disposition or fatal unwind error','none',None)
     group('msvcrt','__CxxFrameHandler','exception disposition or fatal unwind error','none',None)
     group('user32','CharPrevA CharNextA','invalid access stops guest')
     group('user32','UnhookWindowsHookEx','FALSE with error 1404','input')

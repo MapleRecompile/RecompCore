@@ -10,10 +10,11 @@ sys.path.insert(0,str(root))
 from recompcore.dependencies import checked_kit
 runtime=checked_kit()/'runtime'
 parts=[('constexpr uint32_t END','[[noreturn]] void fail('),
-       ('void memory(','void pass('),('void discard_frame(','// VC8 std::exception'),
+       ('void memory(','void zero('),('void discard_frame(','// VC8 std::exception'),
        ('jmp_buf *recomp_msvc_frame_enter(','void recomp_msvc_callback_leave(')]
-def bodies(kit):
-    source=(kit/'msvc_eh.cpp').read_text()
+def bodies(kit,source=None):
+    if source is None:
+        source=(kit/'msvc_eh.cpp').read_text()
     seh=(kit/'seh.cpp').read_text()
     result=[source[source.index(a):source.index(b,source.index(a))] for a,b in parts]
     for sig in ('void fill_context(', 'void recomp_seh_capture_context('):

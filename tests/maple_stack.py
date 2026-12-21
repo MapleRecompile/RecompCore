@@ -56,15 +56,18 @@ def run(project,after=None):
             raise ValueError('fresh stack probe requires private heap support')
         objects=[]
         for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
+                       'v083-startup.dir/clipboard.cpp.o','/generated/s4_waveout.cpp.o',
+                       'recomp_runtime.dir/__/generated/crt_stdio.cpp.o',
                        'v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o',
                        'recomp_runtime.dir/__/generated/memory.cpp.o',
-                       'recomp_runtime.dir/__/generated/oleaut32.cpp.o','import-policy.cpp.o'):
+                       'recomp_runtime.dir/__/generated/oleaut32.cpp.o',
+                       'recomp_runtime.dir/__/generated/msvc_eh.cpp.o','import-policy.cpp.o'):
             entry,=[x for x in commands if x['output'].endswith(suffix)]
             obj=entry['output']
             objects.append(obj)
             args=shlex.split(entry['command'])
             subprocess.run(args,cwd=entry['directory'],check=True,env=env)
-        # Only the dispatcher differs between links. The remaining six units
+        # Only the dispatcher differs between links. The other units
         # supply the current startup counter protocol and its dependencies.
         control=build/'control'
         for item in objects:
