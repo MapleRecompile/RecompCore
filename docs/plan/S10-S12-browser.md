@@ -1949,3 +1949,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - [PCOM](../baselines/maple-pcom.json) 初始化 3 次、清理 3 次、终止 2 次。覆盖模块路径查询失败、仅文件名、重复初始化、空桶、模拟 DllCanUnloadNow 返回 S_FALSE 时保留库并恢复引用计数，以及递归锁下清理和根对象 Release。未加载或卸载真实 DLL。调用点没有传栈参数，普通 RET 无法区分 cdecl/0 与 stdcall/0，账本用 cdecl/0 等价表示。清理和终止的返回值在所测调用点被忽略。
 - 这些导出在历史场景仅有动态解析记录。另查到 nmconew.dll 的 NMCO_MemoryFree 导出地址 0x1049f600 未在当前生成的 dispatch.cpp 注册，未沿用 nmcogame.dll 的同名实现证据。
 - 259 项单测、双项目账本通过。ReMaple 部分验证 754 项、未验证 16 项、可选 FLS 缺失 4 项；ReBF2 部分验证 1195 项、未验证 29 项。未改运行时或重跑浏览器、性能任务。回退到 Core `ceb2425`，ReBF2 保持 `803c522`，ReMaple 保持 `f471c71`。
+
+### S11.2、S11.3、S11.6 客户进程诊断
+
+- ReBF2 `f038634` 新增 32 次隔离调用。IsBadCodePtr 检查导入槽、镜像范围和虚拟页执行权限，未细分 PE 节或指令边界。EmptyWorkingSet 检查进程权限，仅丢弃可重建的客户文件读取缓存，保留偏移和修改内容。
+- MiniDumpWriteDump 只向空白可写客户内存文件写入模拟 XP 系统、进程及模块信息，仅支持标志为零且无回调的路径，不含线程上下文或内存快照。用 i686 MinGW 头核对布局和签名。
+- [新旧对照](../baselines/bf-dispatch-diagnostics.json) 的 8 组原有用例共 3103 次调用一致。启动对照及 260 项单测通过。新增接口无历史场景调用，本轮未重跑浏览器或性能任务。ReBF2 1198 项部分验证、26 项未验证，ReMaple 754 项部分验证、16 项未验证、4 项可选缺失。回退到 Core `4ae59fc`、ReBF2 `803c522`，ReMaple 保持 `f471c71`。

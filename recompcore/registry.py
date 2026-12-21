@@ -604,6 +604,9 @@ def bf_contracts():
     for lib in ('msvcr71.dll','msvcrt.dll'):
         for api in ('_except_handler3','__CxxFrameHandler'):
             add(lib,api,'cdecl',4,'int','exception disposition or fatal unwind error',blocking=None)
+    add('kernel32.dll','IsBadCodePtr','stdcall',1,'WINBOOL','nonzero')
+    add('psapi.dll','EmptyWorkingSet','stdcall',1,'WINBOOL','FALSE')
+    add('dbghelp.dll','MiniDumpWriteDump','stdcall',7,'WINBOOL','FALSE, HRESULT in LastError',browser='filesystem')
     add('msvcr71.dll','_Gettnames','cdecl',0,'void *','NULL')
     add('msvcr71.dll','__setusermatherr','cdecl',1,'void','none')
     add('msvcr71.dll','_assert','cdecl',3,'void','process exit')

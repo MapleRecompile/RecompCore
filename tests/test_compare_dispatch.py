@@ -44,3 +44,12 @@ class DispatchPair(unittest.TestCase):
         self.sample['winsock']['trace']='b'*64
         with self.assertRaisesRegex(ValueError,'frozen dispatch'):
             verify_reference(self.sample,vectors,expected)
+
+    def test_archived_dispatch_pair(self):
+        from tools.compare_dispatch import REFERENCE, REFERENCE_REPORT, digest
+        pair=json.loads((BASE/'bf-dispatch-diagnostics.json').read_text())
+        self.assertEqual(pair['reference'],REFERENCE)
+        self.assertEqual(pair['report'],REFERENCE_REPORT)
+        self.assertEqual(pair['mapping_vectors'],digest((BASE.parents[1]/'tests/mapping_cases.json').read_bytes()))
+        self.assertEqual(set(pair['suites']),set(SUITES))
+        self.assertEqual(sum(row['calls'] for row in pair['suites'].values()),3103)
