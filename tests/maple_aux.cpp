@@ -1,6 +1,6 @@
 // Compile only reached functions from the consumer's generated source. All
 // instruction bytes are checked against the relocated, hash-locked PE images.
-#define GUEST_SIZE 0x1000000u
+#define GUEST_SIZE 0x10800000u
 #include "startup.hpp"
 #include "imports.h"
 #include <cassert>
@@ -20,11 +20,12 @@ struct Block {U pc;void (*fn)(X86*);};
 #include "guest.inc"
 
 constexpr U sp=0x20000,ret=0x30000,teb=0x40000,lock=0x50000,url=0x51000,props=0x60000;
+static U guard,phase;
 static U steps,releases,callbacks,reply,budget,allocated;
 static std::set<U> live;
 void s3_instruction(X86*,U pc,U n,uint64_t low,uint64_t high){
     assert(++steps<100000&&n<=15);
-    assert((pc>=0xfa0000&&pc+n<=0xfa0000+size_nmcogame)||(pc>=0xea0000&&pc+n<=0xea0000+size_ijl15));
+    assert((pc>=0x10400000&&pc+n<=0x10400000+size_nmconew)||(pc>=0xfa0000&&pc+n<=0xfa0000+size_nmcogame)||(pc>=0xea0000&&pc+n<=0xea0000+size_ijl15));
     for(U i=0;i<n;i++)assert(rd8(pc+i)==uint8_t((i<8?low:high)>>(8*(i%8))));
 }
 void s3_verify_return(X86 *c,U pc){assert(c->eip==pc);}
@@ -37,6 +38,17 @@ void recomp_call(X86 *c,U pc){
     auto a=[&](U i){return arg(c,i);};
     U result=0,n=0;
     switch(pc){
+    case 0x104d1160:
+        assert(!phase&&a(0)==0x105c5eac&&rd32(lock+12)==42);
+        for(U i=0;i<4;++i)assert(rd32(c->r[R_EBP]+8+4*i)==11*(i+1));
+        guard=c->r[R_ECX];assert(guard==c->r[R_EBP]-4);
+        phase=1;n=1;break;
+    case 0x10490c10:
+        assert(phase==1&&a(0)==11);
+        phase=2;break;
+    case 0x104d1190:
+        assert(phase==2&&c->r[R_ECX]==guard);
+        phase=3;result=0xdead;break;
     case 0xfa42a0:assert(a(0)==0xfd82f8||(a(0)==0xfd8348&&a(2)==1));break;
     case 0xfd80c8:result=42;break;
     case 0xfd80cc:
@@ -107,7 +119,8 @@ int main(){
     g_mem=(uint8_t*)calloc(GUEST_SIZE,1);assert(g_mem);
     auto f=fopen("images.bin","rb");assert(f);
     assert(fread(g_mem+0xfa0000,1,size_nmcogame,f)==size_nmcogame);
-    assert(fread(g_mem+0xea0000,1,size_ijl15,f)==size_ijl15&&fgetc(f)==EOF);
+    assert(fread(g_mem+0xea0000,1,size_ijl15,f)==size_ijl15);
+    assert(fread(g_mem+0x10400000,1,size_nmconew,f)==size_nmconew&&fgetc(f)==EOF);
     fclose(f);
     TEST(NMCO_CallNMFunc);TEST(NMCO_MemoryFree);TEST(NMCO_SetLocale);TEST(NMCO_SetLocaleAndRegion);
     TEST(NMCO_SetPatchOption);TEST(NMCO_SetUseFriendModuleOption);TEST(NMCO_SetUseNGMOption);
@@ -126,6 +139,9 @@ int main(){
         reply=v;assert(NMCO_CallNMFunc_test({11,22,33,44})==v);
     }
     assert(callbacks==4);
+    wr32(0xfe618c,NewDispatch);
+    Case dispatch{"NewDispatch",NMCO_CallNMFunc};
+    assert(dispatch({11,22,33,44})==0&&phase==3);
     for(U v:{0u,1033u}){
         assert(!NMCO_SetLocale_test({v}));
         assert(!NMCO_SetLocaleAndRegion_test({v,1}));
@@ -159,5 +175,6 @@ int main(){
     for(auto test:{NMCO_CallNMFunc_test,NMCO_MemoryFree_test,NMCO_SetLocale_test,NMCO_SetLocaleAndRegion_test,
                    NMCO_SetPatchOption_test,NMCO_SetUseFriendModuleOption_test,NMCO_SetUseNGMOption_test,
                    NMCO_SetVersionFileUrlA_test,ijlInit_test,ijlFree_test,ijlRead_test,ijlWrite_test})test.report();
+    dispatch.report();
     free(g_mem);
 }

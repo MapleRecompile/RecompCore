@@ -29,11 +29,12 @@ def check(project):
                        'v083-startup.dir/clipboard.cpp.o','/generated/s4_waveout.cpp.o',
                        'v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o','import-policy.cpp.o',
                        'recomp_runtime.dir/__/generated/memory.cpp.o','recomp_runtime.dir/__/generated/oleaut32.cpp.o',
-                       'recomp_runtime.dir/__/generated/msvc_eh.cpp.o','recomp_runtime.dir/__/generated/crt_stdio.cpp.o'):
+                       'recomp_runtime.dir/__/generated/msvc_eh.cpp.o','recomp_runtime.dir/__/generated/crt_cpp.cpp.o',
+                       'recomp_runtime.dir/__/generated/crt_stdio.cpp.o'):
             entry,=[x for x in commands if x['output'].endswith(suffix)]
             obj=entry['output']
             previous=obj
-            if previous not in args and suffix.endswith('/crt_stdio.cpp.o'):
+            if previous not in args and suffix.endswith(('/crt_stdio.cpp.o','/crt_cpp.cpp.o')):
                 previous=obj.replace('/__/generated/','/')
             if previous not in args and suffix.endswith('/s4_waveout.cpp.o'):
                 previous='kit-dx/CMakeFiles/recomp_dx.dir/waveout.cpp.o'

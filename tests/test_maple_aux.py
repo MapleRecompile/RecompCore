@@ -44,3 +44,20 @@ class AuxiliaryExports(unittest.TestCase):
         self.report['results']['ijlInit']['calls']-=1
         with self.assertRaises(ValueError):
             maple_aux.attach(self.rows,self.report)
+
+    def test_dynamic_dispatch(self):
+        row=dict(project='ReMaple',dll=maple_aux.NEW,api=maple_aux.DISPATCH,owners=[],calls={},
+                 absent={},resolved={'chrome-offline':1},status='unverified')
+        guest_exports.annotate([row],{'ReMaple':{maple_aux.NEW:{maple_aux.DISPATCH:1}}})
+        frame=dict(pop=0,ebp_reads=[8,12,16,20],entry='558bec')
+        with self.assertRaises(ValueError):
+            guest_stack.attach(row,dict(frame,ebp_reads=[8,12,16]))
+        guest_stack.attach(row,frame)
+        for change in (dict(words=3),dict(resolved={}),dict(calls={'scene':1}),dict(owners=['MapleStory.exe'])):
+            with self.assertRaises(ValueError):
+                maple_aux.attach_dispatch([dict(row,**change)],self.report)
+        maple_aux.attach_dispatch([row],self.report)
+        check_called_shape(row,partial=True)
+        self.assertEqual(classify(row,{})[0],'partial')
+        self.assertTrue(checked_blocking(row,partial=True))
+        self.assertFalse(row['calls'])

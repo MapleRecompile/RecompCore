@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='bitmap slots legacy policy internet contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
+SUITES='bitmap slots nomemory legacy policy internet contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
 
 
 def environment_bodies(project,env):
@@ -161,6 +161,25 @@ def run(project,suite,verify=False):
             from maple_bitmap import fixture
         src=Path(__file__).resolve().parents[1]/'tests/bitmap_guest.cpp'
         files=fixture(project)
+    elif suite=='nomemory':
+        core=Path(__file__).resolve().parents[1]
+        src=core/'tests/nomemory.cpp'
+        kit=project/'tools/vendor/recomp-kit'
+        cmake=project/'runtime/legacy-cpp.cmake'
+        startup=(project/'runtime/startup.cpp').read_text()
+        gate='if (dll == "msvcp71.dll") return continue_startup && api == "?_Nomemory@std@@YAXXZ";'
+        if (startup.count(gate)!=1 or (project/'runtime/CMakeLists.txt').read_text().count('include("legacy-cpp.cmake")')!=1
+                or (kit/'runtime/crt_core.cpp').read_text().count('crt::register_cpp();')!=1):
+            raise ValueError('unexpected VC71 allocation binding')
+        with TemporaryDirectory(prefix='core-cpp-') as tmp:
+            script=Path(tmp)/'build.cmake'
+            script.write_text('cmake_minimum_required(VERSION 3.20)\ninclude("${binding}")\n')
+            subprocess.run(['cmake','-DPOP_ROOT='+str(kit),'-Dbinding='+str(cmake),'-P',script],cwd=tmp,check=True,env=env)
+            generated=(Path(tmp)/'generated/crt_cpp.cpp').read_bytes()
+        entry=b'        {"msvcp71.dll", "?_Nomemory@std@@YAXXZ", ARGC_CDECL, string_error<Allocation>},\n'
+        if generated.count(entry)!=1 or generated.replace(entry,b'')!=(core/'vendor/recomp-kit/runtime/crt_cpp.cpp').read_bytes():
+            raise ValueError('unexpected CRT exception source')
+        files={'nomemory.inc':generated,'legacy-cpp.cmake':cmake.read_bytes()}
     elif suite=='slots':
         if __package__:
             from .maple_data import fixture

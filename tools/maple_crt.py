@@ -35,3 +35,21 @@ def attach(rows,evidence):
         row.update(returns=result,error=error,thread='guest',browser='none',blocking=None if key[1]=='_callnewh' else False,
                    isolated='legacy::'+handler,scope=scope,crt_location='runtime/guest_crt.hpp::'+handler)
     if pending:raise ValueError('missing CRT extensions '+str(sorted(pending)))
+
+
+def attach_nomemory(rows,evidence):
+    matches=[r for r in rows if (r['project'],r['dll'],r['api'])==
+             ('ReMaple','msvcp71.dll','?_Nomemory@std@@YAXXZ')]
+    if len(matches)!=1 or not all(evidence.get(s) for s in ('legacy','nomemory','unwind')):
+        raise ValueError('incomplete VC71 allocation evidence')
+    row=matches[0]
+    if (row.get('owners')!=['WzFlashRenderer.dll'] or row.get('convention')!='cdecl'
+            or row.get('declaration')!='llvm-undname i686 cdecl/0' or row.get('returns')!='void'
+            or row.get('words')!=0 or row.get('argument_bits')!=[]
+            or row.get('status') in ('conflict','stub')
+            or any(row.get(k) for k in ('calls','isolated','abi_only','project_bindings','duplicate','guest_export'))):
+        raise ValueError('unexpected VC71 allocation entry')
+    row.update(crt_location='generated/crt_cpp.cpp::string_error<Allocation>',
+               isolated='nomemory::string_error<Allocation>',error='noncontinuable C++ throw',
+               thread='guest',browser='none',blocking=None,
+               scope='Generated VC71 registration, bad_alloc and exception RTTI, base copy, nested storage and cleanup. Simulated throw boundary, not a live out-of-memory condition.')

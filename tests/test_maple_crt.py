@@ -43,6 +43,22 @@ class LegacyCRT(unittest.TestCase):
             with self.assertRaises(ValueError):
                 attach(self.rows,{'legacy':True})
 
+    def test_nomemory(self):
+        from tools.maple_crt import attach_nomemory
+        row=dict(project='ReMaple',dll='msvcp71.dll',api='?_Nomemory@std@@YAXXZ',calls={},
+                 owners=['WzFlashRenderer.dll'],convention='cdecl',words=0,argument_bits=[],
+                 declaration='llvm-undname i686 cdecl/0',returns='void')
+        suites=dict(legacy=True,nomemory=True,unwind=True)
+        for suite in suites:
+            with self.assertRaises(ValueError):
+                attach_nomemory([row],dict(suites,**{suite:False}))
+        for patch in (dict(words=1),dict(owners=[]),dict(project_bindings=[{}]),dict(duplicate=True)):
+            with self.assertRaises(ValueError):
+                attach_nomemory([dict(row,**patch)],suites)
+        attach_nomemory([row],suites)
+        check_called_shape(row,partial=True)
+        self.assertEqual(checked_blocking(row,partial=True),'callback: cleanup or catch handler')
+
     def test_evidence(self):
         with self.assertRaises(ValueError):
             attach(self.rows,{})

@@ -68,8 +68,20 @@ template<class F> static void reject(F fn){
     try{fn();assert(false);}catch(const Unsupported&){}
 }
 int main(){
+    auto allocation_routes=[](bool enabled){
+        for(auto symbol:{"msvcp71.dll!?_Nomemory@std@@YAXXZ",
+                         "msvcp80.dll!__recomp_crt_error_base_copy",
+                         "msvcp80.dll!__recomp_crt_error_copy",
+                         "msvcp80.dll!__recomp_crt_error_release",
+                         "msvcr80.dll!??_Gexception@std@@UAEPAXI@Z",
+                         "msvcr80.dll!?what@exception@std@@UBEPBDXZ"})
+            assert(allowed(symbol)==enabled);
+        assert(!allowed("msvcp80.dll!__recomp_crt_error_missing"));
+        assert(!allowed("msvcp71.dll!__recomp_crt_error_release"));
+    };
+    allocation_routes(false);
     install();assert(table.empty());
-    continue_startup=true;install();assert(table.size()==11);
+    continue_startup=true;allocation_routes(true);install();assert(table.size()==11);
     const std::string setter="msvcr71.dll!?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z";
     const std::string invoke="msvcr71.dll!_callnewh";
     const std::string security="msvcr71.dll!__security_error_handler";

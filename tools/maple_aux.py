@@ -5,6 +5,8 @@ from pathlib import Path
 from tools.maple_exports import block_reader,run_fixture
 
 NM='nmcogame.dll'
+NEW='nmconew.dll'
+DISPATCH='NMCO_CallNMFunc'
 IJ='ijl15.dll'
 CONFIG={
     NM:(0xfa0000,('NMCO_CallNMFunc','NMCO_MemoryFree','NMCO_SetLocale','NMCO_SetLocaleAndRegion',
@@ -26,7 +28,7 @@ def run(project):
     images={}
     entries=[]
     generated=''
-    for dll,(base,names) in CONFIG.items():
+    for dll,(base,names) in {**CONFIG,NEW:(0x10400000,(DISPATCH,))}.items():
         data=(root/'client'/dll).read_bytes()
         if base!=meta[dll]['base'] or hashlib.sha256(data).hexdigest()!=meta[dll]['sha256']:
             raise ValueError('unexpected module '+dll)
@@ -36,18 +38,20 @@ def run(project):
                 imports={i.address-pe.OPTIONAL_HEADER.ImageBase+base:i.name.decode()
                          for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports if i.name}
                 if not IMPORTS.items()<=imports.items():raise ValueError('unexpected NMCO imports')
-            elif pe.get_data(0x27930,1)!=b'\xc3' or pe.get_data(0x27c80,15).hex()!='578b7c24088b4c240c33c0f3aa5fc3':
+            elif dll==IJ and (pe.get_data(0x27930,1)!=b'\xc3' or pe.get_data(0x27c80,15).hex()!='578b7c24088b4c240c33c0f3aa5fc3'):
                 raise ValueError('unexpected IJL zero fill')
             table={e.name.decode():base+e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols
                    if e.name and not e.forwarder}
             pe.relocate_image(base)
             images[dll]=pe.get_memory_mapped_image()
-        if len(images[dll])>min(0x60000,meta[dll]['size']):raise ValueError('oversized '+dll)
+        if len(images[dll])>min(0x350000 if dll==NEW else 0x60000,meta[dll]['size']):raise ValueError('oversized '+dll)
         generated+=f'constexpr U size_{dll.split(".")[0]}={len(images[dll])};\n'
         for name in names:
-            block(table[name])
-            entries.append(name)
-            generated+=f'constexpr U {name}={table[name]};\n'
+            pc=table[name]
+            block(pc)
+            label='NewDispatch' if dll==NEW else name
+            entries.append(label)
+            generated+=f'constexpr U {label}={pc};\n'
     for pc in HELPERS:block(pc)
     generated+='\n'.join(blocks.values())
     generated+='\nstatic const Block blocks[]={'+','.join(f'{{0x{pc:x},fn_{pc:08x}}}' for pc in blocks)+'};\n'
@@ -73,7 +77,7 @@ CALLBACKS={'NMCO_CallNMFunc':'NMCO dispatch','NMCO_MemoryFree':'NMCO release'}
 
 
 def attach(rows,report):
-    if set(report['images'])!=set(CONFIG) or set(report['results'])!=set(CASES):
+    if set(report['images'])!=set(CONFIG)|{NEW} or set(report['results'])!=set(CASES)|{'NewDispatch'}:
         raise ValueError('incomplete auxiliary evidence')
     pending={(dll,key) for dll,(_,names) in CONFIG.items() for key in names}
     for row in rows:
@@ -100,3 +104,20 @@ def attach(rows,report):
         row.update(isolated='maple_aux.cpp',scope=scope,argument_bits=[32]*words,returns=returns,
                    error=error,thread='guest',browser='none',blocking=None if key in CALLBACKS else dll==NM)
     if pending:raise ValueError('missing auxiliary exports '+str(sorted(pending)))
+
+
+def attach_dispatch(rows,report):
+    matches=[r for r in rows if (r['project'],r['dll'],r['api'])==('ReMaple',NEW,DISPATCH)]
+    if len(matches)!=1:raise ValueError('missing or duplicate NMCO dispatch')
+    row=matches[0]
+    result=report['results']['NewDispatch']
+    if (row.get('guest_export')!='guest export '+NEW+'!'+DISPATCH or row.get('status') in ('stub','conflict')
+            or row.get('convention')!='cdecl' or row.get('words')!=4
+            or row.get('declaration')!='i386 NMCO callback forwarding + frame reads + plain RET'
+            or not row.get('resolved') or any(row.get(k) for k in ('calls','owners','absent','project_bindings',
+                'candidate','duplicate','implementation','isolated','abi_only'))
+            or result['calls']!=1 or type(result['instructions']) is not int or result['instructions']<=1):
+        raise ValueError('unexpected NMCO dispatch evidence')
+    row.update(isolated='maple_aux.cpp',argument_bits=[32]*4,returns='U32',error='zero for missing handler',
+               thread='guest',browser='none',blocking=True,
+               scope='Translated nmcogame callback into nmconew. Simulated lock and null handler lookup only.')

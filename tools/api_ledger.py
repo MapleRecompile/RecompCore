@@ -2017,6 +2017,7 @@ _CALLBACKS={
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler','UnhandledExceptionFilter':'top-level filter'},
         'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_CxxThrowException':'cleanup or catch handler',
                       '_callnewh':'new handler','__CppXcptFilter':'top-level filter','_except_handler3':'filter or finally','__CxxFrameHandler':'unwind or catch handler'},
+        'msvcp71.dll':{'?_Nomemory@std@@YAXXZ':'cleanup or catch handler'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
         'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler',
                       '_except_handler3':'filter or finally','__CxxFrameHandler':'unwind or catch handler'},
@@ -2245,6 +2246,7 @@ if __name__=='__main__':
     if aux!=json.loads((baseline/'maple-aux.json').read_text()):
         raise ValueError('changed auxiliary exports')
     maple_aux.attach(rows,aux)
+    maple_aux.attach_dispatch(rows,aux)
     flash=maple_flash.run(args.maple.resolve())
     if flash!=json.loads((baseline/'maple-flash.json').read_text()):
         raise ValueError('changed renderer exports')
@@ -2271,6 +2273,7 @@ if __name__=='__main__':
     for row in rows:
         attach_seh3(row,exercised)
     maple_crt.attach(rows,exercised)
+    maple_crt.attach_nomemory(rows,exercised)
     maple_data.attach(rows,exercised)
     from tools.bf_seh import attach as attach_bf_seh
     attach_bf_seh(rows,fixture['seh'],fixture['wasm'])
