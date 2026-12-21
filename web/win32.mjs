@@ -59,6 +59,57 @@ export class CoreTLS {
     exit(id){for(const slot of this.slots.values())slot.delete(id)}
 }
 
+// Guest RTL_CRITICAL_SECTION layout, shared by all cooperative threads.
+// A blocked caller acquires only when the scheduler restores that caller.
+export function coreCriticalSection(api,address,guest,get,put,threads){
+    if(!coreGuestRange(guest,address,24))throw Error('invalid critical section')
+    if(api==='InitializeCriticalSection'){
+        guest.fill(0,address,address+24)
+        put(address+4,-1)
+        return 0
+    }
+    if(api==='DeleteCriticalSection')return 0 // no host allocation
+    const depth=get(address+8),owner=get(address+12)
+    if(api==='LeaveCriticalSection'){
+        if(!depth||owner!==threads.id)throw Error('unbalanced critical section')
+        put(address+4,get(address+4)-1)
+        put(address+8,depth-1)
+        if(depth===1)put(address+12,0)
+        return 0
+    }
+    if(api!=='EnterCriticalSection'&&api!=='TryEnterCriticalSection')throw Error(api)
+    if(depth&&owner!==threads.id){
+        if(api==='EnterCriticalSection')threads.block(id=>{
+            if(get(address+8))return
+            put(address+4,0);put(address+8,1);put(address+12,id)
+            return 1
+        })
+        return 0
+    }
+    put(address+4,get(address+4)+1)
+    put(address+8,depth+1)
+    put(address+12,threads.id)
+    return 1
+}
+
+export function coreSignalSync(api,h,threads,count,previous,view){
+    if(api==='SetEvent'||api==='ResetEvent'){
+        if(h?.kind!=='CreateEventA')return 6
+        h.signaled=api==='SetEvent'
+        if(!h.signaled)return 0
+    }else if(api==='ReleaseMutex'){
+        if(h?.kind!=='CreateMutexA')return 6
+        if(!h.locked||h.owner!==threads.id)return 288
+        if(--h.locked)return 0
+        h.owner=0
+    }else if(api==='ReleaseSemaphore'){
+        const error=coreReleaseSemaphore(h,count,previous,view)
+        if(error)return error
+    }else throw Error(api)
+    threads.notify(h)
+    return 0
+}
+
 export function coreReleaseSemaphore(h,n,previous=0,view){
     if(h?.kind!=='CreateSemaphoreA')return 6
     if((n|0)<=0)return 87
@@ -390,6 +441,13 @@ export function coreMemory(guest,{alloc,release},error){
                 return false
             }
             return {create,map,unmap,active}
+        },
+        executable(address){
+            for(const [base,region] of regions){
+                if(address>=base&&address<base+region.size)
+                    return [16,32,64].includes(pageAccess(region,Math.floor((address-base)/page)))
+            }
+            return false
         },
         // Outside tracked regions only linear memory bounds are known.
         badPointer(address,size,write){
@@ -1413,6 +1471,33 @@ export function coreKeyBatch(view,count,ptr,size,resolve,deliver,error){
 
 // The pseudo handle denotes the current guest only. Older checkpoints
 // predate access masks and contain the current-process marker alone.
+// Metadata-only MINIDUMP_NORMAL for the synthetic XP guest. No host state,
+// guest memory ranges, stack contents or callback execution.
+export function coreModuleDump(pid,images){
+    const system=68,misc=system+56,list=misc+24
+    const csd=list+4+108*images.length
+    // Leave a zero terminator after each counted UTF-16 string and align RVAs.
+    const stringBytes=s=>(4+2*s.length+2+3)&~3
+    const names=csd+stringBytes('')
+    const bytes=new Uint8Array(names+images.reduce((n,[s])=>n+stringBytes(s),0))
+    const view=new DataView(bytes.buffer)
+    const word=(offset,v)=>view.setUint32(offset,v,true)
+    const fields=(offset,values)=>values.forEach((v,i)=>word(offset+i*4,v))
+    fields(0,[0x504d444d,42899,3,32])
+    fields(32,[7,56,system,15,24,misc,4,csd-list,list])
+    fields(system,[6<<16,0x01010000,5,1,2600,2,csd])
+    fields(misc,[24,1,pid])
+    word(list,images.length)
+    let pos=names
+    for(const [i,[name,image]] of images.entries()){
+        fields(list+4+i*108,[image.base,0,image.size,0,0,pos])
+        word(pos,name.length*2)
+        for(let j=0;j<name.length;j++)view.setUint16(pos+4+2*j,name.charCodeAt(j),true)
+        pos+=stringBytes(name)
+    }
+    return bytes
+}
+
 export function coreProcessError(handles,id,required){
     if(id===0xffffffff)return 0
     const item=handles.get(id)

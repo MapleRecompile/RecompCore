@@ -1955,3 +1955,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `f038634` 新增 32 次隔离调用。IsBadCodePtr 检查导入槽、镜像范围和虚拟页执行权限，未细分 PE 节或指令边界。EmptyWorkingSet 检查进程权限，仅丢弃可重建的客户文件读取缓存，保留偏移和修改内容。
 - MiniDumpWriteDump 只向空白可写客户内存文件写入模拟 XP 系统、进程及模块信息，仅支持标志为零且无回调的路径，不含线程上下文或内存快照。用 i686 MinGW 头核对布局和签名。
 - [新旧对照](../baselines/bf-dispatch-diagnostics.json) 的 8 组原有用例共 3103 次调用一致。启动对照及 260 项单测通过。新增接口无历史场景调用，本轮未重跑浏览器或性能任务。ReBF2 1198 项部分验证、26 项未验证，ReMaple 754 项部分验证、16 项未验证、4 项可选缺失。回退到 Core `4ae59fc`、ReBF2 `803c522`，ReMaple 保持 `f471c71`。
+
+### S11.3、S11.6 临界区与同步对象
+
+- ReBF2 `896e309` 将 JS 分派的临界区初始化、进入、尝试进入、离开、删除及事件置位、复位、互斥量和信号量释放接入 Core 的 web/win32.mjs。客户调度器负责阻塞和通知。保留原 Wasm 快速路径。补回上轮遗漏的执行页判断和模块转储生成器，sync_web.py 已检查生成内容一致。
+- [原有 8 组对照](../baselines/bf-dispatch-sync.json) 3137 次调用一致。新增 8 次客户分派调用覆盖两个线程的递归持锁、部分释放、等待恢复、最终交接及 LastError。4 个静态导入同时保留 JS/Wasm 对照。TryEnterCriticalSection 仅在 Core JS 测试覆盖，未计为 BF2 导入。另测无效范围、非持有者释放、模块名 UTF-16 和执行页撤销。
+- 启动对照、双项目账本、260 项单测及 node tests/win32.mjs 通过。未复跑浏览器或性能任务。回退到 Core `9695798`、ReBF2 `f038634`，ReMaple 保持 `f471c71`。

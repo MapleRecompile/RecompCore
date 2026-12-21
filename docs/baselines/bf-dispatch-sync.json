@@ -1,0 +1,59 @@
+{
+  "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
+  "new": "f0d3a3c73ad3c3cc70b18210c7f977de63bc0ef571b6d6fa1e6a5918fd87f0c4",
+  "old": "d5e2662bf98ee826465ec2a7c566017aa16bb0411109f0b7133ad6113ee8ab7d",
+  "reference": "f03863401bdaa6b69149295e0f8d4adff12c49bc",
+  "report": "1545cfda4e7acddd926f16db625efa1bf48853b00245bac0c2397b02d89b4318",
+  "suites": {
+    "audio": {
+      "calls": 77,
+      "interfaces": 25,
+      "signature": "bd4f4e1cc87bafeeb8c96460e3c7d3698afc0ae7d69bfe11c18d1b0abce40aad",
+      "trace": "867cf7f07713c2d5e9278c9049683990dfb5638eca6747b1f018207c2b195f14"
+    },
+    "codec": {
+      "calls": 38,
+      "interfaces": 9,
+      "signature": "b3a8a5845e57bd335b5029278435cdf799e7f78cd73a1e0401a929966029a158",
+      "trace": "475ecb9ac1473818318acb861775ee1f18e692fc1416d645a2c238f39ef9ac77"
+    },
+    "crt": {
+      "calls": 945,
+      "interfaces": 226,
+      "signature": "ca299937f91ff06736457d17a6654ce287d2091e5ba7ad4c55aa10eb8bfb08a8",
+      "trace": "555b04fde44a6db790cf7a0085d5862861d8dd2fce7e0315d002791c8eb8959f"
+    },
+    "kernel": {
+      "calls": 1058,
+      "interfaces": 123,
+      "signature": "1103394139eead79ae177ec810d72b7367d1b2f070d78808c30299af72547d3f",
+      "trace": "da2dbd7b78bd9230a1e26cdcbf31abc6a8b6753fe6e9811ca6f371723bd59685"
+    },
+    "optional": {
+      "calls": 22,
+      "interfaces": 12,
+      "signature": "37cbda6f87b608dca5def11874b9a73a628d4289e412b5459a68f7d4775c9d5a",
+      "trace": "a29523c2a46b99c34a0dfb63fa4ee4e22c36e0d53774f6e14f9a94743d01e255"
+    },
+    "system": {
+      "calls": 458,
+      "interfaces": 98,
+      "signature": "bff7704bcadbb6b0239fd47b9d5d095c129e8efe8b0a7142504041c24e6c95b7",
+      "trace": "916a4de556a3266f6a4a58ac9aea4ff39ff400f03143605ed930294003b81d3f"
+    },
+    "user": {
+      "calls": 178,
+      "interfaces": 36,
+      "signature": "ce62f4c9a5ce8d4a9c6d5d4114637517f5335fef1d6e388fa868e46ad8951d46",
+      "trace": "9b8ed840b4d1db4c89f1235bbf5f1fd38c121489af965b5d5ded426bc50025dc"
+    },
+    "winsock": {
+      "calls": 361,
+      "interfaces": 62,
+      "signature": "3f05d781898492ba3b49c826af93d2d72d97a5235d4a93736e6e50b00cef81f3",
+      "trace": "c2b263d5e69ab97890299635a1e5c340f06b2bd5f11fc9c8bd909e03418d2c50"
+    }
+  },
+  "tests": "f49d8669ec9aa21f2ec51f18c63c16f4ad32788786b798fe2a6657a606f2c33d",
+  "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+}

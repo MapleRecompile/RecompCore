@@ -121,8 +121,13 @@ assert.equal(memory.heapFree(0x100,0,block),1)
 assert.equal(memory.heapFree(0x100,0,block),0)
 const region=memory.virtualAlloc(0,8192,0x3000,4)
 assert.equal(region,65536)
+assert.equal(memory.executable(region),false)
+assert.equal(memory.virtualProtect(region,4096,32,512),1)
+assert.equal(memory.executable(region+4095),true)
+assert.equal(memory.executable(region+4096),false)
 mem[region]=mem[region+4096]=9
 assert.equal(memory.virtualFree(region+2,8,0x4000),1)
+assert.equal(memory.executable(region),false)
 assert.equal(mem[region],0)
 assert.equal(mem[region+4096],9)
 assert.equal(memory.virtualFree(region,0,0x8000),1)
@@ -1190,4 +1195,61 @@ for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
         return 32
     }),32)
     assert.equal(get(base+22),0x12345678)
+}
+
+import {coreCriticalSection,coreSignalSync,coreModuleDump} from '../web/win32.mjs'
+{
+    const bytes=new Uint8Array(64).fill(0x55),view=new DataView(bytes.buffer)
+    const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v,true)
+    const wake=[],threads={id:7,block(fn){this.poll=fn},notify(h){wake.push(h)}}
+    const lock=(op,address=40)=>coreCriticalSection(op+'CriticalSection',address,bytes,get,put,threads)
+    for(const bad of [0,41,0xfffffff8])assert.throws(()=>lock('Initialize',bad),/invalid/)
+    assert(bytes.every(v=>v===0x55))
+    lock('Initialize')
+    assert.throws(()=>lock('Leave'),/unbalanced/)
+    assert.equal(lock('TryEnter'),1)
+    assert.equal(lock('Enter'),1)
+    threads.id=8
+    assert.equal(lock('TryEnter'),0)
+    assert.equal(threads.poll,undefined)
+    assert.throws(()=>lock('Leave'),/unbalanced/)
+    assert.equal(lock('Enter'),0)
+    assert.equal(threads.poll(8),undefined)
+    threads.id=7
+    lock('Leave')
+    assert.equal(threads.poll(8),undefined)
+    lock('Leave')
+    assert.equal(threads.poll(8),1)
+    assert.deepEqual([get(44),get(48),get(52)],[0,1,8])
+    threads.id=8
+    lock('Leave')
+    lock('Delete')
+    const mutex={kind:'CreateMutexA',owner:7,locked:2}
+    const signal=(op,h)=>coreSignalSync(op,h,threads)
+    assert.equal(signal('ReleaseMutex',mutex),288)
+    assert.equal(signal('SetEvent',mutex),6)
+    threads.id=7
+    assert.equal(signal('ReleaseMutex',mutex),0)
+    assert.equal(wake.length,0)
+    assert.equal(signal('ReleaseMutex',mutex),0)
+    assert.equal(mutex.owner,0)
+    const event={kind:'CreateEventA'}
+    assert.equal(signal('SetEvent',event),0)
+    assert.equal(signal('ResetEvent',event),0)
+    assert.equal(event.signaled,false)
+    assert.deepEqual(wake,[mutex,event])
+}
+{
+    const names=['客户.dll','A😀.exe']
+    const dump=coreModuleDump(42,names.map((name,i)=>[name,{base:0x10000*(1+i),size:4096}]))
+    const word=p=>new DataView(dump.buffer).getUint32(p,true)
+    assert.equal(word(word(52)+8),42)
+    const list=word(64)
+    assert.equal(word(list),2)
+    for(const [i,name] of names.entries()){
+        const start=word(list+4+108*i+20)
+        assert.equal(start%4,0)
+        assert.equal(word(start),name.length*2)
+        assert.equal(new TextDecoder('utf-16le').decode(dump.slice(start+4,start+6+word(start))),name+'\0')
+    }
 }

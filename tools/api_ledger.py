@@ -1109,6 +1109,10 @@ def attach_stacks(rows,probe,stacks):
 
 
 KERNEL_SCOPE={
+    'InitializeCriticalSection':'Guard bytes and initial lock count, depth and owner.',
+    'EnterCriticalSection':'Recursive acquisition and blocked peer resume with preserved LastError.',
+    'LeaveCriticalSection':'Partial release keeps peer blocked until final release. Peer then releases ownership.',
+    'DeleteCriticalSection':'Unlocked guest record retained, guard bytes unchanged. No host allocation.',
     'FindResourceA':'Mapped icons and DLL version records, numeric and #decimal lookup, missing type and detached module.',
     'FindResourceW':'UTF-16 #decimal identifiers, unknown resource name and invalid pointer.',
     'LoadResource':'Mapped resource SHA-256 checks, misaligned entry and wrong module.',
@@ -1680,7 +1684,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         raise ValueError(f'invalid {suite} evidence')
     audited={(dll.lower(),'#'+api if api.isdecimal() else api) for dll,api in (k.split('!',1) for k in probe['audited'])}
     parity={dll.lower()+'!'+api:count for name,count in fixture.get('counts',{}).items()
-            for dll,api in [name.split('!',1)]} if suite=='crt' else {}
+            for dll,api in [name.split('!',1)]} if suite in ('crt','kernel') else {}
     for key,n in sample['counts'].items():
         row=index.get(key)
         words=sample['words'][key]
@@ -1724,7 +1728,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         if not valid or (scope_key not in scopes and not (suite=='optional' and key in OPTIONAL_ABI_ONLY)):
             raise ValueError(f'invalid {suite} case '+key)
         if linked:
-            row['isolated']+=f' + crt_dispatch.mjs ({n})'
+            row['isolated']+=f' + {suite}_dispatch.mjs ({n})'
             row['scope']+=' '+scopes[api]
         elif suite=='winsock' and api in ('accept','listen'):
             if n<6:
