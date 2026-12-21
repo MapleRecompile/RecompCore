@@ -1,4 +1,30 @@
 {
+  "atlas": {
+    "calls": 31,
+    "dll": "textureatlasbuilder.dll",
+    "entries": {
+      "?create@ITextureAtlas@textureatlas@@SIPAV12@PAUIDirect3DDevice9@@@Z": {
+        "calls": 3,
+        "cc": "fastcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 35760,
+        "words": 0
+      },
+      "?create@ITextureAtlasConfiguration@textureatlas@@SIPAV12@XZ": {
+        "calls": 2,
+        "cc": "fastcall",
+        "owners": [
+          "RendDX9.dll"
+        ],
+        "rva": 33312,
+        "words": 0
+      }
+    },
+    "trace": "ed83f267af41658822d91b6f8fe3586ecbbfac02b691f4ba52a157fe1f8f867f",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "d3dx": {
     "calls": 102,
     "dll": "d3dx9_25.dll",
@@ -3335,15 +3361,33 @@
     "trace": "5aea1bcc7caf6129ab9ad95769919aa82ef328c5ad9476e0e7a7c127423063d5",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
+  "sound_engine": {
+    "calls": 20,
+    "dll": "bf2audio.dll",
+    "entries": {
+      "getSoundEngine": {
+        "calls": 7,
+        "cc": "cdecl",
+        "owners": [],
+        "resolution": "dynamic",
+        "rva": 31440,
+        "words": 0
+      }
+    },
+    "trace": "e23c1d5c172cdfa8d31eb5e97add5f70edb47f98c6044d33704377e6a2667601",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "sources": {
+    "tests/atlas_exports.mjs": "0bf6cad328ab0c1d6d5a12c86b00a950fa35b80d21a4eb6466a6c94f338f262c",
     "tests/d3dx_exports.mjs": "f01dd654bc317aee94324afaa6f5f318c5bc6202444fb2ce84c511b864405a26",
     "tests/guest_dispatch.mjs": "3716da18bd5910bdba9a12d43f32b1c8e316f6dc41109fea81171f5d4131df0f",
-    "tests/guest_exports.mjs": "6f4fd141b436afafa7b85d3f5da8b11c12f3652be92122653fa5a1d962d66217",
+    "tests/guest_exports.mjs": "3c6dc2b662f4bfad30df5e8bdcc06227e25de8068cc64d4e4908385056ffc553",
     "tests/memory_exports.mjs": "e19333d73a6d87548a0401c68e6a4e9791b40aed4159921f23a0f1da20d1eb2c",
     "tests/msvcp_exports.mjs": "bfa657585893f1a8df41c9ae5bf28faded307f6de15f7a6856fda79fe5e480fe",
     "tests/msvcp_throws.mjs": "0c92d42db9e69cd5814affcd13bdf779abe42ed3d22cb28a9231707d848851dc",
     "tests/pcregexp_exports.mjs": "20f0dd316868a0d1136e2e90ecda4d61eb1ab83d31cdc19e0e179e5b847b7e7d",
     "tests/python_exports.mjs": "197c09066e793ed57adba9556a711278133c6a5b10ef116fcb816e7431a4b4e5",
+    "tests/sound_engine_exports.mjs": "0bebe194c0aa4ff57d7bd0b5f7e26049c9692c46fb86666a21f62f880c47fe70",
     "web/strings.mjs": "5cfbad405ef3a79a722f91025309dcdf10cbc04b56fbe46bdb26b0c5d49243ce"
   }
 }

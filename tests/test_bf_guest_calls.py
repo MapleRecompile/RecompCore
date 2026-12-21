@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools.bf_guest_calls import BASELINE,HIDDEN,attach,collect,SUITES
+from tools.bf_guest_calls import ATLAS,BASELINE,HIDDEN,attach,collect,SUITES
 from tools.python_signatures import annotate,FILE,DLL
 from tools.api_ledger import check_called_shape
 
@@ -25,6 +25,14 @@ class GuestCalls(unittest.TestCase):
                                     guest_export='guest export '+dll+'!'+api,words=words,
                                     argument_bits=[32]*words,convention=e['cc'],returns='this',calls={})
 
+        for api,(_,registers) in ATLAS.items():
+            self.rows[api].update(returns='class textureatlas::'+api.split('@')[1]+' *',
+                declaration='llvm-undname i686 fastcall/0 + pinned RET 0, '+registers)
+        sound=self.rows['getSoundEngine']
+        for field in ('convention','words','argument_bits','returns'):
+            del sound[field]
+        sound.update(resolved={'node-startup':1},
+                     declaration='i386 plain RET, no proven stack inputs, convention unresolved')
         dll='msvcp71.dll'
         group=self.report['msvcp']
         self.fixture['import_kinds'][dll]['data']=list(group['objects'])
@@ -57,12 +65,35 @@ class GuestCalls(unittest.TestCase):
 
     def test_actual_stack(self):
         self.apply_report()
-        self.assertEqual(len(self.rows),325)
+        self.assertEqual(len(self.rows),328)
         for api,row in self.rows.items():
             self.assertTrue((row.get('isolated') or row.get('abi_only')) and row['scope'] and not row['calls'])
             if api in HIDDEN:
                 self.assertEqual(row['argument_bits'],[32]*(HIDDEN[api]+1))
                 self.assertEqual(row['words'],HIDDEN[api]+1)
+
+    def test_atlas_and_engine(self):
+        self.apply_report()
+        for api in [*ATLAS,'getSoundEngine']:
+            row=self.rows[api]
+            check_called_shape(row,partial=True)
+            self.assertEqual(row['words'],0)
+        self.assertIn('original convention unresolved',self.rows['getSoundEngine']['declaration'])
+        for api in ATLAS:
+            with self.assertRaisesRegex(ValueError,'fastcall'):
+                check_called_shape(dict(self.rows[api],declaration='fastcall'),partial=True)
+
+    def test_factory_drift(self):
+        for patch in (dict(resolved={}),dict(owners=['BF2.exe']),dict(calls={'cold':1}),dict(convention='stdcall')):
+            self.setUp()
+            self.rows['getSoundEngine'].update(patch)
+            with self.assertRaisesRegex(ValueError,'dynamic sound'):
+                self.apply_report()
+        for api in ATLAS:
+            self.setUp()
+            self.report['atlas']['entries'][api]['calls']=1
+            with self.assertRaisesRegex(ValueError,'atlas fastcall'):
+                self.apply_report()
 
     def test_reject_drift(self):
         api='D3DXCreateBuffer'

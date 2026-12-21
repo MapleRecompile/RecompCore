@@ -2054,6 +2054,11 @@ def checked_blocking(row,*,partial=False):
 def check_called_shape(row,*,partial=False):
     if not row.get('calls') and not partial:
         return
+    if row.get('convention')=='fastcall':
+        from tools.bf_guest_calls import atlas_shape
+        if not atlas_shape(row) or row.get('status')=='conflict':
+            raise ValueError('unexpected fastcall ABI '+row['api'])
+        return
     if row.get('isolated')=='haptic_devices.mjs (data)':
         from tools.haptic import valid_device_slot
         if not valid_device_slot(row) or row.get('candidate')!='web/boot.mjs::hapticData':

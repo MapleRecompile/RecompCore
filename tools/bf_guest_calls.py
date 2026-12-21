@@ -9,7 +9,41 @@ import subprocess
 BASELINE=Path(__file__).resolve().parents[1]/'docs/baselines/bf-guest-calls.json'
 SUITES={'d3dx':('d3dx9_25.dll',51,102),'msvcp':('msvcp71.dll',195,464),
         'memory':('memory.dll',14,36),'pcregexp':('pcregexp.dll',7,38),
-        'python':('dice_py.dll',38,147)}
+        'python':('dice_py.dll',38,147),'atlas':('textureatlasbuilder.dll',2,31),
+        'sound_engine':('bf2audio.dll',1,20)}
+ATLAS={
+    '?create@ITextureAtlas@textureatlas@@SIPAV12@PAUIDirect3DDevice9@@@Z':(3,'ECX=IDirect3DDevice9 *'),
+    '?create@ITextureAtlasConfiguration@textureatlas@@SIPAV12@XZ':(2,'no arguments'),
+}
+
+
+def atlas_shape(row):
+    case=ATLAS.get(row['api'])
+    return (case and row['project']=='ReBF2' and row['dll']=='textureatlasbuilder.dll'
+            and row.get('convention')=='fastcall' and row.get('words')==0 and row.get('argument_bits')==[]
+            and row.get('declaration')=='llvm-undname i686 fastcall/0 + pinned RET 0, '+case[1]
+            and row.get('returns')=='class textureatlas::'+row['api'].split('@')[1]+' *')
+
+
+def attach_sound_engine(index,entries,tables):
+    dll,api='bf2audio.dll','getSoundEngine'
+    row=index.get((dll,api))
+    e=entries.get(api,{})
+    # The loader resolves this export dynamically, so no static IAT owner
+    # exists. Cross-check the pinned PE observation and image RVA instead.
+    if (not row or row.get('declaration')!='i386 plain RET, no proven stack inputs, convention unresolved'
+            or not row.get('resolved',{}).get('node-startup') or row.get('status') in ('stub','conflict')
+            or row.get('guest_export')!='guest export '+dll+'!'+api
+            or any(row.get(k) for k in ('owners','calls','candidate','convention','isolated','abi_only','duplicate'))
+            or not tables[dll].get(api) or e!=dict(resolution='dynamic',rva=tables[dll][api],
+                                                   cc='cdecl',words=0,calls=7,owners=[])):
+        raise ValueError('invalid dynamic sound engine export')
+    row.update(convention='cdecl',words=0,argument_bits=[],returns='guest pointer',
+               declaration='i386 plain RET, tested cdecl/0 caller only, original convention unresolved',
+               isolated='sound_engine_exports.mjs (7)',thread='guest',browser='none',blocking=False,
+               error='allocation failure untested',
+               scope='Repeated dynamic lookup target returns the same engine. Guest scalar level readback, clamping and restore. No playback.')
+
 # VC7 virtual base constructors take a trailing most-derived flag absent from the name.
 STREAM='??0?$basic_{}stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@'
 INITIAL='ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z'
@@ -174,6 +208,10 @@ D3DX_FAILURE={'D3DX'+name for name in (
 
 
 def scope(api,suite):
+    if suite=='atlas':
+        if api.startswith('?create@ITextureAtlasConfiguration@'):
+            return 'Independent configuration objects, short and heap paths, separator normalization, virtual destruction.', 'allocation failure untested'
+        return 'Null and shared guest COM device, dimension getters, reference counts and virtual destruction. No rendering.', 'allocation failure untested'
     if suite=='pcregexp':
         return 'Both VC7 pattern constructors, two offsets, captures and markers, no match, reset and reuse.', 'zero on no match' if api.startswith('?match@') else 'invalid pattern untested'
     if suite=='memory':
@@ -248,6 +286,9 @@ def attach(rows,report,tables,fixture):
                 or not re.fullmatch('[a-f0-9]{64}',result['trace']) or result['calls']!=total
                 or sum(e['calls'] for e in entries.values())>total):
             raise ValueError('invalid guest report '+suite)
+        if suite=='sound_engine':
+            attach_sound_engine(index,entries,tables)
+            continue
         kinds=fixture['import_kinds'][dll]
         for api,e in entries.items():
             row=index.get((dll,api))
@@ -264,6 +305,8 @@ def attach(rows,report,tables,fixture):
                     or sorted(row['owners'])!=e['owners'] or row['convention']!=e['cc']
                     or type(e['calls']) is not int or e['calls']<=0 or type(e['words']) is not int):
                 raise ValueError('invalid guest export '+api)
+            if suite=='atlas' and (not atlas_shape(row) or e['calls']!=ATLAS[api][0]):
+                raise ValueError('invalid atlas fastcall '+api)
             if fallback:
                 del row['candidate']
                 row['guest_export']='guest export '+dll+'!'+api

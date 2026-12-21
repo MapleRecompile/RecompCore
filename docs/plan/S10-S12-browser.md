@@ -2032,3 +2032,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `38bfe6b` 在打开失败后检查 CopyToBuffer、DoFrame、GetSummary、NextFrame、Pause 和 Wait 的空句柄与未知句柄，区分 OpenDirectSound 的默认设备与客户接口。检查错误字符串地址复用、客户栈、寄存器、输出区域不变及无新增视频事件。另测空地址、越界和未终止的路径。没有解码器或播放成功证据。栈宽取自固定 DLL 的导出表，返回类型参考 [Bink 接口声明](https://github.com/TheSuperHackers/bink-sdk-stub/blob/master/bink.h)及[旧版声明](https://github.com/osfarrapos/spree/blob/master/project2/Library/BinkSDK/bink.h)，错误文本属于本项目。
 - [默认回放](../baselines/bf-oman-bink.json)和[同步输入](../baselines/bf-oman-bink-input.json)冷暖均通过 11 个检查点。各轮 Open 16 次、Close 8 次、SetSoundSystem 5 次、SetThreadPriority 5 次。新增 7 个入口只在独立测试中调用。与 bf-oman-api 相比四轮均少 4 个键盘转换接口，未增加接口，帧哈希和频次有差异。同步输入两轮各读取全部 8 次入队事件，Escape 首次读取时已释放，未观察到键盘转换。
 - 本轮额外的两帧 Escape 试验在冷启动部署前超时，原因未确认，不计为通过。未改动既有两帧归档或超时条件。270 项单测和双项目账本通过。未做性能测量。回退到 Core `fca69f3`、ReBF2 `b6aa16e`，ReMaple 保持 `cd8066e`。
+
+### S11.2、S11.5、S11.6 ReBF2 纹理图集与音频引擎导出
+
+- ReBF2 `3c5f7a0` 对照 RendDX9 的导入槽、导出 RVA、fastcall 声明与实际栈清理。纹理图集配置对象覆盖两个独立实例、内联和堆路径、末尾分隔符、源缓冲区覆盖与虚析构。图集工厂覆盖空设备和两个对象共享同一 COM 设备，检查尺寸、引用计数和交错释放。使用真实引用计数分派，未绘制图像。
+- BF2Audio 的 getSoundEngine 由启动路径动态解析。独立调用 7 次，核对同一对象、标量读写、上下限和恢复。使用零参数 cdecl 调用，原始源代码约定仍无法由 plain RET 唯一确定。未验证声音播放及分配失败。
+- 31 次图集和 20 次音频相关调用在步长 1 与 4096 下的跟踪摘要分别一致。272 项单测和双项目账本通过，未测性能。回退到 Core `e05188c`、ReBF2 `38bfe6b`。ReMaple 本地 `cd8066e` 与公开 `49f2eaa` 的文件树一致。
