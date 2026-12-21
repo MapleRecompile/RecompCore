@@ -1188,7 +1188,7 @@ KERNEL_SCOPE={
     'LocalFree':'Null and non-owned pointer with adjacent bytes preserved.',
     'FormatMessageA':'Missing system message table, error 317, pointer and buffer clearing only.',
     'OutputDebugStringA':'Guest trace truncation at 200 ASCII characters and preserved input.',
-    'SetPriorityClass':'Unsupported, fixed error 50.',
+    'SetPriorityClass':'Six guest classes, pseudo handle, set/query rights, invalid and closed handles, invalid class and restored state. No host scheduling change.',
     'SetUnhandledExceptionFilter':'Swap and restore the process-wide filter.',
     'GetTempFileNameA':'Guest-only empty file, collision, truncated prefix, explicit ID, missing directory and invalid output.',
     'GetTempFileNameW':'UTF-16 guest-only empty file, collision, truncated prefix, explicit ID, missing directory and invalid output.',
@@ -1247,7 +1247,7 @@ KERNEL_SCOPE={
     'GetConsoleCP':'Detached error and attached guest code page 1252.',
     'GetConsoleOutputCP':'Detached error and attached guest code page 1252.',
     'SetConsoleCtrlHandler':'Attached handler stack, duplicate removal, ignore flag and detached error. No control signal delivery.',
-    'SetThreadPriority':'Unsupported priority change only.',
+    'SetThreadPriority':'Seven signed guest levels, current and suspended threads, context switches, exited and closed handles. Scheduling order unchanged.',
     'VirtualLock':'Unsupported page locking only.',
     'FindFirstChangeNotificationA':'Overlay directory and file names, recursive filtering, size change and bad path or mask.',
     'FindNextChangeNotification':'Rearm a signaled directory watch and reject a file handle.',
@@ -1749,7 +1749,8 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
         dll,api=row['dll'],row['api']
         expected=row.get('words')
         if suite=='kernel':
-            valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
+            minimum=13 if api in ('SetPriorityClass','SetThreadPriority') else 1
+            valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words and n>=minimum
         elif suite=='optional':
             cc='stdcall' if dll=='binkw32.dll' else 'thiscall'
             valid=((key in scopes or key in OPTIONAL_ABI_ONLY) and n>=OPTIONAL_MIN_CALLS.get(key,1)
@@ -1789,7 +1790,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             row.update(isolated=f'winsock_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='system' and key=='winmm.dll!mixerClose':
             row.update(abi_only=f'system_dispatch.mjs ({n})',scope=scopes[key])
-        elif suite=='kernel' and api in ('IsDebuggerPresent','SetPriorityClass'):
+        elif suite=='kernel' and api=='IsDebuggerPresent':
             row.update(abi_only=f'kernel_dispatch.mjs ({n})',scope=scopes[api])
         elif suite=='optional' and key in OPTIONAL_ABI_ONLY:
             row.update(abi_only=f'optional_dispatch.mjs ({n})',scope='Guest stack and fixed unavailable result only.')

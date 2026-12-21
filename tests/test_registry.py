@@ -733,6 +733,22 @@ class Declarations(unittest.TestCase):
 
 
 class SystemDispatchEvidence(unittest.TestCase):
+    def test_priority_coverage(self):
+        from tools.api_ledger import attach_dispatch
+        for api in ('SetPriorityClass','SetThreadPriority'):
+            key='kernel32.dll!'+api
+            row=dict(project='ReBF2',dll='kernel32.dll',api=api,candidate='web/boot.mjs',
+                     calls={},convention='stdcall',words=2)
+            probe=dict(wasm='a'*64,audited={})
+            sample=dict(wasm=probe['wasm'],counts={key:1},words={key:2},trace='b'*64)
+            args=({key:row},probe,dict(kernel=sample),'kernel',{api:'Guest priority.'})
+            with self.assertRaisesRegex(ValueError,'invalid kernel case'):
+                attach_dispatch(*args)
+            sample['counts'][key]=13
+            attach_dispatch(*args)
+            self.assertEqual(row['isolated'],'kernel_dispatch.mjs (13)')
+
+
     def test_observed_scopes(self):
         from tools.api_ledger import check_observed_scopes,attach_dispatch
         row=dict(project='ReBF2',dll='kernel32.dll',api='ReadFile',calls={'node-startup':1},

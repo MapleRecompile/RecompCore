@@ -1276,7 +1276,7 @@
   "kernel": {
     "counts": {
       "kernel32.dll!AllocConsole": 3,
-      "kernel32.dll!CloseHandle": 62,
+      "kernel32.dll!CloseHandle": 64,
       "kernel32.dll!CompareStringA": 9,
       "kernel32.dll!CopyFileW": 5,
       "kernel32.dll!CreateDirectoryA": 2,
@@ -1383,10 +1383,10 @@
       "kernel32.dll!SetEndOfFile": 5,
       "kernel32.dll!SetEvent": 5,
       "kernel32.dll!SetFilePointer": 6,
-      "kernel32.dll!SetPriorityClass": 1,
+      "kernel32.dll!SetPriorityClass": 13,
       "kernel32.dll!SetProcessAffinityMask": 2,
       "kernel32.dll!SetProcessWorkingSetSize": 1,
-      "kernel32.dll!SetThreadPriority": 1,
+      "kernel32.dll!SetThreadPriority": 13,
       "kernel32.dll!SetUnhandledExceptionFilter": 2,
       "kernel32.dll!SizeofResource": 18,
       "kernel32.dll!Sleep": 2,
@@ -1404,7 +1404,7 @@
       "kernel32.dll!lstrcpyA": 2
     },
     "mapping_vectors": "1b03c225d35e2f4de9fcf0282c0139ea76a68029cb699d11324a6d32229ba732",
-    "trace": "16ea8c92cbfcf71d9192dd1ceab0b9511fe53efd3629889dd407ee99bd65af94",
+    "trace": "c9954ee529990a14f44982173c4f1ee0d65463e5376fb853d41c7f6796e1eacc",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "kernel32.dll!AllocConsole": 0,
