@@ -1044,6 +1044,8 @@ def attach_contracts(rows,project,baseline,fixture):
     attach_readonly_contracts(rows)
     attach_legacy_files(rows)
     attach_resource_contracts(rows,exercised)
+    from tools.maple_bitmap import attach as attach_bitmap
+    attach_bitmap(rows,exercised)
     attach_mapping_contracts(rows,exercised['io'],fixture['kernel'])
     attach_named_mappings(rows)
     attach_page_attributes(rows,exercised['vm'])

@@ -1911,3 +1911,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - VC71 _CxxThrowException 复用两参数 VC8 入口。registration、throw、unwind 验证别名、重抛选择、清理回调和落点。未验证 WzFlashRenderer 的 VC71 完整异常链，__CxxFrameHandler 仍未验证。
 - `python3 -B tests/maple_crt_boot.py ../MapleStory_v083_Recompile` 使用独立目录编译启动、CRT、音频和剪贴板等变更单元，复用已有 Wasm 构建其余对象。离线浏览器启动到预期的 connection_error，退出码 0，fallback=0。Wasm `9807d55b6f5303077332f9356a027aee2d80a66a2c7c736f7b8edb2c5dc088a4`。未重跑在线场景或性能测试。
 - 双端启动语法检查、245 项单测和双项目账本通过。ReMaple 部分验证 744 项、未验证 26 项、可选 FLS 缺失 4 项。ReBF2 部分验证 1192 项、未验证 32 项。回退到 Core `039cbae` 和 ReMaple `125a89e`，ReBF2 保持 `62b7bb0`。
+
+### S11.2、S11.5–6 位图资源与软件 GDI
+
+- ReMaple `6300583` 在 continue_startup 下提供 LoadBitmapA。bitmap 双端夹具通过实际注册表加载合成 PE32 主程序和附加模块内的 32 位 DIB，覆盖数字、#编号、混合大小写名称、损坏资源、无效模块和分配失败。未提供 OEM 位图。
+- 校验 imports_init 注册顺序，GetStockObject 以最后生效的 GDI 实现为准。检查画笔和画刷身份、对象释放，以及内存 DC 的 BitBlt 复制、裁剪、同 DC、PATCOPY、SRCINVERT 和失败路径。使用模拟堆和窗口，未覆盖真实窗口绘制或全部光栅操作。
+- bitmap、ui、policy、legacy、internet、compat、network 原生和 Wasm 夹具、启动语法检查、248 项单测及双项目账本通过。离线浏览器到预期 connection_error，fallback=0，Wasm `931578c314e5f04f7c407645bd17af179f574c198de1a2db83bb049df8e75042`。未重跑在线或性能场景。
+- ReMaple 部分验证 747 项、未验证 23 项、可选 FLS 缺失 4 项。ReBF2 部分验证 1192 项、未验证 32 项。回退到 Core `fe8f3bd` 和 ReMaple `df3b0c8`，ReBF2 保持 `62b7bb0`。
