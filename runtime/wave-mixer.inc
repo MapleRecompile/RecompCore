@@ -30,6 +30,51 @@ uint32_t object(uint32_t h,uint32_t flags) {
     default: return 10;
     }
 }
+void apply_levels() {
+    for (auto &entry:waves) {
+        auto &wave=*entry.second;
+        if (wave.started) host_audio_set_volume(wave.channel,gain(wave));
+    }
+}
+
+// A single virtual auxiliary input controls the wave source. AUXCAPS_VOLUME
+// advertises a uniform gain, so auxSetVolume consumes the low word only.
+struct AuxDevice { const char *name; Level *level; };
+constexpr AuxDevice aux_devices[]={{"ReMaple PCM Source",&levels[1]}};
+const AuxDevice *aux_device(uint32_t id) {
+    if (id==UINT32_MAX) id=0;
+    return id<std::size(aux_devices)?&aux_devices[id]:nullptr;
+}
+void aux_count(X86 *c) { set_eax(c,std::size(aux_devices)); }
+void aux_caps(X86 *c) {
+    auto *device=aux_device(arg(c,0));
+    if (!device) return set_eax(c,2);
+    const auto out=arg(c,1),size=arg(c,2);
+    const uint32_t n=size<48?size:48;
+    if (!n || !valid(out,n)) return set_eax(c,11);
+    uint8_t caps[48]{};
+    caps[5]=1;
+    std::memcpy(caps+8,device->name,std::strlen(device->name));
+    caps[40]=2; // AUXCAPS_AUXIN
+    caps[44]=1; // AUXCAPS_VOLUME
+    std::memcpy(g_mem+out,caps,n);
+    set_eax(c,0);
+}
+void aux_get(X86 *c) {
+    auto *device=aux_device(arg(c,0));
+    if (!device) return set_eax(c,2);
+    const auto out=arg(c,1);
+    if (!valid(out,4)) return set_eax(c,11);
+    wr32(out,device->level->amplitude*0x10001u);
+    set_eax(c,0);
+}
+void aux_set(X86 *c) {
+    auto *device=aux_device(arg(c,0));
+    if (!device) return set_eax(c,2);
+    device->level->amplitude=arg(c,1)&0xffffu;
+    apply_levels();
+    set_eax(c,0);
+}
 void count(X86 *c) { set_eax(c,1); }
 void open(X86 *c) {
     auto out=arg(c,0), id=arg(c,1), flags=arg(c,4);
@@ -140,10 +185,7 @@ void details(X86 *c,bool setting) {
         if (value>(toggle?1u:65535u)) return set_eax(c,1026);
         if (toggle) level.muted=value!=0;
         else level.amplitude=value;
-        for (auto &entry:waves) {
-            auto &wave=*entry.second;
-            if (wave.started) host_audio_set_volume(wave.channel,gain(wave));
-        }
+        apply_levels();
     } else wr32(ptr,toggle?uint32_t(level.muted):level.amplitude);
     set_eax(c,0);
 }
@@ -181,6 +223,10 @@ void mci_command(X86 *c) {
     }
 }
 constexpr ImportShim routes[]={
+    {"WINMM.dll","auxGetNumDevs",0,aux_count},
+    {"WINMM.dll","auxGetDevCapsA",3,aux_caps},
+    {"WINMM.dll","auxGetVolume",2,aux_get},
+    {"WINMM.dll","auxSetVolume",2,aux_set},
     {"WINMM.dll","mciSendCommandA",4,mci_command},
     {"WINMM.dll","mixerOpen",5,open},
     {"WINMM.dll","mixerClose",1,close},

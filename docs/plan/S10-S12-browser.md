@@ -2075,3 +2075,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - 同步 ReBF2 5936d2a 的客户优先级状态至 Core。旧共享基线的测试预期 SetThreadPriority 失败，与当前实现冲突。保留该归档，新增 `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile --mixer` 用改动前 f5bae95 和 Core c5221d1 已存 8 组测试摘要校验。[3281 次共同调用](../baselines/bf-dispatch-mixer.json)一致，新增混音器用例单列。
 - ReBF2 260bc49 对照锁定 Memory.dll 的 9 个 Final 导出。用 `tools.bf_memory_final.collect(bf, maple)` 调用本地 Unicorn 执行原版 i386，每个入口 3 组初始寄存器，带参数入口使用空、有效和范围外指针。原版只读返回地址。账本用[合成寄存器记录](../baselines/bf-memory-final.json)复跑步长 1 和 4096 的 Wasm，检查 IAT、寄存器、返回地址、栈、输入区、DLL 映像、线程和错误槽。仅验证原版已关闭统计和通知时的零值或直接返回，未验 EFLAGS 或调试构建功能。
 - 283 项单测、Core win32、ReBF2 audio、双项目账本通过。未跑性能任务或重放 Oman。回退到 Core c5221d1 和 ReBF2 f5bae95，Maple 公开 main 40e69fe 未改。
+
+### S11.2、S11.3、S11.5–6 最后四个未验证项
+
+- ReBF2 4c6c7e3 与 ReMaple 804a3ce（本地 cb15cb3）分别验证 IsDebuggerPresent。返回值反映客户调试观察者的连接状态，不检查宿主调试器。联测 OutputDebugStringA、重复连接、断开与重连、寄存器副本和 LastError。ReBF2 的独立测试含 5 次查询、4 次输出和 2 次事件，旧 8 组共 3,281 次调用仍与参考一致。
+- ReMaple 的 AttachThreadInput 联测 GetFocus、SetFocus，覆盖三线程传递共享、断开、退出、按键重置和无效参数。由窗口或待处理消息推断队列是否存在，仅模拟单桌面和单焦点。auxGetNumDevs 联测 auxGetDevCapsA、auxGetVolume、auxSetVolume，覆盖客户 PCM 混音源的能力、统一增益和参数错误，不改宿主音量。
+- 这四项均为独立验证。账本生成前拒绝未验证和非预期缺失，仅允许已检查 XP 配置及 TLS 回退的四个 FLS 查询缺失。回退可分别恢复 Core 9a93282、ReBF2 260bc49、ReMaple 40e69fe（本地 6a146b4）。未运行性能测试。
+- Maple 离线对照及音频、四转各两次冷热回放通过，正式报告每组 340 个接口，调用与查询集合和原基线一致，栈检查未报告错误。首次四转冷启动打印 341 个接口，热启动超时，未写出完整报告，无法定位额外接口。重跑时两份 Wasm 哈希、源文件指纹及离线栈报告与首轮一致。共 1,994 项部分验证，776 项有场景调用，1,218 项仅有场景外证据。S11.2–6 的完整行为验收仍在进行。

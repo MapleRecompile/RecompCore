@@ -1,5 +1,9 @@
 """WinMM legacy registrations and generated PCM replacements."""
 PCM_MIXER={
+    'auxGetNumDevs':('aux_count','One virtual wave source. Enumerated with caps and volume, no hardware probe.'),
+    'auxGetDevCapsA':('aux_caps','AUX_MAPPER and device zero, 48-byte AUXCAPSA, short copy, invalid address and device.'),
+    'auxGetVolume':('aux_get','Uniform left and right values, mixer write reflected, invalid device and reset.'),
+    'auxSetVolume':('aux_set','Low word updates the live PCM source and mixer, zero gain, invalid device.'),
     'mciSendCommandA':('mci_command','Empty MCI installed/open quantity, close-all, unsupported notifications, invalid command targets and guarded parameter blocks. No playback.'),
     'mixerOpen':('open','Device zero and waveOut handle, unique handles, invalid flags and short output.'),
     'mixerClose':('close','Close one of two handles, stale handle rejection and shutdown cleanup.'),
@@ -11,6 +15,9 @@ PCM_MIXER={
 }
 
 AUDIO_PROBES={
+    'auxGetDevCapsA':(3,'no_audio_device_id',2),
+    'auxGetVolume':(2,'no_audio_device_id',2),
+    'auxSetVolume':(2,'no_audio_device_id',2),
     'auxGetNumDevs':(0,'m_auxGetNumDevs',0),
     'mixerGetNumDevs':(0,'m_mixerGetNumDevs',0),
     'mciSendCommandA':(4,'m_mciSendCommandA',266),

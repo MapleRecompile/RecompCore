@@ -128,7 +128,7 @@ void check(){
     install_mix();
     unsigned count=0;
     auto routes=v083_pcm_routes(count);
-    assert(count==8);
+    assert(count==12);
     for(unsigned i=0;i<count;i++){
         auto &entry=routes[i];
         auto key=key_of(entry.dll,entry.name);
@@ -167,8 +167,18 @@ void check(){
         assert(!command(~0u,0x804,2,0));
         assert(rd32(out)==0x11223344);
     }
-    for(auto name:{"auxGetDevCapsA","waveInGetDevCapsA"}) assert(call(name,{0,64,48})==2);
-    for(auto name:{"auxGetVolume","auxSetVolume"}) assert(call(name,{0,64})==2);
+    assert(call("waveInGetDevCapsA",{0,64,48})==2);
+    assert(call("auxGetNumDevs",{})==1);
+    memset(g_mem+63,0xcc,50);
+    assert(call("auxGetDevCapsA",{1,64,48})==2 && rd8(64)==0xcc);
+    assert(call("auxGetDevCapsA",{0,GUEST_SIZE-47,48})==11);
+    assert(!call("auxGetDevCapsA",{~0u,64,8}) && rd8(72)==0xcc);
+    assert(!call("auxGetDevCapsA",{0,64,96}) && rd8(63)==0xcc && rd8(112)==0xcc);
+    assert(!strcmp((char*)g_mem+72,"ReMaple PCM Source") && rd16(104)==2 && rd32(108)==1);
+    assert(call("auxSetVolume",{1,0})==2 && call("auxGetVolume",{1,64})==2);
+    assert(call("auxGetVolume",{0,GUEST_SIZE-3})==11 && call("auxGetVolume",{0,0})==11);
+    assert(!call("auxGetVolume",{0,64}) && rd32(64)==~0u);
+    wr32(64,0x12345678);
     assert(!call("waveInGetNumDevs",{}));
     for(auto name:{"waveInClose","waveInStart","waveInStop","waveInReset"}) assert(call(name,{42})==5);
     for(auto name:{"waveInPrepareHeader","waveInUnprepareHeader","waveInAddBuffer"})
@@ -272,7 +282,11 @@ int main(){
     assert(call("waveOutPrepareHeader",{h,hdr,32})==0 && rd32(hdr+16)==2);
     assert(call("waveOutWrite",{h,hdr,32})==0 && rd32(hdr+16)==18);
     assert(samples==std::vector<uint8_t>({1,2,3,4}) && applied==-602);
+    assert(!call("auxSetVolume",{0,0x12348000}) && applied==-1204);
+    assert(!control(mixer,3,0,false) && rd32(value)==32768);
+    assert(!call("auxSetVolume",{~0u,0}) && applied==-10000);
     assert(!control(mixer,3,32768) && applied==-1204);
+    assert(!call("auxGetVolume",{~0u,80}) && rd32(80)==0x80008000);
     assert(!control(mixer,4,1) && applied==-10000);
     assert(!call("waveOutSetVolume",{h,0x80008000}) && applied==-10000);
     assert(!control(mixer,4,0) && applied==-1806);
@@ -293,6 +307,7 @@ int main(){
     assert(call("waveOutReset",{h})==5);
     assert(!control(mixer,3,0,false) && rd32(value)==32768);
     waveout_shutdown();
+    assert(!call("auxGetVolume",{0,80}) && rd32(80)==~0u);
     assert(call("mixerClose",{mixer})==5);
     assert(!call("mixerOpen",{64,0,0,0,0}));
     assert(!control(rd32(64),1,0,false) && rd32(value)==65535);

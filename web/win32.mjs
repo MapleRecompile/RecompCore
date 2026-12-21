@@ -1929,3 +1929,23 @@ export function coreOpenFile(path,access,share,disposition,flags,{fs,handles,nex
     if(file&&(disposition===2||disposition===4))error(183)
     return id
 }
+
+
+// One explicit observer per guest process. It receives copies of guest state,
+// never references to writable CPU or memory views.
+export function coreGuestDebugger(){
+    let receiver
+    return {
+        attach(callback){
+            if(typeof callback!=='function')throw new TypeError('guest debug callback required')
+            if(receiver)throw Error('guest debugger already attached')
+            const token={callback}
+            receiver=token
+            return ()=>{if(receiver===token)receiver=undefined}
+        },
+        get attached(){return !!receiver},
+        output(message,thread,registers){
+            if(receiver)receiver.callback({message,thread,registers:Array.from(registers)})
+        }
+    }
+}

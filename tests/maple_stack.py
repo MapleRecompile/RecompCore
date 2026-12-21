@@ -56,6 +56,7 @@ def run(project,after=None):
             raise ValueError('fresh stack probe requires private heap support')
         objects=[]
         for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
+                       'recomp_runtime.dir/__/generated/s6_user32_vcl.cpp.o',
                        'v083-startup.dir/clipboard.cpp.o','/generated/s4_waveout.cpp.o',
                        'recomp_runtime.dir/__/generated/crt_cpp.cpp.o',
                        'recomp_runtime.dir/__/generated/crt_stdio.cpp.o',

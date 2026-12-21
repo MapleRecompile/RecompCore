@@ -79,6 +79,31 @@ def winmm_registration(project,kit):
     return '\n'.join(parts).encode()
 
 
+def check_input_routes(project,core,kit,env):
+    body=(core/'runtime/guest_input.inc').read_bytes()
+    if body!=(project/'runtime/guest_input.inc').read_bytes():
+        raise ValueError('different thread input handlers')
+    with TemporaryDirectory(prefix='core-input-') as tmp:
+        folder=Path(tmp)
+        (folder/'CMakeLists.txt').write_text("""cmake_minimum_required(VERSION 3.24)
+project(Input NONE)
+add_custom_target(recomp_runtime SOURCES other.cpp user32_vcl.cpp)
+include("${PROJECT_RUNTIME}/mouse-wait.cmake")
+""")
+        # Set up the same sources as the consumer without building other targets.
+        (folder/'user32_vcl.cpp').touch()
+        (folder/'other.cpp').touch()
+        subprocess.run(['cmake','-S',folder,'-B',folder/'build','-DPOP_ROOT='+str(kit),
+                        '-DPROJECT_RUNTIME='+str(project/'runtime')],env=env,check=True,stdout=subprocess.DEVNULL)
+        generated=(folder/'build/generated/s6_user32_vcl.cpp').read_bytes()
+    if generated.count(body)!=1:raise ValueError('missing generated input state')
+    for name,n,handler in [('AttachThreadInput',3,'attach_thread_input'),('SetFocus',1,'queue_set_focus'),
+                           ('GetFocus',0,'queue_get_focus')]:
+        if generated.count(f'U("{name}", {n}, {handler})'.encode())!=1:
+            raise ValueError('unexpected generated focus binding '+name)
+    return generated
+
+
 def wave_source(project,kit,env):
     cmake=project/'backends/audio/wave-device.cmake'
     if cmake.read_bytes()!=(Path(__file__).resolve().parents[1]/'runtime/wave-device.cmake').read_bytes():
@@ -360,6 +385,7 @@ def run(project,suite,verify=False):
             raise ValueError('different guest kernel adapter')
     if suite=='ui':
         core=Path(__file__).resolve().parents[1]
+        files['focus-vcl.cpp']=check_input_routes(project,core,project/'tools/vendor/recomp-kit',env)
         header=(core/'runtime/guest_windows.hpp').read_bytes()
         if header!=(project/'runtime/guest_windows.hpp').read_bytes():
             raise ValueError('window handlers differ from Core')

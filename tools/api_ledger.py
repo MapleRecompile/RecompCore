@@ -387,7 +387,10 @@ WINDOW_ROUTES={
     'GetActiveWindow':('get_active',0,'NULL','Read active window after failed foreground change.'),
     'GetForegroundWindow':('get_active',0,'NULL','Read active window after foreground change.'),
     'SetForegroundWindow':('foreground',1,'FALSE','Select other top-level window and reject stale handle.'),
-    'SetFocus':('set_focus',1,'previous focus','Child focus transition and invalid target.'),
+    'SetFocus':('queue_set_focus',1,'previous focus','Child focus, invalid target and cross-thread restriction.'),
+    'GetFocus':('queue_get_focus',0,'NULL','Shared keyboard focus across a thread group, detached and exited peers.'),
+    'AttachThreadInput':('attach_thread_input',3,'FALSE, ERROR_INVALID_PARAMETER',
+        'Window or pending-message queues in one guest desktop. Transitive focus sharing, key reset, detach, self, absent queue and exited thread. No journal hooks.'),
     'UnregisterClassW':('unregister_w',2,'FALSE','Live window rejection, wide lookup, removal and repeat.'),
     'CharUpperBuffA':('upper_buff_a',2,'processed bytes','Fixed length including NUL, Latin-1 letter and truncated guest range.'),
     'RegisterClassA':('u_RegisterClassA',1,'zero','Standard WNDCLASS registration followed by wide removal.'),
@@ -417,20 +420,24 @@ def attach_wave_routes(rows):
             valid=(row.get('replaced_words')==6 and len(bindings)==1
                    and bindings[0].get('handler')==handler and bindings[0].get('arguments')=='5'
                    and bindings[0].get('source')=='backends/audio/miles.cpp')
+        elif handler=='no_audio_device_id':
+            valid=(row.get('wasm_winmm') and row.get('implementation')=='misc.cpp::nullptr'
+                   and row.get('status')=='stub' and len(bindings)==1 and bindings[0].get('handler')==handler
+                   and bindings[0].get('arguments')==str(n) and bindings[0].get('source')=='backends/audio/miles.cpp')
         elif api=='waveOutGetID':
             valid=not bindings and not row.get('implementation')
         else:
             valid=not bindings and row.get('implementation')=='misc.cpp::'+handler
         if (not valid or row.get('convention')!='stdcall' or row.get('words')!=n
                 or row.get('argument_bits')!=[32]*n or row.get('duplicate')
-                or row.get('status') in ('stub','conflict')):
+                or row.get('status')=='conflict' or (row.get('status')=='stub' and handler!='no_audio_device_id')):
             raise ValueError('unexpected WinMM probe '+api)
         row.update(blocking=False,thread='guest',browser='audio')
         if api in PCM_MIXER:
             name,scope=PCM_MIXER[api]
             row.pop('abi_only',None)
             row.update(mixer_location='generated/s4_waveout.cpp::pcm_mixer::'+name,
-                       isolated='waveout::pcm_mixer::'+name,error={'mixerGetNumDevs':'none','mciSendCommandA':'MCIERROR'}.get(api,'MMRESULT'),
+                       isolated='waveout::pcm_mixer::'+name,error={'auxGetNumDevs':'none','mixerGetNumDevs':'none','mciSendCommandA':'MCIERROR'}.get(api,'MMRESULT'),
                        scope='Fresh Core Wasm, simulated host audio. '+scope)
         elif api=='waveOutGetID':
             row.update(implementation='generated/s4_waveout.cpp::wave_device_id',
@@ -465,7 +472,10 @@ def attach_window_routes(rows):
             base='user32.cpp::u_'+api if (handler.startswith('u_') and api!='PostMessageW'
                   or api in ('GetActiveWindow','GetForegroundWindow','SetForegroundWindow','SetFocus')) else None
             valid=not entries and row.get('implementation')==base
-            row['implementation']=source+'::'+handler
+            if api in ('GetFocus','SetFocus','AttachThreadInput'):
+                row['implementation']='generated/s6_user32_vcl.cpp::'+handler
+            else:
+                row['implementation']=source+'::'+handler
         if (not valid or api not in pending or row.get('duplicate') or row.get('status') in ('stub','conflict')
                 or row.get('words')!=n or row.get('convention')!='stdcall' or row.get('argument_bits')!=[32]*n):
             raise ValueError('changed window registration '+api)
@@ -1060,9 +1070,11 @@ def attach_contracts(rows,project,baseline,fixture):
                         row.update(returns='void',argument_bits=[32,32],error='unhandled throw aborts',
                                    blocking=None,thread='guest',browser='none',
                                    declaration='ReMaple VC8 throw_exception alias stdcall/2')
-                    kit_only=handler=='k_IsDebuggerPresent'
+                    kit_only=False
                     if suite=='compat' and row['dll']=='kernel32.dll':
-                        adapters={'guest_get_std':('GetStdHandle',1,'INVALID_HANDLE_VALUE'),
+                        adapters={'guest_debug_present':('IsDebuggerPresent',0,'none'),
+                                  'guest_debug_output':('OutputDebugStringA',1,'none'),
+                                  'guest_get_std':('GetStdHandle',1,'INVALID_HANDLE_VALUE'),
                                   'guest_set_std':('SetStdHandle',2,'FALSE'),
                                   'guest_load_a':('LoadLibraryExA',3,'NULL'),
                                   'guest_load_w':('LoadLibraryExW',3,'NULL')}
@@ -1204,7 +1216,7 @@ KERNEL_SCOPE={
     'SetConsoleCursorPosition':'Signed coordinates, viewport shift and stale output.',
     'WriteConsoleOutputCharacterA':'Raw byte cells, row crossing, tail clipping, bad source, unchanged cursor.',
     'ReadConsoleInputA':'Key-down/up records, external wait, close by peer, thread-local error. ASCII only.',
-    'IsDebuggerPresent':'Fixed false.',
+    'IsDebuggerPresent':'Default detached guest process.',
     'LocalFree':'Null and non-owned pointer with adjacent bytes preserved.',
     'FormatMessageA':'Missing system message table, error 317, pointer and buffer clearing only.',
     'OutputDebugStringA':'Guest trace truncation at 200 ASCII characters and preserved input.',
@@ -1833,6 +1845,25 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
                        scope=scopes[scope_key])
 
 
+def attach_guest_debug(rows,fixture):
+    sample=fixture['guest_debug']
+    if (sample['wasm']!=fixture['wasm'] or not re.fullmatch('[0-9a-f]{64}',sample['trace'])
+            or (sample['queries'],sample['outputs'],sample['events'])!=(5,4,2)):
+        raise ValueError('invalid guest debugger trace')
+    pending={'IsDebuggerPresent':(0,'abi_only',5),'OutputDebugStringA':(1,'isolated',4)}
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReBF2' or row['dll']!='kernel32.dll' or api not in pending:continue
+        width,prior,count=pending.pop(api)
+        if (row.get('candidate')!='web/boot.mjs' or row.get('convention')!='stdcall'
+                or row.get('words')!=width or row.get('argument_bits')!=[32]*width
+                or row.get('calls') or row.get(prior)!='kernel_dispatch.mjs (1)'):
+            raise ValueError('unexpected guest debugger registration '+api)
+        row['isolated']=row.pop(prior)+f' + debug_dispatch.mjs ({count})'
+        row['scope']='Guest observer attach, duplicate rejection, detach and reattach. ANSI message, register copy and LastError. No host debugger inspection.'
+    if pending:raise ValueError('missing debug imports')
+
+
 MIXER_CASES={
     'mixerOpen':(5,8,'Independent handles, invalid device, callback rejection and missing context.'),
     'mixerClose':(1,5,'Close, repeated close, context destruction and stale handle after recreation.'),
@@ -2155,6 +2186,19 @@ def check_observed_scopes(rows,audited):
             raise ValueError(('missing observed behavior evidence',row['project'],row['dll'],row['api']))
 
 
+def check_inventory(rows, audited):
+    """Only XP probes validated separately by check_xp_tls may lack evidence."""
+    gaps=[]
+    for row in rows:
+        status,evidence=classify(row,audited)
+        if status=='partial':continue
+        if (status=='missing' and evidence=='lookup-only' and row['project']=='ReMaple'
+                and row['dll']=='kernel32.dll' and row['api'] in
+                ('FlsAlloc','FlsFree','FlsGetValue','FlsSetValue')):continue
+        gaps.append((row['project'],row['dll'],row['api'],status,evidence))
+    if gaps:raise ValueError(('unexpected API coverage gaps',gaps))
+
+
 def generate(rows, audited, out):
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','api','owners','calls','resolved','absent','coverage','evidence',
@@ -2253,6 +2297,7 @@ if __name__=='__main__':
     subprocess.run(['node',ROOT/'tests/token_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     attach_playback_mixer(rows,fixture)
+    attach_guest_debug(rows,fixture)
     attach_contracts(rows,args.maple.resolve(),baseline,fixture)
     from recompcore.registry import annotate_maple_isolated
     for row in rows:
@@ -2344,6 +2389,7 @@ if __name__=='__main__':
     from tools.input_evidence import join_report
     join_report(baseline)
     check_observed_scopes(rows,audits)
+    check_inventory(rows,audits)
     print(generate(rows,audits,ledger))
     report(rows,summary)
     for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns)]:

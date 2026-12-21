@@ -10,7 +10,7 @@ def fingerprints(project):
     tests=Path(__file__).resolve().parents[1]/'tests'
     files.extend(project/'runtime'/name for name in ('heap-index.cmake','scheduler.cmake','CMakeLists.txt','legacy_frame.hpp','legacy-msvc-eh.hpp',
                                                     'guest_filters.hpp','clipboard.cpp','legacy-stdio.cmake','legacy-cpp.cmake',
-                                                    'startup.cpp','guest_windows.hpp','guest_beep.hpp','guest_crt.hpp','guest_seh3.hpp'))
+                                                    'startup.cpp','guest_input.inc','mouse-wait.cmake','guest_kernel.hpp','guest_windows.hpp','guest_beep.hpp','guest_crt.hpp','guest_seh3.hpp'))
     files.extend(project/'runtime/resources'/name for name in ('automation.hpp','automation.cmake','error-info.inc'))
     files.extend(project/'backends/audio'/name for name in ('miles.cpp','wave-mixer.inc','wave-device.cmake'))
     files.extend(project/'tools/vendor/recomp-kit/runtime'/name for name in ('oleaut32.cpp','msvc_eh.cpp','crt_cpp.cpp'))

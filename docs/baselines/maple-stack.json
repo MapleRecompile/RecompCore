@@ -1,5 +1,5 @@
 {
-  "reference": "3e182cdd5d1527d87b9e62762d8d75760148e94dd22c51185337419576aca594",
+  "reference": "10f5ee49aba6de8fc7dbcdaa0afb96263a833b7696d35cc1ebcf3a9aba1d7c13",
   "slots": {
     "KERNEL32.dll!CreateEventW": [
       4,
@@ -840,6 +840,8 @@
     "guest_beep.hpp": "a174572fe0ab2a28a58c67264888cccda1b5a82f338b051def4dfa830ef1551c",
     "guest_crt.hpp": "d23547dcc1019f8573c82674ff6f10c112b98dcb004b0fae79568a0653f676fa",
     "guest_filters.hpp": "c88da62cb695a7d9003ea73674e7cbb3c547d7aa7649e93c6f30b98232a51bd2",
+    "guest_input.inc": "f7706cf430ba1cf5b8122a07834ebb8f5a1235ef29742535f01ea4fe65accd6d",
+    "guest_kernel.hpp": "92f0d5adbf088095930af712143d7279b354cb1f546b4dd233eee80ac6839243",
     "guest_seh3.hpp": "071f98c1e439c0927ca96015d62e1ad7504becf22bf2b4fe17bacfb9b7fc0e98",
     "guest_windows.hpp": "9bbff4aa4324fedafe8948db2bb78ecc4829d846d24e275753b517d89abad3c9",
     "heap-index.cmake": "8c6ca5ee624e32b27624179e982df0841cffeeecf544db993f865e02eb4bdf14",
@@ -855,14 +857,15 @@
     "maple_browser.py": "75e50f3c1a7c4b37e624c19e5b8503d096b49d9c0b692ba039ed8eab213d8d64",
     "maple_config.py": "615a2f59877ad260a73e1ff642365471c7dcbc23c76538222b2814f3b8fd96b0",
     "maple_stack.inc": "ce3b78e398c46ac519d79e57b1323e503bb4ea5b365a898f2b9e7ea03e419d92",
-    "maple_stack.py": "9846b67f5cbfea85a020d29872b777890d3d3df68071f429f96871d3cb0dd565",
+    "maple_stack.py": "21549ad3c83359748754d0e91ec5c7ab6ce13ad40cecc3b4fe601cabf07916d8",
     "miles.cpp": "d237b19ee414a217de6737f67a7c2344b2c1cfaa51c9ef3ecffd57152ca3956d",
+    "mouse-wait.cmake": "d28c683e4a90e110b18e882464b7d2023f92657d5630c3c64a8a818ea07c925c",
     "msvc_eh.cpp": "f45fe5a8bb68485607792d1ea1689e414a20ef7324ba17f82efbef75978d5a53",
     "oleaut32.cpp": "0f1de65d58c39bb68bb1aa0d4e670f3ae3b2553cc7cdb21dbf728f044df8be56",
     "scheduler.cmake": "b506f1a987a62c131fb9d10de2e75c07db4fe41a1b1a90a1270a951b8ecff845",
-    "startup.cpp": "171b69ac5e94f82dbb9e3cae25f0ffb3f59ee658a2834b488a220ec8e8d694a4",
+    "startup.cpp": "84fc861e6ca4094debeddce859778c7b6b79bd22465e07d68e15a75c1e27159d",
     "wave-device.cmake": "449cf34b9e7e55d1c29a1c1225c7c4e70358c30a94d1fb203d1b1e251fbe2049",
-    "wave-mixer.inc": "5d5df3b04e12a10001da09af6bdf5d9efa18bec1ae205c85578d1cf58d04f9f8"
+    "wave-mixer.inc": "9d930ec13e381c54e0471fc3240d49c0a02e974db6de6a2ba77e7f7ef0c94a17"
   },
-  "wasm": "7e2cae3ef266e65575384b73267a3887f6ac96ead293b94f013c52c3e5fee986"
+  "wasm": "a310c7a9318adcc6b2613e5e1bb9974a511584a32229050ca760ca4d048122fc"
 }

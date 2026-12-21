@@ -68,3 +68,30 @@ static void guest_load_extended(X86 *c, bool wide)
 
 static void guest_load_a(X86 *c) { guest_load_extended(c, false); }
 static void guest_load_w(X86 *c) { guest_load_extended(c, true); }
+
+// Debug events belong to this guest, independently of browser developer tools.
+namespace guest_debugger {
+using Receiver = void (*)(const char *, const uint32_t *);
+inline Receiver receiver = nullptr;
+inline bool attach(Receiver sink) {
+    if (!sink || receiver) return false;
+    receiver = sink;
+    return true;
+}
+inline void detach(Receiver sink) {
+    if (receiver == sink) receiver = nullptr;
+}
+}
+
+static void guest_debug_present(X86 *c) {
+    set_eax(c, guest_debugger::receiver != nullptr);
+}
+
+static void guest_debug_output(X86 *c) {
+    if (auto sink = guest_debugger::receiver) {
+        uint32_t regs[8];
+        for (unsigned i=0; i<8; ++i) regs[i]=c->r[i];
+        sink(gm_str(arg(c, 0)).c_str(), regs);
+    }
+    guest_kernel_base(c, "OutputDebugStringA");
+}

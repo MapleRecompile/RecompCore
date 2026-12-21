@@ -860,6 +860,13 @@
     "trace": "b82a6e21988801b2531847670f5191dd0268f89a503162b21ae3ecc9b91438fe",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
   },
+  "guest_debug": {
+    "events": 2,
+    "outputs": 4,
+    "queries": 5,
+    "trace": "b476d5911bd7964ff50722c79e02cccd32d53da3d99869d81111755158a6aa1f",
+    "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+  },
   "haptic": {
     "counts": {
       "??4Vect3@NovintHFX@@QAEAAU01@ABU01@@Z": 2,
