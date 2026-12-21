@@ -409,3 +409,86 @@ for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
     assert.deepEqual(values,[[Infinity,34],[7,0]])
     assert.equal(live.size,0)
 }
+
+import {coreStreamBytes,coreGetByte,coreGetLine,coreUngetByte,coreStreamPosition,coreWideStream} from '../web/crt.mjs'
+{
+    const data=Uint8Array.of(65,13,10,66,26,67)
+    const guest=new Uint8Array(32).fill(0xcc),view=new DataView(guest.buffer)
+    const fs={
+        readByte(h){return h.pos<data.length?data[h.pos++]:-1},
+        readInto(h,n,dest,out){
+            const bytes=data.subarray(h.pos,h.pos+n)
+            dest.set(bytes,out)
+            h.pos+=bytes.length
+            return bytes.length
+        }
+    }
+    const h={stream:true,f:{size:data.length},pos:0,text:true}
+    const errors=[],fail=n=>errors.push(n)
+    const position=(api,arg,origin)=>coreStreamPosition(api,fs,h,guest,view,arg,origin,fail)
+    const read=()=>coreGetByte(fs,h,fail)
+    assert.equal(read(),65)
+    assert.equal(read(),10)
+    assert.equal(coreUngetByte(fs,h,10,fail),10)
+    assert.equal(position('ftell'),1)
+    assert.equal(coreStreamBytes(fs,h,4,guest,5),2)
+    assert.deepEqual([...guest.slice(4,8)],[0xcc,10,66,0xcc])
+    assert.equal(h.pos,4)
+    assert.equal(read(),-1)
+    assert(h.eof)
+    assert.equal(coreUngetByte(fs,h,0,fail),0)
+    assert(!h.eof)
+    assert.equal(position('fseek',-20,1),-1)
+    assert.equal(read(),0)
+    assert.equal(read(),-1)
+    h.text=false
+    assert.equal(position('rewind'),0)
+    assert.equal(read(),65)
+    assert.equal(coreUngetByte(fs,h,255,fail),255)
+    assert.equal(coreStreamBytes(fs,h,0,guest,1),0)
+    assert.equal(coreStreamBytes(fs,h,12,guest,1),6)
+    assert.deepEqual([...guest.slice(1,7)],[255,13,10,66,26,67])
+    assert.equal(data[0],65)
+    assert.equal(position('fseek',-1,2),0)
+    assert.equal(coreWideStream('fgetwc',fs,h,guest,0,fail),65535)
+    assert(h.eof)
+    assert.equal(position('fseek',0,0),0)
+    assert.equal(coreGetLine(fs,h,guest,31,2,fail),0)
+    assert.equal(h.pos,0)
+    assert.equal(coreGetLine(fs,h,guest,31,1,fail),31)
+    assert.equal(guest[31],0)
+    assert.equal(h.pos,0)
+    assert.deepEqual(errors,[22])
+}
+
+import {coreOpenStream} from '../web/crt.mjs'
+{
+    const file={size:4},recordings=new Set(),mappings={active:f=>f===file}
+    const fs={stat:()=>file,open:()=>({f:file,pos:0}),write(h){
+        assert.equal(h.pos,7)
+        throw Object.assign(Error('full'),{win32Error:112})
+    }}
+    let code
+    const error=n=>code=n
+    const open=mode=>coreOpenStream(fs,'a.bin',mode,0x8000,recordings,mappings,error)
+    assert.equal(open('wb'),null)
+    assert.equal(code,13)
+    recordings.add(file)
+    assert.equal(open('rb'),null)
+    assert.equal(code,13)
+    recordings.delete(file)
+    const h=open('a+t')
+    assert(h.text&&h.append)
+    assert.equal(h.pos,4)
+    h.pos=1
+    file.size=7
+    assert.equal(coreStreamWrite(fs,h,Uint8Array.of(65),error),false)
+    assert.equal(code,28)
+    assert.equal(h.pos,1)
+    assert(h.error)
+    const reader=open('rb')
+    assert(!reader.text)
+    assert.equal(coreStreamWrite(fs,reader,Uint8Array.of(65),error),false)
+    assert.equal(code,9)
+    assert(reader.error)
+}

@@ -1973,3 +1973,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `7ad6096` 将已有 sessionProtection 移到 Core web/win32.mjs，保持原有导出。CryptProtectData、CryptUnprotectData 仅支持同一虚拟机内的 WebCrypto 会话数据，不兼容 Windows DPAPI 记录，不持久化密钥。注册表校验两个描述指针的方向，补充 mixerClose 的非阻塞分类和 fastcall 栈检查。
 - 通过实际 Wasm 导入和异步 execute 返回进行 9 次合成数据调用。检查二进制和空输入、UTF-16 描述、附加数据、无效地址、拒绝提示及不支持的标志、LocalFree 重复释放、调用线程、寄存器和栈。未记录随机密文。两次结果摘要一致。[8 组旧用例](../baselines/bf-dispatch-session.json) 3157 次调用一致。
 - 262 项单测、session_protection.mjs、win32.mjs、启动对照和双项目账本通过。ReBF2 1200 项部分验证、24 项未验证，ReMaple 754 项部分验证、16 项未验证、4 项可选缺失。未复跑浏览器或性能任务。回退到 Core `ba1f730`、ReBF2 `3436d80`，ReMaple 保持 `f471c71`。
+
+### S11.4、S11.6 CRT 文件流
+
+- ReBF2 `7b6ca11` 通过 Core web/crt.mjs 统一 fopen、_wfopen、getc、fgetc、fgets、fread、ungetc、fgetwc、fputwc、ungetwc、ftell、fseek、fgetpos、fsetpos 和 rewind 的文件流逻辑。保留项目文件系统、地址分配与刷新入口。内联读取也使用相同的文本转换和回推状态。
+- 支持一次单字节替换回推，扫描预读保留未消费字节，定位成功清除回推。宽字符仅测二进制小端单元，ungetwc 仍要求与原内容相符。fgets 在读取前校验目标容量。追加写在实际写入时取文件末尾，区分只读文件和只读模式。负偏移导致 fseek 失败时沿用旧路径的 errno 行为。
+- [8 组对照](../baselines/bf-dispatch-stream.json) 3166 次原调用一致。另增 39 次分派调用，覆盖交替追加、只读拒绝、无效范围、关闭后访问和位置溢出。启动对照、双项目账本、262 项单测、node tests/crt.mjs 及 node tests/win32.mjs 通过。未重跑浏览器或性能任务。回退到 Core `a2ca5fa`、ReBF2 `7ad6096`，ReMaple 保持 `f471c71`。

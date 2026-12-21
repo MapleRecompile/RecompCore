@@ -27,9 +27,12 @@ export function coreModf(x){
 // and retain the stream error indicator until clearerr or rewind.
 function writeRaw(fs,stream,bytes,error){
     if(!stream?.stream||!stream.f){error(9);return false}
+    const before=stream.pos
+    if(stream.append)stream.pos=stream.f.size
     try{fs.write(stream,bytes);return true}
     catch(e){
         if(!Number.isInteger(e?.win32Error)||e.win32Error<=0)throw e
+        if(stream.append)stream.pos=before
         stream.error=true
         error(({5:13,6:9,8:12,112:28})[e.win32Error]??5)
         return false
@@ -62,6 +65,7 @@ export function coreSetBuffer(fs,h,guest,ptr,mode,size,error){
 
 export function coreStreamWrite(fs,h,bytes,error,guest,translate=h?.text){
     if(!h?.stream||!h.f){error(9);return false}
+    if(h.writeDenied||h.readOnly){h.error=true;error(h.readOnly?13:9);return false}
     if(translate&&bytes.includes(10)){
         let n=bytes.length
         for(const b of bytes)if(b===10)n++
@@ -339,6 +343,7 @@ export function coreCrtPosition(stream,delta,origin,narrow,errno){
     const base=origin===0?0:origin===1?stream.pos:stream.f.size
     const pos=BigInt(base)+delta
     if(pos<0n||pos>(narrow?0x7fffffffn:BigInt(Number.MAX_SAFE_INTEGER)))return fail(22)
+    delete stream.pushback
     stream.pos=Number(pos)
     stream.eof=false
     return stream.pos
@@ -761,6 +766,12 @@ export function coreScan(guest,view,fmt,arg,read,tell,seek,error){
 }
 
 export function coreReadByte(fs,h){
+    if(h.pushback){
+        const {byte,resume}=h.pushback
+        delete h.pushback
+        h.pos=resume
+        return byte
+    }
     const byte=fs.readByte(h)
     if(!h.text)return byte
     if(byte===26){h.pos--;return -1}
@@ -793,4 +804,123 @@ export function coreTempName(state,tmp,dir,prefix,exists,occupied,error){
         if(!occupied(name))return name
     }
     return fail(17)
+}
+
+// One byte of pushback belongs to the stream, never to its backing file.
+// Remember the physical resume position across text-mode CRLF translation.
+export function coreUngetByte(fs,h,value,error){
+    if(!h?.stream){error(9);return -1}
+    if(!h.pos||h.pushback||(value|0)===-1)return -1
+    const resume=h.pos,byte=value&255
+    let pos=resume-1
+    if(h.text&&pos&&byte===10){
+        h.pos=pos-1
+        if(fs.readByte(h)===13&&fs.readByte(h)===10)pos--
+    }
+    h.pushback={byte,resume}
+    h.pos=pos
+    h.eof=false
+    return byte
+}
+
+export function coreStreamBytes(fs,h,n,bytes,out){
+    let i=0
+    if(n&&h.pushback)bytes[out+i++]=coreReadByte(fs,h)
+    if(!h.text)return i===n?i:i+fs.readInto(h,n-i,bytes,out+i)
+    while(i<n){
+        const byte=coreReadByte(fs,h)
+        if(byte<0)break
+        bytes[out+i++]=byte
+    }
+    return i
+}
+
+export function coreGetByte(fs,h,error){
+    if(!h?.stream){error(9);return -1}
+    const byte=coreReadByte(fs,h)
+    if(byte<0)h.eof=true
+    return byte
+}
+
+export function coreGetLine(fs,h,guest,out,count,error){
+    if(!h?.stream){error(9);return 0}
+    if((count|0)<=0||!out||out>guest.length-count){error(22);return 0}
+    let i=0
+    while(i<count-1){
+        const byte=coreGetByte(fs,h,error)
+        if(byte<0)break
+        guest[out+i++]=byte
+        if(byte===10)break
+    }
+    if(!i&&count!==1)return 0
+    guest[out+i]=0
+    return out
+}
+
+export function coreWideStream(api,fs,h,guest,value,error){
+    if(!h?.stream){error(9);return 0xffff}
+    const unit=value&65535
+    if(api==='fputwc')
+        return coreStreamWrite(fs,h,Uint8Array.of(unit,unit>>8),error,guest,false)?unit:0xffff
+    if(api==='ungetwc'){
+        if(h.pos<2||unit===0xffff||h.pushback)return 0xffff
+        const before=h.pos
+        h.pos-=2
+        const lo=fs.readByte(h),hi=fs.readByte(h)
+        if(lo>=0&&hi>=0&&(lo|(hi<<8))===unit){h.pos=before-2;h.eof=false;return unit}
+        h.pos=before
+        return 0xffff
+    }
+    const lo=h.pushback?coreReadByte(fs,h):fs.readByte(h)
+    if(lo<0){h.eof=true;return 0xffff}
+    const hi=fs.readByte(h)
+    if(hi<0){h.eof=true;return 0xffff}
+    return lo|(hi<<8)
+}
+
+export function coreStreamPosition(api,fs,h,guest,view,arg,origin,error){
+    if(!h?.stream){error(9);return -1}
+    if(api==='ftell'){
+        const position=(h.append&&h.pending?h.f.size:h.pos)+(h.pending||0)
+        if(position>0x7fffffff){error(22);return -1}
+        return position
+    }
+    if(api==='fgetpos'||api==='fsetpos'){
+        if(!arg||arg>guest.length-8){error(22);return -1}
+    }
+    if(!coreDrain(fs,h,guest,error))return -1
+    switch(api){
+    case 'rewind':
+        h.pos=0;h.eof=h.error=false
+        delete h.pushback
+        return 0
+    case 'fgetpos':
+        view.setBigInt64(arg,BigInt(h.pos),true)
+        return 0
+    case 'fsetpos':
+        return coreCrtPosition(h,view.getBigInt64(arg,true),0,false,error)<0?-1:0
+    case 'fseek':
+        // Preserve the guest CRT's errno on a negative resulting offset.
+        if(origin>2){error(22);return -1}
+        return coreCrtPosition(h,BigInt(arg|0),origin,true,()=>{})<0?-1:0
+    default:throw Error(api)
+    }
+}
+
+// Keep the file object shared across handles. Append resolves EOF again
+// inside writeRaw because another stream may grow the file before flush.
+export function coreOpenStream(fs,path,mode,fmode,recordings,mappings,error){
+    const fail=code=>{error(code);return null}
+    if(!/^[raw]/.test(mode)||!path)return fail(22)
+    const file=fs.stat(path),append=mode[0]==='a',truncate=mode[0]==='w'
+    const writeDenied=mode[0]==='r'&&!mode.includes('+')
+    if((file?.readOnly&&!writeDenied)||recordings.has(file)||truncate&&mappings.active(file))return fail(13)
+    const h=fs.open(path,truncate?2:append?4:3)
+    if(!h)return fail(2)
+    if(append)h.pos=h.f.size
+    h.stream=true
+    h.append=append
+    h.writeDenied=writeDenied
+    h.text=!mode.includes('b')&&(mode.includes('t')||fmode!==0x8000)
+    return h
 }
