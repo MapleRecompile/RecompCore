@@ -3337,7 +3337,7 @@
   },
   "sources": {
     "tests/d3dx_exports.mjs": "f01dd654bc317aee94324afaa6f5f318c5bc6202444fb2ce84c511b864405a26",
-    "tests/guest_dispatch.mjs": "972f568832985d97ffd2d9f855be2e8c36b25c20521d6867785c3b4a3eccff0b",
+    "tests/guest_dispatch.mjs": "7244604a4aa37fc516842723b0b662436529ee8f125e7cd0e58e66416c9a9e33",
     "tests/guest_exports.mjs": "6f4fd141b436afafa7b85d3f5da8b11c12f3652be92122653fa5a1d962d66217",
     "tests/memory_exports.mjs": "e19333d73a6d87548a0401c68e6a4e9791b40aed4159921f23a0f1da20d1eb2c",
     "tests/msvcp_exports.mjs": "bfa657585893f1a8df41c9ae5bf28faded307f6de15f7a6856fda79fe5e480fe",

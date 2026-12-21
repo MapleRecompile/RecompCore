@@ -1925,3 +1925,11 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - `tests/token_cases.json` 提供 9 组输入与预期值。ReMaple policy 原生及 Wasm、ReBF2 已链接 Wasm 的 `tests/token_dispatch.mjs` 逐组检查结果、LastError、前态长度、缓冲区哨兵和关闭后失效。BF2 检查线程、返回地址、栈和非易失寄存器，Maple 夹具检查处理器入口栈与非易失寄存器。compat 和 io 另测无效输出、进程权限与句柄类型隔离。
 - 启动语法、248 项单测、双项目账本与隔离离线启动通过。ReMaple Wasm `daa64abcad6ea0a78864a04e0fb8e2bb366f9a68ec69c4a9309c1117547d2aec` 到预期 connection_error，fallback=0。未复跑在线、性能场景或完整新旧版本对照。现有场景调用计数保留原基线。
 - ReMaple 部分验证 748 项、未验证 22 项、可选 FLS 缺失 4 项。ReBF2 部分验证 1192 项、未验证 32 项。回退到 Core `78c479e` 和 ReMaple `6300583`，ReBF2 保持 `62b7bb0`。
+
+### S11.2、S11.5–6 ReBF2 离线语音对象和 Bink 声音后端
+
+- ReBF2 `6567f48` 按客户对象跟踪构造、初始化失败、更新、关闭、销毁及地址复用，拒绝无效 this。BinkSetSoundSystem 区分回调缺失和声音后端不可用，不调用客户音频函数。打开影片后错误更新为解码器不可用。此版本没有导入 BinkGetError，夹具直接检查该处理器与借用字符串。未实现语音通话、视频解码或声音播放。
+- [离线回放](../baselines/bf-oman-offline-services.json)使用 `python3 -B tools/game_calls.py` 的独立临时浏览器。冷启动及重载均通过 11 个检查点，各创建和销毁两个语音对象，分别调用 Update 1073 和 1067 次，各调用 Initialize 1 次、BinkSetSoundSystem 5 次。相对 bf-oman-api，冷启动 434 个调用键无增减，重载 430 个，少 GetKeyboardLayout、GetKeyboardState、MapVirtualKeyExA、ToAsciiEx，与 bf-oman-0f9c044 的重载差异相同。两轮各有 3 个画面哈希相同，未判定整轮逐帧一致。未运行性能测试。
+- 历史分派夹具 `3d5d8e9` 在 FindFirstChangeNotificationA 预期 50，当前版本返回 3。[旧启动归档](../baselines/bf-stack-bf65766.json)对应的 `bf65766` 与当前启动逐调用对照在索引 85187 的 CreateDirectoryW 首次出现差异，原因待查。保留原归档，不能据新结果断言与上述版本等价。
+- 本轮以改动前的 ReBF2 `62b7bb0` 为对照，用 Core `002e4ab` 已归档的 8 组结果锁定参考摘要。运行 `tools/compare_dispatch.py`，[3094 次共同调用](../baselines/bf-dispatch-offline.json)一致。启动审计的临时返回地址避开客户析构入口，`tools/boot_evidence.py` [校验 86756 次直接及 10 次恢复调用](../baselines/bf-stack.json)，99 项启动接口，停止于预期 WebGPU 设备创建边界。扩充后的 optional 夹具覆盖 12 项、22 次调用。客户导出夹具只有测试入口源码摘要变化。
+- 249 项单测及双项目 API 账本通过。ReBF2 部分验证 1195 项、未验证 29 项，ReMaple 部分验证 748 项、未验证 22 项、可选 FLS 缺失 4 项。两项目 774 个实调项均有部分证据，未作完整 L1/L2 结论。回退到 Core `002e4ab`、ReBF2 `62b7bb0`，ReMaple 保持 `f471c71`。

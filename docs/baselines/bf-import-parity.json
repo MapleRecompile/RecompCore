@@ -1532,20 +1532,20 @@
   },
   "optional": {
     "counts": {
-      "bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ": 1,
-      "bf2voipserver.dll!??1CBF2VoipServer@BF2VoipServer@@QAE@XZ": 1,
+      "bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ": 3,
+      "bf2voipserver.dll!??1CBF2VoipServer@BF2VoipServer@@QAE@XZ": 3,
       "bf2voipserver.dll!?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z": 2,
-      "bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z": 1,
+      "bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z": 3,
       "bf2voipserver.dll!?Shutdown@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1,
-      "bf2voipserver.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1,
+      "bf2voipserver.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 3,
       "binkw32.dll!_BinkClose@4": 1,
       "binkw32.dll!_BinkOpen@8": 1,
-      "binkw32.dll!_BinkSetSoundSystem@8": 1,
+      "binkw32.dll!_BinkSetSoundSystem@8": 2,
       "novinthfx.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z": 1,
       "novinthfx.dll!??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ": 1,
       "novinthfx.dll!?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z": 1
     },
-    "trace": "86261ef5334040138dde4474847a279d34011f4963097245dc52803cf5f0f498",
+    "trace": "a29523c2a46b99c34a0dfb63fa4ee4e22c36e0d53774f6e14f9a94743d01e255",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ": 0,

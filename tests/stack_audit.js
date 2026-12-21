@@ -19,7 +19,7 @@
                 // Only in the temporary audit copy. Replace the final RET in
                 // the chain, then restore it before resuming the caller.
                 if(get(sp)!==ret||r[4]>sp)throw Error('initializer return chain')
-                put(sp,0xfff0020)
+                put(sp,__CORE_RESUME_PC__)
             }
         }
         else finish()

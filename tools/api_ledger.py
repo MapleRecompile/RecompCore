@@ -13,6 +13,7 @@ if __name__ == '__main__':
     sys.path.insert(0,str(ROOT))
 from tools.api_matrix import bf_imports, maple_imports, inventory, enrich
 from tools.api_summary import report
+from tools.boot_evidence import REFERENCE as STARTUP_REFERENCE
 from tools.scene_calls import events
 from recompcore.registry import BF_MATH_CALLBACKS
 from tools import maple_aux,maple_flash
@@ -1089,7 +1090,7 @@ def attach_stacks(rows,probe,stacks):
     if stacks['deferred']!=stacks['resumed']:
         raise ValueError('incomplete callback evidence')
     if 'audited' in probe:
-        if (stacks.get('reference')!='bf6576619d77b249213669b7037bdde2cc0b6b5e'
+        if (stacks.get('reference')!=STARTUP_REFERENCE
                 or not re.fullmatch('[a-f0-9]{64}',stacks.get('trace',''))
                 or dict(Counter(stacks['checked'])+Counter(stacks['resumed']))!=probe['audited']
                 or any(probe['calls'].get(k)!=n for k,n in probe['audited'].items())):
@@ -1508,12 +1509,18 @@ OPTIONAL_SCOPE={
     'novinthfx.dll!??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ':'Constructor fields, padding and end guard only.',
     'binkw32.dll!_BinkOpen@8':'MediaUnavailable event with guest path. No video decoding.',
     'binkw32.dll!_BinkClose@4':'Null close and rejection of unknown handles only.',
+    'bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z':
+        'Offline only. Separate constructed objects, both flags, reinit after shutdown, stale and truncated this rejected.',
+    'bf2voipserver.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ':
+        'Offline only. Disabled state word, update after shutdown, unconstructed and destroyed objects rejected.',
+    'binkw32.dll!_BinkSetSoundSystem@8':
+        'Unavailable sound backend. Null and linked DirectSound callback errors via direct GetError handler, no callback or playback.',
 }
+OPTIONAL_MIN_CALLS={'bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z':3,
+                    'bf2voipserver.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ':3,
+                    'binkw32.dll!_BinkSetSoundSystem@8':2}
 OPTIONAL_ABI_ONLY={
-    'bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z',
-    'bf2voipserver.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ',
     'novinthfx.dll!?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z',
-    'binkw32.dll!_BinkSetSoundSystem@8',
 }
 
 
@@ -1684,7 +1691,8 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words
         elif suite=='optional':
             cc='stdcall' if dll=='binkw32.dll' else 'thiscall'
-            valid=((key in scopes or key in OPTIONAL_ABI_ONLY) and row.get('convention')==cc
+            valid=((key in scopes or key in OPTIONAL_ABI_ONLY) and n>=OPTIONAL_MIN_CALLS.get(key,1)
+                   and row.get('convention')==cc
                    and expected==words and row['candidate']=='web/boot.mjs')
         elif suite=='system':
             source='web/d3d9.mjs' if dll in ('idxdiagcontainer','idxdiagprovider','idirect3d9') else 'web/boot.mjs'
@@ -1869,7 +1877,7 @@ def classify(row, audited):
     if row['status']=='conflict':
         return 'unverified','signature-conflict'
     if checks:
-        return 'partial',f'compare_boot.py@bf65766 ({checks})'
+        return 'partial',f'compare_boot.py@{STARTUP_REFERENCE[:7]} ({checks})'
     if row['absent'] and not row['resolved'] and not row['calls']:
         return 'missing','lookup-only'
     if row.get('opt_in') and row['status']=='stub':

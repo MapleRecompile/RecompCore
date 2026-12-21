@@ -48,10 +48,13 @@ def probe(tree):
         stack=stack.replace('__CORE_WORD_TABLE__',json.dumps(words))
         attach='r[0]=base;r[4]=sp+cleanup;r[8]=ret'
         host='    function host(){'
-        if source.count(attach)!=1 or source.count(host)!=1 or '0xfff0020' in source:
+        # Avoid the guest deleting destructors at 0xfff0020 through 0xfff0070.
+        resume_pc='0xfff00f0'
+        stack=stack.replace('__CORE_RESUME_PC__',resume_pc)
+        if source.count(attach)!=1 or source.count(host)!=1 or resume_pc in source.lower():
             raise ValueError('unexpected continuation boundary')
         source=source.replace(hook,stack+hook).replace(attach,attach+';checkedResume(false)')
-        source=source.replace(host,host+'\n        if(r[8]===0xfff0020)return checkedResume(true)')
+        source=source.replace(host,host+f'\n        if(r[8]==={resume_pc})return checkedResume(true)')
         audit=(root/'tests/import_audit.js').read_text()
         boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.resumed={};globalThis.checked={};globalThis.deferred={};globalThis.audit=[]\n"+
                         source.replace(marker,audit+marker))

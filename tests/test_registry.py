@@ -682,9 +682,12 @@ class Declarations(unittest.TestCase):
         fixture['optional']=dict(wasm=probe['wasm'],trace='4'*64,counts={vector:1,bink:1},words={vector:3,bink:2})
         with self.assertRaisesRegex(ValueError,'invalid optional case'):
             attach_parity([dict(r) for r in cases]+[dict(ctor,convention='cdecl'),stub],probe,fixture,{},{})
+        with self.assertRaisesRegex(ValueError,'invalid optional case'):
+            attach_parity([dict(r) for r in cases+[ctor,stub]],probe,fixture,{},{})
+        fixture['optional']['counts'][bink]=2
         attach_parity(cases+[ctor,stub],probe,fixture,{},{})
         self.assertIn('optional_dispatch.mjs',ctor['isolated'])
-        self.assertEqual(classify(stub,{}),('unverified','ABI only optional_dispatch.mjs (1)'))
+        self.assertEqual(classify(stub,{}),('partial','isolated optional_dispatch.mjs (2)'))
         self.assertIn('system_dispatch.mjs',system['isolated'])
         self.assertIn('codec_dispatch.mjs',codec['isolated'])
         self.assertIn('winsock_dispatch.mjs',socket['isolated'])

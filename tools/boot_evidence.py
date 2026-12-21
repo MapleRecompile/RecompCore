@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT=Path(__file__).resolve().parents[1]
-REFERENCE='bf6576619d77b249213669b7037bdde2cc0b6b5e'
+REFERENCE='62b7bb0b8a032576efa603e31b1e0e99e5e034a0'
 
 
 def optional_exports(project,locks):

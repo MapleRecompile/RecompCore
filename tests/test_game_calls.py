@@ -186,3 +186,29 @@ class OmanTextReplay(unittest.TestCase):
             self.assertEqual(len(changes[mode]),113 if mode=='cold' else 120)
             self.assertEqual(delta['matching_frames'],['loading','selection'])
             self.assertEqual(sum(k.startswith('WS2_32.dll!') for k in counts),19)
+
+    def test_offline_services(self):
+        import json
+        from pathlib import Path
+        from tools.game_calls import round_differences,validate_route_checks
+        from tools.api_ledger import OPTIONAL_MIN_CALLS
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        def load(name):
+            return json.loads((base/(name+'.json')).read_text())
+        old=load('bf-oman-api')
+        new=load('bf-oman-offline-services')
+        validate_route_checks(new['routeChecks'])
+        linked=load('bf-import-parity')['optional']
+        self.assertEqual(linked['wasm'],new['wasm'])
+        for mode,delta in round_differences(old,new).items():
+            self.assertFalse(delta['added'])
+            self.assertFalse([key for key in delta['missing']
+                              if key.split('!')[0].lower() in ('bf2voipserver.dll','binkw32.dll')])
+            counts={dll.lower()+'!'+api:n for key,n in new['calls'][mode].items()
+                    for dll,api in [key.split('!',1)]}
+            for key,n in OPTIONAL_MIN_CALLS.items():
+                self.assertGreater(counts[key],0)
+                self.assertGreaterEqual(linked['counts'][key],n)
+            created=counts['bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ']
+            self.assertGreaterEqual(created,2)
+            self.assertEqual(created,counts['bf2voipserver.dll!??1CBF2VoipServer@BF2VoipServer@@QAE@XZ'])
