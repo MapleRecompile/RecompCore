@@ -1904,3 +1904,10 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReMaple `125a89e` 的继续启动路径新增 8 个直接注册和 VC71 exit 别名。[共享实现](../../runtime/guest_crt.hpp) 覆盖 i386 div_t 商和余数、默认 C 区域的 _mbsstr、两套 CRT 的 type_info 缓存释放、默认 terminate 与 _purecall。除零和有符号溢出拒绝执行，未模拟算术异常。未覆盖多字节代码页和自定义终止处理程序。
 - legacy 夹具使用实际注册表与白名单，检查参数、寄存器、边界和模拟 ExitProcess(3)。registration 与 io 核对 VC71 exit 绑定、退出回调逆序清空和退出码传递。未在游戏进程触发异常退出。
 - legacy、io、registration、policy、internet、compat、network 原生和 Wasm 测试、双端启动语法、242 项单测及双项目账本通过。ReMaple 部分验证 740 项、未验证 30 项、可选 FLS 缺失 4 项。ReBF2 部分验证 1192 项、未验证 32 项。未跑浏览器及性能测试。回退到 Core `60ead5a` 和 ReMaple `54d892c`，ReBF2 保持 `62b7bb0`。
+
+### S11.2、S11.4–6 CRT 数据导入与 VC71 抛出入口
+
+- ReMaple `df3b0c8` 注册两个独立的 _adjust_fdiv 标志，VC71 _iob 使用 20 个 32 字节记录，前三项由现有 CRT 文件表初始化。__iob_func 优先返回加载器已绑定的 VC71 表。slots 原生和 Wasm 测试使用真实数据注册、分配和 IAT 写入分支，模拟堆和内存代次，验证分配失败、重复导入、读写隔离、标准流身份和重建。未验证扩展槽的动态文件分配。
+- VC71 _CxxThrowException 复用两参数 VC8 入口。registration、throw、unwind 验证别名、重抛选择、清理回调和落点。未验证 WzFlashRenderer 的 VC71 完整异常链，__CxxFrameHandler 仍未验证。
+- `python3 -B tests/maple_crt_boot.py ../MapleStory_v083_Recompile` 使用独立目录编译启动、CRT、音频和剪贴板等变更单元，复用已有 Wasm 构建其余对象。离线浏览器启动到预期的 connection_error，退出码 0，fallback=0。Wasm `9807d55b6f5303077332f9356a027aee2d80a66a2c7c736f7b8edb2c5dc088a4`。未重跑在线场景或性能测试。
+- 双端启动语法检查、245 项单测和双项目账本通过。ReMaple 部分验证 744 项、未验证 26 项、可选 FLS 缺失 4 项。ReBF2 部分验证 1192 项、未验证 32 项。回退到 Core `039cbae` 和 ReMaple `125a89e`，ReBF2 保持 `62b7bb0`。

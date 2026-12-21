@@ -978,7 +978,7 @@ def attach_contracts(rows,project,baseline,fixture):
                             raise ValueError('unexpected RtlUnwind binding')
                         row.update(error='invalid chain aborts',blocking=None,thread='guest',browser='none')
                     if suite=='throw' and 'unwind' in exercised:
-                        if (row['dll']!='msvcrt.dll' or row['api']!='_CxxThrowException' or len(bindings)!=1
+                        if (row['dll'] not in ('msvcrt.dll','msvcr71.dll') or row['api']!='_CxxThrowException' or len(bindings)!=1
                                 or bindings[0].get('alias_of')!='msvcr80.dll!_CxxThrowException'
                                 or row.get('words')!=2 or row.get('convention')!='stdcall'):
                             raise ValueError('unexpected C++ exception alias')
@@ -1913,7 +1913,7 @@ _CALLBACKS={
         'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
                         'LoadLibraryExA':'DLL entry','LoadLibraryExW':'DLL entry','EnumSystemLocalesA':'locale enumerator',
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
-        'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers'},
+        'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_CxxThrowException':'cleanup or catch handler'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
         'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler',
                       '__CxxFrameHandler':'unwind or catch handler'},
@@ -1956,6 +1956,10 @@ def check_called_shape(row,*,partial=False):
         from tools.haptic import valid_device_slot
         if not valid_device_slot(row) or row.get('candidate')!='web/boot.mjs::hapticData':
             raise ValueError('invalid Haptics data ABI')
+        return
+    if row.get('isolated')=='crt_slots.cpp (data)':
+        from tools.maple_data import valid
+        if not valid(row):raise ValueError('invalid Maple CRT data import')
         return
     if row.get('isolated')=='crt_data.mjs (data)':
         from tools.crt_data import valid_slot
@@ -2147,8 +2151,10 @@ if __name__=='__main__':
     attach_guest_calls(rows,guest_report,bf_tables,fixture)
     from tools.legacy_crt import annotate as annotate_legacy_crt
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
-    from tools import maple_crt
-    maple_crt.attach(rows,json.loads((baseline/'maple-contracts.json').read_text()))
+    from tools import maple_crt,maple_data
+    exercised=json.loads((baseline/'maple-contracts.json').read_text())
+    maple_crt.attach(rows,exercised)
+    maple_data.attach(rows,exercised)
     from tools.bf_seh import attach as attach_bf_seh
     attach_bf_seh(rows,fixture['seh'],fixture['wasm'])
     from tools.crt_objects import attach as attach_crt_objects

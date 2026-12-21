@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='legacy policy internet contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
+SUITES='slots legacy policy internet contracts hot registration system io compat ui factory gdi network input sound graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
 
 
 def environment_bodies(project,env):
@@ -136,7 +136,14 @@ def run(project,suite,verify=False):
         extractor=suite+'_sources.py'
         flags=[]
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',BINARYEN_CORES='1')
-    if suite in ('internet','policy','legacy'):
+    if suite=='slots':
+        if __package__:
+            from .maple_data import fixture
+        else:
+            from maple_data import fixture
+        src=Path(__file__).resolve().parents[1]/'tests/crt_slots.cpp'
+        files=fixture(project)
+    elif suite in ('internet','policy','legacy'):
         core=Path(__file__).resolve().parents[1]
         src=core/'tests'/(suite+'_guest.cpp')
         name={'policy':'guest_policy.hpp','internet':'offline_internet.hpp','legacy':'guest_crt.hpp'}[suite]
