@@ -284,6 +284,7 @@
       "msvcr71.dll!__p__commode": 2,
       "msvcr71.dll!__p__fmode": 2,
       "msvcr71.dll!__pctype_func": 2,
+      "msvcr71.dll!__security_error_handler": 1,
       "msvcr71.dll!__set_app_type": 1,
       "msvcr71.dll!__setusermatherr": 2,
       "msvcr71.dll!_aligned_malloc": 8,
@@ -487,7 +488,7 @@
       "msvcrt.dll!wcslen": 2,
       "msvcrt.dll!wcstombs": 4
     },
-    "trace": "9ef0d49083d1fbd83ffee19385c3e5ca623f31923083eac5fab091a1f2d261e9",
+    "trace": "f6b2a35a1757d32539b47add7c6beaaffdd24895e35477ce683bf23f527bc731",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "msvcr71.dll!??_V@YAXPAX@Z": 1,
@@ -514,6 +515,7 @@
       "msvcr71.dll!__p__commode": 0,
       "msvcr71.dll!__p__fmode": 0,
       "msvcr71.dll!__pctype_func": 0,
+      "msvcr71.dll!__security_error_handler": 2,
       "msvcr71.dll!__set_app_type": 1,
       "msvcr71.dll!__setusermatherr": 1,
       "msvcr71.dll!_aligned_malloc": 2,

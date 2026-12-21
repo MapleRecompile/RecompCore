@@ -625,6 +625,7 @@ def bf_contracts():
     add('msvcr71.dll','_Gettnames','cdecl',0,'void *','NULL')
     add('msvcr71.dll','__setusermatherr','cdecl',1,'void','none')
     add('msvcr71.dll','_assert','cdecl',3,'void','process exit')
+    add('msvcr71.dll','__security_error_handler','cdecl',2,'void','process exit')
     add('msvcr71.dll','_amsg_exit','cdecl',1,'void','process exit')
     for dll in ('msvcr71.dll','msvcrt.dll'):
         add(dll,'?terminate@@YAXXZ','cdecl',0,'void','process exit')

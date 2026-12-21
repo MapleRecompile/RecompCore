@@ -177,7 +177,7 @@ def run(project,suite,verify=False):
         if header!=(project/'runtime'/name).read_bytes() or startup.count(f'#include "{name}"')!=1:
             raise ValueError('different guest adapter '+name)
         marker='guest_policy::echo.reset();\n        const ImportShim guest_policies[]' if suite=='policy' else 'offline_internet::reset();\n        const ImportShim offline_web[]'
-        if suite=='legacy':marker='const ImportShim legacy_extensions[]'
+        if suite=='legacy':marker='guest_crt::new_handler.store(0);\n        const ImportShim legacy_extensions[]'
         start=startup.index('if (continue_startup) {\n        '+marker)
         table=startup[start:startup.index('\n    }',start)+6]
         gate=startup.index('static constexpr const char *legacy_crt')

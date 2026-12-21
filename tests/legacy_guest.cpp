@@ -24,7 +24,13 @@ U imports_resolve(const char *dll,const char *api){
     assert(std::string_view(dll)=="kernel32.dll"&&std::string_view(api)=="ExitProcess");
     return target;
 }
+static U called,last_size,reply;
 U guest_call(X86 *c,U fn,const U *args,int n){
+    if(fn==0x402000 || fn==0x402004){
+        assert(n==1 && c->r[R_ESP]==64);
+        called=fn;last_size=args[0];
+        return reply;
+    }
     assert(fn==0x401010&&n==1&&c->r[R_ESP]==64);
     throw Exit{args[0]};
 }
@@ -63,7 +69,27 @@ template<class F> static void reject(F fn){
 }
 int main(){
     install();assert(table.empty());
-    continue_startup=true;install();assert(table.size()==8);
+    continue_startup=true;install();assert(table.size()==11);
+    const std::string setter="msvcr71.dll!?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z";
+    const std::string invoke="msvcr71.dll!_callnewh";
+    const std::string security="msvcr71.dll!__security_error_handler";
+    assert(!allowed("msvcrt.dll!_callnewh")&&!allowed("msvcrt.dll!__security_error_handler"));
+    assert(!call(invoke,99)&&!called);
+    assert(!call(setter,0x402000));
+    for(U value:{0u,1u,UINT32_MAX}){
+        reply=value;called=0;
+        assert(call(invoke,UINT32_MAX)==!!value && called==0x402000 && last_size==UINT32_MAX);
+    }
+    assert(call(setter,0x402004)==0x402000);
+    assert(call(invoke,0)==1 && called==0x402004 && last_size==0);
+    assert(call(setter,0)==0x402004);
+    called=0;assert(!call(invoke,3)&&!called);
+    call(setter,0x402000);
+    table.clear();install();
+    assert(!call(invoke,3)&&!called);
+    reject([&]{call(security,1,0);});
+    target=0x401010;
+    try{call(security,1,UINT32_MAX);assert(false);}catch(const Exit& e){assert(e.code==3);}
     assert(!allowed("msvcr71.dll!div")&&!allowed("msvcr71.dll!_mbsstr"));
     for(int a:{INT32_MIN,-17,-1,0,1,17,INT32_MAX})for(int b:{INT32_MIN,-3,-1,0,1,3,INT32_MAX}){
         if(!b||(a==INT32_MIN&&b==-1)){reject([&]{call("msvcrt.dll!div",a,b);});continue;}

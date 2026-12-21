@@ -1,6 +1,6 @@
 import unittest
 
-from tools.api_ledger import check_called_shape,classify
+from tools.api_ledger import check_called_shape,classify,checked_blocking
 from tools.api_matrix import maple_stack_binding
 from tools.maple_crt import CASES,DTOR,attach
 
@@ -15,14 +15,18 @@ class LegacyCRT(unittest.TestCase):
             self.rows.append(dict(project='ReMaple',dll=dll,api=name,owners=['test.dll'],calls={},absent={},
                                   resolved={},project_bindings=[binding],status='unverified',declaration='i386',
                                   convention='thiscall' if method else 'cdecl',words=n,argument_bits=[32]*n,
-                                  returns=None if name=='_purecall' else result))
+                                  returns=None if name in ('_purecall','_callnewh','__security_error_handler') else result))
 
     def test_contract(self):
         attach(self.rows,{'legacy':True})
-        self.assertEqual(len(self.rows),8)
+        self.assertEqual(len(self.rows),10)
         for row in self.rows:
             check_called_shape(row,partial=True)
             self.assertEqual(classify(row,{})[0],'partial')
+            if row['api']=='_callnewh':
+                self.assertEqual(checked_blocking(row,partial=True),'callback: new handler')
+            if row['api']=='__security_error_handler':
+                self.assertEqual((row['returns'],row['words'],row['error']),('void',2,'guest exit'))
             if row['api']==DTOR:
                 binding=row['project_bindings'][0]
                 key=row['dll'],DTOR

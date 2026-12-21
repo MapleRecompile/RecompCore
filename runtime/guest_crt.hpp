@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <string_view>
@@ -7,6 +8,17 @@
 // characters. The application does not install custom termination callbacks.
 namespace guest_crt {
 using U=uint32_t;
+// VC71 has one allocation failure hook per guest runtime. Never hold a
+// lock over a callback: it may replace itself or leave via guest SEH.
+static std::atomic<U> new_handler{0};
+static void set_new_handler(X86 *c){
+    set_eax(c,new_handler.exchange(arg(c,0)));
+}
+static void call_new_handler(X86 *c){
+    const U fn=new_handler.load();
+    const U size=arg(c,0);
+    set_eax(c,fn && guest_call(c,fn,size)!=0);
+}
 static void divide(X86 *c){
     const int32_t a=arg(c,0),b=arg(c,1);
     if(!b||(a==INT32_MIN&&b==-1))s3_unsupported_arguments(c);

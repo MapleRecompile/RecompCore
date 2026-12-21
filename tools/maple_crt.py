@@ -7,6 +7,8 @@ BOTH={
 }
 CASES={(dll,key):case for dll in ('msvcrt.dll','msvcr71.dll') for key,case in BOTH.items()}
 CASES.update({
+    ('msvcr71.dll','__security_error_handler'):('fatal',2,'void','guest exit','Default fatal path, opaque data untouched. Simulated guest ExitProcess(3).'),
+    ('msvcr71.dll','_callnewh'):('call_new_handler',1,'int','zero if absent or declined','VC71 callback exchange, unsigned size, signed result, clear and reinstall. Simulated guest callback.'),
     ('msvcrt.dll','div'):('divide',2,'div_t','invalid division rejected','Signed quotient in EAX and remainder in EDX, including negative operands.'),
     ('msvcrt.dll','_mbsstr'):('find_bytes',2,'unsigned char *','NULL','Default C locale byte strings, empty, high bytes and missing matches.'),
 })
@@ -26,10 +28,10 @@ def attach(rows,evidence):
                 or bindings[0].get('handler')!=handler or bindings[0].get('arguments')!=('0' if method else 'ARGC_CDECL')
                 or row.get('status') in ('conflict','stub') or not row.get('owners') or not row.get('declaration')
                 or row.get('convention')!=('thiscall' if method else 'cdecl') or row.get('words')!=n
-                or row.get('argument_bits')!=[32]*n or row.get('returns') not in ((None,result) if key[1]=='_purecall' else (result,))
+                or row.get('argument_bits')!=[32]*n or row.get('returns') not in ((None,result) if key[1] in ('_purecall','__security_error_handler','_callnewh') else (result,))
                 or any(row.get(k) for k in ('calls','isolated','abi_only','duplicate','opt_in'))):
             raise ValueError('unexpected legacy CRT binding '+str(key))
         pending.remove(key)
-        row.update(returns=result,error=error,thread='guest',browser='none',blocking=False,
+        row.update(returns=result,error=error,thread='guest',browser='none',blocking=None if key[1]=='_callnewh' else False,
                    isolated='legacy::'+handler,scope=scope,crt_location='runtime/guest_crt.hpp::'+handler)
     if pending:raise ValueError('missing CRT extensions '+str(sorted(pending)))
