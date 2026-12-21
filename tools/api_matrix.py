@@ -254,7 +254,9 @@ def enrich(rows, bf, maple):
             f'crt_math.cpp::{kind.lower()}<{kind}::{op},true>',returns='ST(0)',
             error='errno and x87 status',blocking=False,browser='none'))
     bind_automation(kit,maple,startup)
+    from recompcore.registry import check_kit_duplicates
     bind_dx_shims(kit,root/'vendor/recomp-kit')
+    check_kit_duplicates(kit)
     from tools.maple_contracts import winmm_registration
     winmm_registration(maple, maple/'tools/vendor/recomp-kit')
     winmm_enabled=winmm_default((maple/'runtime/CMakeLists.txt').read_text())

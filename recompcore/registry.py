@@ -31,6 +31,11 @@ class Contract:
 
 
 class Registry(dict):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.duplicates=set()
+        self.chains={}
+
     def register(self, dll, api, contract):
         key = (dll.lower(), api)
         if key in self:
@@ -83,6 +88,7 @@ def bind_dx_shims(table, kit: Path):
         old=table.get(key)
         if old is not None:
             table.duplicates.add(key)
+            table.chains.setdefault(key,[old]).append(entry)
             if (old.status!='stub' or old.words!=entry.words or old.convention!=entry.convention):
                 table[key]=Contract('unknown',None,'multiple definitions',status='conflict')
                 continue
@@ -91,7 +97,6 @@ def bind_dx_shims(table, kit: Path):
 
 def shim_registry(sources):
     table = Registry()
-    table.duplicates = set()
     # Read literal ImportShim rows only. Conditional and generated rows require evidence.
     pattern = re.compile(r'^\s*\{\s*"([^"]+\.dll)",\s*"([^"]+)",\s*(\d+|ARGC_CDECL|ARGC_UNKNOWN),\s*(\w+(?:<\w*>)?)\s*\}', re.I | re.M)
     for source in sources:
@@ -104,6 +109,7 @@ def shim_registry(sources):
             key = dll.lower(), api
             if key in table:
                 table.duplicates.add(key)
+                table.chains.setdefault(key,[table[key]]).append(contract)
                 if table[key] != contract:
                     table[key] = Contract('unknown', None, 'multiple definitions', status='conflict')
             else:
@@ -954,3 +960,52 @@ def annotate_maple_isolated(row,*,partial=False):
             raise ValueError('unverified null shim override '+row['api'])
     error,browser,wait=contract
     row.update(error=error,browser=browser,blocking=wait,thread='guest')
+
+
+def check_shared_abi(rows):
+    """Compare effective declarations across consumers, including vararg prefixes."""
+    signatures={}
+    shared=set()
+    for row in rows:
+        dll,api=row['dll'].lower(),row['api']
+        key=dll,api
+        result=row.get('returns')
+        if result=='WINBOOL':
+            result='BOOL'
+        # These two i386 handlers return the disposition enum in EAX.
+        if (dll in ('msvcr71.dll','msvcrt.dll') and api in ('__CxxFrameHandler','_except_handler3')
+                and result=='EXCEPTION_DISPOSITION'):
+            result='int'
+        signature=(row.get('convention'),row.get('words'),tuple(row.get('argument_bits',[])),result)
+        if key in signatures:
+            project,prior=signatures[key]
+            if project==row['project'] or key in shared:
+                raise ValueError(('duplicate API',row['project'],key))
+            if prior!=signature:
+                raise ValueError(('cross-project ABI conflict',key,prior,signature))
+            shared.add(key)
+        else:
+            signatures[key]=row['project'],signature
+    return shared
+
+
+def check_kit_duplicates(table):
+    """Audit the pinned kit's duplicate chains, including unused literal exports."""
+    folder=('shfolder.dll','SHGetFolderPathA')
+    same=Contract('stdcall',5,'misc.cpp::s_SHGetFolderPathA')
+    expected={folder:[same,same]}
+    for dll,api,n,handler in [
+        ('dinput.dll','DirectInputCreateA',4,'DirectInputCreateA'),
+        ('dinput8.dll','DirectInput8Create',5,'DirectInput8Create'),
+        *(('winmm.dll','waveOut'+name,n,fn) for name,n,fn in [
+            ('Open',6,'open_wave'),('Close',1,'close_wave'),('GetNumDevs',0,'num_devices'),
+            ('GetPosition',3,'position'),('PrepareHeader',3,'prepare'),('UnprepareHeader',3,'unprepare'),
+            ('Reset',1,'reset_wave'),('SetVolume',2,'set_volume'),('Write',3,'write_wave')])]:
+        unit='waveout' if dll=='winmm.dll' else 'dinput'
+        expected[dll,api]=[Contract('stdcall',n,'misc.cpp::nullptr',status='stub'),
+                           Contract('stdcall',n,'../dx/'+unit+'.cpp::'+handler)]
+    if table.duplicates!=expected.keys():
+        raise ValueError(('unexpected kit duplicates',table.duplicates^expected.keys()))
+    for key,chain in expected.items():
+        if table.chains.get(key)!=chain or table.get(key)!=chain[-1]:
+            raise ValueError(('changed shim precedence',key))

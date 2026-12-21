@@ -2390,6 +2390,8 @@ if __name__=='__main__':
     join_report(baseline)
     check_observed_scopes(rows,audits)
     check_inventory(rows,audits)
+    from recompcore.registry import check_shared_abi
+    print(len(check_shared_abi(rows)),'shared API signatures')
     print(generate(rows,audits,ledger))
     report(rows,summary)
     for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns)]:

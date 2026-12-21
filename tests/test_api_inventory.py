@@ -33,3 +33,36 @@ class Inventory(unittest.TestCase):
         check_inventory([probe],{})
         for change in (dict(project='ReBF2'),dict(api='TlsAlloc'),dict(absent={},status='stub')):
             with self.assertRaises(ValueError):check_inventory([dict(probe,**change)],{})
+
+
+class RegistryChecks(unittest.TestCase):
+    def test_kit_precedence(self):
+        from pathlib import Path
+        from recompcore.registry import kit_registry,bind_dx_shims,check_kit_duplicates
+        kit=Path(__file__).resolve().parents[1]/'vendor/recomp-kit'
+        table=kit_registry(kit/'runtime')
+        bind_dx_shims(table,kit)
+        check_kit_duplicates(table)
+        chain=table.chains['winmm.dll','waveOutOpen']
+        chain.reverse()
+        with self.assertRaises(ValueError):check_kit_duplicates(table)
+        chain.reverse()
+        table.chains['shfolder.dll','SHGetFolderPathA'].append(chain[0])
+        with self.assertRaises(ValueError):check_kit_duplicates(table)
+        table.duplicates.add(('other.dll','Other'))
+        with self.assertRaises(ValueError):check_kit_duplicates(table)
+
+    def test_shared_signatures(self):
+        from recompcore.registry import check_shared_abi
+        left=dict(project='ReMaple',dll='kernel32.dll',api='Example',returns='WINBOOL',
+                  convention='stdcall',words=2,argument_bits=[32,32])
+        right=dict(left,project='ReBF2',dll='KERNEL32.dll',returns='BOOL')
+        self.assertEqual(check_shared_abi([left,right]),{('kernel32.dll','Example')})
+        for patch in (dict(words=1),dict(argument_bits=[64]),dict(convention='cdecl'),
+                      dict(project='ReMaple'),dict(returns='int')):
+            with self.assertRaises(ValueError):check_shared_abi([left,dict(right,**patch)])
+        with self.assertRaises(ValueError):check_shared_abi([left,right,left])
+        left.update(dll='msvcrt.dll',api='_except_handler3',returns='EXCEPTION_DISPOSITION')
+        right=dict(left,project='ReBF2',returns='int')
+        check_shared_abi([left,right])
+        with self.assertRaises(ValueError):check_shared_abi([dict(left,api='other'),dict(right,api='other')])
