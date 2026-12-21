@@ -1,0 +1,329 @@
+{
+  "actions": [
+    {
+      "after": {
+        "action": 58,
+        "error": 50,
+        "fields": [
+          8,
+          2
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 8
+      },
+      "before": {
+        "action": 58,
+        "error": 50,
+        "fields": [
+          8,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 8
+      },
+      "index": 3521
+    },
+    {
+      "after": {
+        "action": 52,
+        "error": 50,
+        "fields": [
+          8,
+          2
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 8
+      },
+      "before": {
+        "action": 52,
+        "error": 50,
+        "fields": [
+          8,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 8
+      },
+      "index": 3522
+    },
+    {
+      "after": {
+        "action": 50,
+        "error": 50,
+        "fields": [
+          24,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 24
+      },
+      "before": {
+        "action": 50,
+        "error": 50,
+        "fields": [
+          24,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 24
+      },
+      "index": 3523
+    },
+    {
+      "after": {
+        "action": 94,
+        "error": 50,
+        "fields": [
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 0
+      },
+      "before": {
+        "action": 94,
+        "error": 50,
+        "fields": [
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 0
+      },
+      "index": 3524
+    },
+    {
+      "after": {
+        "action": 16,
+        "error": 50,
+        "fields": [
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 0
+      },
+      "before": {
+        "action": 16,
+        "error": 50,
+        "fields": [
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 0
+      },
+      "index": 3525
+    },
+    {
+      "after": {
+        "action": 59,
+        "error": 50,
+        "fields": [
+          8,
+          2
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 8
+      },
+      "before": {
+        "action": 59,
+        "error": 50,
+        "fields": [
+          8,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 8
+      },
+      "index": 3526
+    },
+    {
+      "after": {
+        "action": 53,
+        "error": 50,
+        "fields": [
+          8,
+          2
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 8
+      },
+      "before": {
+        "action": 53,
+        "error": 50,
+        "fields": [
+          8,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 8
+      },
+      "index": 3527
+    },
+    {
+      "after": {
+        "action": 51,
+        "error": 50,
+        "fields": [
+          24,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 1,
+        "size": 24
+      },
+      "before": {
+        "action": 51,
+        "error": 50,
+        "fields": [
+          24,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "flags": 0,
+        "prior": 50,
+        "result": 0,
+        "size": 24
+      },
+      "index": 3528
+    },
+    {
+      "after": {
+        "action": 8193,
+        "error": 6,
+        "fields": [],
+        "flags": 3,
+        "prior": 6,
+        "result": 1,
+        "size": 0
+      },
+      "before": {
+        "action": 8193,
+        "error": 50,
+        "fields": [],
+        "flags": 3,
+        "prior": 6,
+        "result": 0,
+        "size": 0
+      },
+      "index": 86028
+    }
+  ],
+  "candidate": "dcac547afb48d7f2536f39d734119392bd6e1415e16a241e8d3adc81c83f687b",
+  "changed": 747,
+  "control": "6ae5ffe37ff295dd2a664d8445daa396571904fa34ee99461a2504b7371f0cf0",
+  "fields": {
+    "eax_in": 1,
+    "eax_in+eax_out": 4,
+    "eax_in+zf_in+pf_in+eax_out+zf_out+pf_out": 2,
+    "eax_out": 1,
+    "eax_out+error_out": 1,
+    "error_in+error_out": 737,
+    "zf_in+pf_in+eax_out+zf_out+pf_out": 1
+  },
+  "first": [
+    [
+      3521,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3522,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3523,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3524,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3525,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3526,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3527,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3528,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      3529,
+      "MSVCR71.dll!strstr"
+    ],
+    [
+      86028,
+      "USER32.dll!SystemParametersInfoA"
+    ],
+    [
+      86029,
+      "KERNEL32.dll!GetModuleHandleA"
+    ],
+    [
+      86030,
+      "USER32.dll!LoadIconA"
+    ],
+    [
+      86031,
+      "USER32.dll!LoadCursorA"
+    ],
+    [
+      86032,
+      "GDI32.dll!CreateSolidBrush"
+    ],
+    [
+      86033,
+      "USER32.dll!RegisterClassExA"
+    ]
+  ],
+  "total": 86766,
+  "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+}

@@ -18,7 +18,12 @@ parser.add_argument('output',type=Path)
 parser.add_argument('--audit',action='store_true')
 parser.add_argument('--directory-delta',action='store_true',
                     help='diagnose legacy CreateDirectoryW changes in a separate three-way run')
+parser.add_argument('--parameters-delta',action='store_true',help='test virtual desktop settings in a private copy')
 args = parser.parse_args()
+if args.parameters_delta:
+    if args.audit or args.directory_delta:parser.error('use --parameters-delta separately')
+    import parameters_audit
+    args.audit=True
 if args.directory_delta:
     from directory_audit import REFERENCE,compare,instrument,restore_resolver
     if args.audit:parser.error('use --audit separately for strict equality')
@@ -63,6 +68,7 @@ def probe(tree):
         source=source.replace(host,host+f'\n        if(r[8]==={resume_pc})return checkedResume(true)')
         audit=(root/'tests/import_audit.js').read_text()
         if args.directory_delta:audit=instrument(audit)
+        if args.parameters_delta:audit=parameters_audit.instrument(audit)
         boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.resumed={};globalThis.checked={};globalThis.deferred={};globalThis.audit=[]\n"+
                         source.replace(marker,audit+marker))
         tool=tree/'tools/probe.mjs'
@@ -99,7 +105,23 @@ with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(current,control,symlinks=True)
         boot=control/'web/boot.mjs'
         boot.write_text(restore_resolver((old/'web/boot.mjs').read_text(),boot.read_text()))
+    if args.parameters_delta:
+        candidate=old/'parameters'
+        shutil.copytree(current,candidate,symlinks=True)
+        boot=candidate/'web/boot.mjs'
+        boot.write_text(parameters_audit.stage(boot.read_text()))
     before,after = probe(old),probe(current if args.audit else bf)
+    if args.parameters_delta:
+        tested=probe(candidate)
+        result=parameters_audit.compare(before['audit'],after['audit'],tested['audit'],digest)
+        frozen=json.loads((root/'docs/baselines/bf-stack.json').read_text())
+        parameters_audit.verify(result,frozen)
+        if (digest!=wasm_digest() or frozen['wasm']!=digest or revision!=frozen['reference']
+                or result['control']!=frozen['trace']):
+            raise ValueError('different startup reference')
+        args.output.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+        print(result['total'],'calls,',result['changed'],'differences')
+        sys.exit(0)
     if args.directory_delta:
         replay=probe(control)
         base=root/'docs/baselines'

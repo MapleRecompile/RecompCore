@@ -260,7 +260,7 @@ def compare(project,build,objects,events=None,*,reference_dir=None,corrected_tls
     if changed or repeated:
         raise ValueError('offline traces differ')
     if stack:
-        return dict(stacks=new['stacks'],counts=new['counts'],reference=old['sha'],wasm=new['sha'])
+        return dict(clock=trace,stacks=new['stacks'],counts=new['counts'],reference=old['sha'],wasm=new['sha'])
 
 
 def audio_route(project,build):

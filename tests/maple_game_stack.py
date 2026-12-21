@@ -34,8 +34,8 @@ def capture(project,folder,scenes,paired=False):
         reference['sources']=hashes
         save('maple-stack.json',reference)
         if paired:
-            from maple_browser import launch,replay_worker
-            guest=launch(project,build/'api-control',build/'reference',record=True)
+            from maple_browser import replay_worker
+            guest=replay_worker(project,build/'api-control',build/'reference',raw['clock'],stack=True)
             probe=replay_worker(project,build/'api-probe',build,guest['clock'],stack=True)
             save('maple-offline-api.json',paired_counts(reference,raw,guest,probe))
             capture_reference(project,folder,build/'reference',scenes,reference['reference'])

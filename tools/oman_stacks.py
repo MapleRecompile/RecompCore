@@ -39,7 +39,7 @@ def instrument(web):
     patch('worker.mjs','calls:vm.calls,','calls:{...vm.calls,__stack:vm.returnAudit},')
 
 
-def capture(bf):
+def capture(bf,parameters=False):
     sys.path.insert(0,str(bf/'tools'))
     import core_scene as runner
     web=bf/'build/web'
@@ -49,11 +49,21 @@ def capture(bf):
         stage=Path(folder)
         (stage/'tools').symlink_to(bf/'tools')
         shutil.copytree(bf/'web',stage/'web')
+        if parameters:
+            from tools.sync_web import render
+            if (stage/'web/boot.mjs').read_text().count(render('system_parameters'))!=1:
+                raise ValueError('stale system parameters module')
+            boot=stage/'web/boot.mjs'
+            code=boot.read_text()
+            route=('if(options.coreSystemParameters===true)value=parameters.invoke(a,b,c,d)\n'
+                   '            else kernelState.setLastError(50)')
+            if code.count(route)!=1:raise ValueError('missing desktop option')
+            boot.write_text(code.replace(route,route+"\n            if(value!==1)throw Error('desktop action failed '+a)"))
         instrument(stage/'web')
         original=runner.ROOT
         try:
             runner.ROOT=stage
-            rows=runner.run(web,'return-menu',1,sha,observe_calls=calls.update)
+            rows=runner.run(web,'return-menu',1,sha,observe_calls=calls.update,**({'core_parameters':True} if parameters else {}))
         finally:
             runner.ROOT=original
     replay_frames(rows,'return-menu',1,sha,'web/bf2fx.wasm',runner.ROUTES['return-menu'])
@@ -72,9 +82,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project',type=Path)
     parser.add_argument('output',type=Path)
+    parser.add_argument('--parameters',action='store_true')
     args=parser.parse_args()
     if args.output.exists():parser.error('output already exists')
-    data=capture(args.project.resolve())
+    data=capture(args.project.resolve(),args.parameters)
     with args.output.open('x') as out:
         json.dump(data,out,sort_keys=True,indent=2)
         out.write('\n')

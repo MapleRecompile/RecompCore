@@ -3405,6 +3405,6 @@
     "tests/python_exports.mjs": "197c09066e793ed57adba9556a711278133c6a5b10ef116fcb816e7431a4b4e5",
     "tests/renderer_exports.mjs": "d29b4e0774e00e15aa98bf710b976e668ff7b57c956f108448f325c72aca9417",
     "tests/sound_engine_exports.mjs": "0bebe194c0aa4ff57d7bd0b5f7e26049c9692c46fb86666a21f62f880c47fe70",
-    "web/strings.mjs": "5cfbad405ef3a79a722f91025309dcdf10cbc04b56fbe46bdb26b0c5d49243ce"
+    "web/strings.mjs": "7a2112175aa8174015dcc3165f3c8d057aa21e93bf80bf99fdbdb0f69f4ce8ed"
   }
 }

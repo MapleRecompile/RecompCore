@@ -60,6 +60,8 @@ def run(project,after=None):
         kernel=(build/'generated/s4_kernel32.cpp').read_text()
         if 'core_vm_change(' not in kernel or 'core_duplicate_handle(' not in kernel:
             raise ValueError('fresh stack probe lacks VM or handle support')
+        if (root/'runtime/file-kernel.inc').read_text() not in kernel:
+            raise ValueError('missing Core file kernel')
         objects=[]
         for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o',
                        'recomp_runtime.dir/__/generated/kernel32_wide.cpp.o','v083-startup.dir/startup.cpp.o',
@@ -68,6 +70,7 @@ def run(project,after=None):
                        'recomp_runtime.dir/__/generated/crt_cpp.cpp.o',
                        'recomp_runtime.dir/__/generated/crt_stdio.cpp.o',
                        'v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o',
+                       'recomp_runtime.dir/__/generated/registry.cpp.o',
                        'recomp_runtime.dir/__/generated/memory.cpp.o',
                        'recomp_runtime.dir/__/generated/oleaut32.cpp.o',
                        'recomp_runtime.dir/__/generated/msvc_eh.cpp.o','import-policy.cpp.o'):

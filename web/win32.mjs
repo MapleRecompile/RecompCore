@@ -201,7 +201,11 @@ export function coreUserRegistry(guest,{handles,next,put,get}){
             key=key?key+'\\'+part:part
             chain.push(key)
         }
-        if(!key)return 2
+        if(!key){
+            if(create)return 87
+            put(out,root)
+            return 0
+        }
         if(key.split('\\').length>512)return 87
         const exists=keys.has(key)
         if(!create&&!exists)return 2
@@ -1947,5 +1951,26 @@ export function coreGuestDebugger(){
         output(message,thread,registers){
             if(receiver)receiver.callback({message,thread,registers:Array.from(registers)})
         }
+    }
+}
+
+// Keep the process-relative tick count separate from wall time and the
+// absolute monotonic performance counter. Each API reads at most one clock.
+export function coreClock(view,api,out,start,monotonic=()=>performance.now(),wall=Date.now){
+    switch(api){
+    case 'timeGetTime':case 'GetTickCount':case 'clock':
+        return Math.floor(monotonic()-start)>>>0
+    case 'QueryPerformanceCounter':case 'QueryPerformanceFrequency':
+        view.setBigUint64(out,api==='QueryPerformanceFrequency'?1000000n:BigInt(Math.floor(monotonic()*1000)),true)
+        return 1
+    case 'GetSystemTimeAsFileTime':
+        view.setBigUint64(out,coreFileTime(wall()),true)
+        return 0
+    case 'time':{
+        const seconds=Math.floor(wall()/1000)
+        if(out)view.setUint32(out,seconds,true)
+        return seconds
+    }
+    default:throw Error('unexpected guest clock '+api)
     }
 }

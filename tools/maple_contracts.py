@@ -375,6 +375,11 @@ def run(project,suite,verify=False):
             entries.extend(rows)
         files['filter-entries.inc']='\n'.join(entries).encode()
     if suite=='compat':
+        if __package__:
+            from .registry_cases import registry_cases
+        else:
+            from registry_cases import registry_cases
+        files['registry-cases.inc']=registry_cases(project)
         header=(Path(__file__).resolve().parents[1]/'runtime/guest_kernel.hpp').read_bytes()
         startup=(project/'runtime/startup.cpp').read_text()
         if (header!=(project/'runtime/guest_kernel.hpp').read_bytes()
@@ -428,10 +433,21 @@ def run(project,suite,verify=False):
             raise ValueError('mapping probe missing')
         table=',\n'.join('{'+','.join(str(n)+'u' for n in row)+'}' for row in cases)
         files['io-bodies.inc']+=('\n#define CORE_MAPPING_CASES 1\nstatic constexpr unsigned mapping_cases[][7]={'+table+'};\n').encode()
+        seeks=json.loads((core/'tests/seek_cases.json').read_bytes())
+        if (not seeks or src.read_text().count('#ifdef CORE_SEEK_CASES')!=1
+                or any(len(row)!=8 or row[1] not in (0,1,2) or
+                       any(type(n) is not int or not 0<=n<=(2**53-1 if i==7 else 0xffffffff)
+                           for i,n in enumerate(row)) for row in seeks)):
+            raise ValueError('invalid split offset vectors')
+        table=',\n'.join('{'+','.join(str(n)+'ULL' for n in row)+'}' for row in seeks)
+        files['io-bodies.inc']+=('\n#define CORE_SEEK_CASES 1\nstatic constexpr uint64_t seek_cases[][8]={'+table+'};\n').encode()
         legacy=(core/'runtime/legacy_files.hpp').read_bytes()
         if (legacy!=(project/'runtime/legacy_files.hpp').read_bytes()
                 or legacy.removeprefix(b'#pragma once') not in files['io-bodies.inc']):
             raise ValueError('legacy file implementation differs or missing from fixture')
+        kernel=(core/'runtime/file-kernel.inc').read_bytes()
+        if kernel!=(project/'runtime/file-kernel.inc').read_bytes() or kernel not in files['io-bodies.inc']:
+            raise ValueError('missing shared file primitives')
         mmio=(core/'runtime/readonly_mmio.hpp').read_bytes()
         if mmio!=(project/'runtime/readonly_mmio.hpp').read_bytes() or mmio.removeprefix(b'#pragma once') not in files['io-bodies.inc']:
             raise ValueError('MMIO handlers differ from Core or are absent from fixture')
@@ -456,6 +472,13 @@ def run(project,suite,verify=False):
             options.extend(['-I',project/base])
         if suite=='waveout':
             options.extend(['-I',kit/'dx'])
+        if suite=='compat':
+            source=src.read_text()
+            marker='    thread_test();'
+            if source.count(marker)!=1:
+                raise ValueError('changed compatibility test driver')
+            src=folder/'registry-compat.cpp'
+            src.write_text(source.replace(marker,marker+'\n#include "registry-cases.inc"'))
         options.append(src)
         if suite in ('compat','io','nls','resources','ole','internet','policy','legacy','bitmap'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])

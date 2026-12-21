@@ -37,3 +37,25 @@ put(zone+152,[0,10,0,1,2,0,0,0])
 assert.deepEqual(local(1,5,12,0),[5,8,0])
 assert.deepEqual(local(3,31,6,0),[31,1,0])
 assert.equal(call('SystemTimeToTzSpecificLocalTime',400,input,out),0)
+
+import {coreClock} from '../web/win32.mjs'
+for(const Buffer of [ArrayBuffer,SharedArrayBuffer]){
+    const mem=new DataView(new Buffer(64),8,32)
+    let ticks=0,dates=0
+    const clock=(api,p=5)=>coreClock(mem,api,p,16,()=>{ticks++;return 4294967314.75},()=>{dates++;return 1700000000123})
+    mem.setUint8(4,0xcd)
+    mem.setUint8(13,0xef)
+    assert.equal(clock('QueryPerformanceFrequency'),1)
+    assert.equal(mem.getBigUint64(5,true),1000000n)
+    assert.equal(ticks,0)
+    assert.equal(clock('QueryPerformanceCounter'),1)
+    assert.equal(mem.getBigUint64(5,true),4294967314750n)
+    for(const api of ['GetTickCount','clock','timeGetTime'])assert.equal(clock(api),2)
+    assert.deepEqual([ticks,dates],[4,0])
+    assert.equal(clock('GetSystemTimeAsFileTime'),0)
+    assert.equal(mem.getBigUint64(5,true),coreFileTime(1700000000123))
+    assert.equal(clock('time'),1700000000)
+    assert.equal(mem.getUint32(5,true),1700000000)
+    assert.equal(clock('time',0),1700000000)
+    assert.deepEqual([ticks,dates,mem.getUint8(4),mem.getUint8(13)],[4,3,0xcd,0xef])
+}

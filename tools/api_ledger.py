@@ -27,7 +27,11 @@ def check_kernel(project):
     scheduler=(project/'web/threads.mjs').read_text()
     if scheduler.count(render('wait','    '))!=1:
         raise ValueError('stale ReBF2 wait scheduler')
-    for marker in (render('kernel'),render('win32'),'const kernelState=coreKernelState(view,teb)',
+    if (project/'web/strings.mjs').read_text().count(render('strings'))!=1:
+        raise ValueError('stale ReBF2 guest strings')
+    if boot.count('value=coreClock(view,s,a,start)')!=5 or boot.count('value=coreByteOperation(guest,s,a,b,c)')!=2:
+        raise ValueError('different guest CRT or clock routes')
+    for marker in (render('kernel'),render('win32'),render('crt'),render('system_parameters'),'const kernelState=coreKernelState(view,teb)',
                    'const {handles}=kernelState','const pool=guestHeap(guest.length,!!options.save)',
                    'coreMemory(guest,pool,kernelState.setLastError)',
                    'new CoreTLS(()=>threads.id,kernelState.setLastError)',
@@ -720,6 +724,38 @@ def attach_legacy_files(rows):
         raise ValueError(('missing legacy file bindings',sorted(pending)))
 
 
+def attach_file_registry(rows):
+    registry={'RegOpenKeyA':3,'RegOpenKeyExA':5,'RegCreateKeyExA':9,'RegQueryValueExA':6,
+              'RegSetValueExA':6,'RegCloseKey':1}
+    pending={(project,'advapi32.dll',api):words for project in ('ReMaple','ReBF2') for api,words in registry.items()}
+    pending.update({('ReMaple','kernel32.dll','ReadFile'):5,('ReMaple','kernel32.dll','SetFilePointer'):4})
+    for row in rows:
+        key=row['project'],row['dll'],row['api']
+        if key not in pending:continue
+        words=pending.pop(key)
+        if (row.get('convention')!='stdcall' or row.get('words')!=words or row.get('duplicate')
+                or row.get('status')=='conflict' or not row.get('scope')):
+            raise ValueError(('unexpected file or registry ABI',key))
+        if key[1]=='kernel32.dll':
+            handler='k_'+key[2]
+            if row.get('isolated')!='io::'+handler or row.get('implementation')!='kernel32.cpp::'+handler:
+                raise ValueError('unexpected kernel file binding '+handler)
+            row['file_location']='runtime/file-kernel.inc::'+handler
+            row['scope']+=' '+('Split offsets, unsigned low word, overflow, invalid high pointer and negative seek.'
+                                if words==4 else 'Invalid count output, zero length and rejection of asynchronous reads.')
+        else:
+            if key[0]=='ReMaple':
+                binding,=row['project_bindings']
+                if (binding['source']!='runtime/registry-enumeration.hpp'
+                        or binding['arguments']!=str(words) or row['isolated']!='compat::'+binding['handler']):
+                    raise ValueError('unexpected registry binding '+key[2])
+                row['scope']+=' Checked ANSI adapter in continue_startup with V083_CORE_REGISTRY enabled.'
+            elif not (row.get('isolated') or row['scope']).startswith('system_dispatch.mjs'):
+                raise ValueError('unexpected BF2 registry binding '+key[2])
+            row['scope']+=' Shared HKCU sequence in registry_cases.json.'
+    if pending:raise ValueError(('missing registry or file bindings',sorted(pending)))
+
+
 def attach_readonly_contracts(rows):
     expected={('winmm.dll' if api.startswith('mmio') else 'kernel32.dll',api):entry
               for api,entry in READONLY_BINDINGS.items()}
@@ -1203,6 +1239,7 @@ def attach_contracts(rows,project,baseline,fixture):
     attach_policy(rows,exercised)
     attach_process_contracts(rows)
     attach_readonly_contracts(rows)
+    attach_file_registry(rows)
     attach_legacy_files(rows)
     attach_resource_contracts(rows,exercised)
     from tools.maple_bitmap import attach as attach_bitmap
@@ -2374,7 +2411,15 @@ if __name__=='__main__':
     check_crt_exports(rows,fixture['crt_exports']['words'])
     check_crt_locale(rows,fixture['crt_exports']['nls'])
     subprocess.run(['node',ROOT/'tests/token_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)
+    subprocess.run(['node',ROOT/'tests/registry_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
+    from tools.parameters_audit import verify as verify_parameters
+    parameters=json.loads((baseline/'bf-parameters.json').read_text())
+    verify_parameters(parameters,json.loads((baseline/'bf-stack.json').read_text()))
+    desktop,=[r for r in rows if (r['project'],r['dll'],r['api'])==('ReBF2','user32.dll','SystemParametersInfoA')]
+    if desktop['calls'].get('node-startup')!=len(parameters['actions']):
+        raise ValueError('different desktop settings profile')
+    desktop['scope']+=' Optional coreSystemParameters compared separately for nine virtual desktop calls.'
     attach_playback_mixer(rows,fixture)
     attach_guest_debug(rows,fixture)
     attach_contracts(rows,args.maple.resolve(),baseline,fixture)
@@ -2455,6 +2500,8 @@ if __name__=='__main__':
     if offline['sources']!=fingerprints(args.maple):
         raise ValueError('changed offline stack sources')
     attach_maple_stacks(rows,offline)
+    from tools.maple_stacks import attach_file_replay
+    attach_file_replay(rows,json.loads((baseline/'maple-files-pair.json').read_text()))
     from io import StringIO
     ledger,summary,returns=StringIO(),StringIO(),StringIO()
     return_matrix(rows,baseline,offline,returns)
@@ -2476,5 +2523,8 @@ if __name__=='__main__':
     print(len(check_shared_abi(rows)),'shared API signatures')
     print(generate(rows,audits,ledger))
     report(rows,summary)
-    for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns),('bf-return-checks',oman_returns)]:
+    from tools.call_differences import differences
+    deltas=StringIO()
+    print('changed import counts',differences(rows,oman_returns,returns,deltas))
+    for name,data in [('call-differences',deltas),('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns),('bf-return-checks',oman_returns)]:
         (ROOT/'docs/plan'/f'{name}.csv').write_text(data.getvalue())

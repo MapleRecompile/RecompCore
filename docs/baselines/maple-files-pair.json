@@ -1,0 +1,37 @@
+{
+  "bytes": 22610,
+  "calls": {
+    "KERNEL32.dll!GetModuleFileNameW": 3,
+    "KERNEL32.dll!GetSystemTimeAsFileTime": 3,
+    "KERNEL32.dll!QueryPerformanceCounter": 4,
+    "KERNEL32.dll!QueryPerformanceFrequency": 1,
+    "MSVCRT.dll!memcpy": 1,
+    "MSVCRT.dll!memset": 2,
+    "advapi32.dll!RegCloseKey": 1,
+    "advapi32.dll!RegCreateKeyExA": 1,
+    "advapi32.dll!RegQueryValueExA": 17,
+    "advapi32.dll!RegSetValueExA": 20,
+    "kernel32.dll!DeleteFileA": 2,
+    "kernel32.dll!FindFirstFileA": 2,
+    "kernel32.dll!FindNextFileA": 17,
+    "kernel32.dll!GetCurrentDirectoryA": 1,
+    "kernel32.dll!GetFileType": 15,
+    "kernel32.dll!GetLocalTime": 2,
+    "kernel32.dll!GetModuleFileNameA": 8,
+    "kernel32.dll!GetSystemDirectoryA": 2,
+    "kernel32.dll!GetTempPathA": 1,
+    "kernel32.dll!GetWindowsDirectoryA": 1,
+    "kernel32.dll!MultiByteToWideChar": 652,
+    "kernel32.dll!SystemTimeToFileTime": 1,
+    "kernel32.dll!WideCharToMultiByte": 24,
+    "winmm.dll!timeGetTime": 30
+  },
+  "reference": "7188590949bb7c504b16ce503a86bf39b9140473a8fd16398d3a0b67960ccd13",
+  "stat_inputs": {
+    "stat_atime": 17,
+    "stat_ctime": 17,
+    "stat_mtime": 17
+  },
+  "trace": "ed77b68f3a69e9cee536e2530e9ca0e81d57747a80df3d8736b9df1651389ed5",
+  "wasm": "247de3a35052adc260e52fb67b1cc2a3151be1bf0bc8cfcba04ec69ddc1dddf1"
+}

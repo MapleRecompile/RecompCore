@@ -755,6 +755,9 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
     let id=1
     const registry=()=>coreUserRegistry(guest,{handles,next:()=>id++,put,get})
     const reg=registry()
+    assert.equal(reg.open(root,0,3,4),0)
+    assert.equal(get(4),root)
+    assert.equal(handles.size,0)
     guest.set(Buffer.from('Test\\Child\0'),16)
     assert.equal(reg.open(root,16,3,4,true,8),0)
     const key=get(4)
@@ -1382,4 +1385,19 @@ import {coreOpenStream} from '../web/crt.mjs'
     assert.equal(disk(2,0,2),21)
     assert.equal(file.size,0)
     assert.equal(last,183)
+}
+
+// Shared SetFilePointer sequence. Mode 0 omits the high word, 1 supplies it,
+// and 2 places it one byte before the end of guest memory.
+{
+    const rows=JSON.parse((await import('node:fs')).readFileSync(new URL('seek_cases.json',import.meta.url)))
+    for(const Buffer of [ArrayBuffer,SharedArrayBuffer]){
+        const file={pos:0,f:{size:65547}},view=new DataView(new Buffer(16))
+        for(const [low,mode,high,origin,value,out,code,pos] of rows){
+            let last=77
+            view.setUint32(8,high,true)
+            const ret=coreSetFilePointer(file,low,[0,8,15][mode],origin,view,n=>last=n)
+            assert.deepEqual([ret,view.getUint32(8,true),last,file.pos],[value,out,code,pos])
+        }
+    }
 }

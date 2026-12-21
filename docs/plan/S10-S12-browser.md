@@ -2112,3 +2112,21 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - 未执行性能任务。ReMaple 可用 -DV083_CORE_VM=OFF 关闭页跟踪，用 -DV083_CORE_HEAP=OFF -DV083_CORE_WAIT=OFF 回退堆、等待及线程别名，用 -DV083_CORE_TLS=OFF 回退 TLS。整组回退至 Core 9b58c34、ReBF2 4c6c7e3、ReMaple bcbeecb（本地 4a63a15）。
 - 补跑 tests/maple_kernel.py 的 --heap 和 --wait --browser --compare-wait --peer-wait。新旧堆原生和 Wasm 对照通过。cd521c38、8f32d883 与旧版自回放均通过线程交接、递归持锁后的互斥量遗弃和退出检查，12,076,732 条指令，零 fallback，141 个接口调用次数与 570 条查找一致。
 - ReBF2 Oman 冷暖启动均返回菜单，各覆盖 434 个接口。2,323 和 2,303 次重定向均已恢复。299 项 Core 单测、7 项消费端测试、网页同步及 API 账本检查通过。
+
+### S11.4 文件、时间、注册表与 CRT
+
+- ReMaple 5f69a65（本地 d78f818）启用 Core 同步读取、文件定位和 ANSI 注册表适配。拆分 64 位偏移时只对高位作符号扩展。验证 4 GiB 边界、负偏移、返回 0xffffffff 但操作成功、无效指针、短读与 EOF。偏移限两端可精确表示的范围。异步读取返回 50。注册表沿用套件存储和持久化机制，continue_startup 下检查 6 个 ANSI 入口，拒绝重复关闭和无效范围。未模拟完整 ACL。可用 `-DV083_CORE_FILES=OFF -DV083_CORE_REGISTRY=OFF` 回退这两组新路径，既有宽字符和枚举适配保留。
+- ReBF2 82ad065 使用共享系统时钟、CRT 字节操作和字符串模块。修复 HKCU 空子键和保留参数的处理。两项目共用 12 组定位和 21 步 HKCU 输入，核对句柄生命周期、大小探测、缓冲区、类型、长度和错误。BF2 同时检查线程、栈、非易失寄存器与 LastError。核心时间用例覆盖计数器回绕、FILETIME、闰日、时区切换、32 位时间和每次时钟读取次数。Maple 窗口计时器验证回绕、跨线程、重复投递合并、回调、取消和区间限制。
+- `python3 -B tools/check_services.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile --group services` 串行检查两端。8 套 Maple 原生和 Wasm 测试均通过，含路径、字符转换、计时器、CRT 和文件映射。跨 JS、原生和 Wasm 核对 72 组代码页用例，原生与 Wasm 各 4,224 组整数转换。ReBF2 冻结分派 8 组 3,281 次调用匹配，旧版启动 86,756 次直接返回和 10 次恢复匹配。
+- `python3 -B tests/maple_files_browser.py ../MapleStory_v083_Recompile` 比较关闭两项开关的旧路径、新路径和旧路径自回放。首次对照的 17 条 WIN32_FIND_DATAA 摘要不同，固定 MEMFS 新建时间仍有差异。记录对照端实际读取的 atime、mtime、ctime 各 17 次并按顺序回放，保留完整目录结构检查。[结果](../baselines/maple-files-pair.json)覆盖 24 个接口、811 次调用，返回值、LastError、线程、栈清理、非易失寄存器检查和 22,610 字节缓冲区摘要均匹配。依赖文件状态输入相同，不能据此推断独立挂载的时间戳相同。离线未实调 ReadFile，相关证据来自隔离读写测试。
+- 回放的第二组独立时钟曾在第 105 项分叉。两组现在复用第一轮完整记录，未跳过时钟种类、调用次数或查找校验。音频与四转冷暖共四轮各 340 个接口，与上版相比 84、79、88、96 个接口次数变化，注册表和文件定位次数稳定。22 对帧摘要仅 1 对相同，场景断言通过，画面等价仍待验证。
+- [计数差异](call-differences.csv)从未插桩和栈探针两份数据生成，保留每个变化接口的原始次数、探针次数和差值。ReBF2 区分 JS 直接分派及恢复与 Wasm 内部分派，ReMaple 记录 Wasm 入口次数，不推算入口内部的 JS 调用。轮询次数变化不构成性能结论。回退至 Core f0f130a、ReBF2 cd4bb1f、ReMaple ebb714e。
+
+### S11.5–6 复杂兼容性、Worker 边界和实际场景差异
+
+- `python3 -B tools/check_services.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile --group interop` 包含 ole、throw、unwind、seh、ui、gdi、network、waveout、sound 九套原生和 Wasm 对照。69 组 VARIANT、96 组 DIB 布局同时与 JS 核对。覆盖范围仍以 [API 账本](api-ledger.csv) 的 isolated_scope 为准。此前的生成版 OLE、异常帧、PCOM 和双线程唤醒记录分别说明回调、对象引用及挂起恢复边界。隔离测试中的模拟回调不能证明所有游戏调用点都可重入。
+- ReBF2 bcbad06 在页面环境拒绝同步游戏运行及归档等待，ReMaple da79199（本地 68929bd）在创建套接字代理前拒绝页面环境。tests/worker_boundary.mjs 验证 Worker 入口、页面误调用和跨线程握手。实际 transport 在子线程等待，父线程下一次事件循环完成打开、接收和关闭，检查接收字节和哨兵。另跑 Maple 两组网络测试共 5 项，BF2 线程让出、归档读取及回退。该边界检查不覆盖所有浏览器、外部服务器或驱动内部行为。
+- 默认 ReBF2 Oman 冷暖均覆盖 434 项和 11 个场景检查点，2,345 与 2,308 次回调跳转均恢复。未插桩与插桩之间 BF2 冷暖各 120、117 个接口次数变化，Maple 音频冷暖 78、76 个，四转冷暖 91、96 个，离线无计数变化。tools/api_ledger.py 核对清单和栈记录，缺失的调用不会被计作普通次数波动。
+- BF2 的 SystemParametersInfoA 原隔离用例只测 SPI_GETWORKAREA 失败。用 `python3 -B tools/compare_boot.py ../Battlefield2_Recompile 62b7bb0 <报告路径> --parameters-delta` 复核冻结版、现版本及虚拟桌面路径。新路径只存储客户程序自己的设置，不改宿主机辅助功能、不写注册表或广播通知。记录 [9 次真实调用](../baselines/bf-parameters.json)，包括筛选键、切换键、粘滞键、鼠标轨迹、屏保查询及前台锁定超时。86,766 次调用顺序相同，默认路径仍严格匹配冻结版。
+- 试验路径的 747 处差异中，9 次调用从失败改为成功，部分后续设置调用还带有不同的 EAX、ZF、PF。随后一次 strstr 只改变入口 EAX。最后一次设置调用保留 LastError 6，旧路径写入 50，后续 737 次调用的入口和出口都保留该差异。其余 CPU 字节、线程、阻塞状态、CRT 错误码和纳入审计的缓冲区摘要一致。设置结构的具体差异另列在报告中。原有严格 --audit 仍独立运行。
+- ReBF2 27f1985 通过 `--core-system-parameters` 开启新路径。默认关闭，去掉参数即可回退。运行 `python3 -B tools/oman_stacks.py ../Battlefield2_Recompile <新文件> --parameters`，在私有副本对每次返回断言成功。[独立冷暖记录](../baselines/bf-oman-parameters.json) 各有 9 次设置调用，参数清理均为 16 字节，连同返回地址栈指针共前移 20 字节，434 个接口无增减，2,303 和 2,345 次跳转均正常恢复。与默认探针对照，分别有 121 和 120 个接口次数变化，画面哈希匹配 3/11 和 2/11，尚未证明画面等价。S11.5、S11.6 保持开放。未做性能测试。

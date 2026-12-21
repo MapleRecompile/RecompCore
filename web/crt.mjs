@@ -928,3 +928,28 @@ export function coreOpenStream(fs,path,mode,fmode,recordings,mappings,error,canO
     h.text=!mode.includes('b')&&(mode.includes('t')||fmode!==0x8000)
     return h
 }
+
+// VC byte operations on the guest arena. Wasm fast imports keep their own
+// implementations, so exercise this dispatch independently of the fast path.
+export function coreByteOperation(guest,api,a,b,count){
+    switch(api){
+    case 'strlen':return guest.indexOf(0,a)-a
+    case 'memcpy':case 'memmove':
+        guest.copyWithin(a,b,b+count)
+        return a
+    case 'memset':
+        guest.fill(b,a,a+count)
+        return a
+    case 'memcmp':
+        for(let i=0;i<count;i++){
+            const diff=guest[a+i]-guest[b+i]
+            if(diff)return diff
+        }
+        return 0
+    case 'memchr':{
+        const i=guest.subarray(a,a+count).indexOf(b&255)
+        return i<0?0:a+i
+    }
+    default:throw Error('unexpected guest byte operation '+api)
+    }
+}

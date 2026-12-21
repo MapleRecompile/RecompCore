@@ -492,3 +492,24 @@ import {coreOpenStream} from '../web/crt.mjs'
     assert.equal(code,9)
     assert(reader.error)
 }
+
+import {coreByteOperation} from '../web/crt.mjs'
+for(const Buffer of [ArrayBuffer,SharedArrayBuffer]){
+    const arena=new Uint8Array(new Buffer(48),8,32)
+    const op=(...args)=>coreByteOperation(arena,...args)
+    arena.fill(0xcc)
+    arena.set([0x80,255,1,0],4)
+    assert.equal(op('strlen',4),3)
+    assert.equal(op('memcpy',12,4,4),12)
+    assert.equal(op('memcmp',12,4,4),0)
+    assert.equal(op('memchr',4,511,1),0)
+    assert.equal(op('memchr',4,511,2),5)
+    assert.equal(op('memmove',5,4,4),5)
+    assert.deepEqual([...arena.slice(3,10)],[204,128,128,255,1,0,204])
+    assert.equal(op('memcmp',4,12,4),-127)
+    assert.equal(op('memmove',4,5,4),4)
+    assert.equal(op('memcmp',4,12,4),0)
+    assert.equal(op('memset',4,0x101,3),4)
+    assert.deepEqual([...arena.slice(3,8)],[204,1,1,1,0])
+    assert.equal(op('memcmp',32,32,0),0)
+}
