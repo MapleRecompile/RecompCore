@@ -14,8 +14,10 @@ static U last;
 void set_last_error(U code){last=code;}
 #include <map>
 #include "memory.h"
+#include "guest_tokens.hpp"
 #include "guest_policy.hpp"
 #include "maple_imports.hpp"
+#include "token-cases.inc"
 
 static U cursor=8192;
 static bool no_space=false;
@@ -96,6 +98,40 @@ int main(){
     assert(!call("LookupPrivilegeValueA",{0,text(a,"unknown"),p},1313)&&rd32(p)==17);
     assert(!call("LookupPrivilegeValueA",{0,a,bad},998));
     assert(!call("AdjustTokenPrivileges",{0,0,a,0,p,0},6)&&rd32(p)==17);
+    {
+        auto open=[&](U rights){assert(!guest_tokens.create(rights,b));return rd32(b);};
+        U query=open(8),adjust=open(32),both=open(40);
+        assert(query!=both&&adjust!=both);
+        auto change=[&](U id,U all,U state,U size,U prev,U needed,U error=0){
+            return call("AdjustTokenPrivileges",{id,all,state,size,prev,needed},error);
+        };
+        assert(!change(query,1,0,0,0,0,5));
+        assert(!change(adjust,1,0,4,p,q,5)&&rd32(p)==17);
+        assert(change(adjust,1,bad,0,0,bad));
+        assert(!change(both,0,bad,0,0,0,998));
+        wr32(a,0x40000000);
+        assert(!change(both,0,a,0,0,0,998));
+        wr32(a,1);wr32(a+4,rd32(p));wr32(a+8,0);wr32(a+12,2);
+        assert(!change(both,0,a,3,p,q,122)&&rd32(q)==4&&rd32(p)==17);
+        assert(!change(both,0,a,4,p,bad,998)&&rd32(p)==17);
+        assert(!change(both,0,a,4,bad,q,998));
+        wr32(p+4,99);
+        assert(change(both,0,a,4,p,q,1300)&&rd32(q)==4&&!rd32(p)&&rd32(p+4)==99);
+        wr32(a,0);
+        assert(change(both,0,a,4,p,q));
+        assert(guest_tokens.close(both)&&!guest_tokens.close(both));
+        assert(!change(both,1,0,0,0,0,6));
+        for(auto &[access,disable,count,prev,size,ok,error,out,needed]:token_cases){
+            U id=open(access);
+            wr32(a,count);wr32(a+4,17);wr32(a+8,0);wr32(a+12,2);
+            wr32(p,77);wr32(p+4,88);wr32(p+8,99);
+            assert(change(id,disable,a,size,prev?p:0,p+4,error)==ok);
+            assert(rd32(p)==out&&rd32(p+4)==needed&&rd32(p+8)==99);
+            assert(guest_tokens.close(id)&&!change(id,disable,a,size,prev?p:0,p+4,6));
+        }
+        guest_tokens.reset();
+        assert(!change(adjust,1,0,0,0,0,6));
+    }
     for(auto api:{"Process32First","Process32Next","Thread32First","Thread32Next"}){
         wr32(a,1);wr32(a+4,99);
         assert(!call(api,{UINT32_MAX,a},6));

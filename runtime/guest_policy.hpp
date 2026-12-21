@@ -126,8 +126,9 @@ static void lookup(X86 *c){
     fail(c,1313);
 }
 static void adjust(X86 *c){
-    // open_guest_process_token never issues an adjustable token.
-    fail(c,6);
+    U result=guest_tokens.adjust(arg(c,0),arg(c,1),arg(c,2),arg(c,3),arg(c,4),arg(c,5));
+    set_last_error(result);
+    set_eax(c,result==0||result==1300);
 }
 static void snapshot_entry(X86 *c,U size){
     // The kit denies CreateToolhelp32Snapshot. Do not enumerate the host.

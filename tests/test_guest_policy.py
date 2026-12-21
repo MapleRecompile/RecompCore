@@ -20,10 +20,9 @@ class GuestPolicy(unittest.TestCase):
         self.assertEqual(len(self.rows),22)
         attach_policy(self.rows,self.evidence)
         for row in self.rows:
-            partial=row['api']!='AdjustTokenPrivileges'
-            self.assertEqual(classify(row,{})[0],'partial' if partial else 'unverified')
-            annotate_maple_isolated(row,partial=partial)
-            wait=checked_blocking(row,partial=partial)
+            self.assertEqual(classify(row,{})[0],'partial')
+            annotate_maple_isolated(row,partial=True)
+            wait=checked_blocking(row,partial=True)
             self.assertEqual(wait,'callback: locale enumerator' if row['api']=='EnumSystemLocalesA' else False)
             self.assertTrue(row['scope'] and row['error'])
 

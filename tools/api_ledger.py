@@ -4,6 +4,7 @@ import csv
 import json
 import re
 import sys
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -716,7 +717,7 @@ POLICY_SCOPE={
         'GetSecurityDescriptorSacl':('get_sacl',4,'Read present, defaulted and pointer fields. Invalid output and absent SACL.'),
         'SetEntriesInAclW':('entries',4,'New ACL only, explicit SID trustees, deny before allow and separate audit entries.'),
         'LookupPrivilegeValueA':('lookup',3,'Guest LUID only. Local name, unknown name and truncated result.'),
-        'AdjustTokenPrivileges':('adjust',6,'No adjustable guest token. Fixed invalid handle, output unchanged.')},
+        'AdjustTokenPrivileges':('adjust',6,'Empty guest token, access checks, disable all, previous state size, unassigned privilege and stale handles.')},
     'kernel32.dll':{
         **{kind+'32'+step:(kind.lower()+'_entry',2,'Failure only. Denied snapshot, invalid handle and short entry. No host enumeration.')
            for kind in ('Thread','Process') for step in ('First','Next')},
@@ -751,10 +752,10 @@ def attach_policy(rows,evidence):
         if ansi:
             row.update(isolated='registration::format_message',scope=scope)
         else:
-            row['abi_only' if name=='adjust' else 'isolated']='policy::'+handler
+            row['isolated']='policy::'+handler
             row.update(scope=scope,process_location='runtime/guest_policy.hpp::'+handler)
             if name=='adjust':
-                row.update(error='FALSE',blocking=False,browser='none',thread='guest')
+                row.update(error='FALSE or ERROR_NOT_ALL_ASSIGNED',blocking=False,browser='none',thread='guest')
     if expected:
         raise ValueError('missing guest policies '+str(sorted(expected)))
 
@@ -2099,6 +2100,7 @@ if __name__=='__main__':
     check_optional_exports(rows,fixture['optional_exports'])
     check_crt_exports(rows,fixture['crt_exports']['words'])
     check_crt_locale(rows,fixture['crt_exports']['nls'])
+    subprocess.run(['node',ROOT/'tests/token_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     attach_contracts(rows,args.maple.resolve(),baseline,fixture)
     from recompcore.registry import annotate_maple_isolated

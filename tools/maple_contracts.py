@@ -266,6 +266,23 @@ def run(project,suite,verify=False):
         name='contract' if suite=='contracts' else suite
         files={name+'-bodies.inc':subprocess.check_output(
             [sys.executable,'-B',tools/extractor,*flags],cwd=project,env=env)}
+    if suite in ('policy','compat','io'):
+        tokens=(Path(__file__).resolve().parents[1]/'runtime/guest_tokens.hpp').read_bytes()
+        startup=(project/'runtime/startup.cpp').read_text()
+        if (tokens!=(project/'runtime/guest_tokens.hpp').read_bytes()
+                or startup.count('#include "guest_tokens.hpp"')!=1
+                or startup.count('guest_tokens.reset();')!=1
+                or 'guest_process.close(arg(c, 0)) || guest_tokens.close(arg(c, 0))' not in startup
+                or startup.count('{"advapi32.dll", "OpenProcessToken", 3, open_guest_process_token}')!=1
+                or suite=='compat' and tokens.removeprefix(b'#pragma once') not in files['compat-bodies.inc']):
+            raise ValueError('different guest token adapter')
+        if suite!='compat':files['guest_tokens.hpp']=tokens
+    if suite=='policy':
+        cases=json.loads((core/'tests/token_cases.json').read_text())
+        if len(cases)!=9 or any(len(row)!=9 or any(type(x)!=int or not 0<=x<=0xffffffff for x in row) for row in cases):
+            raise ValueError('invalid shared token cases')
+        table=','.join('{'+','.join(map(str,row))+'}' for row in cases)
+        files['token-cases.inc']=('static constexpr unsigned token_cases[][9]={'+table+'};').encode()
     if suite=='compat':
         header=(Path(__file__).resolve().parents[1]/'runtime/guest_kernel.hpp').read_bytes()
         startup=(project/'runtime/startup.cpp').read_text()
