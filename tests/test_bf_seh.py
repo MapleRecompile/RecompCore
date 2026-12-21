@@ -42,6 +42,21 @@ class ExceptionContracts(unittest.TestCase):
 
 
 class MapleExceptionFilters(unittest.TestCase):
+    def test_seh3_bindings(self):
+        from tools.api_ledger import attach_seh3
+        entry=dict(source='runtime/startup.cpp',handler='guest_filters::seh3',arguments='ARGC_CDECL')
+        for dll in ('msvcrt.dll','msvcr71.dll'):
+            row=dict(project='ReMaple',dll=dll,api='_except_handler3',convention='cdecl',
+                     words=4,argument_bits=[32]*4,project_bindings=[entry])
+            self.assertTrue(attach_seh3(row,{'seh'}))
+            self.assertEqual(checked_blocking(row,partial=True),'callback: filter or finally')
+            for patch in (dict(words=3),dict(duplicate=True),dict(dll='other.dll'),dict(project_bindings=[]),
+                          dict(returns='void'),dict(project_bindings=[dict(entry,handler='pass')])):
+                with self.assertRaises(ValueError):
+                    attach_seh3(dict(row,**patch),{'seh'})
+            with self.assertRaises(ValueError):
+                attach_seh3(row,set())
+
     def test_callback_routes(self):
         from tools.api_ledger import attach_exception_filter
         for dll,api,name,n in [('kernel32.dll','SetUnhandledExceptionFilter','exchange',1),

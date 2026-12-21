@@ -1,11 +1,11 @@
 {
   "bitmap": {
-    "bodies": "7ec9e50571958c1977ba78dda745c5992565aab1373c117b908765f3371ebbbc",
+    "bodies": "03958f8baaaedf03caab6b6c677ccbbe2a79e4a2ecce394eadc30c107ba5566a",
     "inputs": "8a06b8680ac9556314abf6ab06b640696aa9dc7f10f5419e011b9b1fb7fdd61d",
     "test": "7690988a578c4754cda65cfc70267c42b16b7e6a4ff448e58ef16be0736d2d53"
   },
   "compat": {
-    "bodies": "a6ed7746526626cce58b67e25b67173b512b3e30be81495a41d98f18bff7bc95",
+    "bodies": "53e5ad60275ad3d301fd89ea2233bd93f5cb2ff5e0bee0f508cda1d52b7b0d8a",
     "inputs": "b915488a6766eaddfc249cc4e659a64fbf4b748e12bbf915a8e4bb308cb9957f",
     "test": "5084cd0396637e8668cb0df14ca63974f0e637f6c47a5023b9cd5a463aeec326"
   },
@@ -51,7 +51,7 @@
     "test": "f426ff1fefd1fa213ceddab65902411963ab88f333bacd4bee0b058cb0093e05"
   },
   "internet": {
-    "bodies": "02036f1b37bb8195a66ecc4a9bb0cf8951f357fe374281d027055703e7b72afc",
+    "bodies": "8f6f17b6738d65e6ba2d27a3802c3ef933cd62ac11eadbfca9b058e43c3a7075",
     "inputs": "af408aa615c1f66f4c5d35470d238ae5abe8f6e79c53fbadae173343eb887062",
     "test": "ba9b30d64b3d4e5b3b3472649cf61a49d7922e8569190846ca2b743148ef347a"
   },
@@ -68,12 +68,12 @@
     "test": "0ce2baf2f37d7084f001f52d46737a64721e0404681e74b1d00e363e078ede44"
   },
   "legacy": {
-    "bodies": "30c164ae4a19e201655dff10ed7fdc8210fe66bf8074ea62c51905a7cad19b97",
+    "bodies": "c5ce34af418e98e6d23d4d90d64c86c07bcf61ccf07527f17280279f89ca251b",
     "inputs": "ef07e1f4f674660316dc0932ac2f6d01eb086a9afc8a0c879fd8d528c0051c14",
     "test": "a47baed72169e5dd3ac3fb2f2eeeedcb2424621dc70d81fce0fae57ba9b1cc1a"
   },
   "network": {
-    "bodies": "0532dbb7da51e00566f7d50aeae65e1db9c81ec9d15fb97993f162d9743daa22",
+    "bodies": "305faed0dec8867d87dc1ed9e80cb4ae4ab2f15810f7a11d45ed7185faa6f2d7",
     "inputs": "3b8809dbe938bd5f6d9103b849743718a40d353d33151ad9c1832848a21c915f",
     "test": "dd2413ecfeafc983c8b82d00aff47465aefe1ba6d33808d68f1302042c281ff0"
   },
@@ -88,7 +88,7 @@
     "test": "61a7a630ab64c2e023203be78a2aa760219837a8b0d6e013e1728b352fb3975f"
   },
   "policy": {
-    "bodies": "94de080d827d8763d5869654182dc0c779c780bfe3e3101e5e7d4714422e286a",
+    "bodies": "70c5491919edc0798aa07c83d2ce9beadbb401f2176cfe09fe6d633a1aa74997",
     "inputs": "8404bf6de6af42d60cce1456bdfff47a2be2a304fecd4237493c99dd5a238f2d",
     "test": "3ff2b3694313c9aef97910566808a5d16ad6bdd3af907724999f32961ed6999c"
   },
@@ -103,9 +103,9 @@
     "test": "fad01176b59700be98f37f8c14eedc956ada5f69c7f7008dbecd534890e5db23"
   },
   "seh": {
-    "bodies": "fb01a6e36901b13f3dd578118c62a9979b1c6eecb7f7e8f8563a26b3019f0add",
-    "inputs": "af72a222d929e26c09731ad432c0c42458b5a5ada5b9cef9e2f222bf00d53a8b",
-    "test": "0bffd99200a04826b6aa86eb33ed217575c768f5bb30d9d106811369ed1a4bea"
+    "bodies": "4ec8fb251ab88bc08ed13d327a62481872f754f9aa879a476cb13a29b0f3ad11",
+    "inputs": "6935557dc930d5207d6020dc2f6854e5e7e2dee592b4c4783879d38ec4920199",
+    "test": "62c9a6066d3e8eb12482e6175b63049ba70eefab8bae9a3c59884558188d7c49"
   },
   "slots": {
     "bodies": "6f33449f948af1f97b31d67291b82c4f71fec2cd0d54ba46bbb52228688e9ebd",

@@ -311,8 +311,14 @@ def run(project,suite,verify=False):
                 or '"SetUnhandledExceptionFilter", "UnhandledExceptionFilter", "RaiseException"' not in startup
                 or 'return api == "__CppXcptFilter" || api == "__dllonexit"' not in startup):
             raise ValueError('unexpected exception filter installation')
+        seh3=(core/'runtime/guest_seh3.hpp').read_bytes()
+        if (seh3!=(project/'runtime/guest_seh3.hpp').read_bytes()
+                or startup.count('#include "guest_seh3.hpp"')!=1
+                or startup.count('if (api == "_except_handler3") return true;')!=1):
+            raise ValueError('unexpected SEH3 installation')
+        files['guest_seh3.hpp']=seh3
         entries=[]
-        for table,expected in [('kernel_filters',2),('cpp_filters',1)]:
+        for table,expected in [('kernel_filters',2),('cpp_filters',3)]:
             begin=startup.index('const ImportShim '+table+'[] = {')
             end=startup.index('imports_register('+table+', std::size('+table+'));',begin)
             rows=[line.strip() for line in startup[begin:end].splitlines() if 'guest_filters::' in line]

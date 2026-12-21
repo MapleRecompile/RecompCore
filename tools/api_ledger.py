@@ -883,6 +883,24 @@ def attach_legacy_frame(row,exercised):
     return True
 
 
+def attach_seh3(row,exercised):
+    if row['project']!='ReMaple' or row['api']!='_except_handler3':
+        return False
+    entries=row.get('project_bindings',[])
+    if (row['dll'] not in ('msvcr71.dll','msvcrt.dll') or 'seh' not in exercised
+            or len(entries)!=1 or entries[0].get('handler')!='guest_filters::seh3'
+            or entries[0].get('source')!='runtime/startup.cpp' or entries[0].get('arguments')!='ARGC_CDECL'
+            or row.get('duplicate') or row.get('status')=='conflict'
+            or row.get('convention')!='cdecl' or row.get('words')!=4 or row.get('argument_bits')!=[32]*4
+            or row.get('returns') not in (None,'int','EXCEPTION_DISPOSITION')):
+        raise ValueError('invalid SEH3 registration '+row['dll'])
+    row.update(process_location='runtime/guest_seh3.hpp::guest_filters::seh3',
+               isolated='seh::guest_filters::seh3',returns='EXCEPTION_DISPOSITION',
+               error='exception disposition or fatal unwind error',thread='guest',browser='none',blocking=None,
+               scope='SEH3 search, filter disposition, nested finally order and checkpoint landing. Simulated funclets. Dispatcher does not resume execution after negative filters.')
+    return True
+
+
 def attach_exception_filter(row,exercised):
     routes={
         ('kernel32.dll','SetUnhandledExceptionFilter'):('exchange','stdcall',1,'Exchange, replace inside a callback and reset at startup.'),
@@ -1987,10 +2005,10 @@ _CALLBACKS={
                         'LoadLibraryExA':'DLL entry','LoadLibraryExW':'DLL entry','EnumSystemLocalesA':'locale enumerator',
                         'RaiseException':'SEH handler','RtlUnwind':'SEH handler','UnhandledExceptionFilter':'top-level filter'},
         'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_CxxThrowException':'cleanup or catch handler',
-                      '__CppXcptFilter':'top-level filter','__CxxFrameHandler':'unwind or catch handler'},
+                      '__CppXcptFilter':'top-level filter','_except_handler3':'filter or finally','__CxxFrameHandler':'unwind or catch handler'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
         'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler',
-                      '__CxxFrameHandler':'unwind or catch handler'},
+                      '_except_handler3':'filter or finally','__CxxFrameHandler':'unwind or catch handler'},
         'user32.dll':{'CallNextHookEx':'keyboard hook','PeekMessageA':'timer or input pump',
                       'GetMessageA':'timer, input or host waiter','EnumThreadWindows':'window enumeration',
                       **dict.fromkeys(('CreateWindowExA','DefWindowProcA','DestroyWindow',
@@ -2232,6 +2250,8 @@ if __name__=='__main__':
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
     from tools import maple_crt,maple_data
     exercised=json.loads((baseline/'maple-contracts.json').read_text())
+    for row in rows:
+        attach_seh3(row,exercised)
     maple_crt.attach(rows,exercised)
     maple_data.attach(rows,exercised)
     from tools.bf_seh import attach as attach_bf_seh
