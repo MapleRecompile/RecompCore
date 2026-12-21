@@ -43,6 +43,24 @@ void recomp_call(X86*,unsigned);
 #define LOGW(...) ((void)0)
 #define log_level() 2
 #include "seh.inc"
+#include "guest_filters.hpp"
+static const ImportShim filters[]={
+#include "filter-entries.inc"
+};
+static unsigned filtered,answer;
+static bool replace_filter;
+static jmp_buf escape;
+static unsigned invoke_filter(unsigned slot,unsigned a,unsigned b=0){
+    const auto esp=cpu.r[R_ESP];
+    cpu.r[R_ESP]=sp-64*(depth+1);
+    const auto frame=cpu.r[R_ESP];
+    wr32(frame,0x401000);wr32(frame+4,a);wr32(frame+8,b);
+    filters[slot].fn(&cpu);
+    assert(cpu.r[R_ESP]==frame && rd32(frame)==0x401000);
+    assert(rd32(frame+4)==a && rd32(frame+8)==b);
+    cpu.r[R_ESP]=esp;
+    return cpu.r[R_EAX];
+}
 
 void recomp_call(X86 *c,unsigned target){
     assert(c==&cpu && target==3400 && c->eip==target && !recomp_seh_pending_target());
@@ -54,6 +72,15 @@ void recomp_call(X86 *c,unsigned target){
 }
 
 uint32_t guest_call(X86 *c,uint32_t fn,const uint32_t *args,int n){
+    if(n==1){
+        assert(c==&cpu && (fn==4000 || fn==4004) && args[0]==2400 && depth==0);
+        ++filtered;++depth;
+        if(answer==42)longjmp(escape,1);
+        assert(invoke_filter(1,2400)==1);
+        if(replace_filter)assert(invoke_filter(0,4004)==fn);
+        --depth;
+        return answer;
+    }
     assert(c==&cpu && n==4 && !args[3] && rd32(teb)==inner);
     const auto record=args[0],reg=args[1],context=args[2];
     assert(rd32(context)==0x10003 && rd32(context+0xc4)==sp);
@@ -94,6 +121,34 @@ static void exercise(){
     assert(cpu.r[R_ESP]==sp && cpu.r[R_EBX]==123 && cpu.r[R_EAX]==42);
     assert(state.dispatches.empty() && state.frames.empty() && !state.landing);
 }
+static void exercise_filters(){
+    assert(filters[0].argc_stdcall==1 && filters[1].argc_stdcall==1 && filters[2].argc_stdcall==ARGC_CDECL);
+    guest_filters::reset();
+    cpu.r[R_ESP]=sp;
+    assert(invoke_filter(1,2400)==1);
+    assert(invoke_filter(0,4000)==0);
+    assert(invoke_filter(2,0xc0000005,2400)==0 && !filtered);
+    replace_filter=true;answer=UINT32_MAX;
+    assert(invoke_filter(2,0xe06d7363,2400)==UINT32_MAX && filtered==1);
+    replace_filter=false;
+    assert(invoke_filter(0,4000)==4004);
+    for(auto value:{0u,1u,17u}){
+        answer=value;
+        assert(invoke_filter(1,2400)==1);
+    }
+    assert(filtered==4);
+    answer=42;
+    if(!setjmp(escape)){invoke_filter(1,2400);std::abort();}
+    depth=0;cpu.r[R_ESP]=sp;
+    answer=UINT32_MAX;
+    assert(invoke_filter(1,2400)==UINT32_MAX && filtered==6);
+    assert(invoke_filter(0,0)==4000);
+    assert(invoke_filter(1,2400)==1 && filtered==6);
+    assert(invoke_filter(0,4004)==0);
+    guest_filters::reset();
+    assert(invoke_filter(0,0)==0);
+}
 int main(){
+    exercise_filters();
     exercise();supplied=true;exercise();
 }

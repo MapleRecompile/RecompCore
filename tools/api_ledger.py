@@ -859,6 +859,31 @@ def attach_socket_routes(rows,mapping,exercised):
         raise ValueError(('missing guest socket routes',sorted(pending)))
 
 
+def attach_exception_filter(row,exercised):
+    routes={
+        ('kernel32.dll','SetUnhandledExceptionFilter'):('exchange','stdcall',1,'Exchange, replace inside a callback and reset at startup.'),
+        ('kernel32.dll','UnhandledExceptionFilter'):('unhandled','stdcall',1,'Headless fallback, recursive entry, invalid disposition and callback-depth recovery.'),
+        ('msvcr71.dll','__CppXcptFilter'):('cpp','cdecl',2,'Ignore non-C++ codes, forward exception pointers and continue execution on request.'),
+    }
+    route=routes.get((row['dll'],row['api']))
+    if not route or row['project']!='ReMaple':
+        return False
+    name,cc,words,scope=route
+    handler='guest_filters::'+name
+    bindings=row.get('project_bindings',[])
+    if ('seh' not in exercised or len(bindings)!=1 or bindings[0].get('source')!='runtime/startup.cpp'
+            or bindings[0].get('handler')!=handler or row.get('convention')!=cc
+            or bindings[0].get('arguments')!=('ARGC_CDECL' if cc=='cdecl' else str(words))
+            or row.get('words')!=words or row.get('argument_bits')!=[32]*words
+            or row.get('status')=='conflict'):
+        raise ValueError('invalid top-level filter binding '+row['api'])
+    row.update(process_location='runtime/guest_filters.hpp::'+handler,isolated='seh::'+handler,
+               error='previous value' if name=='exchange' else 'exception disposition',
+               thread='guest',browser='none',blocking=False if name=='exchange' else None,
+               scope='Native and Wasm, simulated guest callback. '+scope)
+    return True
+
+
 def attach_contracts(rows,project,baseline,fixture):
     import subprocess
     from tools.maple_contracts import run,SUITES
@@ -900,6 +925,8 @@ def attach_contracts(rows,project,baseline,fixture):
     mapping['k_RtlUnwind']=['seh','Nested raise, synthetic and caller records, unwind callback, pending target, intercept and checkpoint landing. Simulated guest handlers and scheduler.']
     for row in rows:
         if row['project']!='ReMaple' or row['status']=='conflict':
+            continue
+        if attach_exception_filter(row,exercised):
             continue
         # bind_dx_shims checks the pinned non-null precedence and rejects
         # inconsistent signatures before admitting any device handler.
@@ -1933,8 +1960,9 @@ _CALLBACKS={
                        'acmFormatEnumA':'format enumerator'},
         'kernel32.dll':{'LoadLibraryA':'DLL entry','LoadLibraryW':'DLL entry','FreeLibrary':'DLL entry',
                         'LoadLibraryExA':'DLL entry','LoadLibraryExW':'DLL entry','EnumSystemLocalesA':'locale enumerator',
-                        'RaiseException':'SEH handler','RtlUnwind':'SEH handler'},
-        'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_CxxThrowException':'cleanup or catch handler'},
+                        'RaiseException':'SEH handler','RtlUnwind':'SEH handler','UnhandledExceptionFilter':'top-level filter'},
+        'msvcr71.dll':{'qsort':'comparator','exit':'onexit handlers','_CxxThrowException':'cleanup or catch handler',
+                      '__CppXcptFilter':'top-level filter'},
         'msvcr80.dll':{'__CxxFrameHandler3':'unwind or catch handler'},
         'msvcrt.dll':{'_beginthreadex':'thread entry in sync mode','_CxxThrowException':'cleanup or catch handler',
                       '__CxxFrameHandler':'unwind or catch handler'},

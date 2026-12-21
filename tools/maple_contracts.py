@@ -283,6 +283,24 @@ def run(project,suite,verify=False):
             raise ValueError('invalid shared token cases')
         table=','.join('{'+','.join(map(str,row))+'}' for row in cases)
         files['token-cases.inc']=('static constexpr unsigned token_cases[][9]={'+table+'};').encode()
+    if suite=='seh':
+        header=(core/'runtime/guest_filters.hpp').read_bytes()
+        startup=(project/'runtime/startup.cpp').read_text()
+        if (header!=(project/'runtime/guest_filters.hpp').read_bytes()
+                or startup.count('#include "guest_filters.hpp"')!=1
+                or startup.count('guest_filters::reset();')!=1
+                or '"SetUnhandledExceptionFilter", "UnhandledExceptionFilter", "RaiseException"' not in startup
+                or 'return api == "__CppXcptFilter" || api == "__dllonexit"' not in startup):
+            raise ValueError('unexpected exception filter installation')
+        entries=[]
+        for table,expected in [('kernel_filters',2),('cpp_filters',1)]:
+            begin=startup.index('const ImportShim '+table+'[] = {')
+            end=startup.index('imports_register('+table+', std::size('+table+'));',begin)
+            rows=[line.strip() for line in startup[begin:end].splitlines() if 'guest_filters::' in line]
+            if len(rows)!=expected:
+                raise ValueError('unexpected exception filter registration '+table)
+            entries.extend(rows)
+        files['filter-entries.inc']='\n'.join(entries).encode()
     if suite=='compat':
         header=(Path(__file__).resolve().parents[1]/'runtime/guest_kernel.hpp').read_bytes()
         startup=(project/'runtime/startup.cpp').read_text()

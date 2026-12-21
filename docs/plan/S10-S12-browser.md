@@ -1990,3 +1990,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 
 - ReMaple `d06e950` 在 V083_CORE_WINMM 启用时为 mciSendCommandA 注册 4 参数处理函数。MCI_SYSINFO 支持查询已安装及打开的设备数，MCI_CLOSE 支持关闭全部空设备。PCM 播放通道不作为 MCI 设备发布。未实现媒体播放和通知，关闭适配时沿用旧实现。
 - 用 i686 MinGW 核对结构、常量和参数。原生与 Wasm 分别执行 14 次新命令，检查覆盖已解析的分派槽、寄存器和栈、输出保护字节、越界及互斥标志。262 项单测及双项目账本通过。ReMaple 755 项部分验证、15 项未验证、4 项可选缺失。auxGetNumDevs 仍仅有固定返回值。未复跑浏览器或性能任务。回退到 Core `4066b9e`、ReMaple `f471c71`，ReBF2 保持 `0d91fbc`。
+
+### S11.2、S11.5、S11.6 ReMaple 顶层异常过滤器
+
+- ReMaple `ee4d820` 接入 runtime/guest_filters.hpp，SetUnhandledExceptionFilter 交换进程级回调，UnhandledExceptionFilter 调用已安装的回调。继续启动模式下注册 VC7.1 __CppXcptFilter，非 C++ 异常返回继续搜索。沿用 ReBF2 的无界面处理方式，缺省、递归进入及无效结果均返回执行处理程序。
+- 从启动注册表提取 3 项入口，在原生及 Wasm 上验证回调参数、过滤器替换、递归保护、恢复执行及模拟非局部跳转后原深度再次调用。客户回调由测试模拟，未验证跨线程异常或真实游戏异常落点。原有 RtlUnwind 用例仍通过。
+- 重新运行启动策略变化影响的 8 组原生与 Wasm 测试，检查启动文件 Wasm 语法。263 项单测和双项目账本通过，ReMaple 757 项部分验证、13 项未验证、4 项可选缺失。未复跑浏览器或性能任务。回退到 Core `6700e22`、ReMaple `d06e950`，ReBF2 保持 `0d91fbc`。

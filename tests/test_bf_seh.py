@@ -39,3 +39,24 @@ class ExceptionContracts(unittest.TestCase):
         self.sample['methods'][SET]['count']=0
         with self.assertRaises(ValueError):
             attach(self.rows,self.sample,'fixture')
+
+
+class MapleExceptionFilters(unittest.TestCase):
+    def test_callback_routes(self):
+        from tools.api_ledger import attach_exception_filter
+        for dll,api,name,n in [('kernel32.dll','SetUnhandledExceptionFilter','exchange',1),
+                               ('kernel32.dll','UnhandledExceptionFilter','unhandled',1),
+                               ('msvcr71.dll','__CppXcptFilter','cpp',2)]:
+            entry=dict(source='runtime/startup.cpp',handler='guest_filters::'+name,
+                       arguments='ARGC_CDECL' if n==2 else '1')
+            row=dict(project='ReMaple',dll=dll,api=api,convention='cdecl' if n==2 else 'stdcall',
+                     words=n,argument_bits=[32]*n,project_bindings=[entry])
+            self.assertTrue(attach_exception_filter(row,{'seh'}))
+            self.assertEqual(checked_blocking(row,partial=True),
+                             False if name=='exchange' else 'callback: top-level filter')
+            for patch in (dict(words=n+1),dict(status='conflict'),dict(project_bindings=[entry,entry]),
+                          dict(project_bindings=[dict(entry,arguments='0')])):
+                with self.assertRaises(ValueError):
+                    attach_exception_filter(dict(row,**patch),{'seh'})
+            with self.assertRaises(ValueError):
+                attach_exception_filter(row,{})
