@@ -2379,6 +2379,9 @@ if __name__=='__main__':
     from io import StringIO
     ledger,summary,returns=StringIO(),StringIO(),StringIO()
     return_matrix(rows,baseline,offline,returns)
+    from tools.oman_returns import return_matrix as oman_matrix
+    oman_returns=StringIO()
+    oman_matrix(rows,round_data,json.loads((baseline/'bf-oman-stack.json').read_text()),args.bf,oman_returns)
     from tools.input_evidence import route_sites,attach_sites,compare_join,check_registry_round,check_window_round
     observed=json.loads((baseline/'bf-oman-input.json').read_text())
     control=json.loads((baseline/'bf-oman-input-sync.json').read_text())
@@ -2394,5 +2397,5 @@ if __name__=='__main__':
     print(len(check_shared_abi(rows)),'shared API signatures')
     print(generate(rows,audits,ledger))
     report(rows,summary)
-    for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns)]:
+    for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns),('bf-return-checks',oman_returns)]:
         (ROOT/'docs/plan'/f'{name}.csv').write_text(data.getvalue())

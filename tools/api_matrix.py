@@ -64,13 +64,18 @@ def maple_bindings(root):
         dll,api = entry['interface'].split('!',1)
         if re.fullmatch('ord[0-9]+',api):
             api = '#'+api[3:]
-        result[dll.lower(),api].append(entry)
+        key=dll.lower(),api
+        if key in result:
+            raise ValueError(('duplicate project registration',key))
+        result[key].append(entry)
     for dll,api,handler,path in (
             ('msvcr80.dll','__recomp_crt_thread','thread_entry','tools/vendor/recomp-kit/runtime/crt_startup.cpp'),
             ('v083.dll','IntroPreload','load_intro','runtime/resources/lazy-wz.cpp')):
         registration=f'imports_alloc_trampoline("{dll}", "{api}", {handler}, 1)'
         if (root/path).read_text().count(registration)!=1:
             raise ValueError('unexpected thread trampoline '+api)
+        if (dll,api) in result:
+            raise ValueError(('duplicate trampoline',dll,api))
         result[dll,api].append(dict(source=path,handler=handler,arguments='1'))
     return result
 

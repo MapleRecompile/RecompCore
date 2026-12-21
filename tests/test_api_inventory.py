@@ -66,3 +66,29 @@ class RegistryChecks(unittest.TestCase):
         right=dict(left,project='ReBF2',returns='int')
         check_shared_abi([left,right])
         with self.assertRaises(ValueError):check_shared_abi([dict(left,api='other'),dict(right,api='other')])
+
+    def test_duplicate_project_alias(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import patch
+        from tools.api_matrix import maple_bindings
+        data=dict(registrations=[dict(interface='TEST.dll!ord12')],aliases=[dict(interface='test.dll!#12')])
+        with patch('subprocess.check_output',return_value=json.dumps(data)):
+            with self.assertRaisesRegex(ValueError,'duplicate project registration'):
+                maple_bindings(Path('.'))
+
+    def test_checked_in_return_tables_cover_all_called_signatures(self):
+        import csv
+        from pathlib import Path
+        folder=Path(__file__).resolve().parents[1]/'docs/plan'
+        def read(name):
+            with (folder/(name+'.csv')).open() as source:
+                return list(csv.DictReader(source))
+        def signatures(rows):
+            table={(r['dll'],r['api']):(r['convention'],r['stack_words']) for r in rows}
+            self.assertEqual(len(table),len(rows))
+            return table
+        ledger=read('api-ledger')
+        for project,name in [('ReBF2','bf-return-checks'),('ReMaple','maple-return-checks')]:
+            actual=[r for r in ledger if r['project']==project and r['calls']]
+            self.assertEqual(signatures(read(name)),signatures(actual))
