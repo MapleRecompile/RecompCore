@@ -1988,6 +1988,7 @@ def classify(row, audited):
 # from host-side waits and from an unreviewed blocking field.
 _CALLBACKS={
     'ReBF2':{
+        'renddx9.dll':{'initDll':'class manager and subsystem initialization'},
         'dbghelp.dll':{'EnumerateLoadedModules':'module enumerator'},
         'dsound.dll':{'#2':'device enumerator'},
         'idirectinput8a':{'EnumDevices':'device enumerator'},

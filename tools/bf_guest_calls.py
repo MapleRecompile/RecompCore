@@ -10,7 +10,7 @@ BASELINE=Path(__file__).resolve().parents[1]/'docs/baselines/bf-guest-calls.json
 SUITES={'d3dx':('d3dx9_25.dll',51,102),'msvcp':('msvcp71.dll',195,464),
         'memory':('memory.dll',14,36),'pcregexp':('pcregexp.dll',7,38),
         'python':('dice_py.dll',38,147),'atlas':('textureatlasbuilder.dll',2,31),
-        'sound_engine':('bf2audio.dll',1,20)}
+        'sound_engine':('bf2audio.dll',1,20),'renderer':('renddx9.dll',1,3)}
 ATLAS={
     '?create@ITextureAtlas@textureatlas@@SIPAV12@PAUIDirect3DDevice9@@@Z':(3,'ECX=IDirect3DDevice9 *'),
     '?create@ITextureAtlasConfiguration@textureatlas@@SIPAV12@XZ':(2,'no arguments'),
@@ -25,19 +25,29 @@ def atlas_shape(row):
             and row.get('returns')=='class textureatlas::'+row['api'].split('@')[1]+' *')
 
 
-def attach_sound_engine(index,entries,tables):
-    dll,api='bf2audio.dll','getSoundEngine'
+def attach_dynamic(index,entries,tables,suite):
+    renderer=suite=='renderer'
+    dll,api,words,calls=('renddx9.dll','initDll',1,3) if renderer else ('bf2audio.dll','getSoundEngine',0,7)
+    declaration=('i386 frame inputs + plain RET, arity unverified' if renderer else
+                 'i386 plain RET, no proven stack inputs, convention unresolved')
     row=index.get((dll,api))
     e=entries.get(api,{})
     # The loader resolves this export dynamically, so no static IAT owner
     # exists. Cross-check the pinned PE observation and image RVA instead.
-    if (not row or row.get('declaration')!='i386 plain RET, no proven stack inputs, convention unresolved'
+    if (not row or row.get('declaration')!=declaration or row.get('convention')!=('cdecl' if renderer else None)
             or not row.get('resolved',{}).get('node-startup') or row.get('status') in ('stub','conflict')
             or row.get('guest_export')!='guest export '+dll+'!'+api
-            or any(row.get(k) for k in ('owners','calls','candidate','convention','isolated','abi_only','duplicate'))
+            or any(row.get(k) for k in ('owners','calls','candidate','isolated','abi_only','duplicate'))
             or not tables[dll].get(api) or e!=dict(resolution='dynamic',rva=tables[dll][api],
-                                                   cc='cdecl',words=0,calls=7,owners=[])):
-        raise ValueError('invalid dynamic sound engine export')
+                                                   cc='cdecl',words=words,calls=calls,owners=[])):
+        raise ValueError('invalid dynamic export '+api)
+    if renderer:
+        row.update(convention='cdecl',words=1,argument_bits=[32],returns='bool',
+                   declaration='i386 frame input + plain RET, tested cdecl/1 manager pointer, AL result',
+                   isolated='renderer_exports.mjs (3)',thread='guest',browser='none',blocking=None,
+                   error='false on missing required service',
+                   scope='19 service queries, four registrations and start order. All present, all absent and missing FileManager. Simulated manager and subsystem starts.')
+        return
     row.update(convention='cdecl',words=0,argument_bits=[],returns='guest pointer',
                declaration='i386 plain RET, tested cdecl/0 caller only, original convention unresolved',
                isolated='sound_engine_exports.mjs (7)',thread='guest',browser='none',blocking=False,
@@ -286,8 +296,8 @@ def attach(rows,report,tables,fixture):
                 or not re.fullmatch('[a-f0-9]{64}',result['trace']) or result['calls']!=total
                 or sum(e['calls'] for e in entries.values())>total):
             raise ValueError('invalid guest report '+suite)
-        if suite=='sound_engine':
-            attach_sound_engine(index,entries,tables)
+        if suite in ('renderer','sound_engine'):
+            attach_dynamic(index,entries,tables,suite)
             continue
         kinds=fixture['import_kinds'][dll]
         for api,e in entries.items():

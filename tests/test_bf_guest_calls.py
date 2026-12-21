@@ -28,6 +28,10 @@ class GuestCalls(unittest.TestCase):
         for api,(_,registers) in ATLAS.items():
             self.rows[api].update(returns='class textureatlas::'+api.split('@')[1]+' *',
                 declaration='llvm-undname i686 fastcall/0 + pinned RET 0, '+registers)
+        renderer=self.rows['initDll']
+        for field in ('words','argument_bits','returns'):
+            del renderer[field]
+        renderer.update(resolved={'node-startup':1},declaration='i386 frame inputs + plain RET, arity unverified')
         sound=self.rows['getSoundEngine']
         for field in ('convention','words','argument_bits','returns'):
             del sound[field]
@@ -65,7 +69,7 @@ class GuestCalls(unittest.TestCase):
 
     def test_actual_stack(self):
         self.apply_report()
-        self.assertEqual(len(self.rows),328)
+        self.assertEqual(len(self.rows),329)
         for api,row in self.rows.items():
             self.assertTrue((row.get('isolated') or row.get('abi_only')) and row['scope'] and not row['calls'])
             if api in HIDDEN:
@@ -83,11 +87,24 @@ class GuestCalls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'fastcall'):
                 check_called_shape(dict(self.rows[api],declaration='fastcall'),partial=True)
 
+    def test_renderer_manager(self):
+        from tools.api_ledger import checked_blocking
+        self.apply_report()
+        row=self.rows['initDll']
+        check_called_shape(row,partial=True)
+        self.assertEqual(row['argument_bits'],[32])
+        self.assertIn('class manager',checked_blocking(row,partial=True))
+        for change in (dict(calls=1),dict(resolution='static'),dict(words=0),dict(rva=0)):
+            self.setUp()
+            self.report['renderer']['entries']['initDll'].update(change)
+            with self.assertRaisesRegex(ValueError,'dynamic export'):
+                self.apply_report()
+
     def test_factory_drift(self):
         for patch in (dict(resolved={}),dict(owners=['BF2.exe']),dict(calls={'cold':1}),dict(convention='stdcall')):
             self.setUp()
             self.rows['getSoundEngine'].update(patch)
-            with self.assertRaisesRegex(ValueError,'dynamic sound'):
+            with self.assertRaisesRegex(ValueError,'dynamic export'):
                 self.apply_report()
         for api in ATLAS:
             self.setUp()
