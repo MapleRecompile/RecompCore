@@ -91,12 +91,14 @@ with tempfile.TemporaryDirectory() as folder:
         for option in ('TLS','WAIT','HEAP','WINMM'):
             if 'V083_CORE_'+option+':BOOL=ON' not in cache:
                 raise ValueError('missing '+option)
+    if '--browser' in sys.argv:
         suffixes+=['recomp_runtime.dir/__/generated/s6_user32_vcl.cpp.o',
                    'v083-startup.dir/clipboard.cpp.o','/generated/s4_waveout.cpp.o',
                    'recomp_runtime.dir/__/generated/crt_cpp.cpp.o',
                    'recomp_runtime.dir/__/generated/crt_stdio.cpp.o',
                    'recomp_runtime.dir/__/generated/msvc_eh.cpp.o','import-policy.cpp.o']
     if heap or policy:
+        suffixes.append('recomp_runtime.dir/__/generated/kernel32_wide.cpp.o')
         suffixes.append('recomp_runtime.dir/__/generated/memory.cpp.o')
     for suffix in suffixes:
         entry, = [x for x in commands if x['output'].endswith(suffix)]
@@ -168,6 +170,17 @@ with tempfile.TemporaryDirectory() as folder:
                 sys.exit(0)
             kernel.write_text(heap_probe(kernel.read_text()))
         if compare_wait_only:
+            # WAIT selects the public thread-handle adapters in startup.cpp.
+            # Recompile the same instrumented source using the control flags.
+            control_commands=json.loads((build/'compile_commands.json').read_text())
+            start,=[x for x in control_commands if x['output']==objects[1]]
+            recompile=shlex.split(start['command'])
+            if any('V083_CORE_OBJECTS' in arg for arg in recompile):
+                raise ValueError('legacy wait control still uses Core aliases')
+            recompile[recompile.index(str(original))]=str(copy)
+            recompile[1:1]=['-iquote',str(original.parent)]
+            recompile[recompile.index('-o')+1]=str(control/objects[1])
+            subprocess.run(recompile,cwd=start['directory'],check=True,env=env)
             reference=kernel.read_text()
             if ('core_tls_mutex' in reference)==default_wait or 'core_try_wait(' in reference or 'core_signal_waiters(' in reference:
                 raise ValueError('wait control did not preserve TLS or restore the original waits')

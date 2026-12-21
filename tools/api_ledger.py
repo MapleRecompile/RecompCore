@@ -21,6 +21,23 @@ from tools import maple_aux,maple_flash
 from tools.maple_exports import MODULES as MAPLE_COM_DLLS
 
 
+def check_kernel(project):
+    from tools.sync_web import render
+    boot=(project/'web/boot.mjs').read_text()
+    scheduler=(project/'web/threads.mjs').read_text()
+    if scheduler.count(render('wait','    '))!=1:
+        raise ValueError('stale ReBF2 wait scheduler')
+    for marker in (render('kernel'),render('win32'),'const kernelState=coreKernelState(view,teb)',
+                   'const {handles}=kernelState','const pool=guestHeap(guest.length,!!options.save)',
+                   'coreMemory(guest,pool,kernelState.setLastError)',
+                   'new CoreTLS(()=>threads.id,kernelState.setLastError)',
+                   'coreKernelHandles({handles,next:kernelState.next,threads,pid,view,',
+                   "case 'GetLastError':value=kernelState.getLastError();break",
+                   "case 'SetLastError':kernelState.setLastError(a);n=1;break"):
+        if boot.count(marker)!=1:raise ValueError('stale ReBF2 kernel binding '+marker[:60])
+    subprocess.run(['node',ROOT/'tests/kernel_state.mjs'],check=True,timeout=15)
+
+
 def check_audio(project):
     import subprocess
     from recompcore.registry import bf_contracts
@@ -34,7 +51,7 @@ def check_audio(project):
 
 
 WAIT_SCOPE={
-    'CloseHandle':(1,'Named aliases, last reference, mapping close, reject heap and find handles.'),
+    'CloseHandle':(1,'Named and duplicated aliases, deferred thread retirement, last close, mapping close, heap and find rejection.'),
     'CreateEventA':(4,'Named auto-reset event, alias signalling and reuse.'),
     'CreateEventW':(4,'Reopen a named ANSI event through the wide entry. Names already decoded.'),
     'CreateMutexA':(3,'Initial ownership, named alias and release through the alias.'),
@@ -77,6 +94,40 @@ def attach_tls_contracts(rows):
         row['tls_location']='generated/s4_kernel32.cpp via runtime/tls.cmake'
         row['scope']+=' Fresh Core Wasm: 64 slots, two threads, LastError, invalid and recycled slots, contended fallback.'
     if pending:raise ValueError(('missing TLS handlers',sorted(pending)))
+
+
+THREAD_HANDLES={
+    'DuplicateHandle':(7,'duplicate_current_thread','Current process, same access, non-inheritable thread and sync aliases. Close-source for real handles. No file duplication.'),
+    'SetThreadPriority':(2,'set_media_thread_priority','Live thread aliases and expired targets. Normal priority only.'),
+    'CreateThread':(6,None,'Failed host spawn retires the unpublished handle.'),
+    'ResumeThread':(1,None,'Previous count and final resume via a duplicated thread handle.'),
+    'SuspendThread':(1,None,'Nested suspension via alias and closed primary rejection.'),
+}
+
+
+def attach_thread_handles(rows):
+    pending=THREAD_HANDLES.copy()
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or api not in THREAD_HANDLES:continue
+        if api not in pending:raise ValueError('repeated thread handler '+api)
+        words,adapter,scope=pending.pop(api)
+        entries=row.get('project_bindings',[])
+        handler=adapter or 'k_'+api
+        prior=('compat' if adapter else 'io')+'::'+handler
+        if adapter:
+            valid=(len(entries)==1 and entries[0].get('source')=='runtime/startup.cpp'
+                   and entries[0].get('handler')==adapter and entries[0].get('arguments')==str(words))
+        else:
+            valid=not entries and row.get('implementation')=='kernel32.cpp::'+handler
+        if (not valid or row.get('isolated')!=prior or row.get('duplicate') or row.get('status')=='conflict'
+                or row.get('words')!=words or row.get('argument_bits')!=[32]*words
+                or row.get('convention')!='stdcall'):
+            raise ValueError('unexpected thread handle registration '+api)
+        row['wait_location']='generated/s4_kernel32.cpp via runtime/thread-handles.cmake'
+        row['isolated']+=' + wait::'+handler
+        row['scope']+=' Core waits enabled, simulated scheduler. '+scope
+    if pending:raise ValueError(('missing thread handle handlers',sorted(pending)))
 
 
 def attach_wait_contracts(rows):
@@ -262,10 +313,10 @@ def attach_vm_contracts(rows,vm,fixture):
             raise ValueError('VM handler drift '+row['api'])
         expected.remove(key)
         if row['project']=='ReMaple':
-            row['vm_location']='opt-in generated/s4_kernel32.cpp via runtime/virtual-memory.cmake'
+            row['vm_location']='generated/s4_kernel32.cpp via runtime/virtual-memory.cmake'
             if alloc:
                 row['scope']+=' Paired VM option replays match reserve and commit records in audio and fourth-job scenes.'
-            row['scope']+=' V083_CORE_VM=ON only for the following comparison.'
+            row['scope']+=' Fresh Core heap with V083_CORE_VM enabled.'
         row['scope']+=' PAGE_READWRITE trace against JS, linked ReBF2 and ReMaple native/Wasm, including page bytes and LastError.'
         row['isolated']+=' + vm parity ('+str(fixture['allocs' if alloc else 'frees'])+')'
     if expected:
@@ -357,17 +408,17 @@ def attach_page_attributes(rows,vm):
                 or row.get('implementation')!='kernel32_wide.cpp::k_'+api
                 or row.get('project_bindings') or row.get('status')=='conflict'):
             raise ValueError('changed wide VM handler '+api)
-        row['vm_location']='opt-in generated/kernel32_wide.cpp + s4_kernel32.cpp via runtime/virtual-memory.cmake'
+        row['vm_location']='generated/kernel32_wide.cpp + s4_kernel32.cpp via runtime/virtual-memory.cmake'
         if api=='VirtualProtect':
             if row.pop('abi_only',None)!='io::k_VirtualProtect':
                 raise ValueError('unverified legacy VirtualProtect')
-            row.update(isolated='vm::k_VirtualProtect',error='FALSE (opt-in only)',
-                       scope='Default reports fixed old protection. VM option checks commitment and saves per-page attributes atomically. No fault enforcement.')
+            row.update(isolated='vm::k_VirtualProtect',error='FALSE (Core VM)',
+                       scope='Legacy path reports fixed old protection. Fresh Core VM checks commitment and saves per-page attributes atomically. No fault enforcement.')
         else:
             if row.get('isolated')!='io::k_VirtualQuery':
                 raise ValueError('unverified legacy VirtualQuery')
             row['isolated']+=' + vm::k_VirtualQuery'
-            row['scope']+=' VM option reports contiguous runs inside private reservations and clips adjacent heap ranges.'
+            row['scope']+=' Fresh Core VM reports contiguous runs inside private reservations and clips adjacent heap ranges.'
     if pending:
         raise ValueError('missing wide VM bindings')
 
@@ -1187,6 +1238,7 @@ def attach_contracts(rows,project,baseline,fixture):
     if not {'wait','tls'}<=exercised.keys():
         raise ValueError('missing default kernel contracts')
     attach_wait_contracts(rows)
+    attach_thread_handles(rows)
     attach_tls_contracts(rows)
     if 'heap' in exercised:
         if 'wait' not in exercised:
@@ -2297,6 +2349,7 @@ if __name__=='__main__':
     rows=list(enrich(rows,args.bf,args.maple))
     from tools.bf_com import check as check_com
     from recompcore.registry import annotate_bf_method, annotate_maple_method
+    check_kernel(args.bf)
     check_audio(args.bf)
     from tools.maple_com import check as check_maple
     declarations=json.loads((baseline/'win32-x86.json').read_text())

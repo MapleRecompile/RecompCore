@@ -18,9 +18,12 @@ struct GuestThread {
     Kind wait_kind{};
     uint32_t wait_h[64]{}, wait_n{}, wait_result{}, wait_cs{};
     double deadline{};
+    uint32_t handle{};
+    bool spawned{};
+    int32_t suspend_count{};
 };
 constexpr unsigned R_EAX=0;
-struct X86 { uint32_t args[4], r[8]; };
+struct X86 { uint32_t args[7], r[8]; };
 constexpr unsigned ERROR_FILE_NOT_FOUND_=2, ERROR_ALREADY_EXISTS_=183, ERROR_SUCCESS_=0;
 void os_fd_close(int){ assert(false); }
 std::string gm_str(unsigned p,unsigned=0){ return p ? std::to_string(p) : ""; }
@@ -61,6 +64,12 @@ void guest_yield(){
 #define LOGV(...)
 #define LOGW(...)
 #ifdef CANDIDATE
+constexpr unsigned STILL_ACTIVE_=259,ERROR_NOT_ENOUGH_MEMORY_=8;
+void sched_notify_all_locked(){++notifications;}
+void run_thread_body(X86 *,unsigned){assert(false);}
+unsigned thread_stack_bytes(unsigned n){return n;}
+const char *recomp_env(const char *){return nullptr;}
+bool thread_spawn(unsigned,unsigned){return false;}
 #include "candidate.inc"
 #else
 #include "reference.inc"
@@ -269,5 +278,103 @@ int main(){
     assert(wait(owner,opened)==258);
     assert(call(k_CloseHandle,later) && call(k_CloseHandle,opened));
     assert(!open_event(42) && last_error==2 && table.size()==before);
+    close_at_yield=0;
+    auto duplicate=[](unsigned src,unsigned flags=2,unsigned dest=16,unsigned proc=UINT32_MAX){
+        X86 cpu{{proc,src,UINT32_MAX,dest,0,0,flags},{777}};
+        last_error=123;
+        output=0xbaad;
+        duplicate_current_thread(&cpu);
+        if(!cpu.r[0]){
+            assert(output==0xbaad);
+            return 0u;
+        }
+        assert(cpu.r[0]==1 && last_error==123 && output!=src && handle_any(output));
+        return output;
+    };
+    constexpr unsigned self=0xfffffffeu;
+    assert(!duplicate(self,0) && last_error==87);
+    assert(!duplicate(self,2,17) && last_error==87);
+    assert(!duplicate(self,2,16,0) && last_error==87);
+    auto main1=duplicate(self),main2=duplicate(self);
+    assert(main1!=main2 && handle_any(main1)==handle_any(main2));
+    assert(core_priority_target(main2) && wait(owner,main2)==258);
+    assert(call(k_CloseHandle,main1) && !duplicate(main1) && last_error==6);
+    assert(core_priority_target(main2) && call(k_CloseHandle,main2) && table.size()==before);
+
+    // A failed spawn must give its unpublished handle back to the table.
+    assert(!call(k_CreateThread,0,0,0x3456,0) && last_error==8 && table.size()==before);
+    auto child=handle_new(H_THREAD);
+    owner.handle=child;
+    owner.spawned=true;
+    table.at(child).core_running=true;
+    table.at(child).thread_start=0x123456;
+    table.at(child).exit_code=259;
+    auto copy=duplicate(child);
+    assert(copy && call(k_CloseHandle,child) && !handle_any(child));
+    assert(core_worker_object(child)->thread_start==0x123456);
+    active=&first;
+    assert(call(k_SuspendThread,child)==UINT32_MAX && last_error==6);
+    assert(call(k_SuspendThread,copy)==0 && call(k_SuspendThread,copy)==1);
+    assert(call(set_media_thread_priority,copy,0));
+    assert(!call(set_media_thread_priority,copy,1) && last_error==5);
+    auto next=duplicate(copy,3);
+    assert(next && !handle_any(copy) && core_priority_target(next));
+    assert(call(k_ResumeThread,copy)==UINT32_MAX && last_error==6);
+    assert(call(k_ResumeThread,next)==2 && handle_any(next)->thread_suspended);
+    assert(call(k_ResumeThread,next)==1 && !handle_any(next)->thread_suspended);
+    assert(!owner.suspend_count);
+    active=&owner;
+    assert(handle_any(next)->references==1 && wait(first,next)==258);
+    assert(call(k_CloseHandle,next) && !handle_any(next));
+    // The executing worker can still duplicate its own pseudo-handle.
+    auto recovered=duplicate(self);
+    assert(recovered && core_root(recovered)==child);
+    owner.handle=0;
+    owner.spawned=false;
+    core_finish_worker(child,259,true);
+    assert(!core_priority_target(recovered) && wait(first,recovered)==0);
+    assert(!call(set_media_thread_priority,recovered,0) && last_error==6);
+    assert(call(k_GetExitCodeThread,recovered,16) && output==259);
+    assert(call(k_CloseHandle,recovered) && !core_worker_object(child));
+    assert(!call(k_CloseHandle,recovered) && last_error==6);
+    auto orphan=handle_new(H_THREAD);
+    table.at(orphan).core_running=true;
+    assert(call(k_CloseHandle,orphan) && core_worker_object(orphan));
+    core_finish_worker(orphan,0,false);
+    assert(!core_worker_object(orphan));
+    for(auto kind:{H_MUTEX,H_EVENT,H_SEM}){
+        auto original=handle_new(kind),copy=duplicate(original),third=duplicate(copy);
+        assert(handle_any(third)->references==3 && call(k_CloseHandle,original));
+        assert(handle_any(copy)==handle_any(third) && handle_any(third)->references==2);
+        if(kind==H_MUTEX){
+            assert(wait(owner,copy)==0 && wait(owner,third)==0);
+            assert(call(k_ReleaseMutex,copy) && wait(first,third)==258 && call(k_ReleaseMutex,third));
+        }else if(kind==H_EVENT){
+            assert(call(k_SetEvent,copy) && wait(first,third)==0 && wait(first,copy)==258);
+        }else{
+            handle_any(copy)->count=1;
+            assert(wait(first,third)==0 && wait(first,copy)==258);
+        }
+        assert(call(k_CloseHandle,third) && call(k_CloseHandle,copy));
+        assert(!table.count(original));
+    }
+    // Reverse arrival distinguishes Maple's scheduler table order from FIFO.
+    // Each signal belongs to exactly one waiter, even if immediately reset.
+    auto ready=call(k_CreateEventA,0,0,0);
+    auto mirror=duplicate(ready);
+    assert(wait(second,ready,0,false,100)==999);
+    assert(wait(first,mirror,0,false,100)==999);
+    assert(call(k_SetEvent,ready) && call(k_ResetEvent,mirror));
+    assert(!first.blocked && first.wait_result==0 && second.blocked);
+    assert(wait(owner,ready)==258);
+    assert(call(k_SetEvent,mirror) && !second.blocked && second.wait_result==0);
+    assert(call(k_CloseHandle,ready) && call(k_CloseHandle,mirror));
+    auto token=call(k_CreateSemaphoreA,0,0,2);
+    assert(wait(second,token,0,false,100)==999 && wait(first,token,0,false,100)==999);
+    assert(call(k_ReleaseSemaphore,token,1,16) && output==0);
+    assert(!first.blocked && first.wait_result==0 && second.blocked && !table.at(token).count);
+    assert(call(k_ReleaseSemaphore,token,1,16) && !second.blocked && second.wait_result==0);
+    assert(call(k_CloseHandle,token));
+    assert(table.size()==before);
 #endif
 }

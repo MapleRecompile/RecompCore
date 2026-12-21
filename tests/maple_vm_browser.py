@@ -39,7 +39,7 @@ def run(project,build):
              RECOMP_KIT_ROOT=str(project/'tools/vendor/recomp-kit'),PYTHONDONTWRITEBYTECODE='1')
     objects=[]
     for candidate,folder in [(True,build),(False,build/'control')]:
-        configure(project,folder,env,['-DV083_CORE_VM=ON'] if candidate else [])
+        configure(project,folder,env,[] if candidate else ['-DV083_CORE_VM=OFF'])
         kernel=folder/'generated/s4_kernel32.cpp'
         source=kernel.read_text()
         if ('core_vm_change(' in source)!=candidate:
@@ -48,6 +48,11 @@ def run(project,build):
         commands=json.loads((folder/'compile_commands.json').read_text())
         wide='recomp_runtime.dir/'+('__/generated/' if candidate else '')+'kernel32_wide.cpp.o'
         for suffix in (wide,'recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
+                       'recomp_runtime.dir/__/generated/s6_user32_vcl.cpp.o',
+                       'v083-startup.dir/clipboard.cpp.o','/generated/s4_waveout.cpp.o',
+                       'recomp_runtime.dir/__/generated/crt_cpp.cpp.o',
+                       'recomp_runtime.dir/__/generated/crt_stdio.cpp.o',
+                       'recomp_runtime.dir/__/generated/msvc_eh.cpp.o',
                        'v083-startup.dir/nls.cpp.o','backends/audio/miles.cpp.o',
                        'recomp_runtime.dir/__/generated/memory.cpp.o',
                        'recomp_runtime.dir/__/generated/oleaut32.cpp.o','import-policy.cpp.o'):
@@ -78,7 +83,7 @@ def run(project,build):
         traces.append(steps)
         return report
     with patch.object(maple_browser,'launch',capture):
-        maple_browser.compare(project,build,objects,reference_dir=build/'control',replay_clock=True)
+        maple_browser.compare(project,build,objects,reference_dir=build/'control',replay_clock=True,stack=True)
     if len(traces)!=3 or not traces[0]==traces[1]==traces[2]:
         raise ValueError(('VM traces differ',traces))
     print(*traces[0],sep='\n')

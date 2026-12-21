@@ -146,7 +146,7 @@ def compare(project,build,objects,events=None,*,reference_dir=None,corrected_tls
         previous=obj
         if obj not in args and obj.endswith('/generated/s4_waveout.cpp.o'):
             previous='kit-dx/CMakeFiles/recomp_dx.dir/waveout.cpp.o'
-        if obj not in args and obj.endswith(('/generated/crt_stdio.cpp.o','/generated/crt_cpp.cpp.o')):
+        if obj not in args and obj.endswith(('/generated/crt_stdio.cpp.o','/generated/crt_cpp.cpp.o','/generated/kernel32_wide.cpp.o')):
             previous=obj.replace('/__/generated/','/')
         if args.count(previous)!=1:
             raise ValueError('unexpected base object '+previous)

@@ -97,3 +97,28 @@ class TLSLedger(unittest.TestCase):
             with self.assertRaises(ValueError):attach_tls_contracts(entries)
         for invalid in (rows()[1:],rows()+rows()):
             with self.assertRaises(ValueError):attach_tls_contracts(invalid)
+
+
+class ThreadHandles(unittest.TestCase):
+    def test_adapter_and_kit_bindings(self):
+        from tools.api_ledger import THREAD_HANDLES,attach_thread_handles
+        def entries():
+            for api,(words,adapter,_) in THREAD_HANDLES.items():
+                row=dict(project='ReMaple',dll='kernel32.dll',api=api,words=words,
+                         convention='stdcall',argument_bits=[32]*words,scope='kit')
+                if adapter:
+                    row.update(isolated='compat::'+adapter,project_bindings=[
+                        dict(handler=adapter,source='runtime/startup.cpp',arguments=str(words))])
+                else:
+                    row.update(isolated='io::k_'+api,implementation='kernel32.cpp::k_'+api)
+                yield row
+        rows=list(entries())
+        attach_thread_handles(rows)
+        self.assertTrue(all('thread-handles.cmake' in r['wait_location'] for r in rows))
+        for i in range(len(rows)):
+            for change in [dict(duplicate=True),dict(words=0),dict(status='conflict'),
+                           dict(isolated='stale'),dict(project_bindings=[{}])]:
+                sample=list(entries())
+                sample[i].update(change)
+                with self.assertRaises(ValueError):attach_thread_handles(sample)
+        with self.assertRaises(ValueError):attach_thread_handles(list(entries())[1:])

@@ -16,7 +16,7 @@ def compare_wait(build,env,project,generated,verify=False):
     legacy=(runtime/'kernel32.cpp').read_text()
     wide=(runtime/'kernel32_wide.cpp').read_text()
     startup=(project/'runtime/startup.cpp').read_text()
-    inputs=[(ROOT/'runtime/wait.hpp').read_bytes(),(ROOT/'runtime/wait.cmake').read_bytes(),
+    inputs=[(ROOT/'runtime/thread-handles.cmake').read_bytes(),(ROOT/'runtime/wait.hpp').read_bytes(),(ROOT/'runtime/wait.cmake').read_bytes(),
             (project/'runtime/scheduler.cmake').read_bytes(),(project/'tools/recompcore.rev').read_bytes()]
     outputs=[]
     for name,source in [('reference',legacy),('candidate',generated)]:
@@ -28,7 +28,9 @@ def compare_wait(build,env,project,generated,verify=False):
                'k_WaitForSingleObject','k_WaitForMultipleObjects','open_mutex_named']
         if name=='candidate':
             names.insert(names.index('sched_satisfy_locked'),'core_wait_probe')
-            names.extend(['core_signal_waiters','k_OpenEventW'])
+            names.extend(['core_signal_waiters','k_OpenEventW','core_root','core_worker_object',
+                          'core_finish_worker','core_duplicate_handle','core_priority_target',
+                          'k_CreateThread','k_ResumeThread','k_SuspendThread'])
             allowed=startup[startup.index('if (continue_startup && (api == "CreateFileMappingA"'):].split('return true;',1)[0]
             for api,n in [('OpenEventW',3),('GetExitCodeThread',2)]:
                 entry='{"KERNEL32.dll", "%s", %d, k_%s},'%(api,n,api)
@@ -45,6 +47,12 @@ def compare_wait(build,env,project,generated,verify=False):
             bodies.append(matches[0])
         event,=re.findall(r'^void k_CreateEventW\(X86 \*c\) \{.*?^\}',wide,re.M|re.S)
         mutex,=re.findall(r'^static void open_mutex_ansi\(X86 \*c\)\s*\{.*?^\}',startup,re.M|re.S)
+        if name=='candidate':
+            for handler in ('duplicate_current_thread','set_media_thread_priority'):
+                body,=re.findall(r'^static void '+handler+r'\(X86 \*c\)\s*\{.*?^\}',startup,re.M|re.S)
+                if '#ifdef V083_CORE_OBJECTS' not in body:
+                    raise ValueError('missing handle route '+handler)
+                bodies.append(body)
         contents='\n'.join([*bodies,event,mutex])
         inputs.extend([objects.encode(),contents.encode()])
         if verify:
@@ -52,7 +60,7 @@ def compare_wait(build,env,project,generated,verify=False):
         (build/f'{name}.inc').write_text(contents)
         flags=['-std=c++20','-UNDEBUG','-I',build,DRIVER]
         if name=='candidate':
-            flags.append('-DCANDIDATE')
+            flags.extend(['-DCANDIDATE','-DV083_CORE_OBJECTS'])
         for compiler,options,command in [('c++',[],[build/'wait']),
                 ('em++',['-sENVIRONMENT=node'],['node',build/'wait.js'])]:
             subprocess.run([compiler,*flags,*options,'-o',command[-1]],check=True,env=env,cwd=build)
@@ -66,6 +74,8 @@ def compare_wait(build,env,project,generated,verify=False):
 
 
 def run(project,verify=False,*,tls=False):
+    if (project/'runtime/thread-handles.cmake').read_bytes()!=(ROOT/'runtime/thread-handles.cmake').read_bytes():
+        raise ValueError('different Core thread handle adapter')
     pin=(project/'tools/recompcore.rev').read_text().strip()
     for path in ('wait.hpp','wait.cmake','tls.cmake'):
         if not re.fullmatch('[a-f0-9]{40}',pin) or subprocess.check_output(

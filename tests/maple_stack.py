@@ -57,8 +57,12 @@ def run(project,after=None):
         if ('V083_CORE_TLS:BOOL=ON' not in (build/'CMakeCache.txt').read_text().splitlines()
                 or 'core_tls_mutex' not in (build/'generated/s4_kernel32.cpp').read_text()):
             raise ValueError('fresh stack probe requires shared TLS')
+        kernel=(build/'generated/s4_kernel32.cpp').read_text()
+        if 'core_vm_change(' not in kernel or 'core_duplicate_handle(' not in kernel:
+            raise ValueError('fresh stack probe lacks VM or handle support')
         objects=[]
-        for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
+        for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o',
+                       'recomp_runtime.dir/__/generated/kernel32_wide.cpp.o','v083-startup.dir/startup.cpp.o',
                        'recomp_runtime.dir/__/generated/s6_user32_vcl.cpp.o',
                        'v083-startup.dir/clipboard.cpp.o','/generated/s4_waveout.cpp.o',
                        'recomp_runtime.dir/__/generated/crt_cpp.cpp.o',

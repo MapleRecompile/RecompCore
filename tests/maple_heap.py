@@ -183,8 +183,10 @@ include("${PROJECT_RUNTIME}/scheduler.cmake")
                 '-DPROJECT_RUNTIME='+str(project/'runtime'),
                 '-DPOP_ROOT='+str(project/'tools/vendor/recomp-kit'),
                 '-DPython3_EXECUTABLE='+sys.executable,
-                *(['-DV083_CORE_VM=ON'] if virtual else []),
                 *([] if owned else ['-DV083_CORE_HEAP=OFF'])],env=env,check=True,stdout=subprocess.DEVNULL)
+            kernel=(build/'generated/s4_kernel32.cpp').read_text()
+            if ('core_vm_change(' in kernel)!=owned:
+                raise ValueError('unexpected default heap and VM selection')
             if virtual:
                 extract(build,owned)
                 hashes.update(virtual_contract(build,env,verify))

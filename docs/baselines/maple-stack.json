@@ -1,5 +1,5 @@
 {
-  "reference": "7f169ebfc5e2563af7da6036d7bef7c018448f823ef5de98b93fe2d41dc345db",
+  "reference": "3951acf8e20846bc0185e01c938727db73b8370199114e089fd364d6d7f8b702",
   "slots": {
     "KERNEL32.dll!CreateEventW": [
       4,
@@ -854,19 +854,22 @@
     "legacy-msvc-eh.hpp": "35536d68b84130324aea629089f524eedb9abe8d9add5c208571bd65a279c865",
     "legacy-stdio.cmake": "c6b7cfc8e00bc43dbd3cc990070601606e70be6455b78a701b52312fd5bbbc83",
     "legacy_frame.hpp": "5f2e4d0c955449dc953ec04513315e5b4435a60045e2d9ee23ca6270f43447da",
-    "maple_browser.py": "8430ed71d367d03affb5965252731c44358267aa25b617181fb23509e800d93b",
+    "maple_browser.py": "1c943f9760575d3b322b54cbd876c7d3f211d4ff31a228e16ee359407a9517fa",
     "maple_config.py": "615a2f59877ad260a73e1ff642365471c7dcbc23c76538222b2814f3b8fd96b0",
     "maple_stack.inc": "ce3b78e398c46ac519d79e57b1323e503bb4ea5b365a898f2b9e7ea03e419d92",
-    "maple_stack.py": "5f2479f663ce4729907022a7c589e60c80ff2c1806a80dbd866d0d0638be14a8",
+    "maple_stack.py": "95167178243a0d111d036a660ddccd26c8a18bb2525970bb15ed974758383556",
     "miles.cpp": "d237b19ee414a217de6737f67a7c2344b2c1cfaa51c9ef3ecffd57152ca3956d",
     "mouse-wait.cmake": "d28c683e4a90e110b18e882464b7d2023f92657d5630c3c64a8a818ea07c925c",
     "msvc_eh.cpp": "f45fe5a8bb68485607792d1ea1689e414a20ef7324ba17f82efbef75978d5a53",
     "oleaut32.cpp": "0f1de65d58c39bb68bb1aa0d4e670f3ae3b2553cc7cdb21dbf728f044df8be56",
-    "scheduler.cmake": "b5169f373fdda1f27025d7010a9ee4e120477f5c8327bf62a0922b075d8284cd",
-    "startup.cpp": "84fc861e6ca4094debeddce859778c7b6b79bd22465e07d68e15a75c1e27159d",
+    "scheduler.cmake": "3a48ad814b2f066c1413b717ce4e13afd0d7f9a1e735af7184e11bb25e6f5f92",
+    "startup.cpp": "decc511a5f23a93f8689392458fb686d6cfa1aea436b871c38cc16275a1f48c7",
+    "thread-handles.cmake": "8f43f993d8eea656de2043a55359d04a78c39e20d56e017543873ed55ba7fbb6",
     "tls.cmake": "8cf115fc573d1f8f34e1340d79827c256cf9f54e94ac1e52cf03b72bd5cc42f4",
+    "virtual-memory.cmake": "5a6ca1828397847165f210de707721f0f6c90e706b59ed1e28a6fba579f7159f",
+    "virtual-memory.inc": "2c123b68b3cc1d98cf0897792533f386220f378e7f8403da491b97528a5d3f25",
     "wave-device.cmake": "449cf34b9e7e55d1c29a1c1225c7c4e70358c30a94d1fb203d1b1e251fbe2049",
     "wave-mixer.inc": "9d930ec13e381c54e0471fc3240d49c0a02e974db6de6a2ba77e7f7ef0c94a17"
   },
-  "wasm": "d516f3518c3f1f8df007aabc87e8eaca2c518d129322cec8476b249028e9a5ec"
+  "wasm": "6cdcb4c12ed91f6d4f2911ce8c5996274e3f6d6f86eb288b8218d84dc999e69e"
 }
