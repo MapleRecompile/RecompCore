@@ -4,7 +4,7 @@
 
 ## Run the example and tests
 
-You need Git, Python 3.11 or newer, and an activated Emscripten SDK. We tested with Emscripten 6.0.0. Run these commands in a macOS or Linux terminal.
+You need Git, Python 3.11 or newer, and an activated Emscripten SDK. We tested with Emscripten 7.0.5. Run these commands in a macOS or Linux terminal.
 
 **1. Get the code.** Skip this step if you are already in the RecompCore folder.
 
