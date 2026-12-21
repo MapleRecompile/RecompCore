@@ -1979,3 +1979,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `7b6ca11` 通过 Core web/crt.mjs 统一 fopen、_wfopen、getc、fgetc、fgets、fread、ungetc、fgetwc、fputwc、ungetwc、ftell、fseek、fgetpos、fsetpos 和 rewind 的文件流逻辑。保留项目文件系统、地址分配与刷新入口。内联读取也使用相同的文本转换和回推状态。
 - 支持一次单字节替换回推，扫描预读保留未消费字节，定位成功清除回推。宽字符仅测二进制小端单元，ungetwc 仍要求与原内容相符。fgets 在读取前校验目标容量。追加写在实际写入时取文件末尾，区分只读文件和只读模式。负偏移导致 fseek 失败时沿用旧路径的 errno 行为。
 - [8 组对照](../baselines/bf-dispatch-stream.json) 3166 次原调用一致。另增 39 次分派调用，覆盖交替追加、只读拒绝、无效范围、关闭后访问和位置溢出。启动对照、双项目账本、262 项单测、node tests/crt.mjs 及 node tests/win32.mjs 通过。未重跑浏览器或性能任务。回退到 Core `a2ca5fa`、ReBF2 `7ad6096`，ReMaple 保持 `f471c71`。
+
+### S11.3、S11.4、S11.6 文件共享权限
+
+- ReBF2 `ff0ca18` 先修正并发打开和映射用例的共享参数，显式允许读写，旧运行时的 kernel 报告与 Core `81e2c45` 完全相同。[8 组对照](../baselines/bf-dispatch-sharing.json) 使用该提交作为旧版，3205 次调用一致。
+- ReBF2 `0d91fbc` 将 CreateFileA/W 迁入 coreOpenFile。与 fopen、_wfopen 共用双向共享检查。CRT 默认允许读写共享。按底层文件对象匹配路径别名，在截断前拒绝冲突。仅覆盖客户文件的打开行为，未放宽已有的移动和删除限制。
+- 9216 组访问和共享掩码组合及跨 CRT/Win32 打开测试通过。新增 26 次客户分派调用，覆盖 A/W 别名、元数据查询、独占、拒绝截断时内容和通知不变、关闭后重开。启动对照、双项目账本、262 项单测、node tests/win32.mjs 和 node tests/crt.mjs 通过。未复跑浏览器或性能任务。回退到 Core `81e2c45`、ReBF2 `7b6ca11`，ReMaple 保持 `f471c71`。

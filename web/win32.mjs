@@ -1767,3 +1767,44 @@ export function sessionProtection({guest,get,put,alloc,release,teb}){
     }
     return {invoke,free}
 }
+
+// Project desired access onto FILE_SHARE_READ, WRITE and DELETE. Attribute
+// queries alone take no data access and do not reserve a share category.
+function coreFileAccess(access){
+    return (access&0xb0000021?1:0)|(access&0x50000006?2:0)|(access&0x10010000?4:0)
+}
+
+export function coreShareAllowed(handles,file,access,share){
+    if(!file)return true
+    const requested=coreFileAccess(access)
+    if(!requested)return true
+    for(const h of handles.values()){
+        if(h?.f!==file||h.access===undefined)continue
+        const held=coreFileAccess(h.access)
+        if(held&&((requested&~h.share)||(held&~share)))return false
+    }
+    return true
+}
+
+export function coreOpenFile(path,access,share,disposition,flags,{fs,handles,next,recordings,mappings,error}){
+    const fail=code=>{error(code);return -1}
+    if(disposition<1||disposition>5||share&~7)return fail(87)
+    if(disposition===5&&!(access&0x50000002))return fail(5)
+    const file=fs.stat(path)
+    if(file&&disposition===1)return fail(80)
+    const truncate=disposition===2||disposition===5
+    if(file?.readOnly&&(access&0x50000006||truncate))return fail(5)
+    if(recordings.has(file))return fail(32)
+    if(truncate&&mappings.active(file))return fail(1224)
+    // Test both directions before fs.open can truncate or notify watchers.
+    if(!coreShareAllowed(handles,file,truncate?access|2:access,share))return fail(32)
+    const h=fs.open(path,disposition)
+    if(!h)return fail(file?80:2)
+    h.overlapped=!!(flags&0x40000000)
+    h.access=access
+    h.share=share
+    const id=next()
+    handles.set(id,h)
+    if(file&&(disposition===2||disposition===4))error(183)
+    return id
+}

@@ -9,9 +9,9 @@ import subprocess
 import tarfile
 import tempfile
 
-REFERENCE='7ad6096b2bf8f0cd9fa69355624c9a96eee114e0'
-# Frozen eight-suite report from Core a2ca5fa, including all mapping inputs.
-REFERENCE_REPORT='f09ec87a5aec4c295efdac9d56dea4790e3756f7c736f00a418cbc364f6a447a'
+REFERENCE='ff0ca182031acc23ba180b23bc0229917f67b863'
+# Frozen eight-suite report from Core 81e2c45, including all mapping inputs.
+REFERENCE_REPORT='2da78e9f0d4adee1efbfc3a9a2381cbc5079c40e3276a5429e1cd24289125034'
 SUITES=('kernel','crt','user','system','audio','codec','winsock','optional')
 BASE=Path(__file__).resolve().parents[1]/'docs/baselines'
 
@@ -93,7 +93,7 @@ if __name__=='__main__':
     parser.add_argument('--write',action='store_true')
     args=parser.parse_args()
     data=run(args.project)
-    path=BASE/'bf-dispatch-stream.json'
+    path=BASE/'bf-dispatch-sharing.json'
     if args.write:
         path.write_text(json.dumps(data,sort_keys=True,indent=2)+'\n')
     elif json.loads(path.read_text())!=data:

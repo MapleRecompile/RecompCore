@@ -909,16 +909,20 @@ export function coreStreamPosition(api,fs,h,guest,view,arg,origin,error){
 
 // Keep the file object shared across handles. Append resolves EOF again
 // inside writeRaw because another stream may grow the file before flush.
-export function coreOpenStream(fs,path,mode,fmode,recordings,mappings,error){
+export function coreOpenStream(fs,path,mode,fmode,recordings,mappings,error,canOpen){
     const fail=code=>{error(code);return null}
     if(!/^[raw]/.test(mode)||!path)return fail(22)
     const file=fs.stat(path),append=mode[0]==='a',truncate=mode[0]==='w'
     const writeDenied=mode[0]==='r'&&!mode.includes('+')
     if((file?.readOnly&&!writeDenied)||recordings.has(file)||truncate&&mappings.active(file))return fail(13)
+    const access=mode.includes('+')?0xc0000000:writeDenied?0x80000000:0x40000000
+    if(canOpen&&!canOpen(file,access,3))return fail(13)
     const h=fs.open(path,truncate?2:append?4:3)
     if(!h)return fail(2)
     if(append)h.pos=h.f.size
     h.stream=true
+    h.access=access
+    h.share=3
     h.append=append
     h.writeDenied=writeDenied
     h.text=!mode.includes('b')&&(mode.includes('t')||fmode!==0x8000)

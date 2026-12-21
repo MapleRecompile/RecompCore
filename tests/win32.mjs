@@ -1312,3 +1312,49 @@ import {coreKernelHandles,coreCleanupThread} from '../web/win32.mjs'
     assert.equal(handles.get(mutex).owner,8)
     assert.equal(handles.get(mutex).refs,2)
 }
+
+import {coreShareAllowed,coreOpenFile} from '../web/win32.mjs'
+import {coreOpenStream} from '../web/crt.mjs'
+{
+    // Expected categories supplied independently of the access-mask decoder.
+    const cases=[[0,0],[0x80,0],[1,1],[0x20,1],[0x20000000,1],[0x80000000,1],
+        [2,2],[4,2],[0x40000000,2],[0x10000,4],[0xc0000000,3],[0x10000000,7]]
+    const file={size:6},held={f:file},handles=new Map([[1,held],[2,{f:{},access:1,share:0}]])
+    for(const [a,x] of cases)for(const [b,y] of cases){
+        held.access=a
+        for(let s=0;s<8;s++)for(let t=0;t<8;t++){
+            held.share=s
+            const compatible=!x||!y||((s&y)===y&&(t&x)===x)
+            assert.equal(coreShareAllowed(handles,file,b,t),compatible)
+        }
+    }
+    handles.clear()
+    let last,serial=20,opens=0
+    const fs={stat:()=>file,open(path,mode){
+        opens++
+        if(mode===2)file.size=0
+        return {f:file,pos:0}
+    }}
+    const ctx={fs,handles,next:()=>serial++,recordings:new Set(),mappings:{active:()=>false},error:n=>last=n}
+    const disk=(access,share,mode=3)=>coreOpenFile('a',access,share,mode,0,ctx)
+    const stream=mode=>coreOpenStream(fs,'a',mode,0x8000,ctx.recordings,ctx.mappings,ctx.error,
+        (f,a,s)=>coreShareAllowed(handles,f,a,s))
+    const first=disk(1,1)
+    assert.equal(stream('wb'),null)
+    assert.equal(last,13)
+    assert.equal(file.size,6)
+    assert.equal(opens,1)
+    const reader=stream('rb')
+    assert.equal(reader.f,file)
+    handles.set(100,reader)
+    assert(coreCloseHandle(handles,first,'CloseHandle',()=>{}))
+    assert.equal(disk(2,0,2),-1)
+    assert.equal(last,32)
+    assert.equal(file.size,6)
+    assert.equal(serial,21)
+    assert.equal(opens,2)
+    assert(coreCloseHandle(handles,100,'fclose',()=>{}))
+    assert.equal(disk(2,0,2),21)
+    assert.equal(file.size,0)
+    assert.equal(last,183)
+}
