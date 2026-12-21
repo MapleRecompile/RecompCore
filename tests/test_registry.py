@@ -710,10 +710,10 @@ class SystemDispatchEvidence(unittest.TestCase):
         from tools.api_ledger import check_observed_scopes,attach_dispatch
         row=dict(project='ReBF2',dll='kernel32.dll',api='ReadFile',calls={'node-startup':1},
                  candidate='web/boot.mjs',convention='stdcall',words=5)
-        check_observed_scopes([dict(row,calls={})])
+        check_observed_scopes([dict(row,calls={})],{})
         for missing in [row,dict(row,scope='  ')]:
             with self.assertRaisesRegex(ValueError,'missing observed test scope'):
-                check_observed_scopes([missing])
+                check_observed_scopes([missing],{})
         key='kernel32.dll!ReadFile'
         probe=dict(wasm='a'*64,audited={key:1})
         fixture=dict(kernel=dict(wasm=probe['wasm'],trace='b'*64,counts={key:3},words={key:5}))
@@ -722,7 +722,12 @@ class SystemDispatchEvidence(unittest.TestCase):
         attach_dispatch({key:row},probe,fixture,'kernel',{'ReadFile':'Short read.'})
         self.assertEqual(row['scope'],'kernel_dispatch.mjs (3) Short read.')
         self.assertNotIn('isolated',row)
-        check_observed_scopes([row])
+        row.update(status='candidate',resolved={},absent={})
+        check_observed_scopes([row],{('ReBF2','kernel32.dll','ReadFile'):1})
+        check_observed_scopes([dict(row,isolated='kernel_dispatch.mjs')],{})
+        for patch in [{},dict(abi_only='stdcall'),dict(status='conflict'),dict(status='stub')]:
+            with self.assertRaisesRegex(ValueError,'missing observed behavior evidence'):
+                check_observed_scopes([dict(row,**patch)],{})
 
     def test_dxdiag_dispatch_binding(self):
         from tools.api_ledger import attach_dispatch,SYSTEM_SCOPE

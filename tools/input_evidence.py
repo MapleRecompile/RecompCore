@@ -205,3 +205,62 @@ def _check_mixed_round(reference,run,group,stable,orders):
             raise ValueError(group+' round API set changed')
         if not stable<=calls.keys() or stable.intersection(delta[mode]['counts']):
             raise ValueError(group+' call count changed')
+
+
+def join_translation(sample,counts):
+    """Compare trace order, including key releases and reads within one frame."""
+    delivered=checked_walk(sample,counts)
+    trace=sample['trace']
+    stats=sample['keyboard']
+    if stats['dropped'] or stats['queued']!=stats['read']:
+        raise ValueError('incomplete keyboard queue')
+    edges=[(code,down) for _,code,down in delivered['edges']]
+    expected=[('Escape',True),('Escape',False),('KeyW',True),('KeyW',False)]
+    if edges[:4]!=expected or any([(code,down) for _,code,down in delivered[channel]]!=edges
+                                  for channel in ('messages','reads')):
+        raise ValueError('inconsistent join delivery')
+    held=join_order(sample)=='held'
+    down,up,walk=[i for i,row in enumerate(trace) if row[1] in ('keydown','keyup')][:3]
+    press,release=[i for i,(_,kind,*args) in enumerate(trace)
+                   if kind=='buffer' and args[0]==1 and not args[2]][:2]
+    if release>=walk:
+        raise ValueError('invalid join event order')
+    events=[(i,row) for i,row in enumerate(trace) if row[1] in IMPORTS and row[1]!='sqrt']
+    if events:
+        if ([row[1] for _,row in events]!=['GetKeyboardLayout','GetKeyboardState','MapVirtualKeyExA','ToAsciiEx']
+                or not press<events[0][0]<events[-1][0]<release
+                or any(row[0]!=trace[press][0] for _,row in events)
+                or events[2][1][2:4]!=[1,1] or events[3][1][2:4]!=[27,1]):
+            raise ValueError('incomplete or unrelated character translation')
+    return dict(down=trace[down][0],up=trace[up][0],read=trace[press][0],release=trace[release][0],
+                held=held,translated=bool(events))
+
+
+def join_report(base):
+    """Group observed join key transitions without inferring events in untraced rounds."""
+    import json
+    from tools.game_calls import events,compare_rounds,validate_route_checks
+    runs={}
+    for name in ('input','input-sync','gdi','mapping','registry','route-checks','temp','window','join-two'):
+        data=json.loads((base/f'bf-oman-{name}.json').read_text())
+        list(events(data))
+        if name=='input':
+            wasm=data['wasm']
+        if data['wasm']!=wasm or set(data['input'])!={'cold','warm'}:
+            raise ValueError('incompatible join traces')
+        duration=data.get('join_frames',1)
+        if name=='join-two':
+            if data['sync_input'] is not True or duration!=2:
+                raise ValueError('missing synchronized two-frame trial')
+            validate_route_checks(data['routeChecks'])
+            compare_rounds(json.loads((base/'bf-oman-api.json').read_text()),data)
+        for mode,sample in data['input'].items():
+            row=join_translation(sample,data['calls'][mode])
+            if data['sync_input'] and row['up']-row['down']!=duration:
+                raise ValueError('join duration mismatch')
+            if row['held']!=row['translated']:
+                raise ValueError('join translation disagrees with key state '+name+'/'+mode)
+            if name=='join-two' and not row['held']:
+                raise ValueError('missing held-key observation')
+            runs[name+'/'+mode]=dict(row,sync=data['sync_input'])
+    return runs

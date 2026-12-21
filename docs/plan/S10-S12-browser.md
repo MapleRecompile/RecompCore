@@ -1933,3 +1933,11 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - 历史分派夹具 `3d5d8e9` 在 FindFirstChangeNotificationA 预期 50，当前版本返回 3。[旧启动归档](../baselines/bf-stack-bf65766.json)对应的 `bf65766` 与当前启动逐调用对照在索引 85187 的 CreateDirectoryW 首次出现差异，原因待查。保留原归档，不能据新结果断言与上述版本等价。
 - 本轮以改动前的 ReBF2 `62b7bb0` 为对照，用 Core `002e4ab` 已归档的 8 组结果锁定参考摘要。运行 `tools/compare_dispatch.py`，[3094 次共同调用](../baselines/bf-dispatch-offline.json)一致。启动审计的临时返回地址避开客户析构入口，`tools/boot_evidence.py` [校验 86756 次直接及 10 次恢复调用](../baselines/bf-stack.json)，99 项启动接口，停止于预期 WebGPU 设备创建边界。扩充后的 optional 夹具覆盖 12 项、22 次调用。客户导出夹具只有测试入口源码摘要变化。
 - 249 项单测及双项目 API 账本通过。ReBF2 部分验证 1195 项、未验证 29 项，ReMaple 部分验证 748 项、未验证 22 项、可选 FLS 缺失 4 项。两项目 774 个实调项均有部分证据，未作完整 L1/L2 结论。回退到 Core `002e4ab`、ReBF2 `62b7bb0`，ReMaple 保持 `f471c71`。
+
+### S11.2、S11.4、S11.6 目录差异归因与键盘翻译对照
+
+- 用 `python3 -B tools/compare_boot.py ../Battlefield2_Recompile bf65766 <输出文件> --directory-delta` 复查[目录差异](../baselines/bf-directory-delta.json)。旧版和当前版各自匹配此前固定的启动摘要。第三份临时副本只在 CreateDirectoryW 使用旧版路径解析，86,766 次调用均与旧版一致。正常 `--audit` 仍要求逐调用完全相同，复跑与 `62b7bb0` 的严格对照通过。
+- 7 处差异中，索引 85187 的空字符串现在按工作目录处理，索引 85190–85194 的 5 个扩展路径前缀解析到已有目录。六次返回从 1 变成 0，LastError 为 183。85188 为根路径，只有入参 LastError 从 2 变成 183，返回及出参错误一致。上述归因只解释两版差异，不证明 Windows 对空字符串的错误码，也未把旧路径恢复到运行时。
+- ReBF2 `803c522` 修复 CRT 分派变化后失效的输入观察点。仅在临时回放副本中用 `python3 -B tools/game_calls.py ../Battlefield2_Recompile <未使用的输出文件> --two-frame-join` 做[两帧 Escape 试验](../baselines/bf-oman-join-two.json)。保留 DOM 确认和默认单帧路线，另给试验加入部署超时。冷暖两轮均在 495 帧按下、496 帧读取、497 帧松开。两轮各覆盖 434 项、11 个检查点，W 的按下与释放分别在 795 和 825 帧读取。相较 bf-oman-api，调用频次分别有 114 和 119 项不同，各有 loading、selection 两个画面摘要相同。
+- 9 份带输入跟踪的归档共 18 轮。按事件先后区分同一帧内的读取和松开。首次读取 Escape 时仍按住的 11 轮均调用 GetKeyboardLayout、GetKeyboardState、MapVirtualKeyExA 和 ToAsciiEx，已经松开的 7 轮均未调用，队列无丢弃。该关联无法代替未跟踪场次的事件证据，也不保证以后每轮调度都相同。
+- 清单新增实调接口行为检查，只有 ABI 或仅列出测试名称的记录不能通过。256 项单测、ReBF2 input.mjs 和 scene_input.py 通过。未做性能测试。回退到 Core `d22a75d`、ReBF2 `6567f48`，ReMaple 保持 `f471c71`。

@@ -105,6 +105,7 @@ if __name__=='__main__':
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--input',action='store_true',help='observe keyboard delivery in a disposable copy')
     mode.add_argument('--sync-input',action='store_true',help='also await DOM dispatch on scripted key frames')
+    mode.add_argument('--two-frame-join',action='store_true',help='synchronized input with a two-frame join Escape in the private copy')
     args=parser.parse_args()
     if args.output.exists():
         parser.error('output already exists')
@@ -116,11 +117,12 @@ if __name__=='__main__':
     web=bf/'build/web'
     build=digest(web/'bf2fx.wasm')
     calls={}
-    sync=args.sync_input
+    sync=args.sync_input or args.two_frame_join
     observations={}
     def observe(mode,trace,keyboard):
         observations[mode]=dict(trace=trace,keyboard=keyboard)
     options=dict(observe_input=observe,sync_input=sync) if sync or args.input else {}
+    if args.two_frame_join:options["join_frames"]=2
     rows=run(web,'return-menu',1,build,observe_calls=calls.update,**options)
     replay_frames(rows,'return-menu',1,build,'web/bf2fx.wasm',ROUTES['return-menu'])
     data=dict(scene='return-menu',wasm=build,calls=calls,
@@ -129,6 +131,7 @@ if __name__=='__main__':
     if observations:
         data['input']=observations
         data['sync_input']=sync
+        data['join_frames']=options.get('join_frames',1)
     print(len(list(events(data))),'observations')
     if digest(web/'bf2fx.wasm')!=build:
         raise ValueError('browser build changed')

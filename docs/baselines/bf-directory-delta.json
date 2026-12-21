@@ -1,0 +1,113 @@
+{
+  "calls": 86766,
+  "control_matches": 86766,
+  "current_trace": "6ae5ffe37ff295dd2a664d8445daa396571904fa34ee99461a2504b7371f0cf0",
+  "differences": [
+    {
+      "after": [
+        2,
+        0,
+        183
+      ],
+      "before": [
+        2,
+        1,
+        2
+      ],
+      "form": "empty",
+      "index": 85187
+    },
+    {
+      "after": [
+        183,
+        0,
+        183
+      ],
+      "before": [
+        2,
+        0,
+        183
+      ],
+      "form": "root",
+      "index": 85188
+    },
+    {
+      "after": [
+        183,
+        0,
+        183
+      ],
+      "before": [
+        183,
+        1,
+        183
+      ],
+      "form": "extended",
+      "index": 85190
+    },
+    {
+      "after": [
+        183,
+        0,
+        183
+      ],
+      "before": [
+        183,
+        1,
+        183
+      ],
+      "form": "extended",
+      "index": 85191
+    },
+    {
+      "after": [
+        183,
+        0,
+        183
+      ],
+      "before": [
+        183,
+        1,
+        183
+      ],
+      "form": "extended",
+      "index": 85192
+    },
+    {
+      "after": [
+        183,
+        0,
+        183
+      ],
+      "before": [
+        183,
+        1,
+        183
+      ],
+      "form": "extended",
+      "index": 85193
+    },
+    {
+      "after": [
+        183,
+        0,
+        183
+      ],
+      "before": [
+        183,
+        1,
+        183
+      ],
+      "form": "extended",
+      "index": 85194
+    }
+  ],
+  "fields": [
+    "incoming_last_error",
+    "return",
+    "last_error"
+  ],
+  "legacy_trace": "fba2cef5f64c3021284fddd1eeb8e83faa7da4c8c9734935a4bc7131f25d0adb",
+  "reference": "bf6576619d77b249213669b7037bdde2cc0b6b5e",
+  "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+}

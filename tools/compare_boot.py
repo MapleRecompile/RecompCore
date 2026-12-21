@@ -16,7 +16,13 @@ parser.add_argument('bf',type=Path)
 parser.add_argument('revision')
 parser.add_argument('output',type=Path)
 parser.add_argument('--audit',action='store_true')
+parser.add_argument('--directory-delta',action='store_true',
+                    help='diagnose legacy CreateDirectoryW changes in a separate three-way run')
 args = parser.parse_args()
+if args.directory_delta:
+    from directory_audit import REFERENCE,compare,instrument,restore_resolver
+    if args.audit:parser.error('use --audit separately for strict equality')
+    args.audit=True
 bf = args.bf.resolve()
 revision = subprocess.check_output(['git','rev-parse','--verify','--end-of-options',
                                     args.revision+'^{commit}'],cwd=bf,text=True).strip()
@@ -56,6 +62,7 @@ def probe(tree):
         source=source.replace(hook,stack+hook).replace(attach,attach+';checkedResume(false)')
         source=source.replace(host,host+f'\n        if(r[8]==={resume_pc})return checkedResume(true)')
         audit=(root/'tests/import_audit.js').read_text()
+        if args.directory_delta:audit=instrument(audit)
         boot.write_text("import {createHash} from 'node:crypto'\nglobalThis.resumed={};globalThis.checked={};globalThis.deferred={};globalThis.audit=[]\n"+
                         source.replace(marker,audit+marker))
         tool=tree/'tools/probe.mjs'
@@ -86,7 +93,23 @@ with tempfile.TemporaryDirectory() as tmp:
             shutil.copyfile(bf/'tools'/name,current/'tools'/name)
         (current/'build').symlink_to(old/'build')
     digest=wasm_digest()
+    if args.directory_delta:
+        if revision!=REFERENCE:raise ValueError('expected frozen directory reference')
+        control=old/'control'
+        shutil.copytree(current,control,symlinks=True)
+        boot=control/'web/boot.mjs'
+        boot.write_text(restore_resolver((old/'web/boot.mjs').read_text(),boot.read_text()))
     before,after = probe(old),probe(current if args.audit else bf)
+    if args.directory_delta:
+        replay=probe(control)
+        base=root/'docs/baselines'
+        frozen=[json.loads((base/f'bf-stack{suffix}.json').read_text()) for suffix in ('-bf65766','')]
+        if digest!=wasm_digest() or any(item['wasm']!=digest for item in frozen):
+            raise ValueError('unexpected directory probe Wasm')
+        result=compare(before['audit'],after['audit'],replay['audit'],*frozen)
+        args.output.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+        print(result['calls'],'calls,',len(result['differences']),'directory differences, zero with legacy resolver')
+        sys.exit(0)
     if 'resolutions' not in before:
         # Older probes lack lookup evidence. Compare only common fields.
         baseline_view={k:v for k,v in after.items() if k!='resolutions'}

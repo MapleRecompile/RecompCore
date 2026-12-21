@@ -2009,10 +2009,13 @@ def check_called_shape(row,*,partial=False):
         raise ValueError('incomplete called ABI '+row['dll']+'!'+row['api'])
 
 
-def check_observed_scopes(rows):
+def check_observed_scopes(rows,audited):
     missing=[(r['project'],r['dll'],r['api']) for r in rows if r['calls'] and not r.get('scope','').strip()]
     if missing:
         raise ValueError(('missing observed test scope',missing))
+    for row in rows:
+        if row['calls'] and classify(row,audited)[0]!='partial':
+            raise ValueError(('missing observed behavior evidence',row['project'],row['dll'],row['api']))
 
 
 def generate(rows, audited, out):
@@ -2188,7 +2191,9 @@ if __name__=='__main__':
     check_registry_round(round_data,json.loads((baseline/'bf-oman-registry.json').read_text()))
     check_window_round(round_data,json.loads((baseline/'bf-oman-window.json').read_text()))
     attach_sites(rows,route_sites(observed,(args.bf/'generated/client/src/initializers/modules.inc').read_text()))
-    check_observed_scopes(rows)
+    from tools.input_evidence import join_report
+    join_report(baseline)
+    check_observed_scopes(rows,audits)
     print(generate(rows,audits,ledger))
     report(rows,summary)
     for name,data in [('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns)]:
