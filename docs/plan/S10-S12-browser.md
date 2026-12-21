@@ -2026,3 +2026,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `b6aa16e` 与 ReMaple `cd8066e` 的 __security_error_handler 沿用各自的默认致命错误退出策略，客户进程退出码为 3。第二参数视为不透明客户数据。BF2 检查诊断、参数、栈和跳过正常退出回调，ReMaple 模拟 ExitProcess 并检查缺少出口时的拒绝路径。未验证自定义错误处理或原版 CRT 的具体诊断文本。
 - ReMaple 继续启动模式下注册 VC7.1 的 _callnewh 和对应的处理函数设置入口。原生与 Wasm 检查空处理函数、替换、清除、重装、零和最大无符号长度、零和非零返回值。回调为模拟函数，未触发真实内存耗尽。
 - 268 项单测、BF2 的 227 个 CRT 接口、受影响的原生与 Wasm 套件和双项目账本通过。新增三项均为独立证据，未跑游戏场景或性能测试。回退到 Core `fe5949a`、ReBF2 `5936d2a`、ReMaple `f7139d9`。
+
+### S11.2、S11.5、S11.6 ReBF2 缺少 Bink 解码器时的调用
+
+- ReBF2 `38bfe6b` 在打开失败后检查 CopyToBuffer、DoFrame、GetSummary、NextFrame、Pause 和 Wait 的空句柄与未知句柄，区分 OpenDirectSound 的默认设备与客户接口。检查错误字符串地址复用、客户栈、寄存器、输出区域不变及无新增视频事件。另测空地址、越界和未终止的路径。没有解码器或播放成功证据。栈宽取自固定 DLL 的导出表，返回类型参考 [Bink 接口声明](https://github.com/TheSuperHackers/bink-sdk-stub/blob/master/bink.h)及[旧版声明](https://github.com/osfarrapos/spree/blob/master/project2/Library/BinkSDK/bink.h)，错误文本属于本项目。
+- [默认回放](../baselines/bf-oman-bink.json)和[同步输入](../baselines/bf-oman-bink-input.json)冷暖均通过 11 个检查点。各轮 Open 16 次、Close 8 次、SetSoundSystem 5 次、SetThreadPriority 5 次。新增 7 个入口只在独立测试中调用。与 bf-oman-api 相比四轮均少 4 个键盘转换接口，未增加接口，帧哈希和频次有差异。同步输入两轮各读取全部 8 次入队事件，Escape 首次读取时已释放，未观察到键盘转换。
+- 本轮额外的两帧 Escape 试验在冷启动部署前超时，原因未确认，不计为通过。未改动既有两帧归档或超时条件。270 项单测和双项目账本通过。未做性能测量。回退到 Core `fca69f3`、ReBF2 `b6aa16e`，ReMaple 保持 `cd8066e`。

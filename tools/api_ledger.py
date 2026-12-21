@@ -1575,6 +1575,10 @@ USER_SCOPE={
 }
 
 
+BINK_MOVIE_OPS=('CopyToBuffer@28','DoFrame@4','GetSummary@8','NextFrame@4','Pause@8','Wait@4')
+# These operations have no Oman calls. Check the dispatcher separately.
+BINK_ISOLATED={'binkw32.dll!_BinkOpenDirectSound@4':2,
+               **{'binkw32.dll!_Bink'+op:3 for op in BINK_MOVIE_OPS}}
 OPTIONAL_SCOPE={
     'bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ':'Offline voice object initialization and adjacent guards.',
     'bf2voipserver.dll!??1CBF2VoipServer@BF2VoipServer@@QAE@XZ':'Clear the disabled voice object state word.',
@@ -1583,7 +1587,11 @@ OPTIONAL_SCOPE={
         'Offline failure only. Inline and owned string cleanup, invalid output and result reference.',
     'novinthfx.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z':'Overlapping double references, signed zero and invalid range.',
     'novinthfx.dll!??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ':'Constructor fields, padding and end guard only.',
-    'binkw32.dll!_BinkOpen@8':'MediaUnavailable event with guest path. No video decoding.',
+    'binkw32.dll!_BinkOpen@8':'MediaUnavailable event with guest path. Null, out-of-range and unterminated path rejected. No video decoding.',
+    'binkw32.dll!_BinkOpenDirectSound@4':'No sound backend. Default device and opaque interface errors via GetError. No playback.',
+    **{'binkw32.dll!_Bink'+op:
+       'Failed-open path only. Null and unknown handles, borrowed GetError text, unchanged output and no video events. No live movie.'
+       for op in BINK_MOVIE_OPS},
     'binkw32.dll!_BinkClose@4':'Null close and rejection of unknown handles only.',
     'bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z':
         'Offline only. Separate constructed objects, both flags, reinit after shutdown, stale and truncated this rejected.',
@@ -1594,7 +1602,8 @@ OPTIONAL_SCOPE={
 }
 OPTIONAL_MIN_CALLS={'bf2voipserver.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z':3,
                     'bf2voipserver.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ':3,
-                    'binkw32.dll!_BinkSetSoundSystem@8':2}
+                    'binkw32.dll!_BinkSetSoundSystem@8':2,
+                    'binkw32.dll!_BinkOpen@8':4}
 OPTIONAL_ABI_ONLY={
     'novinthfx.dll!?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z',
 }
@@ -1772,7 +1781,7 @@ def attach_dispatch(index,probe,fixture,suite,scopes):
             valid=dll=='kernel32.dll' and row.get('convention')=='stdcall' and expected==words and n>=minimum
         elif suite=='optional':
             cc='stdcall' if dll=='binkw32.dll' else 'thiscall'
-            valid=((key in scopes or key in OPTIONAL_ABI_ONLY) and n>=OPTIONAL_MIN_CALLS.get(key,1)
+            valid=((key in scopes or key in OPTIONAL_ABI_ONLY) and n>=OPTIONAL_MIN_CALLS.get(key,BINK_ISOLATED.get(key,1))
                    and row.get('convention')==cc
                    and expected==words and row['candidate']=='web/boot.mjs')
         elif suite=='system':
@@ -2191,6 +2200,8 @@ if __name__=='__main__':
     if fixture!=parity(args.bf):
         raise ValueError('changed ReBF2 parity result')
     check_optional_exports(rows,fixture['optional_exports'])
+    if not BINK_ISOLATED.keys()<=fixture['optional']['counts'].keys():
+        raise ValueError('missing offline Bink cases')
     check_crt_exports(rows,fixture['crt_exports']['words'])
     check_crt_locale(rows,fixture['crt_exports']['nls'])
     subprocess.run(['node',ROOT/'tests/token_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)

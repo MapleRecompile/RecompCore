@@ -212,3 +212,43 @@ class OmanTextReplay(unittest.TestCase):
             created=counts['bf2voipserver.dll!??0CBF2VoipServer@BF2VoipServer@@QAE@XZ']
             self.assertGreaterEqual(created,2)
             self.assertEqual(created,counts['bf2voipserver.dll!??1CBF2VoipServer@BF2VoipServer@@QAE@XZ'])
+
+    def test_bink_browser_and_isolated_coverage(self):
+        import json
+        from pathlib import Path
+        from tools.api_ledger import BINK_ISOLATED
+        from tools.game_calls import round_differences,validate_route_checks
+        base=Path(__file__).resolve().parents[1]/'docs/baselines'
+        def load(name):
+            return json.loads((base/(name+'.json')).read_text())
+        fixture=load('bf-import-parity')
+        control=load('bf-oman-api')
+        expected={'_BinkOpen@8':16,'_BinkClose@4':8,'_BinkSetSoundSystem@8':5}
+        self.assertEqual(set(fixture['optional_exports']['bink']['words']),
+                         set(expected)|{key.split('!')[1] for key in BINK_ISOLATED})
+        for key,minimum in BINK_ISOLATED.items():
+            self.assertGreaterEqual(fixture['optional']['counts'][key],minimum)
+        for name in ('bf-oman-bink','bf-oman-bink-input'):
+            run=load(name)
+            self.assertEqual(fixture['wasm'],run['wasm'])
+            validate_route_checks(run['routeChecks'])
+            for mode,delta in round_differences(control,run).items():
+                self.assertFalse(delta['added'])
+                calls=run['calls'][mode]
+                translated=False
+                if name.endswith('-input'):
+                    from tools.input_evidence import join_translation
+                    from tools.game_calls import validate_walk
+                    self.assertTrue(run['sync_input'])
+                    sample=run['input'][mode]
+                    validate_walk(sample,calls,run['routeChecks'][mode])
+                    join=join_translation(sample,calls)
+                    self.assertEqual(join['up']-join['down'],1)
+                    self.assertEqual(join['held'],join['translated'])
+                    translated=join['translated']
+                missing=[] if translated else [
+                    'USER32.dll!'+api for api in ('GetKeyboardLayout','GetKeyboardState','MapVirtualKeyExA','ToAsciiEx')]
+                self.assertEqual(delta['missing'],missing)
+                self.assertEqual({key.split('!')[1]:n for key,n in calls.items()
+                                  if key.lower().startswith('binkw32.dll!')},expected)
+                self.assertEqual(calls['KERNEL32.dll!SetThreadPriority'],5)

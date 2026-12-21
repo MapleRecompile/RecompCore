@@ -733,6 +733,25 @@ class Declarations(unittest.TestCase):
 
 
 class SystemDispatchEvidence(unittest.TestCase):
+    def test_offline_bink_calls(self):
+        from tools.api_ledger import attach_dispatch,BINK_ISOLATED,OPTIONAL_SCOPE
+        probe=dict(wasm='a'*64,audited={})
+        self.assertEqual(len(BINK_ISOLATED),7)
+        for key,minimum in BINK_ISOLATED.items():
+            dll,api=key.split('!')
+            words=int(api.split('@')[1])//4
+            row=dict(project='ReBF2',dll=dll,api=api,candidate='web/boot.mjs',calls={},
+                     convention='stdcall',words=words)
+            sample=dict(wasm=probe['wasm'],counts={key:minimum-1},words={key:words},trace='b'*64)
+            args=({key:row},probe,dict(optional=sample),'optional',OPTIONAL_SCOPE)
+            with self.assertRaisesRegex(ValueError,'invalid optional case'):
+                attach_dispatch(*args)
+            sample['counts'][key]=minimum
+            attach_dispatch(*args)
+            self.assertIn('optional_dispatch.mjs',row['isolated'])
+            self.assertIn('GetError',row['scope'])
+            self.assertFalse(row['calls'])
+
     def test_priority_coverage(self):
         from tools.api_ledger import attach_dispatch
         for api in ('SetPriorityClass','SetThreadPriority'):

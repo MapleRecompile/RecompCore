@@ -451,6 +451,10 @@ def startup_contracts():
     group('zlib122.dll','int','zlib status','inflate:2 inflateEnd:1 inflateInit2_:4 deflate:2 '
           'deflateEnd:1 deflateInit2_:8 deflateInit_:4',cc='cdecl',browser='wasm')
     group('zlib122.dll','uLong','none','adler32:3 crc32:3',cc='cdecl',browser='wasm')
+    group('binkw32.dll','void','BinkGetError','_BinkNextFrame@4:1 _BinkGetSummary@8:2',browser='video')
+    group('binkw32.dll','int','zero and BinkGetError',
+          '_BinkCopyToBuffer@28:7 _BinkDoFrame@4:1 _BinkPause@8:2 _BinkWait@4:1',browser='video')
+    group('binkw32.dll','pointer','NULL','_BinkOpenDirectSound@4:1',browser='audio')
     group('binkw32.dll','void','none','_BinkClose@4:1',browser='video')
     group('binkw32.dll','pointer','NULL','_BinkOpen@8:2',browser='video',blocking=None)
     group('binkw32.dll','int','zero','_BinkSetSoundSystem@8:2',browser='audio',blocking=None)
