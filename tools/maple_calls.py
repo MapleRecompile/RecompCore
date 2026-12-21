@@ -16,17 +16,22 @@ def check_xp_tls(rows,config):
     for name,expected in [('MAJOR',5),('MINOR',1),('BUILD',2600),('PLATFORM',2)]:
         if re.findall(r'^#define RECOMP_WINDOWS_'+name+r' (\d+)u$',config,re.M)!=[str(expected)]:
             raise ValueError('unreviewed guest OS profile')
-    kernel={r['api']:r for r in rows if r['project']=='ReMaple' and r['dll']=='kernel32.dll'}
+    kernel={}
+    for row in rows:
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll':continue
+        if row['api'] in kernel:raise ValueError('duplicate XP kernel entry '+row['api'])
+        kernel[row['api']]=row
     scenes={'chrome-offline',*(route+'-'+mode for route in ROUTES for mode in ('cold','warm'))}
     for op in ('Alloc','Free','GetValue','SetValue'):
         probe=kernel.get('Fls'+op)
         if (not probe or probe['calls'] or probe['resolved'] or probe['owners']
-                or any(probe['absent'].get(scene,0)<=0 for scene in scenes)):
+                or set(probe['absent'])!=scenes
+                or any(type(n) is not int or n<=0 for n in probe['absent'].values())):
             raise ValueError('changed XP FLS lookup: '+op)
         probe['scope']='XP 5.1 build 2600. Unresolved dynamic probe only. TLS allocation, reads and writes observed separately.'
         if op!='Free':
             calls=kernel.get('Tls'+op,{}).get('calls',{})
-            if any(calls.get(scene,0)<=0 for scene in scenes):
+            if any(type(calls.get(scene)) is not int or calls[scene]<=0 for scene in scenes):
                 raise ValueError('missing TLS calls: '+op)
 
 

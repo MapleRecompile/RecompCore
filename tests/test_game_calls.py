@@ -16,7 +16,9 @@ class GameCalls(unittest.TestCase):
         rows.extend(row('Tls'+op) for op in ('Alloc','GetValue','SetValue'))
         check_xp_tls(rows,config)
         self.assertIn('Unresolved',rows[0]['scope'])
-        for changed in (rows[1:],rows[:-1],[dict(rows[0],owners=['game']),*rows[1:]],
+        for changed in (rows[1:],rows[:-1],rows+[rows[0]],
+                        [dict(rows[0],absent=dict(rows[0]['absent'],extra=1)),*rows[1:]],
+                        [dict(rows[0],absent=dict.fromkeys(scenes,True)),*rows[1:]],[dict(rows[0],owners=['game']),*rows[1:]],
                         [dict(rows[0],resolved={'audio-warm':1}),*rows[1:]],
                         [dict(rows[0],calls={'audio-warm':1}),*rows[1:]]):
             with self.assertRaises(ValueError):

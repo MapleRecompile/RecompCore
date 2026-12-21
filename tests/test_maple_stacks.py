@@ -90,6 +90,12 @@ class OfflineStacks(unittest.TestCase):
             verify(dict(original,wasm='a'*64))
         with self.assertRaisesRegex(ValueError,'different stack build'):
             game_returns(index,dict(ref,wasm=original['wasm']),original,offline)
+        for field in ('resolved','absent'):
+            data=load('audio-stack')
+            items=data['reports']['cold'][field]
+            items[next(iter(items))]+=1
+            with self.assertRaisesRegex(ValueError,'changed lookup count audio cold '+field):
+                verify(data)
         for field in ('resolved','absent','calls','stacks'):
             data=load('audio-stack')
             items=data['reports']['warm'][field]

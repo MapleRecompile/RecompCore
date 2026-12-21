@@ -126,6 +126,7 @@ def game_returns(index,baseline,data,offline):
     if (baseline['wasm']!=offline['reference'] or data['wasm']!=offline['wasm']
             or data['scene']!=baseline['scene']):
         raise ValueError('different stack build or scene')
+    list(events(baseline))
     list(events(data))
     result={}
     for mode,report in data['reports'].items():
@@ -133,6 +134,12 @@ def game_returns(index,baseline,data,offline):
         for field in ('calls','resolved','absent'):
             if report[field].keys()!=reference[field].keys():
                 raise ValueError('changed game import inventory '+field)
+        # Polling and rendering can change call counts. The paired builds
+        # must still perform the same successful and failed dynamic lookups.
+        for field in ('resolved','absent'):
+            for name,count in reference[field].items():
+                if report[field][name]!=count:
+                    raise ValueError(f"changed lookup count {data['scene']} {mode} {field} {name}")
         audit=summarize(dict(reference=offline['reference'],wasm=data['wasm'],
                        stacks=report['stacks'],counts=[f'S8_API {k} {v}' for k,v in report['calls'].items()]))
         called,checked=validate_slots(index,audit['slots'])
