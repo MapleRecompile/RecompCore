@@ -1,0 +1,72 @@
+{
+  "recovery": {
+    "generations": 3,
+    "workerRecoveries": 2,
+    "guestResets": 2,
+    "rebuilt": 2,
+    "render": "RGB565/BGRA",
+    "compute": "tiles",
+    "pipeline": "D9WG"
+  },
+  "managed": {
+    "buffers": 2,
+    "texels": 4096,
+    "errors": []
+  },
+  "matrix": {
+    "off": {
+      "rounds": 1,
+      "frames": 4,
+      "materials": 4,
+      "tiles": 1
+    },
+    "cold": {
+      "rounds": 1,
+      "frames": 4,
+      "materials": 4,
+      "tiles": 1
+    },
+    "hot": {
+      "rounds": 1,
+      "frames": 4,
+      "materials": 4,
+      "tiles": 1
+    },
+    "prewarm": {
+      "rounds": 1,
+      "frames": 4,
+      "materials": 4,
+      "tiles": 1
+    }
+  },
+  "soak": {
+    "off": {
+      "rounds": 300,
+      "frames": 1200,
+      "materials": 1200,
+      "tiles": 300
+    },
+    "cold": {
+      "rounds": 300,
+      "frames": 1200,
+      "materials": 1200,
+      "tiles": 300
+    },
+    "hot": {
+      "rounds": 300,
+      "frames": 1200,
+      "materials": 1200,
+      "tiles": 300
+    },
+    "prewarm": {
+      "rounds": 300,
+      "frames": 1200,
+      "materials": 1200,
+      "tiles": 300
+    }
+  },
+  "bfFirstWithoutRenderCache": {
+    "cold": "09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981",
+    "warm": "09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981"
+  }
+}

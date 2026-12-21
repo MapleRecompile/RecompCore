@@ -1,0 +1,308 @@
+{
+  "build": "6fc654d5225d4179e428cfa5d0de1e834d2fa2c364c3112deb7ea4f9362f99b0",
+  "entries": [
+    "00401081",
+    "00401083",
+    "00401086",
+    "00401089"
+  ],
+  "frames": {
+    "battle": [
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "6240418c618e6d4098813e1fa2b2833b47f65062c44112545df0797d698bd520",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      },
+      {
+        "hash": "592b53091448e6062aa29e8d735d53b16fba2e6550ed5433ee5fd0aaec241a83",
+        "state": "joined"
+      },
+      {
+        "hash": "17f387ba6641be11efdda3d55d6400964d7f4aa6eff41e742e0d5560d0d09433",
+        "state": "selected"
+      },
+      {
+        "hash": "1fb86239a01119f7695fb5e001b29d4e2c04421fcccdc8cdb76df6d9b0c895bb",
+        "state": "spawn"
+      },
+      {
+        "hash": "8abcd761f642d14d20c67458b3003eee7333d07774656cf039f8d4ab0732895a",
+        "state": "turn"
+      },
+      {
+        "hash": "88992394953cdd4f104ebe9082031289d559c32bfd215d3050c9d79aaa47e47e",
+        "routeAudio": true,
+        "state": "move"
+      },
+      {
+        "hash": "379e1c0e90ded72444b7f7c36594aa2d3e9793fcef9f35a2830a2ce3d1f27a3c",
+        "state": "menu"
+      },
+      {
+        "hash": "6240418c618e6d4098813e1fa2b2833b47f65062c44112545df0797d698bd520",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      },
+      {
+        "hash": "0461e2baa0c661af59d10752dbcc4045041b26f97cc4cb1a20198c701a7defcc",
+        "state": "joined"
+      },
+      {
+        "hash": "8482a7eba3ee143b925026a5b8e52699cc826c8e7d2a9249aeafd4e953cdf900",
+        "state": "selected"
+      },
+      {
+        "hash": "c6a57e04b59ea063b34afcdeee84e0773a2da24a826c88a3957a09252bde57c1",
+        "state": "spawn"
+      },
+      {
+        "hash": "51050375bc47f1af2d51dcd33388aba68f659fda4a6555e5102d83660ee34eef",
+        "state": "turn"
+      },
+      {
+        "hash": "8058a860137a2a2f13e5004e44d5cb56b79d2dc05648a04151fbfa847bc32088",
+        "routeAudio": true,
+        "state": "move"
+      }
+    ],
+    "deployment": [
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "743801176fc0e9d0f5e897ed43e944b7c114a55365f69df035bc7a03c54a0e76",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      },
+      {
+        "hash": "559359fb022fc4debe2388055caec0683c63a91d36a6628ce5fb90d1b1d893a0",
+        "state": "joined"
+      },
+      {
+        "hash": "ad54cf8b4e3194ad8599192fbb537b336fce72905ea4f7d11612b02e2830ee26",
+        "state": "selected"
+      },
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "743801176fc0e9d0f5e897ed43e944b7c114a55365f69df035bc7a03c54a0e76",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      },
+      {
+        "hash": "a3e61a57f6791ece7102af2da2cca1ae01ac480626dd4c153b03d34b2e54c5fc",
+        "state": "joined"
+      },
+      {
+        "hash": "5c7f2cad641a403cea83883746f3a70ed67ed3bb4fef6e29afb0ca9222059d70",
+        "state": "selected"
+      }
+    ],
+    "loading": [
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "743801176fc0e9d0f5e897ed43e944b7c114a55365f69df035bc7a03c54a0e76",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      },
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "743801176fc0e9d0f5e897ed43e944b7c114a55365f69df035bc7a03c54a0e76",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      }
+    ],
+    "menu": [
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "743801176fc0e9d0f5e897ed43e944b7c114a55365f69df035bc7a03c54a0e76",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "743801176fc0e9d0f5e897ed43e944b7c114a55365f69df035bc7a03c54a0e76",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      }
+    ],
+    "return-menu": [
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "6240418c618e6d4098813e1fa2b2833b47f65062c44112545df0797d698bd520",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      },
+      {
+        "hash": "e42f76ec94afe0dfe08124c0f7692cf64eebe14c86f7b521849ed2234d74dd2c",
+        "state": "joined"
+      },
+      {
+        "hash": "d450ab6801da9ed8125f879f032f93759d6fd09cd940b63388b528b33445e749",
+        "state": "selected"
+      },
+      {
+        "hash": "570b2e7504e98c7ba79f9c6a130eea957bfc225df5ffb553a4026b65c1143e56",
+        "state": "spawn"
+      },
+      {
+        "hash": "013d81d80dcb82c8ca2c616ef15a6bea4b31e60845007367691e53c260e7fabd",
+        "state": "turn"
+      },
+      {
+        "hash": "6f0d9d7a54dff80576c14f36b427cb76341e426ae9c5f4facc61c6b2bf89db70",
+        "state": "move"
+      },
+      {
+        "hash": "e013e5302e279314b4505ad57a8a038d9a3bc1d031cd327367812b9b731c02a5",
+        "state": "disconnect"
+      },
+      {
+        "hash": "388342ac71ba2d8f0a69f8b4eb83f031c4b4ead428f0fe6b4a5355552df4d4ee",
+        "routeAudio": true,
+        "state": "returned"
+      },
+      {
+        "hash": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
+        "state": "menu"
+      },
+      {
+        "hash": "743801176fc0e9d0f5e897ed43e944b7c114a55365f69df035bc7a03c54a0e76",
+        "state": "maps"
+      },
+      {
+        "hash": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
+        "state": "selection"
+      },
+      {
+        "hash": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
+        "state": "loading"
+      },
+      {
+        "hash": "979de11bdc8d2ec1f420e8ecdad82f4a3f93afa9095ef73a907cde0acd3713f3",
+        "state": "joined"
+      },
+      {
+        "hash": "ce60a6ad46613aaff1c9a9507e76b67aeedcb546870aff3dce82005ede5f768b",
+        "state": "selected"
+      },
+      {
+        "hash": "2c7e1517ae344891448f14c01e4642465639f12a57b5667fdb046ca743329c31",
+        "state": "spawn"
+      },
+      {
+        "hash": "9fd7c47bb1e9ee7be6035b086c87ba76a50bc29b1cbd9d0b350109055938dd48",
+        "state": "turn"
+      },
+      {
+        "hash": "078c40362cf963079866f8d19b9c72661e6ab62974ca519bb8df20b87a1b8c3e",
+        "state": "move"
+      },
+      {
+        "hash": "638924da2b91a98e58ffa66980dfe09159e21346787ded526df14712ff026884",
+        "state": "disconnect"
+      },
+      {
+        "hash": "388342ac71ba2d8f0a69f8b4eb83f031c4b4ead428f0fe6b4a5355552df4d4ee",
+        "routeAudio": true,
+        "state": "returned"
+      }
+    ],
+    "startup": [
+      {
+        "hash": "09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981",
+        "state": "startup"
+      },
+      {
+        "hash": "09ed36378a98a3a3d5fa27efa671b7761bb07bdfc495e44fd4424f5c8a1a7981",
+        "state": "startup"
+      }
+    ]
+  },
+  "scenes": {
+    "battle": 9,
+    "deployment": 6,
+    "loading": 4,
+    "menu": 3,
+    "return-menu": 11,
+    "startup": 1
+  },
+  "source_build": "6a011a280812ff6eb9238c965d673dc5b470f36806322118bfe4838cf8db8e13"
+}

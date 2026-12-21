@@ -1,0 +1,308 @@
+{
+  "build": "eb92a116d5d4520905a4d4a23640fcd47ad34d604012369a4702f2387f18623c",
+  "entries": [
+    "009f19f7"
+  ],
+  "frames": {
+    "audio": [
+      {
+        "hash": "d204e9b87c7e8b28702ff5bf966b033108190a13578a097b20d7cbf01288878c",
+        "state": "login"
+      },
+      {
+        "hash": "d962a562a1d992d0e85c1461ccb470fe06690a43cb68becc66732e2694b6e947",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "c45d49f2f4b866f208c478c92cc549065eb2969604ebe3a8403aa9499430e6a9",
+        "sound": true,
+        "state": "inventory"
+      },
+      {
+        "hash": "e9caa0f991889644ec7faf5de9fc478cb65768dbe18cb816becd4ac70cfd69e3",
+        "sound": true,
+        "state": "closed"
+      },
+      {
+        "hash": "47e9d9588b5aa3167b5a0365a652702c92929ce98ffb64bf42c3b343bf93e541",
+        "sound": true,
+        "state": "west"
+      },
+      {
+        "hash": "b6c7850824943e279da2ec3598d7e3061a7c33854a44f29d07d29394c83c6cf6",
+        "sound": true,
+        "state": "east"
+      },
+      {
+        "hash": "b46f4331e98e42d149d2b2173a6372bf63313df7a95d273adec6177db44f8e96",
+        "state": "login"
+      },
+      {
+        "hash": "5d6601da7242408ced1957da75c3610e8764c91415ddbbd3d77bf1c0acb3e67b",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "ee01348d9012525c389429f5464bbafa8293dd0548525dc06ddced80ae69106c",
+        "sound": true,
+        "state": "inventory"
+      },
+      {
+        "hash": "206def01a563aba1ec82dfe5f66733a8db8047ebd8e6808f04ec0f66c25b62c1",
+        "sound": true,
+        "state": "closed"
+      },
+      {
+        "hash": "dd0e3caec614fb3dfe0689c28d66d91345c3c52f930507dc0fc60115b03b8eb2",
+        "sound": true,
+        "state": "west"
+      },
+      {
+        "hash": "56c12c88ab02772a00cd4f2a7d844ea99e8812ce1e7d4841375c3ea8680fbb82",
+        "sound": true,
+        "state": "east"
+      }
+    ],
+    "fourth-job": [
+      {
+        "hash": "737992407169fc871938a9af7f8133eea20dd6c3e82ae22e2ad2ea037b46f2a1",
+        "state": "login"
+      },
+      {
+        "hash": "9dd73183259151dab86a9e6cf828a885a1da7d2089e3754c0ed681f134810ede",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "dd002a11fe57e2d99fdc21f4442e3af5628ea002ab6c58f2194437433d53f0af",
+        "sound": true,
+        "state": "ArrowRight"
+      },
+      {
+        "hash": "40938346ae84c98d31a84556fb738a6e52273054c4da0af5da862a9eb9dbe54c",
+        "sound": true,
+        "state": "ArrowLeft"
+      },
+      {
+        "hash": "aa309ab0dac1c7f6453bfb53965ac97c4b1472ce704b8b2171b32eba47503321",
+        "sound": true,
+        "state": "maple-warrior"
+      },
+      {
+        "hash": "a29a7b96fa85d86d767a04d0786f1b0b15c42f49a65206069b5602d06786967f",
+        "state": "login"
+      },
+      {
+        "hash": "92c433fe1b3e0859d5ed8e0ff96cbbb7fe45b44991c91b464ebcfef10c60ccdf",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "ae993b1fad26b1d6646bcd724f5df54f0dff6ffaabd372bd2530e0614b45b0fa",
+        "sound": true,
+        "state": "ArrowRight"
+      },
+      {
+        "hash": "ef76a05ae11c07b66d38c8ea4dd86044c50939bfe00c92f5acdacb32081b7885",
+        "sound": true,
+        "state": "ArrowLeft"
+      },
+      {
+        "hash": "18e926e1f9cb6a43b6bdef893f20742d9f17cd0aa5d0b3b2920b44a0fef5edb2",
+        "sound": true,
+        "state": "maple-warrior"
+      }
+    ],
+    "harbor-movement": [
+      {
+        "hash": "bac299050efdc17595cec54ec958b584665d692a3384688977daf936285f7767",
+        "state": "login"
+      },
+      {
+        "hash": "517fe9cc82cc5d7491b0dcd3159e2ab02e0ffed0e447f3b4b493f880076396ed",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "8c6931d0ddb2bb2120910d33afd7e128af2b03d48e39ae48c53fb8a95ac120d9",
+        "sound": true,
+        "state": "ArrowRight"
+      },
+      {
+        "hash": "d477a7daa15078256f5e5258bbc8fefa1b26278494c729c9aa538d4b635b2c01",
+        "sound": true,
+        "state": "ArrowLeft"
+      },
+      {
+        "hash": "94b70f619af4d55503c83133ce49594a69eb33bddccf6554a7129ec78bdf9735",
+        "state": "login"
+      },
+      {
+        "hash": "a1661eb4201c273cbabfa8b735316be262311ae234a468e07d6f7d59845dc017",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "967d93f0f09d7d7a72181c5bf3c1b7c80569dacaef2bcfd00575a3972dd3c2e9",
+        "sound": true,
+        "state": "ArrowRight"
+      },
+      {
+        "hash": "a624adb43e7df3f393e326546ac96c318ee56d40e0329593520b4fd7043b8d3a",
+        "sound": true,
+        "state": "ArrowLeft"
+      }
+    ],
+    "inventory": [
+      {
+        "hash": "e385f89f8c936ba12f3822bf4cfaefd6ccc9b0abdfc31199f27d4294aef30dbf",
+        "state": "login"
+      },
+      {
+        "hash": "3e31e43f8d67e2f84f7ef13a2168eca36e8a4cfcf2223096edb02cb9f48dd161",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "003fa5ee3502509875d50c7990f13d3e63cef18bfc9e0f148650701e435b37ca",
+        "sound": true,
+        "state": "inventory"
+      },
+      {
+        "hash": "26547befd953ba7f1568324c4da7fbf578e19780a399f67e308f0cc791599f22",
+        "sound": true,
+        "state": "closed"
+      },
+      {
+        "hash": "918c15afe79da7c41f2069b51c4524724340096c6eaf0e6d00c21ad8a9cf9c45",
+        "state": "login"
+      },
+      {
+        "hash": "1bcb3067ac67a7b4b1ab6b1d8750da8e06cebc2bebfbe2406ea0a22c3cd51d0a",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "e5294cd58c417454db6db2cb08ddd30565a877073de422919323903354bd3806",
+        "sound": true,
+        "state": "inventory"
+      },
+      {
+        "hash": "b5872abd91487e633c221bb1b0e298f2607e57abe4216ecc3aef5adfc038d663",
+        "sound": true,
+        "state": "closed"
+      }
+    ],
+    "login": [
+      {
+        "hash": "4a6882f4afa6b5d94f22f3142c83b679cd7899a8b77a607f525e3fee446ef33e",
+        "state": "login"
+      },
+      {
+        "hash": "7d773d65e73db73caca7a7d7a2a245ec370ccab330979507685b1457409e5c5b",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "6af5bb2b368d8e8208a024d8cd7fc6c428bf4a6113d022e44633ba835524150d",
+        "state": "login"
+      },
+      {
+        "hash": "a1c0abd952708d60bd55f989dd63d5d6e4c60a21a6c0eb99a2416f6e8f356065",
+        "sound": true,
+        "state": "field"
+      }
+    ],
+    "map-change": [
+      {
+        "hash": "1556a62fa15bef73049b7061418e9c5e8ed07c1ab2868809cabe16895e008f29",
+        "state": "login"
+      },
+      {
+        "hash": "f79d18996c039cf3a0c5e16aab6ea63c8f38bcc05f1b9f74c1a23d32c714af97",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "2a38b8451ea03065a65874f062277311791ed316ec9b6c7e00b8f5abf9cd3679",
+        "sound": true,
+        "state": "inventory"
+      },
+      {
+        "hash": "65ff7d19c9269dffbd94753a7d9d5ec287746aff811d383b805707be2b55b70c",
+        "sound": true,
+        "state": "closed"
+      },
+      {
+        "hash": "fd42f67abcb88f03c1f79bf1be4fcf765d23ad71b1b648221e6784c403234a3a",
+        "sound": true,
+        "state": "west"
+      },
+      {
+        "hash": "21d5a24c71ffc4908b5ce6225ea64cde6d6a4cdafab63565d03b741618548768",
+        "sound": true,
+        "state": "east"
+      },
+      {
+        "hash": "ef9305fdf9d3f94a81a44d10c9f077b3ec73769395bd090a2cf3ead1f5244fc2",
+        "state": "login"
+      },
+      {
+        "hash": "465f4a45b62e11cf491bd253d7e77ce083e4025eb793cfce4ab6a205714c9208",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "57d5bf59562e3def4b9fa97887576d33e0deea71aa4a807ab4a9eb8ef81903dc",
+        "sound": true,
+        "state": "inventory"
+      },
+      {
+        "hash": "43607c944a89d13b339d10bfeab34efe8acd3dc3c8109179462dc03dd82b32bc",
+        "sound": true,
+        "state": "closed"
+      },
+      {
+        "hash": "9c27114244c17c6e7389038f4159abc0706b9bf5d8186f8cf48adfd85baac9bd",
+        "sound": true,
+        "state": "west"
+      },
+      {
+        "hash": "e2d98d41cb92d44a94e1d0c2876d0eba733f8b4655187d41ad90212f5a45c918",
+        "sound": true,
+        "state": "east"
+      }
+    ],
+    "startup": [
+      {
+        "hash": "c233f478c52f7a9de77422b8bfa541135efdbd2fefcdd62f008a43d3c41b21af",
+        "state": "login"
+      },
+      {
+        "hash": "ec9bbc9bd5c390388b4c47c5ddfe9c6908d7637d3ba4cd3536c4b86e6e387acd",
+        "sound": true,
+        "state": "field"
+      },
+      {
+        "hash": "dba2437e9a7b36b0df9230f025fd38439ad4e7c6a93adf9aaa526b07cf11cabb",
+        "state": "login"
+      },
+      {
+        "hash": "effd044062869966620de8cdb8b9829e2d3cf8a0b8b9919b8007df3667bd8ec2",
+        "sound": true,
+        "state": "field"
+      }
+    ]
+  },
+  "scenes": {
+    "audio": 6,
+    "fourth-job": 5,
+    "harbor-movement": 4,
+    "inventory": 4,
+    "login": 2,
+    "map-change": 6,
+    "startup": 2
+  },
+  "source_build": "86883d76f9712af94dc3e1a8ddbaeef76de543604f8f569002697b601fbed80c"
+}

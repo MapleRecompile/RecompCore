@@ -1,6 +1,6 @@
 // Use a private pipe to the child process. No debugging port or shared profile.
 const {spawn}=require('node:child_process')
-const [chrome,profile,url]=process.argv.slice(2)
+const [chrome,profile,url,seconds='40']=process.argv.slice(2)
 const child=spawn(chrome,['--headless','--no-first-run','--disable-background-networking',
     '--remote-debugging-pipe','--user-data-dir='+profile,'about:blank'],
     {stdio:['ignore','ignore','inherit','pipe','pipe']})
@@ -24,7 +24,7 @@ child.stdio[4].setEncoding('utf8').on('data',data=>{
     }
 })
 process.exitCode=1
-const timeout=setTimeout(()=>{console.error('browser timeout');child.kill('SIGKILL')},40000)
+const timeout=setTimeout(()=>{console.error('browser timeout');child.kill('SIGKILL')},Number(seconds)*1000)
 child.on('close',()=>clearTimeout(timeout))
 async function run(){
     const {targetId}=await send('Target.createTarget',{url:'about:blank'})
