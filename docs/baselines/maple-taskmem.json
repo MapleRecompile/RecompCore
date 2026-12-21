@@ -5,17 +5,17 @@
   },
   "results": {
     "ZtlTaskMemAllocImp": {
-      "calls": 89,
-      "instructions": 7516
+      "calls": 90,
+      "instructions": 7569
     },
     "ZtlTaskMemFreeImp": {
-      "calls": 93,
-      "instructions": 4661
+      "calls": 94,
+      "instructions": 4701
     },
     "ZtlTaskMemReallocImp": {
       "calls": 15,
       "instructions": 837
     }
   },
-  "test": "29e553ee8d93dd7f79fa2b9e73fa42de8bfabbe2e6f2557ecf67e80d0ccf9ee8"
+  "test": "ccdedaa054e510a41288502b69ceade34b297dc222c6e7ab357fb7b74418b3a9"
 }

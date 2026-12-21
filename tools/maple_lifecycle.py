@@ -4,8 +4,8 @@ import json
 from tools import maple_taskmem,maple_pcom
 
 CASES={
-    'ZtlTaskMemAllocImp':(1,89,'pointer','Four size classes, free-list reuse and exhaustion of the first 16-byte pool.'),
-    'ZtlTaskMemFreeImp':(1,93,'void','Null, pooled and direct releases, including complemented size headers.'),
+    'ZtlTaskMemAllocImp':(1,90,'pointer','Four size classes, free-list reuse and exhaustion of the first 16-byte pool.'),
+    'ZtlTaskMemFreeImp':(1,94,'void','Null, pooled and direct releases, including complemented size headers.'),
     'ZtlTaskMemReallocImp':(2,15,'pointer','Null allocation, unchanged pointer on shrink or zero size, growth with byte preservation.'),
     'PcInitModule':(0,3,'HRESULT','Path lookup failure, bare filename initialization and repeated initialization.'),
     'PcFreeUnusedLibraries':(0,3,'void','Empty cache, empty buckets and a busy library retained after simulated S_FALSE.'),
@@ -36,8 +36,10 @@ def attach(rows,suite,report):
             if (row.get('convention')!='stdcall' or row.get('words')!=width or
                     row.get('declaration')!='i386 stack reads + callee cleanup'):
                 raise ValueError('unexpected allocator ABI '+api)
-            scope+=' Simulated process heap and uncontended lock. No allocation failure test.'
-            error='not applicable' if result=='void' else 'allocation failure untested'
+            scope+=' Simulated process heap and uncontended lock.'
+            if result!='void':
+                scope+=' Mock heap rejects a 516-byte request before continuation. Heap and existing block preserved at that point only.'
+            error='not applicable' if result=='void' else 'post-failure guest continuation untested'
         else:
             if (row.get('convention') or row.get('words') is not None or
                     row.get('declaration')!='i386 plain RET, no proven stack inputs, convention unresolved'):

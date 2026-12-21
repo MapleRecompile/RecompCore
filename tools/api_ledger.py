@@ -479,7 +479,7 @@ WINDOW_ROUTES={
     'SendMessageA':('u_SendMessageA',4,'message dependent','Scalar result and temporary UTF-16 WM_GETTEXT conversion.'),
     'GetDoubleClickTime':('u_GetDoubleClickTime',0,'none','Fixed 500 ms guest default.'),
     'SystemParametersInfoA':('u_SystemParametersInfoA',4,'FALSE','SPI_GETWORKAREA after resize and unknown action.'),
-    'wvsprintfA':('u_wvsprintfA',3,'unsupported format untested','Guest argument pointer with string, padded hex, signed decimal and percent.'),
+    'wvsprintfA':('u_wvsprintfA',3,'literal unknown specifier, stops at trailing percent','Guest argument pointer, string, padded hex, signed decimal, percent, empty and null output. Unknown format retains next argument. Valid destination capacity required.'),
 }
 
 
@@ -1356,7 +1356,7 @@ KERNEL_SCOPE={
     'CreateDirectoryW':'Unicode overlay directory and duplicate error.',
     'CreateFileW':'Unicode paths, A/W aliases, two-way share validation, invalid masks, metadata access and failed truncation without notification.',
     'CreateMutexA':'Initial owner, recursive acquisition, denied peer release and owner exit.',
-    'DisableThreadLibraryCalls':'Fixed success only. No delivery check.',
+    'DisableThreadLibraryCalls':'thread_notifications.mjs checks EXE, repeated DLL, null, interior, unknown and detached handles, LastError and caller thread. No static TLS or DLL thread notifications in pinned images.',
     'FindClose':'Retire enumeration, double close and failed reuse.',
     'FindFirstFileW':'Unicode wildcard, WIN32_FIND_DATAW size guard and filename.',
     'FindNextFileW':'Unicode names, short output preserves position, exhaustion and stale handle.',
@@ -2411,6 +2411,8 @@ if __name__=='__main__':
     check_crt_exports(rows,fixture['crt_exports']['words'])
     check_crt_locale(rows,fixture['crt_exports']['nls'])
     subprocess.run(['node',ROOT/'tests/token_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)
+    subprocess.run([sys.executable,'-B','tools/resource_directories.py'],cwd=args.bf,check=True,stdout=subprocess.PIPE)
+    subprocess.run(['node',ROOT/'tests/thread_notifications.mjs',args.bf.resolve(),fixture['wasm']],check=True)
     subprocess.run(['node',ROOT/'tests/registry_dispatch.mjs',args.bf.resolve(),fixture['wasm']],check=True)
     attach_parity(rows,json.loads(bf.read_text()),fixture,checks,methods['ReBF2'])
     from tools.parameters_audit import verify as verify_parameters
@@ -2480,6 +2482,8 @@ if __name__=='__main__':
     if bf_memory_final.replay(args.bf,final['reference'])!=final['replay']:
         raise ValueError('changed Final Memory.dll execution')
     bf_memory_final.attach(rows,final,fixture,guest_report['memory'])
+    from tools import release_exports
+    release_exports.attach(rows,release_exports.collect(args.bf.resolve()))
     from tools.legacy_crt import annotate as annotate_legacy_crt
     annotate_legacy_crt(rows,json.loads((baseline/"legacy-crt.json").read_text()))
     from tools import maple_crt,maple_data

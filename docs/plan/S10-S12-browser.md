@@ -2192,3 +2192,21 @@ ReMaple 本地 68929bd 与远端 da79199 的树相同。使用现有构建对象
 | __recomp_crt_thread、__CxxFrameHandler3 | 分别进入 8、16 次，正常返回均为零。独立检查两种线程入口的退出码、描述符释放及句柄关闭，以及异常匹配、展开和分派。真实场景只核对控制流计数，未把异常分派模拟为常规返回。 |
 
 共 1,012,931 次正常返回满足所列条件，零违规。原始[配对索引](paired-coverage.csv)仍保留 326/342 项一致样本，另 16 项在本表单独说明。各项规则只证明对应行为，未据此消除潜在的输入顺序差异、宣称所有分支等价或通过整个 S11 的 L1/L2 发布验收。未运行性能测试。
+
+### L1/L2 发布复核
+
+[L1/L2 分组结果](release-coverage.csv)按项目和 DLL 汇总。L1 的 1,994 项包括 32 个数据导出。静态导入、动态解析和实调三列有交集。ReBF2 的 1,224 项含 4 个动态目标，ReMaple 的 770 项含 293 个动态目标。另有 4 个 XP FLS 可选探测，五个场景均预期缺失。22 个套件空入口前均有项目绑定。无参普通 RET 只能证明所测调用方式，例如 getSoundEngine 的 cdecl/0，无法据此确定原始源码声明。
+
+- ReBF2 在 `c496a91` 核对 12 个映像均无静态 TLS，再测试 DisableThreadLibraryCalls 的启动、重复调用、无效与已卸载句柄。当前加载器不派发线程通知。启动对照 86,756 次直接返回和 10 次恢复均通过。浏览器冷、热两轮均完成选图、加入、断开和返回菜单。[返回表](bf-return-checks.csv)覆盖 434 项，保留[调用次数差异](call-differences.csv)。
+- [链接测试](../baselines/bf-release-exports.json)逐项比较步长 1 和 4096。覆盖 29 个数值、图形、正则、内存和音频入口，以及 VC7 的 23 个异常入口、96 个边界用例对应的接口、31 个流与区域设置接口、4 个锁接口。异常用例核对类型、异常记录、原对象和进程退出。锁测试让第二个客户线程在临界区阻塞，核对唤醒后的栈、所有权和最终释放。
+- ReMaple 的 wvsprintfA 增加空输出、未知格式、末尾百分号和边界字节。ZtlTaskMemAllocImp 和 ZtlTaskMemReallocImp 在模拟堆拒绝 516 字节请求时检查原块和堆不变，测试在堆边界停止。未验证客户代码收到失败返回后的行为。复用上节 16 项场景记录，保持 326 项配对和 16 项专项复核分列。
+- [明确待测项](release-open.csv)由账本错误列的 untested、unverified 和范围中的固定成功标记生成。剩余 44 项均未在采集场景中调用。ReBF2 有 23 项异常、15 项分配失败、4 项自定义区域设置。ReMaple 有上述 2 项动态目标。该清单是已知缺口下限，不能用其推算 L2 完成率。还需逐项核对账本的声明范围，例如离线失败路径、DirectSound 无丢失缓冲后端、设备初始化和线程条件。不得以固定成功替代完整行为。
+
+从 RecompCore 根目录串行复核，不含性能任务。默认检查只读，明确缺口仍存在时返回非零。刷新报告不会批准发布。若 L1 指纹变化，先核对具体目标、调用场景、绑定及 ABI。
+
+```sh
+PYTHONPATH=../Battlefield2_Recompile/tools/vendor python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile
+python3 -B tools/release_gate.py --write
+python3 -B -m unittest discover -s tests
+python3 -B tools/release_gate.py
+```

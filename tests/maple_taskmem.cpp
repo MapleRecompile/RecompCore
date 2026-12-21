@@ -2,6 +2,9 @@
 // are local substitutes. All guest instructions must match the pinned PE.
 #define GUEST_SIZE 0x1000000u
 #include "maple_client.hpp"
+#include <csetjmp>
+static std::jmp_buf refused;
+static U limit,requested;
 constexpr U pool=0xbf0b00;
 static U cursor=0x100000,locks,frees;
 static std::map<U,U> heap;
@@ -20,6 +23,10 @@ void recomp_call(X86 *c,U pc){
     case 0xbf0324:{
         U size=arg(c,2);
         assert(arg(c,0)==0x123456&&!arg(c,1)&&size>=4&&size<65536);
+        if(limit&&size>limit){
+            requested=size;
+            std::longjmp(refused,1);
+        }
         result=cursor;cursor+=(size+31)&~15u;
         assert(cursor<0x400000&&heap.emplace(result,size).second);
         memset(g_mem+result,0xcc,size);wr32(result+size,0xbadbeef);n=3;break;
@@ -73,6 +80,26 @@ int main(){
         for(U j=0;j<i;j++)assert(batch[i]!=batch[j]);
         release({batch[i]});
     }
+    // Stop at the mock heap boundary. This does not model a guest return
+    // from a failed HeapAlloc or a recovery by the original allocator.
+    const U old=alloc({257});
+    memset(g_mem+old,0x5b,257);
+    const auto prior=heap;
+    const U start=cursor,releases=frees;
+    for(bool grow:{false,true}){
+        limit=256;requested=0;
+        if(!setjmp(refused)){
+            if(grow)resize({old,512});
+            else alloc({512});
+            assert(false);
+        }
+        assert(requested==516&&cursor==start&&frees==releases&&heap==prior);
+        assert(rd32(old-4)==257);
+        for(U i=0;i<257;i++)assert(rd8(old+i)==0x5b);
+        check_guest_state();
+        limit=0;
+    }
+    release({old});
     alloc.report();release.report();resize.report();
     free(g_mem);
 }

@@ -454,6 +454,8 @@ def run(project,suite,verify=False,*,observer=None):
         header=(Path(__file__).resolve().parents[1]/'runtime/readonly_files.hpp').read_bytes()
         if header!=(project/'runtime/readonly_files.hpp').read_bytes() or header.removeprefix(b'#pragma once') not in files['io-bodies.inc']:
             raise ValueError('read-only file handlers differ from Core or are absent from fixture')
+    if suite=='ui':
+        files['format-cases.inc']=(Path(__file__).resolve().parents[1]/'tests/ui_format.inc').read_bytes()
     if not all(code.strip() for code in files.values()):
         raise ValueError('empty guest fixture')
     hashes=dict(bodies=hashlib.sha256(b'\0'.join(files.values())).hexdigest(),
@@ -479,6 +481,13 @@ def run(project,suite,verify=False,*,observer=None):
                 raise ValueError('changed compatibility test driver')
             src=folder/'registry-compat.cpp'
             src.write_text(source.replace(marker,marker+'\n#include "registry-cases.inc"'))
+        if suite=='ui':
+            original=src.read_text()
+            marker='    gm_put_str(buf,"%s %04x %d %%",32);'
+            if original.count(marker)!=1:
+                raise ValueError('changed UI format fixture')
+            src=folder/'format-ui.cpp'
+            src.write_text(original.replace(marker,'#include "format-cases.inc"\n'+marker))
         options.append(src)
         if suite in ('compat','io','nls','resources','ole','internet','policy','legacy','bitmap'):
             options.extend(['-I',project/'tools/bin/s8/current-guard/build/generated'])
