@@ -1688,3 +1688,82 @@ export function coreCleanupThread(handles,id,release,services){
     }
     coreThreadExit(handles,id)
 }
+
+// In-session DATA_BLOB round trips only. This format is private to
+// this VM. Windows DPAPI records and records from other VMs fail closed.
+export function sessionProtection({guest,get,put,alloc,release,teb}){
+    const buffers=new Map()
+    let key
+    function free(ptr){
+        if(!ptr)return 0
+        const length=buffers.get(ptr)
+        if(length===undefined)return ptr
+        guest.fill(0,ptr,ptr+length)
+        buffers.delete(ptr)
+        release(ptr)
+        return 0
+    }
+    function copy(bytes){
+        const ptr=alloc(bytes.length||1)
+        guest.set(bytes,ptr)
+        buffers.set(ptr,bytes.length)
+        return ptr
+    }
+    function valid(p,n){return p>0&&p+n<=guest.length}
+    function blob(p,limit=1048576){
+        if(!valid(p,8))throw Error()
+        const n=get(p),src=get(p+4)
+        if(n>limit||n&&!valid(src,n))throw Error()
+        return guest.slice(src,src+n)
+    }
+    async function invoke(name,[input,description,entropy,reserved,prompt,flags,output]){
+        const seal=name==='CryptProtectData'
+        const fail=code=>{put(teb+52,code);return 0}
+        if(!valid(output,8))return fail(87)
+        put(output,0);put(output+4,0)
+        if(!seal&&description){
+            if(!valid(description,4))return fail(87)
+            put(description,0)
+        }
+        if(reserved||prompt||flags&~1)return fail(50)
+        let data,aad,label=new Uint8Array(2)
+        try{
+            data=blob(input,seal?1048576:1048576+65564)
+            aad=entropy?blob(entropy):new Uint8Array()
+            if(seal&&description){
+                let end=description
+                while(true){
+                    if(!valid(end,2)||end-description>=65534)return fail(87)
+                    end+=2
+                    if(!guest[end-2]&&!guest[end-1])break
+                }
+                label=guest.slice(description,end)
+            }
+        }catch{return fail(87)}
+        let ptr=0
+        try{
+            const subtle=globalThis.crypto.subtle
+            key??=subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+            if(seal){
+                const iv=crypto.getRandomValues(new Uint8Array(12))
+                const plain=new Uint8Array(2+label.length+data.length)
+                new DataView(plain.buffer).setUint16(0,label.length,true)
+                plain.set(label,2);plain.set(data,2+label.length)
+                const encrypted=await subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},await key,plain)
+                data=new Uint8Array(iv.length+encrypted.byteLength)
+                data.set(iv);data.set(new Uint8Array(encrypted),iv.length)
+            }else{
+                if(data.length<32)return fail(13)
+                const plain=await subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:aad},await key,data.subarray(12))
+                const n=new DataView(plain).getUint16(0,true)
+                label=new Uint8Array(plain,2,n)
+                data=new Uint8Array(plain,2+n)
+            }
+            ptr=copy(data)
+            if(!seal&&description)put(description,copy(label))
+            put(output,data.length);put(output+4,ptr)
+            return 1
+        }catch{free(ptr);return fail(13)}
+    }
+    return {invoke,free}
+}

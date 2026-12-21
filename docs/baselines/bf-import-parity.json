@@ -1655,6 +1655,8 @@
       "avifil32.dll!AVISaveOptions": 2,
       "avifil32.dll!AVIStreamSetFormat": 3,
       "avifil32.dll!AVIStreamWrite": 7,
+      "crypt32.dll!CryptProtectData": 5,
+      "crypt32.dll!CryptUnprotectData": 4,
       "d3d9.dll!Direct3DCreate9": 2,
       "dbghelp.dll!EnumerateLoadedModules": 4,
       "dbghelp.dll!MiniDumpWriteDump": 11,
@@ -1737,7 +1739,7 @@
       "winmm.dll!mixerOpen": 5,
       "winmm.dll!mixerSetControlDetails": 4
     },
-    "trace": "916a4de556a3266f6a4a58ac9aea4ff39ff400f03143605ed930294003b81d3f",
+    "trace": "08e071ddefa4b290cb02ce254df5db0c873a4bd1b8f3b2a73d5d5cf5b58f04a7",
     "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2",
     "words": {
       "advapi32.dll!AdjustTokenPrivileges": 6,
@@ -1757,6 +1759,8 @@
       "avifil32.dll!AVISaveOptions": 5,
       "avifil32.dll!AVIStreamSetFormat": 4,
       "avifil32.dll!AVIStreamWrite": 8,
+      "crypt32.dll!CryptProtectData": 7,
+      "crypt32.dll!CryptUnprotectData": 7,
       "d3d9.dll!Direct3DCreate9": 1,
       "dbghelp.dll!EnumerateLoadedModules": 3,
       "dbghelp.dll!MiniDumpWriteDump": 7,

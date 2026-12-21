@@ -4,6 +4,33 @@ from tools.api_matrix import inventory
 
 
 class RegistryTests(unittest.TestCase):
+    def test_session_blob_contracts(self):
+        import json
+        from pathlib import Path
+        from recompcore.registry import bf_contracts, annotate, annotate_declaration
+        table=bf_contracts()
+        declarations=json.loads((Path(__file__).parents[1]/'docs/baselines/win32-x86.json').read_text())
+        for api,other in [('CryptProtectData','CryptUnprotectData'),('CryptUnprotectData','CryptProtectData')]:
+            row=dict(dll='crypt32.dll',api=api)
+            annotate(row,table)
+            annotate_declaration(row,declarations)
+            self.assertEqual((row['words'],row['returns'],row['error'],row['browser'],row['blocking']),
+                             (7,'WINBOOL','FALSE','webcrypto',True))
+            self.assertEqual(row['argument_bits'],[32]*7)
+            table.resolve('CRYPT32.dll',api).check(40,72)
+            with self.assertRaisesRegex(ValueError,'missing DATA_BLOB'):
+                annotate_declaration(row,{})
+            annotate_declaration(row,{'crypt32.dll!'+api:declarations['crypt32.dll!'+other]})
+            self.assertEqual(row['status'],'conflict')
+        self.assertIs(table.resolve('winmm.dll','mixerClose').blocking,False)
+
+    def test_register_arguments_do_not_pop_stack(self):
+        Contract('fastcall',0,'factory').check(0xfffffffc,0)
+        Contract('fastcall',2,'factory').check(40,52)
+        for words in (True,-1,None,1.0):
+            with self.assertRaises(ValueError):
+                Contract('fastcall',words,'factory').check(40,44)
+
     def test_openal_guest_prototypes(self):
         import json
         from pathlib import Path

@@ -1531,6 +1531,8 @@ OPTIONAL_ABI_ONLY={
 
 
 SYSTEM_SCOPE={
+    'crypt32.dll!CryptProtectData':'Session-only WebCrypto. Linked asynchronous return, binary and empty input, UTF-16 description, entropy, invalid ranges and unsupported flags. No Windows DPAPI compatibility.',
+    'crypt32.dll!CryptUnprotectData':'Same-VM round trip, optional description and entropy, malformed input, invalid description output and LocalFree ownership. No persistent keys.',
     'avifil32.dll!AVIFileInit':'Nested initialization permits file creation until the last exit.',
     'avifil32.dll!AVIFileExit':'Balanced nested teardown and rejected reopen without initialization.',
     'avifil32.dll!AVIFileOpenA':'Create-only guest AVI, no custom handler. Duplicate open and overwrite blocked.',

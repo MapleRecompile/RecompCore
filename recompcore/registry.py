@@ -17,9 +17,12 @@ class Contract:
     status: str = 'unverified'
 
     def check(self, before, after):
+        if self.words is not None and (type(self.words) is not int or self.words<0):
+            raise ValueError('invalid x86 stack size')
         if self.convention in ('cdecl','x87'):
             pop = 0
-        elif self.convention in ('stdcall','thiscall') and self.words is not None:
+        elif self.convention in ('stdcall','thiscall','fastcall') and self.words is not None:
+            # words counts stack slots only, excluding ECX and EDX.
             pop = self.words
         else:
             raise ValueError('unknown signature')
@@ -183,6 +186,16 @@ def annotate_declaration(row, declarations):
     identity=row['dll']+'!'+(target or row['api'])
     if target and identity not in declarations:
         raise ValueError('missing ordinal prototype '+identity)
+    if identity in ('crypt32.dll!CryptProtectData','crypt32.dll!CryptUnprotectData'):
+        description='LPCWSTR' if row['api']=='CryptProtectData' else 'LPWSTR *'
+        params=['DATA_BLOB *',description,'DATA_BLOB *','PVOID',
+                'CRYPTPROTECT_PROMPTSTRUCT *','DWORD','DATA_BLOB *']
+        if identity not in declarations:
+            raise ValueError('missing DATA_BLOB declaration '+identity)
+        if (declarations[identity]!=['WINBOOL',params,[32]*7]
+                or row.get('returns','unknown') not in ('WINBOOL','unknown')):
+            row['status']='conflict'
+            return
     if identity in INTERLOCKED and identity not in declarations:
         raise ValueError('missing XP interlocked declaration '+identity)
     library={'bf2openal.dll':'Emscripten OpenAL','zlib122.dll':'zlib 1.3.1'}.get(row['dll'])
@@ -576,7 +589,7 @@ def bf_contracts():
     waits('kernel32','CreateDirectoryA CreateFileA FindNextFileA',False)
     # A profile mutation may schedule a persistent write awaited by execute().
     waits('kernel32','CopyFileW DeleteFileA DeleteFileW MoveFileA MoveFileW',True)
-    waits('winmm','mixerOpen mixerGetDevCapsA mixerGetLineControlsA mixerGetLineInfoA '
+    waits('winmm','mixerOpen mixerClose mixerGetDevCapsA mixerGetLineControlsA mixerGetLineInfoA '
           'mixerGetControlDetailsA mixerSetControlDetails',False)
     waits('binkw32','_BinkOpen@8 _BinkSetSoundSystem@8',False)
     waits('msvcr71','fclose fflush getc fgetc ungetc',True)
@@ -596,6 +609,8 @@ def bf_contracts():
         add('msvcr71.dll',api,'cdecl',n,result,failure,
             browser='filesystem' if api in ('exit','_cexit') else 'none',blocking=wait)
     add('msvcrt.dll','exit','cdecl',1,'void','process exit','filesystem',True)
+    for api in ('CryptProtectData','CryptUnprotectData'):
+        add('crypt32.dll',api,'stdcall',7,'WINBOOL','FALSE','webcrypto',True)
     add('kernel32.dll','UnhandledExceptionFilter','stdcall',1,'LONG','exception disposition',blocking=None)
     for api in ('_XcptFilter','__CppXcptFilter'):
         add('msvcr71.dll',api,'cdecl',2,'int','exception disposition',blocking=None)

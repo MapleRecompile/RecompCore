@@ -1967,3 +1967,9 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `3436d80` 接入 web/win32.mjs 的 coreKernelHandles。迁移 OpenProcess、CreateThread、ResumeThread、TerminateThread、GetExitCodeThread、GetThreadTimes、GetProcessTimes、三种命名同步对象的创建及两种等待入口。coreCleanupThread 统一线程服务退出、CRT 与 Winsock 线程缓冲释放和互斥量遗弃。调度器仍由项目持有。
 - [8 组旧用例](../baselines/bf-dispatch-handles.json) 3145 次调用一致。另增 12 次分派调用，验证关闭最后一个句柄后任务继续运行、重复关闭不减引用、错误类型与截断输出。GetThreadTimes 新增线程句柄检查，GetProcessTimes 要求进程查询权限。时间仍取模拟运行时钟。ResumeThread 和 WaitForMultipleObjects 在 Core JS 测试覆盖，未计入 BF2 导入。
 - 260 项单测、node tests/win32.mjs、node tests/wait.mjs、启动对照和双项目账本通过。未重跑浏览器或性能任务。回退到 Core `aba63f2`、ReBF2 `896e309`，ReMaple 保持 `f471c71`。
+
+### S11.2、S11.5、S11.6 会话数据保护
+
+- ReBF2 `7ad6096` 将已有 sessionProtection 移到 Core web/win32.mjs，保持原有导出。CryptProtectData、CryptUnprotectData 仅支持同一虚拟机内的 WebCrypto 会话数据，不兼容 Windows DPAPI 记录，不持久化密钥。注册表校验两个描述指针的方向，补充 mixerClose 的非阻塞分类和 fastcall 栈检查。
+- 通过实际 Wasm 导入和异步 execute 返回进行 9 次合成数据调用。检查二进制和空输入、UTF-16 描述、附加数据、无效地址、拒绝提示及不支持的标志、LocalFree 重复释放、调用线程、寄存器和栈。未记录随机密文。两次结果摘要一致。[8 组旧用例](../baselines/bf-dispatch-session.json) 3157 次调用一致。
+- 262 项单测、session_protection.mjs、win32.mjs、启动对照和双项目账本通过。ReBF2 1200 项部分验证、24 项未验证，ReMaple 754 项部分验证、16 项未验证、4 项可选缺失。未复跑浏览器或性能任务。回退到 Core `ba1f730`、ReBF2 `3436d80`，ReMaple 保持 `f471c71`。
