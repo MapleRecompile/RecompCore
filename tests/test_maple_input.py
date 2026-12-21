@@ -25,8 +25,10 @@ class InputContracts(unittest.TestCase):
         rows=self.rows()
         attach_input_contracts(rows)
         for row in rows:
-            expected='unverified' if row['api']=='ImmGetCandidateListA' else 'partial'
-            self.assertEqual(classify(row,{})[0],expected)
+            self.assertEqual(classify(row,{})[0],'partial')
+            if row['api']=='ImmGetCandidateListA':
+                self.assertEqual(row['isolated'],'input::candidate_list')
+                self.assertIn('empty candidate page',row['error'])
             self.assertFalse(row['calls'])
 
     def test_drift(self):

@@ -366,7 +366,7 @@ INPUT_IME={
     'ImmSetCompositionWindow':('set_composition_window',2,'FALSE'),
     'ImmSetCandidateWindow':('set_candidate',2,'FALSE'),
     'ImmGetCandidateWindow':('get_candidate',3,'FALSE'),
-    'ImmGetCandidateListA':('candidate_list',4,'always zero'),
+    'ImmGetCandidateListA':('candidate_list',4,'zero on failure or empty candidate page'),
 }
 
 
@@ -503,7 +503,7 @@ def attach_input_contracts(rows):
             raise ValueError('changed input ABI '+api)
         row.update(error=error,blocking=False,thread='guest',browser='input' if api.startswith('Imm') else 'window',
                    scope=scope)
-        row['abi_only' if handler=='candidate_list' else 'isolated']='input::'+handler
+        row['isolated']='input::'+handler
     if pending:
         raise ValueError(('missing input bindings',sorted(pending)))
 
