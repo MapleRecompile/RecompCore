@@ -149,7 +149,39 @@ void details(X86 *c,bool setting) {
 }
 void get_details(X86 *c) { details(c,false); }
 void set_details(X86 *c) { details(c,true); }
+// The PCM output is not an MCI driver. Enumerate an empty installed/open
+// device set without publishing waveOut handles or posting notifications.
+void mci_command(X86 *c) {
+    const auto device=arg(c,0), command=arg(c,1), flags=arg(c,2), params=arg(c,3);
+    constexpr uint32_t notify=1, wait=2, quantity=0x100, opened=0x200, name=0x400;
+    constexpr uint32_t invalid_id=257, no_driver=266, overflow=268, missing=273,
+        unsupported=274, out_of_range=282, incompatible=284, null_block=297;
+    if (flags&notify) return set_eax(c,unsupported);
+    switch (command) {
+    case 0x803: // MCI_OPEN
+        return set_eax(c,no_driver);
+    case 0x804: // MCI_CLOSE
+        if (flags&~wait) return set_eax(c,unsupported);
+        return set_eax(c,device==UINT32_MAX?0:invalid_id);
+    case 0x810: { // MCI_SYSINFO_PARMSA on i686
+        if (!valid(params,20)) return set_eax(c,null_block);
+        if (flags&~(wait|quantity|opened|name)) return set_eax(c,unsupported);
+        const auto query=flags&(quantity|name);
+        if (!query) return set_eax(c,missing);
+        if (query==(quantity|name)) return set_eax(c,incompatible);
+        if (query==name) return set_eax(c,out_of_range);
+        const auto out=rd32(params+4), capacity=rd32(params+8);
+        if (capacity<4) return set_eax(c,overflow);
+        if (!valid(out,4)) return set_eax(c,null_block);
+        wr32(out,0);
+        return set_eax(c,0);
+    }
+    default:
+        return set_eax(c,invalid_id);
+    }
+}
 constexpr ImportShim routes[]={
+    {"WINMM.dll","mciSendCommandA",4,mci_command},
     {"WINMM.dll","mixerOpen",5,open},
     {"WINMM.dll","mixerClose",1,close},
     {"WINMM.dll","mixerGetNumDevs",0,count},

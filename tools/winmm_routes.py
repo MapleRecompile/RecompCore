@@ -1,5 +1,6 @@
 """WinMM legacy registrations and generated PCM replacements."""
 PCM_MIXER={
+    'mciSendCommandA':('mci_command','Empty MCI installed/open quantity, close-all, unsupported notifications, invalid command targets and guarded parameter blocks. No playback.'),
     'mixerOpen':('open','Device zero and waveOut handle, unique handles, invalid flags and short output.'),
     'mixerClose':('close','Close one of two handles, stale handle rejection and shutdown cleanup.'),
     'mixerGetNumDevs':('count','One mixer tied to the live PCM output. No hardware enumeration.'),

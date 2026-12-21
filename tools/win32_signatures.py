@@ -213,6 +213,8 @@ def extract(include,keys,*,legacy=False):
     cmd=['clang','-target','i686-w64-windows-gnu','-isystem',str(include),'-x','c','-']
     def compile_text(source,*flags):
         return subprocess.check_output([*cmd,*flags],input=source,text=True)
+    if ('winmm.dll','mciSendCommandA') in keys:
+        compile_text((ROOT/'tests/mci_layout.c').read_text(),'-Werror','-fsyntax-only')
     if ('dbghelp.dll','MiniDumpWriteDump') in keys:
         compile_text((ROOT/'tests/minidump_layout.c').read_text(),'-Werror','-fsyntax-only')
     declarations=compile_text(headers,'-Xclang','-ast-dump','-fsyntax-only')

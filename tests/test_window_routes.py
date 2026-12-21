@@ -47,12 +47,13 @@ class WindowRoutes(unittest.TestCase):
                 item['implementation']='misc.cpp::'+handler
         wave=rows['waveOutGetID']=row('waveOutGetID',2,'winmm.dll')
         attach_wave_routes(rows.values())
-        self.assertEqual(len(PCM_MIXER),7)
+        self.assertEqual(len(PCM_MIXER),8)
         for api,(name,_) in PCM_MIXER.items():
             self.assertNotIn('abi_only',rows[api])
             self.assertEqual(rows[api]['isolated'],'waveout::pcm_mixer::'+name)
             self.assertIn('s4_waveout.cpp',rows[api]['mixer_location'])
-        self.assertEqual({api for api in rows if 'abi_only' in rows[api]}, {'auxGetNumDevs','mciSendCommandA'})
+        self.assertEqual({api for api in rows if 'abi_only' in rows[api]}, {'auxGetNumDevs'})
+        self.assertEqual(rows['mciSendCommandA']['error'],'MCIERROR')
         for patch in (dict(words=6),dict(replaced_words=5),dict(project_bindings=[])):
             with self.subTest(patch=patch),self.assertRaisesRegex(ValueError,'mixerOpen'):
                 attach_wave_routes([dict(rows['mixerOpen'],**patch)])

@@ -1985,3 +1985,8 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `ff0ca18` 先修正并发打开和映射用例的共享参数，显式允许读写，旧运行时的 kernel 报告与 Core `81e2c45` 完全相同。[8 组对照](../baselines/bf-dispatch-sharing.json) 使用该提交作为旧版，3205 次调用一致。
 - ReBF2 `0d91fbc` 将 CreateFileA/W 迁入 coreOpenFile。与 fopen、_wfopen 共用双向共享检查。CRT 默认允许读写共享。按底层文件对象匹配路径别名，在截断前拒绝冲突。仅覆盖客户文件的打开行为，未放宽已有的移动和删除限制。
 - 9216 组访问和共享掩码组合及跨 CRT/Win32 打开测试通过。新增 26 次客户分派调用，覆盖 A/W 别名、元数据查询、独占、拒绝截断时内容和通知不变、关闭后重开。启动对照、双项目账本、262 项单测、node tests/win32.mjs 和 node tests/crt.mjs 通过。未复跑浏览器或性能任务。回退到 Core `81e2c45`、ReBF2 `7b6ca11`，ReMaple 保持 `f471c71`。
+
+### S11.2、S11.5、S11.6 无 MCI 设备时的 WinMM 命令
+
+- ReMaple `d06e950` 在 V083_CORE_WINMM 启用时为 mciSendCommandA 注册 4 参数处理函数。MCI_SYSINFO 支持查询已安装及打开的设备数，MCI_CLOSE 支持关闭全部空设备。PCM 播放通道不作为 MCI 设备发布。未实现媒体播放和通知，关闭适配时沿用旧实现。
+- 用 i686 MinGW 核对结构、常量和参数。原生与 Wasm 分别执行 14 次新命令，检查覆盖已解析的分派槽、寄存器和栈、输出保护字节、越界及互斥标志。262 项单测及双项目账本通过。ReMaple 755 项部分验证、15 项未验证、4 项可选缺失。auxGetNumDevs 仍仅有固定返回值。未复跑浏览器或性能任务。回退到 Core `4066b9e`、ReMaple `f471c71`，ReBF2 保持 `0d91fbc`。

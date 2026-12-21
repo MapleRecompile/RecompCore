@@ -128,7 +128,7 @@ void check(){
     install_mix();
     unsigned count=0;
     auto routes=v083_pcm_routes(count);
-    assert(count==7);
+    assert(count==8);
     for(unsigned i=0;i<count;i++){
         auto &entry=routes[i];
         auto key=key_of(entry.dll,entry.name);
@@ -136,6 +136,36 @@ void check(){
         assert(slot.fn==entry.fn && slot.argc==entry.argc_stdcall);
         assert(registry().at(key).fn==entry.fn);
         registered.at(entry.name)=registry().at(key);
+    }
+    {
+        constexpr uint32_t block=256, out=321;
+        auto command=[](uint32_t id,uint32_t op,uint32_t flags,uint32_t p){
+            return call("mciSendCommandA",{id,op,flags,p});
+        };
+        memset(g_mem+block,0,20);
+        wr32(block+4,out);wr32(block+8,4);wr32(block+12,1);
+        for (unsigned flags:{0x100u,0x302u}) {
+            memset(g_mem+out-1,0xcc,6);
+            assert(!command(0,0x810,flags,block));
+            assert(!rd32(out)&&rd8(out-1)==0xcc&&rd8(out+4)==0xcc);
+            assert(rd32(block+4)==out&&rd32(block+8)==4);
+        }
+        wr32(out,0x11223344);
+        assert(command(0,0x810,0x100,0)==297);
+        assert(command(0,0x810,0x100,0xfffffff0)==297);
+        assert(command(0,0x810,0x101,block)==274);
+        assert(command(0,0x810,0x500,block)==284);
+        assert(command(0,0x810,0x400,block)==282);
+        assert(command(0,0x810,0x200,block)==273);
+        wr32(block+8,3);
+        assert(command(0,0x810,0x100,block)==268);
+        wr32(block+8,4);wr32(block+4,0xfffffffe);
+        assert(command(0,0x810,0x100,block)==297);
+        assert(command(0,0x803,0,block)==266);
+        assert(command(1,0x814,0,block)==257);
+        assert(command(1,0x804,0,0)==257);
+        assert(!command(~0u,0x804,2,0));
+        assert(rd32(out)==0x11223344);
     }
     for(auto name:{"auxGetDevCapsA","waveInGetDevCapsA"}) assert(call(name,{0,64,48})==2);
     for(auto name:{"auxGetVolume","auxSetVolume"}) assert(call(name,{0,64})==2);

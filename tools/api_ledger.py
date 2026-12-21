@@ -428,7 +428,7 @@ def attach_wave_routes(rows):
             name,scope=PCM_MIXER[api]
             row.pop('abi_only',None)
             row.update(mixer_location='generated/s4_waveout.cpp::pcm_mixer::'+name,
-                       isolated='waveout::pcm_mixer::'+name,error='none' if api=='mixerGetNumDevs' else 'MMRESULT',
+                       isolated='waveout::pcm_mixer::'+name,error={'mixerGetNumDevs':'none','mciSendCommandA':'MCIERROR'}.get(api,'MMRESULT'),
                        scope='Fresh Core Wasm, simulated host audio. '+scope)
         elif api=='waveOutGetID':
             row.update(implementation='generated/s4_waveout.cpp::wave_device_id',
