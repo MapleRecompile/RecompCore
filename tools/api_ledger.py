@@ -13,6 +13,7 @@ if __name__ == '__main__':
     sys.path.insert(0,str(ROOT))
 from tools.api_matrix import bf_imports, maple_imports, inventory, enrich
 from tools.api_summary import report
+from tools import maple_lifecycle
 from tools.boot_evidence import REFERENCE as STARTUP_REFERENCE
 from tools.scene_calls import events
 from recompcore.registry import BF_MATH_CALLBACKS
@@ -1915,7 +1916,7 @@ _CALLBACKS={
         maple_aux.NM:maple_aux.CALLBACKS,
         maple_flash.DLL.lower():maple_flash.CALLBACKS,
         **{dll:{'DllGetClassObject':'class factory QueryInterface'} for dll in MAPLE_COM_DLLS if dll!='pcom.dll'},
-        'pcom.dll':{'DllGetClassObject':'class factory QueryInterface','PcRootNameSpace':'root reference counting'},
+        'pcom.dll':{**maple_lifecycle.CALLBACKS,'DllGetClassObject':'class factory QueryInterface','PcRootNameSpace':'root reference counting'},
         'ole32.dll':{'OleRun':'IRunnableObject'},
         'winmm.dll':{'midiOutLongMsg':'MOM_DONE'},
         'dsound.dll':{'DirectSoundEnumerateA':'output device enumerator'},
@@ -2136,6 +2137,7 @@ if __name__=='__main__':
     if evidence!=json.loads((baseline/'maple-exports.json').read_text()):
         raise ValueError('changed translated Maple exports')
     attach_exports(rows,evidence)
+    maple_lifecycle.verify(rows,args.maple.resolve(),baseline)
     from tools import maple_miles
     miles=maple_miles.run(args.maple.resolve())
     if miles!=json.loads((baseline/'maple-miles.json').read_text()):

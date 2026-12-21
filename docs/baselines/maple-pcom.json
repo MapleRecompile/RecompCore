@@ -1,0 +1,21 @@
+{
+  "code": "f69d3f003abd21ad9af5b17a61e7c423f8c8523d7515f62752cc213cf0852fb4",
+  "images": {
+    "pcom.dll": "2288329470d1869688dec95382a54c4db96f15eb284f233c73e1e4ec89d7e592"
+  },
+  "results": {
+    "PcFreeUnusedLibraries": {
+      "calls": 3,
+      "instructions": 315
+    },
+    "PcInitModule": {
+      "calls": 3,
+      "instructions": 279
+    },
+    "PcTermModule": {
+      "calls": 2,
+      "instructions": 330
+    }
+  },
+  "test": "3da536a9ceb2789e1fc63735a8ca0490022a97209a2ebcd05ddd55ea1ae97ca4"
+}

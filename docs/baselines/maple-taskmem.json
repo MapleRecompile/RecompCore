@@ -1,0 +1,21 @@
+{
+  "code": "2e03cc71015ad0c356a4078391eac786ae3cac9ae36ba61b4fdd25ad8e31f0c5",
+  "images": {
+    "maplestory.exe": "571c3b9f9d2e20a78b4a58c99f22dd2af9094da69795440eb13941c301b19782"
+  },
+  "results": {
+    "ZtlTaskMemAllocImp": {
+      "calls": 89,
+      "instructions": 7516
+    },
+    "ZtlTaskMemFreeImp": {
+      "calls": 93,
+      "instructions": 4661
+    },
+    "ZtlTaskMemReallocImp": {
+      "calls": 15,
+      "instructions": 837
+    }
+  },
+  "test": "29e553ee8d93dd7f79fa2b9e73fa42de8bfabbe2e6f2557ecf67e80d0ccf9ee8"
+}

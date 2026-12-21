@@ -1941,3 +1941,11 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - ReBF2 `803c522` 修复 CRT 分派变化后失效的输入观察点。仅在临时回放副本中用 `python3 -B tools/game_calls.py ../Battlefield2_Recompile <未使用的输出文件> --two-frame-join` 做[两帧 Escape 试验](../baselines/bf-oman-join-two.json)。保留 DOM 确认和默认单帧路线，另给试验加入部署超时。冷暖两轮均在 495 帧按下、496 帧读取、497 帧松开。两轮各覆盖 434 项、11 个检查点，W 的按下与释放分别在 795 和 825 帧读取。相较 bf-oman-api，调用频次分别有 114 和 119 项不同，各有 loading、selection 两个画面摘要相同。
 - 9 份带输入跟踪的归档共 18 轮。按事件先后区分同一帧内的读取和松开。首次读取 Escape 时仍按住的 11 轮均调用 GetKeyboardLayout、GetKeyboardState、MapVirtualKeyExA 和 ToAsciiEx，已经松开的 7 轮均未调用，队列无丢弃。该关联无法代替未跟踪场次的事件证据，也不保证以后每轮调度都相同。
 - 清单新增实调接口行为检查，只有 ABI 或仅列出测试名称的记录不能通过。256 项单测、ReBF2 input.mjs 和 scene_input.py 通过。未做性能测试。回退到 Core `d22a75d`、ReBF2 `6567f48`，ReMaple 保持 `f471c71`。
+
+### S11.2–3、S11.5–6 ReMaple 任务内存和 PCOM 生命周期
+
+- `tools/api_ledger.py` 复用项目生成的 x86 翻译块，从锁定的 PE 文件核对导出、调用点及执行指令字节。夹具校验返回地址、栈平衡、栈哨兵、非易失寄存器、异常链和锁状态。原生和 Wasm 分别执行 205 次导出调用，断言通过且报告相同。镜像和提取源码仅存在于临时目录。
+- [ZtlTaskMem](../baselines/maple-taskmem.json) 分配 89 次、释放 93 次、重分配 15 次。验证四种小块容量、空闲链复用、首池耗尽、空指针释放、原址缩小、零大小保留指针，以及普通和按位取反的大小头。扩容逐字节检查旧数据，模拟底层堆及无竞争锁，未覆盖内存耗尽、异常展开和多线程争用。
+- [PCOM](../baselines/maple-pcom.json) 初始化 3 次、清理 3 次、终止 2 次。覆盖模块路径查询失败、仅文件名、重复初始化、空桶、模拟 DllCanUnloadNow 返回 S_FALSE 时保留库并恢复引用计数，以及递归锁下清理和根对象 Release。未加载或卸载真实 DLL。调用点没有传栈参数，普通 RET 无法区分 cdecl/0 与 stdcall/0，账本用 cdecl/0 等价表示。清理和终止的返回值在所测调用点被忽略。
+- 这些导出在历史场景仅有动态解析记录。另查到 nmconew.dll 的 NMCO_MemoryFree 导出地址 0x1049f600 未在当前生成的 dispatch.cpp 注册，未沿用 nmcogame.dll 的同名实现证据。
+- 259 项单测、双项目账本通过。ReMaple 部分验证 754 项、未验证 16 项、可选 FLS 缺失 4 项；ReBF2 部分验证 1195 项、未验证 29 项。未改运行时或重跑浏览器、性能任务。回退到 Core `ceb2425`，ReBF2 保持 `803c522`，ReMaple 保持 `f471c71`。
