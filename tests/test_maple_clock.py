@@ -41,14 +41,14 @@ function postMessage(value){console.log(JSON.stringify(value))}
 
 
 class ReplayWorker(unittest.TestCase):
-    def replay(self,errors,*,stack=True):
+    def replay(self,errors,*,stack=True,retry_clock=False):
         from pathlib import Path
         from unittest.mock import patch
         from maple_browser import replay_worker
         trace=[['date_now',42],['get_now',43]]
         with patch('maple_browser.launch',side_effect=errors) as launch, patch('builtins.print'):
             try:
-                return replay_worker('project',Path('new'),'build',trace,stack=stack)
+                return replay_worker('project',Path('new'),'build',trace,stack=stack,retry_clock=retry_clock)
             finally:
                 self.calls=launch.call_count
                 self.assertEqual(len({c.args[1] for c in launch.call_args_list}),self.calls)
@@ -64,6 +64,14 @@ class ReplayWorker(unittest.TestCase):
         self.assertEqual(self.calls,3)
         with self.assertRaises(RuntimeError):
             self.replay([mismatch],stack=False)
+        self.assertEqual(self.calls,1)
+
+    def test_policy_retry(self):
+        mismatch=RuntimeError('Error: clock divergence 73 expected get_now got date_now Error')
+        self.assertEqual(self.replay([mismatch,'verified'],stack=False,retry_clock=True),'verified')
+        self.assertEqual(self.calls,2)
+        with self.assertRaises(RuntimeError):
+            self.replay([RuntimeError('Error: stack mismatch')],stack=False,retry_clock=True)
         self.assertEqual(self.calls,1)
 
     def test_other_errors_propagate(self):

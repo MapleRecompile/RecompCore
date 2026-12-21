@@ -54,6 +54,9 @@ def run(project,after=None):
         commands=json.loads((build/'compile_commands.json').read_text())
         if 'V083_CORE_HEAP:BOOL=ON' not in (build/'CMakeCache.txt').read_text().splitlines():
             raise ValueError('fresh stack probe requires private heap support')
+        if ('V083_CORE_TLS:BOOL=ON' not in (build/'CMakeCache.txt').read_text().splitlines()
+                or 'core_tls_mutex' not in (build/'generated/s4_kernel32.cpp').read_text()):
+            raise ValueError('fresh stack probe requires shared TLS')
         objects=[]
         for suffix in ('recomp_runtime.dir/__/generated/s4_kernel32.cpp.o','v083-startup.dir/startup.cpp.o',
                        'recomp_runtime.dir/__/generated/s6_user32_vcl.cpp.o',

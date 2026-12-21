@@ -15,7 +15,6 @@ void recomp_watch_hit(uint32_t,uint32_t,uint64_t){assert(false);}
 struct GuestThread { uint32_t tls; };
 GuestThread main_thread{256}, worker{512};
 thread_local GuestThread *t_me=&main_thread;
-thread_local uint32_t g_last_error;
 constexpr uint32_t ERROR_NOT_ENOUGH_MEMORY_=8;
 static std::atomic<int> phase{0};
 GuestThread *cur_thread(){
@@ -49,9 +48,42 @@ static uint32_t call(void (*fn)(X86*),uint32_t slot=0,uint32_t value=0,bool fast
     return c.r[R_EAX];
 }
 
+// Each host thread owns its actual thread_local error cell. Hand off only
+// after inspecting both guest arrays to avoid reading concurrently with free.
+static void shared_steps(bool fast){
+    std::atomic<unsigned> turn{0};
+    auto execute=[&](unsigned tid){
+        t_me=tid==1?&main_thread:&worker;
+        if(tid==2)assert(call(k_GetLastError)==0);
+        assert(call(k_SetLastError,0xffffffffu)==0);
+        assert(call(k_GetLastError)==0xffffffffu);
+        assert(call(k_SetLastError,90+tid)==0);
+        unsigned step=0;
+        auto check=[&](unsigned owner,void (*fn)(X86*),uint32_t slot,uint32_t value,
+                       uint32_t expected,uint32_t error,uint32_t main_value,uint32_t worker_value){
+            if(tid==owner){
+                while(turn.load()!=step)std::this_thread::yield();
+                assert(call(fn,slot,value,fast)==expected);
+                assert(call(k_GetLastError)==error && get_last_error()==error);
+                assert(rd32(main_thread.tls)==main_value && rd32(worker.tls)==worker_value);
+                ++turn;
+            }
+            ++step;
+        };
+#define TLS_STEP(owner,op,...) check(owner,k_Tls##op,__VA_ARGS__);
+#include "tls_steps.inc"
+#undef TLS_STEP
+        assert(step>0);
+    };
+    std::thread peer(execute,2);
+    execute(1);
+    peer.join();
+}
+
 int main(){
     static_assert(TLS_SLOTS==64);
     for(bool fast:{false,true}){
+        shared_steps(fast);
         for(unsigned i=0;i<TLS_SLOTS;++i)assert(call(k_TlsAlloc)==i);
         assert(call(k_TlsAlloc)==0xffffffffu && get_last_error()==8);
         for(auto t:{&main_thread,&worker}){

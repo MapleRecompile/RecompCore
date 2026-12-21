@@ -60,6 +60,12 @@ def verify(guest):
     return guest['tls']
 
 
+def paired_ecx(row):
+    return (row[1]=='GetValue' and row[-3]!='00000000'
+            and row[5] in ('00f38d18','00f38d2f','00f38d31')
+            and row[-4] in ('00f3c0ad','00f38d7e','00f3f25c'))
+
+
 def compare_tls(left,right,*,paired_inputs=False):
     a,b=verify(left),verify(right)
     mismatches=Counter()
@@ -75,9 +81,7 @@ def compare_tls(left,right,*,paired_inputs=False):
             # raw equality. Both Workers must independently observe a register
             # preserved by the handler and the same encoded result at the POP.
             row=x.split()
-            if (diff==['ecx'] and row[1]=='GetValue' and row[-3]!='00000000'
-                    and row[5] in ('00f38d18','00f38d2f','00f38d31')
-                    and row[-4] in ('00f3c0ad','00f38d7e','00f3f25c')):
+            if diff==['ecx'] and paired_ecx(row):
                 paired+=1
                 if paired_inputs:
                     continue
@@ -264,3 +268,35 @@ extern "C" uint32_t s11_ecx_writer(){return s11_writer;}
     s11_ecx=c->r[R_ECX];
     s11_previous=pc;
 ''')
+
+
+def compare_policy(old,corrected):
+    """Measure the effect of just clearing LastError on a successful read."""
+    left,right=verify(old),verify(corrected)
+    fields='marker op thread slot value return eip eax ecx edx ebx esp ebp esi edi writer origin prior last'.split()
+    changes=Counter()
+    affected={}
+    mismatches=Counter()
+    for a,b in zip(left,right,strict=True):
+        x,y=a.split(),b.split()
+        thread=x[2]
+        seen=affected.setdefault(thread,set())
+        if x[1]=='GetValue' and (x[-2]!=x[-1] or y[-1]!='00000000'):
+            raise ValueError('unrecognized LastError policy')
+        for field,u,v in zip(fields,x,y,strict=True):
+            if u==v:continue
+            changes[field]+=1
+            if field=='ecx' and paired_ecx(x):
+                continue
+            if field in ('prior','edi') and (u,v) in seen:continue
+            if field=='last' and x[-1]==x[-2] and (
+                    (x[1]=='GetValue' and y[-1]=='00000000') or
+                    (x[1]!='GetValue' and y[-1]==y[-2] and (u,v) in seen)):
+                seen.add((u,v))
+                continue
+            mismatches[field,x[1],x[5],v=='00000000',u==x[-2]]+=1
+    print('legacy versus clear-only field differences',changes,flush=True)
+    if mismatches:
+        for key,n in mismatches.items():print('unexpected policy difference',key,n,flush=True)
+        raise ValueError('unexpected TLS policy effect')
+    return changes

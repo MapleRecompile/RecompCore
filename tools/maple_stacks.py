@@ -14,7 +14,7 @@ def fingerprints(project):
     files.extend(project/'runtime/resources'/name for name in ('automation.hpp','automation.cmake','error-info.inc'))
     files.extend(project/'backends/audio'/name for name in ('miles.cpp','wave-mixer.inc','wave-device.cmake'))
     files.extend(project/'tools/vendor/recomp-kit/runtime'/name for name in ('oleaut32.cpp','msvc_eh.cpp','crt_cpp.cpp'))
-    files.extend(tests.parent/'runtime'/name for name in ('heap-region.inc','heap-owner.cmake','heap-kernel.cmake'))
+    files.extend(tests.parent/'runtime'/name for name in ('heap-region.inc','heap-owner.cmake','heap-kernel.cmake','tls.cmake'))
     files.extend(tests/name for name in ['maple_stack.inc','maple_stack.py','maple_browser.py','maple_config.py'])
     return {file.name:hashlib.sha256(file.read_bytes()).hexdigest() for file in files}
 
@@ -121,6 +121,19 @@ GAME_PENDING={
 }
 
 
+def check_tls_calls(before,after):
+    """The fixed audio and fourth-job routes poll a TLS slot inside a saved-error pair."""
+    changes={}
+    for api in ('TlsAlloc','TlsSetValue','TlsGetValue','GetLastError','SetLastError'):
+        name='kernel32.dll!'+api
+        if name not in before or name not in after:
+            raise ValueError('missing route TLS call '+api)
+        changes[api]=after[name]-before[name]
+    if (changes['TlsAlloc'] or changes['TlsSetValue'] or
+            not changes['TlsGetValue']==changes['GetLastError']==changes['SetLastError']):
+        raise ValueError(('unreviewed TLS call drift',changes))
+
+
 def game_returns(index,baseline,data,offline):
     from tools.maple_calls import events
     if (baseline['wasm']!=offline['reference'] or data['wasm']!=offline['wasm']
@@ -140,6 +153,7 @@ def game_returns(index,baseline,data,offline):
             for name,count in reference[field].items():
                 if report[field][name]!=count:
                     raise ValueError(f"changed lookup count {data['scene']} {mode} {field} {name}")
+        check_tls_calls(reference['calls'],report['calls'])
         audit=summarize(dict(reference=offline['reference'],wasm=data['wasm'],
                        stacks=report['stacks'],counts=[f'S8_API {k} {v}' for k,v in report['calls'].items()]))
         called,checked=validate_slots(index,audit['slots'])

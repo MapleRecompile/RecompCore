@@ -111,3 +111,15 @@ class OfflineStacks(unittest.TestCase):
         slots[i]=slots[i].replace(' 1 1 0 0 0 0 0',' 1 1 1 8 0 0 0')
         with self.assertRaisesRegex(ValueError,'unreviewed'):
             verify(data)
+
+    def test_route_tls_counters(self):
+        from tools.maple_stacks import check_tls_calls
+        before={'kernel32.dll!'+k:n for k,n in [('TlsAlloc',6),('TlsSetValue',12),
+                ('TlsGetValue',147),('GetLastError',98),('SetLastError',103)]}
+        after=before.copy()
+        for name in ('TlsGetValue','GetLastError','SetLastError'):
+            after['kernel32.dll!'+name]+=7
+        check_tls_calls(before,after)
+        for name in after:
+            with self.assertRaises(ValueError):check_tls_calls(before,{**after,name:after[name]+1})
+            with self.assertRaises(ValueError):check_tls_calls(before,{k:v for k,v in after.items() if k!=name})

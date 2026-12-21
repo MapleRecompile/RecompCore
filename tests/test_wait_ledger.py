@@ -74,3 +74,26 @@ class HeapLedger(unittest.TestCase):
         for invalid in (rows[:-1],rows+rows):
             with self.assertRaises(ValueError):
                 attach_heap_contracts(invalid)
+
+
+class TLSLedger(unittest.TestCase):
+    def test_live_registrations(self):
+        from tools.api_ledger import attach_tls_contracts
+        def rows():
+            tls=[dict(project='ReMaple',dll='kernel32.dll',api='Tls'+api,words=n,
+                         argument_bits=[32]*n,convention='stdcall',scope='Kit.',
+                         implementation='kernel32.cpp::k_Tls'+api,isolated='system::k_Tls'+api)
+                    for api,n in [('Alloc',0),('GetValue',1),('SetValue',2),('Free',1)]]
+            return tls+[dict(project='ReMaple',dll='kernel32.dll',api=api,words=n,argument_bits=[32]*n,
+                        convention='stdcall',implementation='kernel32.cpp::k_'+api,
+                        isolated='contracts::k_'+api) for api,n in [('GetLastError',0),('SetLastError',1)]]
+        entries=rows()
+        attach_tls_contracts(entries)
+        self.assertTrue(all('tls.cmake' in r['tls_location'] for r in entries[:4]))
+        for patch in [dict(words=2),dict(argument_bits=[]),dict(duplicate=True),dict(implementation='stub'),
+                      dict(project_bindings=[{}]),dict(isolated='other'),dict(convention='cdecl')]:
+            entries=rows()
+            entries[1].update(patch)
+            with self.assertRaises(ValueError):attach_tls_contracts(entries)
+        for invalid in (rows()[1:],rows()+rows()):
+            with self.assertRaises(ValueError):attach_tls_contracts(invalid)

@@ -65,9 +65,9 @@ def compare_wait(build,env,project,generated,verify=False):
                 extractor=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
 
 
-def run(project,verify=False):
+def run(project,verify=False,*,tls=False):
     pin=(project/'tools/recompcore.rev').read_text().strip()
-    for path in ('wait.hpp','wait.cmake'):
+    for path in ('wait.hpp','wait.cmake','tls.cmake'):
         if not re.fullmatch('[a-f0-9]{40}',pin) or subprocess.check_output(
                 ['git','show',pin+':runtime/'+path],cwd=ROOT)!=(ROOT/'runtime'/path).read_bytes():
             raise ValueError('Core wait implementation differs from ReMaple pin: '+path)
@@ -85,15 +85,68 @@ add_custom_target(recomp_runtime SOURCES kernel32.cpp)
 add_custom_target(recomp_runtime_testing SOURCES kernel32.cpp)
 include("${PROJECT_RUNTIME}/scheduler.cmake")
 ''')
-        subprocess.run(['cmake','-S',folder,'-B',folder/'build',
-                        '-DPROJECT_RUNTIME='+str(project/'runtime'),
-                        '-DPOP_ROOT='+str(project/'tools/vendor/recomp-kit'),
-                        '-DPython3_EXECUTABLE='+sys.executable],env=env,check=True,stdout=subprocess.DEVNULL)
-        source=(folder/'build/generated/s4_kernel32.cpp').read_text()
-        if ('core_tls_mutex' in source or source.count('core_try_wait(')!=2
+        def configure(name,*options):
+            build=folder/name
+            subprocess.run(['cmake','-S',folder,'-B',build,
+                            '-DPROJECT_RUNTIME='+str(project/'runtime'),
+                            '-DPOP_ROOT='+str(project/'tools/vendor/recomp-kit'),
+                            '-DPython3_EXECUTABLE='+sys.executable,*options],
+                           env=env,check=True,stdout=subprocess.DEVNULL)
+            return (build/'generated/s4_kernel32.cpp').read_text()
+        source=configure('build')
+        if tls and not verify:
+            if configure('build')!=source:
+                raise ValueError('TLS default changed on reconfigure')
+            for old in (configure('rollback','-DV083_CORE_TLS=OFF'),configure('rollback'),
+                        configure('rollback','-UV083_CORE_TLS')):
+                if ('core_tls_mutex' in old or old.count('core_try_wait(')!=2
+                        or 'set_eax(c, i < TLS_SLOTS ? rd32(cur_tls_base() + 4 * i) : 0);' not in old):
+                    raise ValueError('TLS opt-out or old cache did not preserve legacy reads')
+            if configure('rollback','-DV083_CORE_TLS=ON')!=source:
+                raise ValueError('TLS opt-in did not restore the fresh configuration')
+        if ('core_tls_mutex' not in source or source.count('core_try_wait(')!=2
                 or 'if (!core_valid_wait_handles(handles_, count)) {' not in source):
             raise ValueError('unrecognized fresh ReMaple wait profile')
-        hashes=compare_wait(folder,env,project,source,verify)
-        if not verify and hashes!=run(project,True):
-            raise ValueError('wait fixture changed during test')
+        hashes=(compare_tls if tls else compare_wait)(folder,env,project,source,verify)
+        if not verify and hashes!=run(project,True,tls=tls):
+            raise ValueError('kernel fixture changed during test')
         return hashes
+
+
+def compare_tls(build,env,project,code,verify=False):
+    def extract(signature):
+        matches=re.findall('^'+re.escape(signature)+r' \{.*?^\}',code,re.M|re.S)
+        if len(matches)!=1:
+            raise ValueError('unexpected TLS function '+signature)
+        return matches[0]
+    state='std::atomic<bool> g_tls_used[TLS_SLOTS]{};\nstd::mutex core_tls_mutex;'
+    if code.count(state)!=1:
+        raise ValueError('missing TLS state')
+    cell,=re.findall(r'^__thread uint32_t g_last_error = 0;$',code,re.M)
+    functions=[extract(s) for s in ['void k_GetLastError(X86 *c)','void k_SetLastError(X86 *c)',
+        'void set_last_error(uint32_t code)','uint32_t get_last_error()',
+        'uint32_t tls_reserve_slot()', 'void tls_clear_slot_everywhere(uint32_t i)',
+        'void k_TlsAlloc(X86 *c)','void k_TlsFree(X86 *c)','void k_TlsGetValue(X86 *c)',
+        'void k_TlsSetValue(X86 *c)','bool kf_TlsGetValue(X86 *c)','bool kf_TlsSetValue(X86 *c)']]
+    (build/'tls.inc').write_text(cell+'\n'+state+'\n'+'\n'.join(functions))
+    for api,words in [('GetLastError',0),('SetLastError',1)]:
+        if code.count('{"KERNEL32.dll", "%s", %d, k_%s},'%(api,words,api))!=1:
+            raise ValueError('unexpected LastError registration '+api)
+    for api,words in [('Alloc',0),('GetValue',1),('SetValue',2),('Free',1)]:
+        entry='{"KERNEL32.dll", "Tls%s", %d, k_Tls%s},'%(api,words,api)
+        fast='{"KERNEL32.dll", "Tls%s", kf_Tls%s},'%(api,api)
+        if code.count(entry)!=1 or code.count(fast)!=int(api in ('GetValue','SetValue')):
+            raise ValueError('unexpected TLS registration '+api)
+    files=[build/'tls.inc',Path(__file__),ROOT/'runtime/tls.cmake',ROOT/'web/win32.mjs',
+           project/'runtime/scheduler.cmake',project/'tools/vendor/recomp-kit/runtime/imports.h',
+           *(ROOT/'tests'/name for name in ['tls_driver.cpp','tls_steps.inc','tls_steps.mjs'])]
+    hashes={file.name:hashlib.sha256(file.read_bytes()).hexdigest() for file in files}
+    if verify:return hashes
+    subprocess.run(['node',ROOT/'tests/tls_steps.mjs'],check=True,env=env,cwd=build)
+    flags=['-std=c++20','-pthread','-UNDEBUG','-I',build,'-I',project/'tools/vendor/recomp-kit/runtime',
+           ROOT/'tests/tls_driver.cpp']
+    for compiler,options,command in [('c++',[],[build/'native']),
+            ('em++',['-sENVIRONMENT=node','-sPTHREAD_POOL_SIZE=1'],['node',build/'test.js'])]:
+        subprocess.run([compiler,*flags,*options,'-o',command[-1]],check=True,env=env,cwd=build)
+        subprocess.run(command,check=True,timeout=30,cwd=build)
+    return hashes

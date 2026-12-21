@@ -137,6 +137,17 @@
     "inputs": "a09856fbf200755416af44f60a5ed3266091b4edf3b333fa402ea1bcba73e21f",
     "test": "65c6e4ad10368d3a649c8f12f235f44c9acc40b74fbc4dc7802003de64c0e380"
   },
+  "tls": {
+    "imports.h": "b4f05bc65da6d7c89b9076b649eb8d0ca972c51236b5c1dd8200a830511819e4",
+    "maple_wait.py": "6896cabfbfcf29730c7ff019795671d48a59ab62ce0c1f174d54c2e4d68bb9b9",
+    "scheduler.cmake": "b5169f373fdda1f27025d7010a9ee4e120477f5c8327bf62a0922b075d8284cd",
+    "tls.cmake": "8cf115fc573d1f8f34e1340d79827c256cf9f54e94ac1e52cf03b72bd5cc42f4",
+    "tls.inc": "653c89404fc3620d27dd89f43afb0efaae35c5f447cbb73be0b124897a1c0fdc",
+    "tls_driver.cpp": "030b5b920576f241aee44b42892a0bae55537e6a02cde0fa55152925e7ca5a4a",
+    "tls_steps.inc": "eaafae181cffcce22a87ab45bde6e1acaf1a1c3890341804cdcd6b5d03762389",
+    "tls_steps.mjs": "92ca7e25ec03c618a1e1c8c620a4d8c6df1a5c3641699c9fcfb6bf207a43becb",
+    "win32.mjs": "64b97e0bc27d7c8dd6eaf90781c27fe217843c23939b694ff3030e00bd997231"
+  },
   "ui": {
     "bodies": "eea483cdd5af91c8d6ef03698409dfcbd5ad768be3f47dc55455dab7f1f4136c",
     "inputs": "fd36bbee42f38f689e11216824e214c135e3f8a78dc022fa8ffc1b83a900f667",
@@ -159,8 +170,8 @@
     "vm_parity.mjs": "bdb0741bf6fe01186091363ecd77d5108ca6dea5de5c46d4d3bd69808deea44b"
   },
   "wait": {
-    "bodies": "4f19935dbf8745f96912a017aca8912d794fdd7e330589333ee8c4ee6dc9ea7d",
-    "extractor": "216e65f1f669346a6694655f6587d9ef84f018dc3f11f99c112622c2340dc007",
+    "bodies": "011b27cc7bc6b1f4156a16a53fb5c89c417d93906623d3f8c617597dc003411a",
+    "extractor": "6896cabfbfcf29730c7ff019795671d48a59ab62ce0c1f174d54c2e4d68bb9b9",
     "test": "d34569cbf39422bea85ab20a46cdd774a5d66381d178adb06a61101387e32976"
   },
   "waveout": {

@@ -119,22 +119,22 @@ def launch(project,folder,binary,*,record=False,trace=None):
     return guest
 
 
-def replay_worker(project,folder,binary,trace,*,stack):
+def replay_worker(project,folder,binary,trace,*,stack,retry_clock=False):
     # A browser worker may perform an extra time read while polling. Restart
     # only on a clock-kind mismatch, with the entire original trace unchanged.
-    attempts=3 if stack and trace else 1
+    attempts=3 if (stack or retry_clock) and trace else 1
     for attempt in range(attempts):
         target=folder if not attempt else folder.with_name(f'{folder.name}-{attempt}')
         try:
             return launch(project,target,binary,trace=trace)
         except RuntimeError as error:
-            mismatch=re.match(r'clock divergence [0-9]+ expected (?:date_now|get_now) got (?:date_now|get_now)\b',str(error))
+            mismatch=re.match(r'(?:Error: )?clock divergence [0-9]+ expected (?:date_now|get_now) got (?:date_now|get_now)\b',str(error))
             if not mismatch or attempt+1==attempts:
                 raise
             print(target.name,mismatch.group(),'restarting Worker',flush=True)
 
 
-def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False,peer=False,heap=False,stack=False):
+def compare(project,build,objects,events=None,*,reference_dir=None,corrected_tls=None,replay_clock=False,tls_calls=False,paired_inputs=False,wait_calls=False,resume=False,peer=False,heap=False,stack=False):
     base=project/'build/wasm'
     commands=subprocess.check_output(['ninja','-t','commands','v083-startup'],cwd=base,text=True)
     line,=[x for x in commands.splitlines() if ' -o bin/v083-startup.js ' in x]
@@ -168,13 +168,25 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
     subprocess.run(legacy,cwd=base,check=True,env=dict(os.environ,BINARYEN_CORES='1'))
     if before!=inputs() or baseline_objects!=[digest(path) for path in references]:
         raise ValueError('objects changed during reference link')
+    if corrected_tls:
+        if not (tls_calls and replay_clock and reference_dir):
+            raise ValueError('TLS policy comparison requires a traced control')
+        fixed=build/'corrected'
+        fixed.mkdir()
+        patch=legacy.copy()
+        patch[patch.index(str(references[0]))]=str(corrected_tls)
+        patch[patch.index('-o')+1]=str(fixed/'v083-startup.js')
+        correction=digest(corrected_tls)
+        subprocess.run(patch,cwd=base,check=True,env=dict(os.environ,BINARYEN_CORES='1'))
+        if before!=inputs() or baseline_objects!=[digest(path) for path in references] or digest(corrected_tls)!=correction:
+            raise ValueError('objects changed during corrected link')
     old=launch(project,build/'old',reference,record=replay_clock)
     trace=old.get('clock')
     if peer and [kind for kind,_ in trace if kind.startswith('peer_')]!=['peer_begin','peer_end']:
         raise ValueError('missing peer clock boundary')
     if replay_clock:
         print('clock inputs',Counter(name for name,_ in trace),flush=True)
-    new=replay_worker(project,build/'new',build,trace,stack=stack)
+    new=replay_worker(project,build/'new',build,trace,stack=stack,retry_clock=bool(corrected_tls))
     if tls_calls:
         from tls_trace import audit_shadow
         audit_shadow(new)
@@ -209,17 +221,24 @@ def compare(project,build,objects,events=None,*,reference_dir=None,replay_clock=
         if tls_calls:
             from tls_trace import compare_tls
             try:
-                compare_tls(old,other,paired_inputs=paired_inputs)
+                compare_tls(old,other,paired_inputs=paired_inputs or bool(corrected_tls))
             except ValueError as error:
                 errors.append((label,error.args))
                 print(label,error,flush=True)
     changed=differences(old,new)
-    call_differences('candidate',new)
+    if corrected_tls:
+        from tls_trace import compare_tls,compare_policy
+        corrected=replay_worker(project,build/'fixed',fixed,trace,stack=False,retry_clock=True)
+        if differences(old,corrected):raise ValueError('TLS correction changed control flow')
+        compare_tls(corrected,new,paired_inputs=True)
+        compare_policy(old,corrected)
+    else:
+        call_differences('candidate',new)
     if events:
         Path(events).write_text('\n'.join(new['lookups']+new['counts'])+'\n')
     repeated=False
     if changed or replay_clock or wait_calls:
-        repeat=replay_worker(project,build/'repeat',reference,trace,stack=stack)
+        repeat=replay_worker(project,build/'repeat',reference,trace,stack=stack,retry_clock=bool(corrected_tls))
         repeated=differences(old,repeat)
         call_differences('control replay',repeat)
         if wait_calls:

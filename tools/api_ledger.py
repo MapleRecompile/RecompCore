@@ -55,6 +55,30 @@ WAIT_SCOPE={
 }
 
 
+def attach_tls_contracts(rows):
+    widths={'TlsAlloc':0,'TlsGetValue':1,'TlsSetValue':2,'TlsFree':1,'GetLastError':0,'SetLastError':1}
+    pending=widths.copy()
+    for row in rows:
+        api=row['api']
+        if row['project']!='ReMaple' or row['dll']!='kernel32.dll' or api not in widths:continue
+        width=pending.pop(api,None)
+        handler='k_'+api
+        suite='system' if api.startswith('Tls') else 'contracts'
+        if (width is None or row.get('project_bindings') or row.get('duplicate')
+                or row.get('convention')!='stdcall' or row.get('words')!=width
+                or row.get('argument_bits')!=[32]*width or row.get('status')=='conflict'
+                or row.get('implementation')!='kernel32.cpp::'+handler
+                or row.get('isolated')!=suite+'::'+handler):
+            raise ValueError('unexpected TLS registration '+api)
+        row['isolated']+=' + tls::'+handler
+        if suite=='contracts':
+            row['scope']='Full DWORD error cell, zero on new thread and isolation across two threads with interleaved TLS calls.'
+            continue
+        row['tls_location']='generated/s4_kernel32.cpp via runtime/tls.cmake'
+        row['scope']+=' Fresh Core Wasm: 64 slots, two threads, LastError, invalid and recycled slots, contended fallback.'
+    if pending:raise ValueError(('missing TLS handlers',sorted(pending)))
+
+
 def attach_wait_contracts(rows):
     seen=set()
     for row in rows:
@@ -1160,8 +1184,10 @@ def attach_contracts(rows,project,baseline,fixture):
     if 'environment' not in exercised or 'compat' not in exercised:
         raise ValueError('missing generated environment evidence')
     attach_environment_contracts(rows)
-    if 'wait' in exercised:
-        attach_wait_contracts(rows)
+    if not {'wait','tls'}<=exercised.keys():
+        raise ValueError('missing default kernel contracts')
+    attach_wait_contracts(rows)
+    attach_tls_contracts(rows)
     if 'heap' in exercised:
         if 'wait' not in exercised:
             raise ValueError('missing heap handle evidence')
@@ -2217,7 +2243,7 @@ def generate(rows, audited, out):
         if partial and not row.get('scope','').strip():
             raise ValueError('missing partial test scope '+row['dll']+'!'+row['api'])
         counts[key[0],status]+=1
-        locations=[row[k] for k in ('mixer_location','crt_location','file_location','socket_location','resource_location','process_location','heap_location','wait_location','automation_location','environment_location','vm_location') if k in row]
+        locations=[row[k] for k in ('mixer_location','crt_location','file_location','socket_location','resource_location','process_location','heap_location','tls_location','wait_location','automation_location','environment_location','vm_location') if k in row]
         for entry in row.get('project_bindings',[]):
             if 'alias_of' in entry:
                 locations.append('alias '+entry['alias_of'])

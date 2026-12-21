@@ -83,3 +83,23 @@ class TlsTrace(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     compare_tls(guest(**{k:'00000000'}),guest(**{k:'00000000','8':'00000001'}),
                                 paired_inputs=True)
+
+    def test_error_propagation(self):
+        from tls_trace import compare_policy
+        from unittest.mock import patch
+        def guest(changes):
+            lines=[]
+            for line,edits in zip(self.guest['tls'],changes,strict=True):
+                words=line.split()
+                for key,value in edits.items():words[key]=f'{value:08x}'
+                lines.append(' '.join(words))
+            return dict(self.guest,tls=lines)
+        old=guest([{}, {-2:87,-1:87}, {-2:87,-1:87,14:87}])
+        fixed=guest([{}, {-2:87}, {}])
+        with patch('builtins.print'):
+            self.assertEqual(compare_policy(old,fixed),dict(prior=1,last=2,edi=1))
+            for field in (2,5,7,8,11,14,-1,-2):
+                with self.subTest(field=field),self.assertRaises(ValueError):
+                    compare_policy(old,guest([{}, {-2:87}, {field:1}]))
+            with self.assertRaises(ValueError):
+                compare_policy(old,guest([{}, {-2:87,-1:5}, {}]))

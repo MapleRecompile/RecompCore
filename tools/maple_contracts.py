@@ -10,7 +10,7 @@ import shlex
 import sys
 from tempfile import TemporaryDirectory
 
-SUITES='bitmap slots nomemory legacy policy internet contracts hot registration system io compat ui factory gdi network input sound beep graphics throw waveout ole nls resources intro wait heap environment vm unwind seh'.split()
+SUITES='bitmap slots nomemory legacy policy internet contracts hot registration system io compat ui factory gdi network input sound beep graphics throw waveout ole nls resources intro wait tls heap environment vm unwind seh'.split()
 
 
 def environment_bodies(project,env):
@@ -165,12 +165,12 @@ def run(project,suite,verify=False):
         import runpy
         driver=Path(__file__).resolve().parents[1]/'tests/maple_heap.py'
         return runpy.run_path(str(driver))['contract'](project,verify,suite=='vm')
-    if suite=='wait':
+    if suite in ('wait','tls'):
         if __package__:
             from .maple_wait import run as wait_contract
         else:
             from maple_wait import run as wait_contract
-        return wait_contract(project,verify)
+        return wait_contract(project,verify,tls=suite=='tls')
     tools=project/'tools/s8'
     src=tools/(suite+'.test.cpp')
     extractor='contract_sources.py'
