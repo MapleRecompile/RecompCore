@@ -13,6 +13,9 @@ def registrations(bf,checks=None):
     from tools.sync_web import render
     if source.count(render('managed'))!=1:
         raise ValueError('managed resource adapter differs from Core')
+    if (source.count(render('com'))!=1 or source.count('=coreCom({guest,span,put,interfaces})')!=1
+            or '.refs' in source.replace(render('com'),'') or 'value=queryInterface(ptr,arg(1),arg(2))' not in source):
+        raise ValueError('COM lifetime adapter differs from Core')
     marker='    function object(type,names,words,run){'
     if source.count(marker)!=1:
         raise ValueError('unexpected COM registration hook')

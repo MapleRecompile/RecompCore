@@ -2130,3 +2130,14 @@ ReMaple 本地提交 `1d1d738`，ReBF2 `3d5d8e9`。ReBF2 部分验证 874 项，
 - BF2 的 SystemParametersInfoA 原隔离用例只测 SPI_GETWORKAREA 失败。用 `python3 -B tools/compare_boot.py ../Battlefield2_Recompile 62b7bb0 <报告路径> --parameters-delta` 复核冻结版、现版本及虚拟桌面路径。新路径只存储客户程序自己的设置，不改宿主机辅助功能、不写注册表或广播通知。记录 [9 次真实调用](../baselines/bf-parameters.json)，包括筛选键、切换键、粘滞键、鼠标轨迹、屏保查询及前台锁定超时。86,766 次调用顺序相同，默认路径仍严格匹配冻结版。
 - 试验路径的 747 处差异中，9 次调用从失败改为成功，部分后续设置调用还带有不同的 EAX、ZF、PF。随后一次 strstr 只改变入口 EAX。最后一次设置调用保留 LastError 6，旧路径写入 50，后续 737 次调用的入口和出口都保留该差异。其余 CPU 字节、线程、阻塞状态、CRT 错误码和纳入审计的缓冲区摘要一致。设置结构的具体差异另列在报告中。原有严格 --audit 仍独立运行。
 - ReBF2 27f1985 通过 `--core-system-parameters` 开启新路径。默认关闭，去掉参数即可回退。运行 `python3 -B tools/oman_stacks.py ../Battlefield2_Recompile <新文件> --parameters`，在私有副本对每次返回断言成功。[独立冷暖记录](../baselines/bf-oman-parameters.json) 各有 9 次设置调用，参数清理均为 16 字节，连同返回地址栈指针共前移 20 字节，434 个接口无增减，2,303 和 2,345 次跳转均正常恢复。与默认探针对照，分别有 121 和 120 个接口次数变化，画面哈希匹配 3/11 和 2/11，尚未证明画面等价。S11.5、S11.6 保持开放。未做性能测试。
+
+### S11.5 项目调用范围与 S11.6 成对证据（2026-12-21）
+
+ReBF2 be1ad99 的普通分派、Wasm 队列、AVI 和 VARIANT 使用相同的 COM 对象表。查询接口时先读完整 IID，释放最后一份引用时先移除对象。修复绑定替换和批量解绑在析构回调后覆盖新绑定的问题。测试覆盖同址重建、过期指针、父接口、输出重叠、循环继承、计数溢出和回调再次绑定。回退 ReBF2 到 27f1985 时应同步回退 Core 到 ea181c3。
+
+- `python3 -B tools/compare_com.py ../Battlefield2_Recompile` 使用 27f1985 的测试宿主和同一 Wasm。[16 次 DirectInput/OLE 调用](../baselines/bf-com-lifetime.json)逐次核对返回值、CPU、栈、线程、LastError、所选客户内存及引用计数。其中 3 次由析构回调嵌套调用，夹具显式保存和恢复外层 CPU。另 14 次图形调用核对返回值、对象和引用计数，其中 4 次直接进入队列适配器。修复前会失效的重入用例单独断言新行为。
+- `python3 -B tools/check_services.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile` 串行通过。interop 组包含 16 套 Maple 原生及 Wasm 检查、69 组 VARIANT、96 组 DIB、COM、异常、Worker、线程和归档等待检查。与 BF2 启动对照、输入和网络等分派测试合用，覆盖两个项目已调用的 User32 77 项、GDI32 18 项、Winsock2 35 项和 WinMM 9 项。按 [isolated_scope](api-ledger.csv) 界定 S11.5 已验收行为。无设备、断网和未支持的参数仍按记录的失败路径处理。虚拟桌面设置继续显式启用。L2 全面验收另列。
+- ReBF2 [严格启动对照](../baselines/bf-stack.json)以 62b7bb0 为参照，86,756 次直接返回和 10 次恢复一致。[八组旧分派](../baselines/bf-dispatch-mixer.json)以 f5bae95 为参照，3,281 次一致。Oman 冷暖各完成 11 个场景检查点，434 个接口，各 2,298 次跳转全部恢复。相对未插桩记录，冷暖各有 111、118 个接口调用次数变化。与上轮默认栈探针相比，画面哈希分别匹配 2/11、3/11。场景通过，画面等价性未确认。
+- `python3 -B tests/maple_files_browser.py ../MapleStory_v083_Recompile` 对照禁用文件及注册表开关的版本、当前版和对照版自回放。三轮均到达预期离线连接错误，fallback 为零，139 个调用键次数与 570 条动态查找一致。[逐调用记录](../baselines/maple-files-pair.json)由 24 项扩至 50 项，新增离线 User32 和 Winsock 全部 26 项。875 次返回的顺序、线程、栈变化、结果、错误码和选定缓冲区摘要相同，非易失寄存器检查通过，累计检查 23,451 字节。这里比较文件和注册表切换对窗口及网络的影响。未切换网络后端或重新运行在线游戏。
+- `python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile` 同步生成[分组索引](paired-coverage.csv)、[接口账本](api-ledger.csv)及[场景次数变化](call-differences.csv)。索引只纳入上述 BF2 启动、八组分派和 Maple 文件回放中可按接口精确匹配的正计数。BF2 为 268/434，Maple 为 50/342。每组列出样本来源及次数，另列不在这三份报告内的接口。独立 COM、线程、其他历史对照及单侧栈检查不重复计入。该索引不衡量 L2 完成度。
+- S11.6 仍需补充分组对照，尤其是 Maple 在线的绘图和音频，以及 BF2 进入游戏后的图形调用。当前场景栈记录无法逐项还原客户内存和寄存器。保留原设置路径及现有回退开关。未运行性能任务。

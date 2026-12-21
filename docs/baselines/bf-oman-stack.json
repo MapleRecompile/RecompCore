@@ -8,7 +8,7 @@
       "BF2VoipServer.dll!?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z": 1,
       "BF2VoipServer.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z": 1,
       "BF2VoipServer.dll!?Shutdown@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1,
-      "BF2VoipServer.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1394,
+      "BF2VoipServer.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1188,
       "DINPUT8.dll!DirectInput8Create": 4,
       "DSOUND.dll!1": 1,
       "DSOUND.dll!2": 2,
@@ -27,16 +27,16 @@
       "IDirect3D9!GetAdapterModeCount": 2,
       "IDirect3D9!GetDeviceCaps": 1,
       "IDirect3D9!Release": 925,
-      "IDirect3DCubeTexture9!AddRef": 810,
+      "IDirect3DCubeTexture9!AddRef": 854,
       "IDirect3DCubeTexture9!GetCubeMapSurface": 24,
       "IDirect3DCubeTexture9!LockRect": 96,
       "IDirect3DCubeTexture9!QueryInterface": 220,
-      "IDirect3DCubeTexture9!Release": 1026,
+      "IDirect3DCubeTexture9!Release": 1070,
       "IDirect3DCubeTexture9!UnlockRect": 96,
       "IDirect3DDevice9!AddRef": 568,
-      "IDirect3DDevice9!BeginScene": 1007,
+      "IDirect3DDevice9!BeginScene": 1022,
       "IDirect3DDevice9!BeginStateBlock": 6718,
-      "IDirect3DDevice9!Clear": 1813,
+      "IDirect3DDevice9!Clear": 1872,
       "IDirect3DDevice9!CreateCubeTexture": 4,
       "IDirect3DDevice9!CreateDepthStencilSurface": 2,
       "IDirect3DDevice9!CreateIndexBuffer": 1326,
@@ -45,12 +45,12 @@
       "IDirect3DDevice9!CreateQuery": 14,
       "IDirect3DDevice9!CreateTexture": 644,
       "IDirect3DDevice9!CreateVertexBuffer": 2060,
-      "IDirect3DDevice9!CreateVertexDeclaration": 1265,
+      "IDirect3DDevice9!CreateVertexDeclaration": 1264,
       "IDirect3DDevice9!CreateVertexShader": 625,
-      "IDirect3DDevice9!DrawIndexedPrimitive": 70847,
-      "IDirect3DDevice9!DrawPrimitive": 39879,
-      "IDirect3DDevice9!DrawPrimitiveUP": 10144,
-      "IDirect3DDevice9!EndScene": 1007,
+      "IDirect3DDevice9!DrawIndexedPrimitive": 94768,
+      "IDirect3DDevice9!DrawPrimitive": 45310,
+      "IDirect3DDevice9!DrawPrimitiveUP": 9928,
+      "IDirect3DDevice9!EndScene": 1022,
       "IDirect3DDevice9!EndStateBlock": 5803,
       "IDirect3DDevice9!GetBackBuffer": 2,
       "IDirect3DDevice9!GetCreationParameters": 3,
@@ -61,66 +61,66 @@
       "IDirect3DDevice9!GetRenderTarget": 2,
       "IDirect3DDevice9!GetRenderTargetData": 2,
       "IDirect3DDevice9!GetSwapChain": 1,
-      "IDirect3DDevice9!GetViewport": 609,
+      "IDirect3DDevice9!GetViewport": 602,
       "IDirect3DDevice9!Release": 1659,
       "IDirect3DDevice9!Reset": 1,
       "IDirect3DDevice9!SetDepthStencilSurface": 4,
-      "IDirect3DDevice9!SetIndices": 33335,
-      "IDirect3DDevice9!SetPixelShader": 38619,
-      "IDirect3DDevice9!SetPixelShaderConstantF": 40152,
-      "IDirect3DDevice9!SetRenderState": 44001,
-      "IDirect3DDevice9!SetRenderTarget": 808,
-      "IDirect3DDevice9!SetSamplerState": 84410,
-      "IDirect3DDevice9!SetStreamSource": 94295,
-      "IDirect3DDevice9!SetTexture": 75022,
-      "IDirect3DDevice9!SetTextureStageState": 12014,
-      "IDirect3DDevice9!SetVertexDeclaration": 28283,
-      "IDirect3DDevice9!SetVertexShader": 38965,
-      "IDirect3DDevice9!SetVertexShaderConstantF": 157677,
-      "IDirect3DDevice9!SetViewport": 1208,
+      "IDirect3DDevice9!SetIndices": 43611,
+      "IDirect3DDevice9!SetPixelShader": 38482,
+      "IDirect3DDevice9!SetPixelShaderConstantF": 60525,
+      "IDirect3DDevice9!SetRenderState": 43806,
+      "IDirect3DDevice9!SetRenderTarget": 852,
+      "IDirect3DDevice9!SetSamplerState": 86562,
+      "IDirect3DDevice9!SetStreamSource": 121554,
+      "IDirect3DDevice9!SetTexture": 88376,
+      "IDirect3DDevice9!SetTextureStageState": 11406,
+      "IDirect3DDevice9!SetVertexDeclaration": 28188,
+      "IDirect3DDevice9!SetVertexShader": 38828,
+      "IDirect3DDevice9!SetVertexShaderConstantF": 225042,
+      "IDirect3DDevice9!SetViewport": 1194,
       "IDirect3DDevice9!StretchRect": 2,
       "IDirect3DDevice9!TestCooperativeLevel": 2,
-      "IDirect3DDevice9!UpdateSurface": 307,
+      "IDirect3DDevice9!UpdateSurface": 562,
       "IDirect3DDevice9!ValidateDevice": 694,
       "IDirect3DIndexBuffer9!AddRef": 1332,
       "IDirect3DIndexBuffer9!GetDesc": 1119,
-      "IDirect3DIndexBuffer9!Lock": 2748,
-      "IDirect3DIndexBuffer9!PreLoad": 878,
+      "IDirect3DIndexBuffer9!Lock": 2750,
+      "IDirect3DIndexBuffer9!PreLoad": 1516,
       "IDirect3DIndexBuffer9!Release": 2166,
-      "IDirect3DIndexBuffer9!Unlock": 2328,
+      "IDirect3DIndexBuffer9!Unlock": 2330,
       "IDirect3DPixelShader9!GetDevice": 562,
       "IDirect3DPixelShader9!GetFunction": 1260,
       "IDirect3DPixelShader9!Release": 284,
-      "IDirect3DQuery9!GetData": 1201,
-      "IDirect3DQuery9!Issue": 1203,
+      "IDirect3DQuery9!GetData": 1267,
+      "IDirect3DQuery9!Issue": 1269,
       "IDirect3DQuery9!Release": 7,
       "IDirect3DStateBlock9!Apply": 6074,
       "IDirect3DStateBlock9!Capture": 7818,
       "IDirect3DStateBlock9!Release": 4822,
-      "IDirect3DSurface9!AddRef": 2311,
+      "IDirect3DSurface9!AddRef": 2399,
       "IDirect3DSurface9!GetDesc": 1350,
       "IDirect3DSurface9!GetDevice": 6,
       "IDirect3DSurface9!LockRect": 707,
-      "IDirect3DSurface9!Release": 4762,
+      "IDirect3DSurface9!Release": 5076,
       "IDirect3DSurface9!UnlockRect": 707,
-      "IDirect3DSwapChain9!Present": 1005,
-      "IDirect3DTexture9!AddRef": 194003,
+      "IDirect3DSwapChain9!Present": 1020,
+      "IDirect3DTexture9!AddRef": 235241,
       "IDirect3DTexture9!GetLevelCount": 47,
       "IDirect3DTexture9!GetLevelDesc": 571,
-      "IDirect3DTexture9!GetSurfaceLevel": 2419,
-      "IDirect3DTexture9!GetType": 2793,
+      "IDirect3DTexture9!GetSurfaceLevel": 2645,
+      "IDirect3DTexture9!GetType": 2981,
       "IDirect3DTexture9!LockRect": 2710,
-      "IDirect3DTexture9!PreLoad": 2798,
-      "IDirect3DTexture9!QueryInterface": 6381,
-      "IDirect3DTexture9!Release": 200378,
+      "IDirect3DTexture9!PreLoad": 5070,
+      "IDirect3DTexture9!QueryInterface": 6513,
+      "IDirect3DTexture9!Release": 241781,
       "IDirect3DTexture9!SetPriority": 2,
       "IDirect3DTexture9!UnlockRect": 2710,
       "IDirect3DVertexBuffer9!AddRef": 2057,
       "IDirect3DVertexBuffer9!GetDesc": 1634,
-      "IDirect3DVertexBuffer9!Lock": 30318,
-      "IDirect3DVertexBuffer9!PreLoad": 3765,
+      "IDirect3DVertexBuffer9!Lock": 31153,
+      "IDirect3DVertexBuffer9!PreLoad": 6317,
       "IDirect3DVertexBuffer9!Release": 2911,
-      "IDirect3DVertexBuffer9!Unlock": 30318,
+      "IDirect3DVertexBuffer9!Unlock": 31153,
       "IDirect3DVertexDeclaration9!AddRef": 37,
       "IDirect3DVertexDeclaration9!GetDeclaration": 514,
       "IDirect3DVertexDeclaration9!Release": 1162,
@@ -131,7 +131,7 @@
       "IDirectInput8A!EnumDevices": 2,
       "IDirectInputDevice8A!Acquire": 4,
       "IDirectInputDevice8A!GetCapabilities": 1,
-      "IDirectInputDevice8A!GetDeviceData": 958,
+      "IDirectInputDevice8A!GetDeviceData": 1002,
       "IDirectInputDevice8A!SetCooperativeLevel": 2,
       "IDirectInputDevice8A!SetDataFormat": 2,
       "IDirectInputDevice8A!SetProperty": 2,
@@ -152,7 +152,7 @@
       "KERNEL32.dll!CreateThread": 6,
       "KERNEL32.dll!DeleteCriticalSection": 945299,
       "KERNEL32.dll!DisableThreadLibraryCalls": 4,
-      "KERNEL32.dll!EnterCriticalSection": 23813050,
+      "KERNEL32.dll!EnterCriticalSection": 23812678,
       "KERNEL32.dll!FindClose": 64,
       "KERNEL32.dll!FindFirstChangeNotificationA": 84,
       "KERNEL32.dll!FindFirstFileA": 25,
@@ -163,21 +163,21 @@
       "KERNEL32.dll!GetConsoleOutputCP": 1,
       "KERNEL32.dll!GetCurrentDirectoryW": 5,
       "KERNEL32.dll!GetCurrentProcess": 9,
-      "KERNEL32.dll!GetCurrentProcessId": 115,
+      "KERNEL32.dll!GetCurrentProcessId": 103,
       "KERNEL32.dll!GetCurrentThread": 4,
-      "KERNEL32.dll!GetCurrentThreadId": 6249047,
-      "KERNEL32.dll!GetExitCodeThread": 361228,
+      "KERNEL32.dll!GetCurrentThreadId": 6245984,
+      "KERNEL32.dll!GetExitCodeThread": 1084683,
       "KERNEL32.dll!GetFileSize": 164,
       "KERNEL32.dll!GetLastError": 1,
       "KERNEL32.dll!GetModuleFileNameA": 8,
-      "KERNEL32.dll!GetModuleHandleA": 35106,
-      "KERNEL32.dll!GetProcAddress": 18236,
+      "KERNEL32.dll!GetModuleHandleA": 35094,
+      "KERNEL32.dll!GetProcAddress": 18224,
       "KERNEL32.dll!GetProcessAffinityMask": 2,
       "KERNEL32.dll!GetStartupInfoA": 1,
       "KERNEL32.dll!GetSystemInfo": 1890,
       "KERNEL32.dll!GetSystemTimeAsFileTime": 11,
       "KERNEL32.dll!GetThreadTimes": 1,
-      "KERNEL32.dll!GetTickCount": 731,
+      "KERNEL32.dll!GetTickCount": 716,
       "KERNEL32.dll!GetVersionExA": 2,
       "KERNEL32.dll!GlobalMemoryStatus": 11,
       "KERNEL32.dll!InitializeCriticalSection": 945323,
@@ -186,11 +186,11 @@
       "KERNEL32.dll!InterlockedExchange": 1016,
       "KERNEL32.dll!InterlockedIncrement": 46,
       "KERNEL32.dll!IsProcessorFeaturePresent": 1,
-      "KERNEL32.dll!LeaveCriticalSection": 23813050,
+      "KERNEL32.dll!LeaveCriticalSection": 23812678,
       "KERNEL32.dll!LoadLibraryA": 16848,
       "KERNEL32.dll!LoadLibraryExA": 1,
       "KERNEL32.dll!MultiByteToWideChar": 5298,
-      "KERNEL32.dll!QueryPerformanceCounter": 10598730,
+      "KERNEL32.dll!QueryPerformanceCounter": 9944055,
       "KERNEL32.dll!QueryPerformanceFrequency": 201,
       "KERNEL32.dll!ReadFile": 86,
       "KERNEL32.dll!SetConsoleCtrlHandler": 1,
@@ -198,24 +198,24 @@
       "KERNEL32.dll!SetProcessAffinityMask": 4,
       "KERNEL32.dll!SetProcessWorkingSetSize": 5,
       "KERNEL32.dll!SetThreadPriority": 5,
-      "KERNEL32.dll!Sleep": 10117,
+      "KERNEL32.dll!Sleep": 8953,
       "KERNEL32.dll!VirtualAlloc": 12915,
       "KERNEL32.dll!VirtualFree": 2251,
       "KERNEL32.dll!VirtualLock": 9,
       "KERNEL32.dll!WaitForSingleObject": 2,
       "KERNEL32.dll!WideCharToMultiByte": 813,
       "KERNEL32.dll!WriteFile": 92,
-      "MSVCR71.dll!??3@YAXPAX@Z": 7827694,
-      "MSVCR71.dll!_CIacos": 119477,
-      "MSVCR71.dll!_CIasin": 6956,
-      "MSVCR71.dll!_CIfmod": 14223,
-      "MSVCR71.dll!_CIpow": 34959,
+      "MSVCR71.dll!??3@YAXPAX@Z": 7835433,
+      "MSVCR71.dll!_CIacos": 149636,
+      "MSVCR71.dll!_CIasin": 7309,
+      "MSVCR71.dll!_CIfmod": 15174,
+      "MSVCR71.dll!_CIpow": 35838,
       "MSVCR71.dll!_CIsinh": 1,
       "MSVCR71.dll!___lc_codepage_func": 15,
       "MSVCR71.dll!___lc_handle_func": 15,
       "MSVCR71.dll!___setlc_active_func": 23,
       "MSVCR71.dll!___unguarded_readlc_active_add_func": 46,
-      "MSVCR71.dll!__dllonexit": 1129,
+      "MSVCR71.dll!__dllonexit": 1130,
       "MSVCR71.dll!__getmainargs": 1,
       "MSVCR71.dll!__iob_func": 12,
       "MSVCR71.dll!__p__commode": 1,
@@ -224,47 +224,47 @@
       "MSVCR71.dll!__set_app_type": 1,
       "MSVCR71.dll!__uncaught_exception": 498685,
       "MSVCR71.dll!_controlfp": 1,
-      "MSVCR71.dll!_errno": 849165,
+      "MSVCR71.dll!_errno": 849082,
       "MSVCR71.dll!_fileno": 17,
-      "MSVCR71.dll!_finite": 26368,
+      "MSVCR71.dll!_finite": 24316,
       "MSVCR71.dll!_fstat": 20,
-      "MSVCR71.dll!_gcvt": 6741,
+      "MSVCR71.dll!_gcvt": 6610,
       "MSVCR71.dll!_getcwd": 1,
       "MSVCR71.dll!_getpid": 1,
       "MSVCR71.dll!_initterm": 13,
       "MSVCR71.dll!_isatty": 2,
       "MSVCR71.dll!_ismbblead": 7,
       "MSVCR71.dll!_itoa": 10,
-      "MSVCR71.dll!_onexit": 3170,
-      "MSVCR71.dll!_snprintf": 974,
+      "MSVCR71.dll!_onexit": 3169,
+      "MSVCR71.dll!_snprintf": 926,
       "MSVCR71.dll!_splitpath": 11,
       "MSVCR71.dll!_stat": 58,
       "MSVCR71.dll!_strcmpi": 600,
-      "MSVCR71.dll!_stricmp": 16721777,
+      "MSVCR71.dll!_stricmp": 16716333,
       "MSVCR71.dll!_strlwr": 963,
       "MSVCR71.dll!_strnicmp": 1506180,
       "MSVCR71.dll!_tzset": 1,
-      "MSVCR71.dll!_vsnprintf": 20047,
-      "MSVCR71.dll!_vsnwprintf": 652,
+      "MSVCR71.dll!_vsnprintf": 19269,
+      "MSVCR71.dll!_vsnwprintf": 557,
       "MSVCR71.dll!_wcsicmp": 991,
       "MSVCR71.dll!_wtoi": 1,
       "MSVCR71.dll!atan": 1,
       "MSVCR71.dll!atof": 689,
-      "MSVCR71.dll!atoi": 2912,
+      "MSVCR71.dll!atoi": 2882,
       "MSVCR71.dll!atol": 7,
-      "MSVCR71.dll!calloc": 46126,
-      "MSVCR71.dll!ceil": 373192,
+      "MSVCR71.dll!calloc": 45994,
+      "MSVCR71.dll!ceil": 375126,
       "MSVCR71.dll!clearerr": 4,
       "MSVCR71.dll!difftime": 1,
       "MSVCR71.dll!exp": 1,
-      "MSVCR71.dll!fabs": 95,
+      "MSVCR71.dll!fabs": 81,
       "MSVCR71.dll!fclose": 36,
       "MSVCR71.dll!fflush": 3,
-      "MSVCR71.dll!floor": 8836338,
+      "MSVCR71.dll!floor": 8827506,
       "MSVCR71.dll!fopen": 206,
       "MSVCR71.dll!fputs": 4,
       "MSVCR71.dll!fread": 3884188,
-      "MSVCR71.dll!free": 694680,
+      "MSVCR71.dll!free": 695031,
       "MSVCR71.dll!frexp": 18,
       "MSVCR71.dll!fseek": 106743,
       "MSVCR71.dll!ftell": 16,
@@ -272,36 +272,36 @@
       "MSVCR71.dll!getc": 161249,
       "MSVCR71.dll!getenv": 29,
       "MSVCR71.dll!isalnum": 115995,
-      "MSVCR71.dll!isalpha": 57527,
-      "MSVCR71.dll!isdigit": 27294,
+      "MSVCR71.dll!isalpha": 56637,
+      "MSVCR71.dll!isdigit": 26592,
       "MSVCR71.dll!islower": 256,
       "MSVCR71.dll!isspace": 42919,
-      "MSVCR71.dll!isupper": 1758,
+      "MSVCR71.dll!isupper": 1778,
       "MSVCR71.dll!isxdigit": 45,
-      "MSVCR71.dll!ldexp": 168,
+      "MSVCR71.dll!ldexp": 142,
       "MSVCR71.dll!localeconv": 123599,
-      "MSVCR71.dll!malloc": 8671183,
-      "MSVCR71.dll!mbstowcs": 10306,
-      "MSVCR71.dll!memchr": 1966982,
-      "MSVCR71.dll!memcmp": 8059316,
-      "MSVCR71.dll!memcpy": 13934874,
-      "MSVCR71.dll!memmove": 1196748,
-      "MSVCR71.dll!memset": 18429858,
-      "MSVCR71.dll!modf": 5494,
-      "MSVCR71.dll!qsort": 1871,
-      "MSVCR71.dll!rand": 55185,
-      "MSVCR71.dll!realloc": 15330,
+      "MSVCR71.dll!malloc": 8679010,
+      "MSVCR71.dll!mbstowcs": 10346,
+      "MSVCR71.dll!memchr": 1967721,
+      "MSVCR71.dll!memcmp": 8301823,
+      "MSVCR71.dll!memcpy": 13980784,
+      "MSVCR71.dll!memmove": 1195234,
+      "MSVCR71.dll!memset": 18429787,
+      "MSVCR71.dll!modf": 7138,
+      "MSVCR71.dll!qsort": 1824,
+      "MSVCR71.dll!rand": 54558,
+      "MSVCR71.dll!realloc": 15326,
       "MSVCR71.dll!setlocale": 27,
       "MSVCR71.dll!signal": 46,
       "MSVCR71.dll!sprintf": 76681,
-      "MSVCR71.dll!sqrt": 20,
+      "MSVCR71.dll!sqrt": 16,
       "MSVCR71.dll!srand": 15,
       "MSVCR71.dll!sscanf": 2988,
       "MSVCR71.dll!strcat": 86,
       "MSVCR71.dll!strchr": 13991,
-      "MSVCR71.dll!strcmp": 52972,
+      "MSVCR71.dll!strcmp": 52816,
       "MSVCR71.dll!strcpy": 861,
-      "MSVCR71.dll!strlen": 2729329,
+      "MSVCR71.dll!strlen": 2774807,
       "MSVCR71.dll!strncmp": 1149,
       "MSVCR71.dll!strncpy": 34812,
       "MSVCR71.dll!strrchr": 354,
@@ -310,26 +310,26 @@
       "MSVCR71.dll!strtok": 53,
       "MSVCR71.dll!strtol": 37322,
       "MSVCR71.dll!strtoul": 118418,
-      "MSVCR71.dll!time": 352,
-      "MSVCR71.dll!tolower": 18012283,
-      "MSVCR71.dll!toupper": 764712,
+      "MSVCR71.dll!time": 315,
+      "MSVCR71.dll!tolower": 17910138,
+      "MSVCR71.dll!toupper": 762745,
       "MSVCR71.dll!ungetc": 14,
       "MSVCR71.dll!vsprintf": 10,
-      "MSVCR71.dll!wcscmp": 1387,
-      "MSVCR71.dll!wcslen": 79298,
+      "MSVCR71.dll!wcscmp": 1242,
+      "MSVCR71.dll!wcslen": 79383,
       "MSVCR71.dll!wcstombs": 11477,
-      "NovintHFX.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z": 174,
+      "NovintHFX.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z": 131,
       "NovintHFX.dll!??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ": 1,
       "NovintHFX.dll!?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z": 1,
       "OLEAUT32.dll!VariantClear": 29,
       "OLEAUT32.dll!VariantInit": 28,
-      "PSAPI.DLL!EnumProcesses": 103,
+      "PSAPI.DLL!EnumProcesses": 91,
       "SHELL32.dll!SHGetFolderPathW": 1,
       "USER32.dll!CreateWindowExA": 1,
       "USER32.dll!DefWindowProcA": 38,
       "USER32.dll!DispatchMessageA": 38,
       "USER32.dll!EnumDisplaySettingsA": 6,
-      "USER32.dll!GetAsyncKeyState": 96,
+      "USER32.dll!GetAsyncKeyState": 98,
       "USER32.dll!GetFocus": 2,
       "USER32.dll!GetForegroundWindow": 2,
       "USER32.dll!GetKeyState": 3,
@@ -342,9 +342,9 @@
       "USER32.dll!LoadIconA": 1,
       "USER32.dll!LoadImageA": 1,
       "USER32.dll!MapVirtualKeyExA": 1,
-      "USER32.dll!PeekMessageA": 1112,
+      "USER32.dll!PeekMessageA": 1127,
       "USER32.dll!RegisterClassExA": 1,
-      "USER32.dll!SetCursor": 627,
+      "USER32.dll!SetCursor": 620,
       "USER32.dll!SetForegroundWindow": 1,
       "USER32.dll!SetWindowPos": 1,
       "USER32.dll!ShowCursor": 6,
@@ -354,8 +354,8 @@
       "USER32.dll!TranslateMessage": 38,
       "USER32.dll!UpdateWindow": 10,
       "WS2_32.dll!WSACleanup": 1,
-      "WS2_32.dll!WSAGetLastError": 340,
-      "WS2_32.dll!WSASetLastError": 340,
+      "WS2_32.dll!WSAGetLastError": 299,
+      "WS2_32.dll!WSASetLastError": 299,
       "WS2_32.dll!WSAStartup": 28,
       "WS2_32.dll!bind": 4,
       "WS2_32.dll!closesocket": 3,
@@ -367,31 +367,31 @@
       "WS2_32.dll!inet_ntoa": 4,
       "WS2_32.dll!ioctlsocket": 3,
       "WS2_32.dll!ntohs": 1,
-      "WS2_32.dll!recvfrom": 340,
-      "WS2_32.dll!select": 340,
-      "WS2_32.dll!sendto": 3,
+      "WS2_32.dll!recvfrom": 299,
+      "WS2_32.dll!select": 299,
+      "WS2_32.dll!sendto": 2,
       "WS2_32.dll!setsockopt": 2,
       "WS2_32.dll!socket": 12,
-      "bf2openal.dll!alBufferData": 3306,
+      "bf2openal.dll!alBufferData": 2960,
       "bf2openal.dll!alDeleteBuffers": 2,
       "bf2openal.dll!alDeleteSources": 3,
       "bf2openal.dll!alDistanceModel": 1,
       "bf2openal.dll!alDopplerFactor": 2,
-      "bf2openal.dll!alGenBuffers": 914,
-      "bf2openal.dll!alGenSources": 162,
-      "bf2openal.dll!alGetError": 12451,
-      "bf2openal.dll!alGetSourcei": 61641,
+      "bf2openal.dll!alGenBuffers": 910,
+      "bf2openal.dll!alGenSources": 159,
+      "bf2openal.dll!alGetError": 10991,
+      "bf2openal.dll!alGetSourcei": 54717,
       "bf2openal.dll!alIsExtensionPresent": 2,
-      "bf2openal.dll!alListener3f": 448,
+      "bf2openal.dll!alListener3f": 410,
       "bf2openal.dll!alListenerfv": 1,
-      "bf2openal.dll!alSourcePlay": 114,
-      "bf2openal.dll!alSourceQueueBuffers": 2509,
-      "bf2openal.dll!alSourceRewind": 101,
-      "bf2openal.dll!alSourceStop": 136,
-      "bf2openal.dll!alSourceUnqueueBuffers": 2497,
-      "bf2openal.dll!alSourcef": 19102,
-      "bf2openal.dll!alSourcefv": 8883,
-      "bf2openal.dll!alSourcei": 264,
+      "bf2openal.dll!alSourcePlay": 107,
+      "bf2openal.dll!alSourceQueueBuffers": 2161,
+      "bf2openal.dll!alSourceRewind": 98,
+      "bf2openal.dll!alSourceStop": 126,
+      "bf2openal.dll!alSourceUnqueueBuffers": 2149,
+      "bf2openal.dll!alSourcef": 17132,
+      "bf2openal.dll!alSourcefv": 8206,
+      "bf2openal.dll!alSourcei": 259,
       "bf2openal.dll!alcCreateContext": 1,
       "bf2openal.dll!alcGetError": 2,
       "bf2openal.dll!alcGetString": 1,
@@ -444,7 +444,7 @@
       "BF2VoipServer.dll!?CreateInstance@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@IV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAH@Z": 1,
       "BF2VoipServer.dll!?Initialize@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@_N@Z": 1,
       "BF2VoipServer.dll!?Shutdown@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1,
-      "BF2VoipServer.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1243,
+      "BF2VoipServer.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": 1189,
       "DINPUT8.dll!DirectInput8Create": 4,
       "DSOUND.dll!1": 1,
       "DSOUND.dll!2": 2,
@@ -463,16 +463,16 @@
       "IDirect3D9!GetAdapterModeCount": 2,
       "IDirect3D9!GetDeviceCaps": 1,
       "IDirect3D9!Release": 925,
-      "IDirect3DCubeTexture9!AddRef": 847,
+      "IDirect3DCubeTexture9!AddRef": 857,
       "IDirect3DCubeTexture9!GetCubeMapSurface": 24,
       "IDirect3DCubeTexture9!LockRect": 96,
       "IDirect3DCubeTexture9!QueryInterface": 220,
-      "IDirect3DCubeTexture9!Release": 1062,
+      "IDirect3DCubeTexture9!Release": 1072,
       "IDirect3DCubeTexture9!UnlockRect": 96,
       "IDirect3DDevice9!AddRef": 568,
-      "IDirect3DDevice9!BeginScene": 1037,
+      "IDirect3DDevice9!BeginScene": 1022,
       "IDirect3DDevice9!BeginStateBlock": 6718,
-      "IDirect3DDevice9!Clear": 1879,
+      "IDirect3DDevice9!Clear": 1874,
       "IDirect3DDevice9!CreateCubeTexture": 4,
       "IDirect3DDevice9!CreateDepthStencilSurface": 2,
       "IDirect3DDevice9!CreateIndexBuffer": 1326,
@@ -483,10 +483,10 @@
       "IDirect3DDevice9!CreateVertexBuffer": 2060,
       "IDirect3DDevice9!CreateVertexDeclaration": 1264,
       "IDirect3DDevice9!CreateVertexShader": 625,
-      "IDirect3DDevice9!DrawIndexedPrimitive": 79376,
-      "IDirect3DDevice9!DrawPrimitive": 40980,
-      "IDirect3DDevice9!DrawPrimitiveUP": 10334,
-      "IDirect3DDevice9!EndScene": 1037,
+      "IDirect3DDevice9!DrawIndexedPrimitive": 80400,
+      "IDirect3DDevice9!DrawPrimitive": 40101,
+      "IDirect3DDevice9!DrawPrimitiveUP": 9898,
+      "IDirect3DDevice9!EndScene": 1022,
       "IDirect3DDevice9!EndStateBlock": 5803,
       "IDirect3DDevice9!GetBackBuffer": 2,
       "IDirect3DDevice9!GetCreationParameters": 3,
@@ -497,66 +497,66 @@
       "IDirect3DDevice9!GetRenderTarget": 2,
       "IDirect3DDevice9!GetRenderTargetData": 2,
       "IDirect3DDevice9!GetSwapChain": 1,
-      "IDirect3DDevice9!GetViewport": 621,
+      "IDirect3DDevice9!GetViewport": 601,
       "IDirect3DDevice9!Release": 1659,
       "IDirect3DDevice9!Reset": 1,
       "IDirect3DDevice9!SetDepthStencilSurface": 4,
-      "IDirect3DDevice9!SetIndices": 33948,
-      "IDirect3DDevice9!SetPixelShader": 40295,
-      "IDirect3DDevice9!SetPixelShaderConstantF": 44158,
-      "IDirect3DDevice9!SetRenderState": 44634,
-      "IDirect3DDevice9!SetRenderTarget": 844,
-      "IDirect3DDevice9!SetSamplerState": 92054,
-      "IDirect3DDevice9!SetStreamSource": 95698,
-      "IDirect3DDevice9!SetTexture": 78781,
-      "IDirect3DDevice9!SetTextureStageState": 12386,
-      "IDirect3DDevice9!SetVertexDeclaration": 29420,
-      "IDirect3DDevice9!SetVertexShader": 40641,
-      "IDirect3DDevice9!SetVertexShaderConstantF": 170846,
-      "IDirect3DDevice9!SetViewport": 1232,
+      "IDirect3DDevice9!SetIndices": 34155,
+      "IDirect3DDevice9!SetPixelShader": 39463,
+      "IDirect3DDevice9!SetPixelShaderConstantF": 44794,
+      "IDirect3DDevice9!SetRenderState": 45261,
+      "IDirect3DDevice9!SetRenderTarget": 854,
+      "IDirect3DDevice9!SetSamplerState": 91802,
+      "IDirect3DDevice9!SetStreamSource": 94949,
+      "IDirect3DDevice9!SetTexture": 78438,
+      "IDirect3DDevice9!SetTextureStageState": 11974,
+      "IDirect3DDevice9!SetVertexDeclaration": 28778,
+      "IDirect3DDevice9!SetVertexShader": 39809,
+      "IDirect3DDevice9!SetVertexShaderConstantF": 172218,
+      "IDirect3DDevice9!SetViewport": 1192,
       "IDirect3DDevice9!StretchRect": 2,
       "IDirect3DDevice9!TestCooperativeLevel": 2,
-      "IDirect3DDevice9!UpdateSurface": 187,
+      "IDirect3DDevice9!UpdateSurface": 221,
       "IDirect3DDevice9!ValidateDevice": 694,
       "IDirect3DIndexBuffer9!AddRef": 1332,
       "IDirect3DIndexBuffer9!GetDesc": 1119,
       "IDirect3DIndexBuffer9!Lock": 2744,
-      "IDirect3DIndexBuffer9!PreLoad": 767,
+      "IDirect3DIndexBuffer9!PreLoad": 778,
       "IDirect3DIndexBuffer9!Release": 2166,
       "IDirect3DIndexBuffer9!Unlock": 2324,
       "IDirect3DPixelShader9!GetDevice": 562,
       "IDirect3DPixelShader9!GetFunction": 1260,
       "IDirect3DPixelShader9!Release": 284,
-      "IDirect3DQuery9!GetData": 1255,
-      "IDirect3DQuery9!Issue": 1257,
+      "IDirect3DQuery9!GetData": 1270,
+      "IDirect3DQuery9!Issue": 1272,
       "IDirect3DQuery9!Release": 7,
       "IDirect3DStateBlock9!Apply": 6074,
       "IDirect3DStateBlock9!Capture": 7818,
       "IDirect3DStateBlock9!Release": 4822,
-      "IDirect3DSurface9!AddRef": 2383,
+      "IDirect3DSurface9!AddRef": 2403,
       "IDirect3DSurface9!GetDesc": 1350,
       "IDirect3DSurface9!GetDevice": 6,
       "IDirect3DSurface9!LockRect": 707,
-      "IDirect3DSurface9!Release": 4851,
+      "IDirect3DSurface9!Release": 4905,
       "IDirect3DSurface9!UnlockRect": 707,
-      "IDirect3DSwapChain9!Present": 1035,
-      "IDirect3DTexture9!AddRef": 202582,
+      "IDirect3DSwapChain9!Present": 1020,
+      "IDirect3DTexture9!AddRef": 202070,
       "IDirect3DTexture9!GetLevelCount": 47,
       "IDirect3DTexture9!GetLevelDesc": 571,
-      "IDirect3DTexture9!GetSurfaceLevel": 2436,
-      "IDirect3DTexture9!GetType": 2931,
+      "IDirect3DTexture9!GetSurfaceLevel": 2470,
+      "IDirect3DTexture9!GetType": 2953,
       "IDirect3DTexture9!LockRect": 2710,
-      "IDirect3DTexture9!PreLoad": 2701,
-      "IDirect3DTexture9!QueryInterface": 6329,
-      "IDirect3DTexture9!Release": 208935,
+      "IDirect3DTexture9!PreLoad": 2748,
+      "IDirect3DTexture9!QueryInterface": 6352,
+      "IDirect3DTexture9!Release": 208446,
       "IDirect3DTexture9!SetPriority": 2,
       "IDirect3DTexture9!UnlockRect": 2710,
       "IDirect3DVertexBuffer9!AddRef": 2057,
       "IDirect3DVertexBuffer9!GetDesc": 1634,
-      "IDirect3DVertexBuffer9!Lock": 31259,
-      "IDirect3DVertexBuffer9!PreLoad": 3251,
+      "IDirect3DVertexBuffer9!Lock": 30619,
+      "IDirect3DVertexBuffer9!PreLoad": 3300,
       "IDirect3DVertexBuffer9!Release": 2911,
-      "IDirect3DVertexBuffer9!Unlock": 31259,
+      "IDirect3DVertexBuffer9!Unlock": 30619,
       "IDirect3DVertexDeclaration9!AddRef": 37,
       "IDirect3DVertexDeclaration9!GetDeclaration": 514,
       "IDirect3DVertexDeclaration9!Release": 1162,
@@ -567,7 +567,7 @@
       "IDirectInput8A!EnumDevices": 2,
       "IDirectInputDevice8A!Acquire": 4,
       "IDirectInputDevice8A!GetCapabilities": 1,
-      "IDirectInputDevice8A!GetDeviceData": 997,
+      "IDirectInputDevice8A!GetDeviceData": 1005,
       "IDirectInputDevice8A!SetCooperativeLevel": 2,
       "IDirectInputDevice8A!SetDataFormat": 2,
       "IDirectInputDevice8A!SetProperty": 2,
@@ -588,7 +588,7 @@
       "KERNEL32.dll!CreateThread": 6,
       "KERNEL32.dll!DeleteCriticalSection": 946876,
       "KERNEL32.dll!DisableThreadLibraryCalls": 4,
-      "KERNEL32.dll!EnterCriticalSection": 23845415,
+      "KERNEL32.dll!EnterCriticalSection": 23845259,
       "KERNEL32.dll!FindClose": 65,
       "KERNEL32.dll!FindFirstChangeNotificationA": 84,
       "KERNEL32.dll!FindFirstFileA": 25,
@@ -599,34 +599,34 @@
       "KERNEL32.dll!GetConsoleOutputCP": 1,
       "KERNEL32.dll!GetCurrentDirectoryW": 5,
       "KERNEL32.dll!GetCurrentProcess": 9,
-      "KERNEL32.dll!GetCurrentProcessId": 118,
+      "KERNEL32.dll!GetCurrentProcessId": 102,
       "KERNEL32.dll!GetCurrentThread": 4,
-      "KERNEL32.dll!GetCurrentThreadId": 6210973,
-      "KERNEL32.dll!GetExitCodeThread": 1761995,
+      "KERNEL32.dll!GetCurrentThreadId": 6231383,
+      "KERNEL32.dll!GetExitCodeThread": 1661993,
       "KERNEL32.dll!GetFileSize": 159,
       "KERNEL32.dll!GetLastError": 1,
       "KERNEL32.dll!GetModuleFileNameA": 8,
-      "KERNEL32.dll!GetModuleHandleA": 35109,
-      "KERNEL32.dll!GetProcAddress": 18239,
+      "KERNEL32.dll!GetModuleHandleA": 35093,
+      "KERNEL32.dll!GetProcAddress": 18223,
       "KERNEL32.dll!GetProcessAffinityMask": 2,
       "KERNEL32.dll!GetStartupInfoA": 1,
       "KERNEL32.dll!GetSystemInfo": 1890,
       "KERNEL32.dll!GetSystemTimeAsFileTime": 11,
       "KERNEL32.dll!GetThreadTimes": 1,
-      "KERNEL32.dll!GetTickCount": 715,
+      "KERNEL32.dll!GetTickCount": 710,
       "KERNEL32.dll!GetVersionExA": 2,
       "KERNEL32.dll!GlobalMemoryStatus": 11,
       "KERNEL32.dll!InitializeCriticalSection": 946900,
       "KERNEL32.dll!InterlockedCompareExchange": 830,
       "KERNEL32.dll!InterlockedDecrement": 53,
-      "KERNEL32.dll!InterlockedExchange": 1019,
+      "KERNEL32.dll!InterlockedExchange": 1017,
       "KERNEL32.dll!InterlockedIncrement": 46,
       "KERNEL32.dll!IsProcessorFeaturePresent": 1,
-      "KERNEL32.dll!LeaveCriticalSection": 23845415,
+      "KERNEL32.dll!LeaveCriticalSection": 23845259,
       "KERNEL32.dll!LoadLibraryA": 16848,
       "KERNEL32.dll!LoadLibraryExA": 1,
       "KERNEL32.dll!MultiByteToWideChar": 5306,
-      "KERNEL32.dll!QueryPerformanceCounter": 10177402,
+      "KERNEL32.dll!QueryPerformanceCounter": 12048805,
       "KERNEL32.dll!QueryPerformanceFrequency": 201,
       "KERNEL32.dll!ReadFile": 86,
       "KERNEL32.dll!SetConsoleCtrlHandler": 1,
@@ -634,18 +634,18 @@
       "KERNEL32.dll!SetProcessAffinityMask": 4,
       "KERNEL32.dll!SetProcessWorkingSetSize": 5,
       "KERNEL32.dll!SetThreadPriority": 5,
-      "KERNEL32.dll!Sleep": 10193,
+      "KERNEL32.dll!Sleep": 8921,
       "KERNEL32.dll!VirtualAlloc": 12915,
       "KERNEL32.dll!VirtualFree": 2251,
       "KERNEL32.dll!VirtualLock": 9,
       "KERNEL32.dll!WaitForSingleObject": 2,
       "KERNEL32.dll!WideCharToMultiByte": 825,
       "KERNEL32.dll!WriteFile": 92,
-      "MSVCR71.dll!??3@YAXPAX@Z": 7839438,
-      "MSVCR71.dll!_CIacos": 85895,
-      "MSVCR71.dll!_CIasin": 7210,
-      "MSVCR71.dll!_CIfmod": 14677,
-      "MSVCR71.dll!_CIpow": 36645,
+      "MSVCR71.dll!??3@YAXPAX@Z": 7839923,
+      "MSVCR71.dll!_CIacos": 90770,
+      "MSVCR71.dll!_CIasin": 7711,
+      "MSVCR71.dll!_CIfmod": 14685,
+      "MSVCR71.dll!_CIpow": 37233,
       "MSVCR71.dll!_CIsinh": 1,
       "MSVCR71.dll!___lc_codepage_func": 15,
       "MSVCR71.dll!___lc_handle_func": 15,
@@ -660,11 +660,11 @@
       "MSVCR71.dll!__set_app_type": 1,
       "MSVCR71.dll!__uncaught_exception": 498691,
       "MSVCR71.dll!_controlfp": 1,
-      "MSVCR71.dll!_errno": 850081,
+      "MSVCR71.dll!_errno": 850105,
       "MSVCR71.dll!_fileno": 17,
-      "MSVCR71.dll!_finite": 22807,
+      "MSVCR71.dll!_finite": 21383,
       "MSVCR71.dll!_fstat": 20,
-      "MSVCR71.dll!_gcvt": 6776,
+      "MSVCR71.dll!_gcvt": 6632,
       "MSVCR71.dll!_getcwd": 1,
       "MSVCR71.dll!_getpid": 1,
       "MSVCR71.dll!_initterm": 13,
@@ -676,31 +676,31 @@
       "MSVCR71.dll!_splitpath": 11,
       "MSVCR71.dll!_stat": 58,
       "MSVCR71.dll!_strcmpi": 600,
-      "MSVCR71.dll!_stricmp": 16741878,
+      "MSVCR71.dll!_stricmp": 16734386,
       "MSVCR71.dll!_strlwr": 963,
       "MSVCR71.dll!_strnicmp": 1508456,
       "MSVCR71.dll!_tzset": 1,
-      "MSVCR71.dll!_vsnprintf": 19396,
-      "MSVCR71.dll!_vsnwprintf": 563,
+      "MSVCR71.dll!_vsnprintf": 19114,
+      "MSVCR71.dll!_vsnwprintf": 548,
       "MSVCR71.dll!_wcsicmp": 991,
       "MSVCR71.dll!_wtoi": 1,
       "MSVCR71.dll!atan": 1,
       "MSVCR71.dll!atof": 689,
-      "MSVCR71.dll!atoi": 2927,
+      "MSVCR71.dll!atoi": 2906,
       "MSVCR71.dll!atol": 7,
       "MSVCR71.dll!calloc": 45994,
-      "MSVCR71.dll!ceil": 374985,
+      "MSVCR71.dll!ceil": 375645,
       "MSVCR71.dll!clearerr": 4,
       "MSVCR71.dll!difftime": 1,
       "MSVCR71.dll!exp": 1,
-      "MSVCR71.dll!fabs": 70,
+      "MSVCR71.dll!fabs": 83,
       "MSVCR71.dll!fclose": 36,
       "MSVCR71.dll!fflush": 3,
-      "MSVCR71.dll!floor": 8848652,
+      "MSVCR71.dll!floor": 8857028,
       "MSVCR71.dll!fopen": 206,
       "MSVCR71.dll!fputs": 4,
       "MSVCR71.dll!fread": 3884188,
-      "MSVCR71.dll!free": 694644,
+      "MSVCR71.dll!free": 693981,
       "MSVCR71.dll!frexp": 18,
       "MSVCR71.dll!fseek": 106743,
       "MSVCR71.dll!ftell": 16,
@@ -708,36 +708,36 @@
       "MSVCR71.dll!getc": 161249,
       "MSVCR71.dll!getenv": 29,
       "MSVCR71.dll!isalnum": 115995,
-      "MSVCR71.dll!isalpha": 56363,
-      "MSVCR71.dll!isdigit": 26394,
+      "MSVCR71.dll!isalpha": 57297,
+      "MSVCR71.dll!isdigit": 27132,
       "MSVCR71.dll!islower": 256,
       "MSVCR71.dll!isspace": 42919,
-      "MSVCR71.dll!isupper": 1719,
+      "MSVCR71.dll!isupper": 1718,
       "MSVCR71.dll!isxdigit": 45,
       "MSVCR71.dll!ldexp": 142,
       "MSVCR71.dll!localeconv": 123663,
-      "MSVCR71.dll!malloc": 8682611,
-      "MSVCR71.dll!mbstowcs": 10342,
-      "MSVCR71.dll!memchr": 1969192,
-      "MSVCR71.dll!memcmp": 8106763,
-      "MSVCR71.dll!memcpy": 13954432,
-      "MSVCR71.dll!memmove": 1188703,
-      "MSVCR71.dll!memset": 18463034,
-      "MSVCR71.dll!modf": 4898,
-      "MSVCR71.dll!qsort": 1834,
-      "MSVCR71.dll!rand": 54607,
+      "MSVCR71.dll!malloc": 8682434,
+      "MSVCR71.dll!mbstowcs": 10349,
+      "MSVCR71.dll!memchr": 1969259,
+      "MSVCR71.dll!memcmp": 8115219,
+      "MSVCR71.dll!memcpy": 13954187,
+      "MSVCR71.dll!memmove": 1195147,
+      "MSVCR71.dll!memset": 18463232,
+      "MSVCR71.dll!modf": 5238,
+      "MSVCR71.dll!qsort": 1824,
+      "MSVCR71.dll!rand": 54557,
       "MSVCR71.dll!realloc": 15327,
       "MSVCR71.dll!setlocale": 27,
       "MSVCR71.dll!signal": 46,
       "MSVCR71.dll!sprintf": 76683,
-      "MSVCR71.dll!sqrt": 12,
+      "MSVCR71.dll!sqrt": 16,
       "MSVCR71.dll!srand": 15,
       "MSVCR71.dll!sscanf": 2988,
       "MSVCR71.dll!strcat": 86,
       "MSVCR71.dll!strchr": 13991,
-      "MSVCR71.dll!strcmp": 52780,
+      "MSVCR71.dll!strcmp": 52944,
       "MSVCR71.dll!strcpy": 861,
-      "MSVCR71.dll!strlen": 2735671,
+      "MSVCR71.dll!strlen": 2738069,
       "MSVCR71.dll!strncmp": 1149,
       "MSVCR71.dll!strncpy": 34812,
       "MSVCR71.dll!strrchr": 354,
@@ -746,26 +746,26 @@
       "MSVCR71.dll!strtok": 53,
       "MSVCR71.dll!strtol": 37558,
       "MSVCR71.dll!strtoul": 118444,
-      "MSVCR71.dll!time": 318,
-      "MSVCR71.dll!tolower": 18039892,
-      "MSVCR71.dll!toupper": 762978,
+      "MSVCR71.dll!time": 308,
+      "MSVCR71.dll!tolower": 17894316,
+      "MSVCR71.dll!toupper": 762796,
       "MSVCR71.dll!ungetc": 14,
       "MSVCR71.dll!vsprintf": 10,
-      "MSVCR71.dll!wcscmp": 1258,
-      "MSVCR71.dll!wcslen": 79366,
+      "MSVCR71.dll!wcscmp": 1240,
+      "MSVCR71.dll!wcslen": 79329,
       "MSVCR71.dll!wcstombs": 11477,
-      "NovintHFX.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z": 137,
+      "NovintHFX.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z": 134,
       "NovintHFX.dll!??0mouse_settings@ApplicationData@NovintHFX@@QAE@XZ": 1,
       "NovintHFX.dll!?AttachApplication@HapticsSystem@NovintHFX@@QAE_NAAUApplicationData@2@@Z": 1,
       "OLEAUT32.dll!VariantClear": 29,
       "OLEAUT32.dll!VariantInit": 28,
-      "PSAPI.DLL!EnumProcesses": 106,
+      "PSAPI.DLL!EnumProcesses": 90,
       "SHELL32.dll!SHGetFolderPathW": 1,
       "USER32.dll!CreateWindowExA": 1,
       "USER32.dll!DefWindowProcA": 38,
       "USER32.dll!DispatchMessageA": 38,
       "USER32.dll!EnumDisplaySettingsA": 6,
-      "USER32.dll!GetAsyncKeyState": 100,
+      "USER32.dll!GetAsyncKeyState": 95,
       "USER32.dll!GetFocus": 2,
       "USER32.dll!GetForegroundWindow": 2,
       "USER32.dll!GetKeyState": 3,
@@ -778,9 +778,9 @@
       "USER32.dll!LoadIconA": 1,
       "USER32.dll!LoadImageA": 1,
       "USER32.dll!MapVirtualKeyExA": 1,
-      "USER32.dll!PeekMessageA": 1142,
+      "USER32.dll!PeekMessageA": 1127,
       "USER32.dll!RegisterClassExA": 1,
-      "USER32.dll!SetCursor": 639,
+      "USER32.dll!SetCursor": 619,
       "USER32.dll!SetForegroundWindow": 1,
       "USER32.dll!SetWindowPos": 1,
       "USER32.dll!ShowCursor": 6,
@@ -790,8 +790,8 @@
       "USER32.dll!TranslateMessage": 38,
       "USER32.dll!UpdateWindow": 10,
       "WS2_32.dll!WSACleanup": 1,
-      "WS2_32.dll!WSAGetLastError": 307,
-      "WS2_32.dll!WSASetLastError": 307,
+      "WS2_32.dll!WSAGetLastError": 292,
+      "WS2_32.dll!WSASetLastError": 292,
       "WS2_32.dll!WSAStartup": 28,
       "WS2_32.dll!bind": 4,
       "WS2_32.dll!closesocket": 3,
@@ -803,31 +803,31 @@
       "WS2_32.dll!inet_ntoa": 4,
       "WS2_32.dll!ioctlsocket": 3,
       "WS2_32.dll!ntohs": 1,
-      "WS2_32.dll!recvfrom": 307,
-      "WS2_32.dll!select": 307,
+      "WS2_32.dll!recvfrom": 292,
+      "WS2_32.dll!select": 292,
       "WS2_32.dll!sendto": 2,
       "WS2_32.dll!setsockopt": 2,
       "WS2_32.dll!socket": 12,
-      "bf2openal.dll!alBufferData": 3262,
+      "bf2openal.dll!alBufferData": 2954,
       "bf2openal.dll!alDeleteBuffers": 2,
       "bf2openal.dll!alDeleteSources": 3,
       "bf2openal.dll!alDistanceModel": 1,
       "bf2openal.dll!alDopplerFactor": 2,
       "bf2openal.dll!alGenBuffers": 910,
-      "bf2openal.dll!alGenSources": 160,
-      "bf2openal.dll!alGetError": 10456,
-      "bf2openal.dll!alGetSourcei": 61032,
+      "bf2openal.dll!alGenSources": 158,
+      "bf2openal.dll!alGetError": 9923,
+      "bf2openal.dll!alGetSourcei": 53440,
       "bf2openal.dll!alIsExtensionPresent": 2,
-      "bf2openal.dll!alListener3f": 413,
+      "bf2openal.dll!alListener3f": 404,
       "bf2openal.dll!alListenerfv": 1,
-      "bf2openal.dll!alSourcePlay": 93,
-      "bf2openal.dll!alSourceQueueBuffers": 2447,
-      "bf2openal.dll!alSourceRewind": 86,
-      "bf2openal.dll!alSourceStop": 111,
-      "bf2openal.dll!alSourceUnqueueBuffers": 2435,
-      "bf2openal.dll!alSourcef": 17685,
-      "bf2openal.dll!alSourcefv": 7674,
-      "bf2openal.dll!alSourcei": 229,
+      "bf2openal.dll!alSourcePlay": 87,
+      "bf2openal.dll!alSourceQueueBuffers": 2134,
+      "bf2openal.dll!alSourceRewind": 81,
+      "bf2openal.dll!alSourceStop": 107,
+      "bf2openal.dll!alSourceUnqueueBuffers": 2122,
+      "bf2openal.dll!alSourcef": 15968,
+      "bf2openal.dll!alSourcefv": 7187,
+      "bf2openal.dll!alSourcei": 218,
       "bf2openal.dll!alcCreateContext": 1,
       "bf2openal.dll!alcGetError": 2,
       "bf2openal.dll!alcGetString": 1,
@@ -874,62 +874,37 @@
     }
   },
   "frames": {
-    "cold/disconnect": "8666b7cf7668f8668683c944c46fb0eaf42b917e73541d20b738b7cfafd59b7b",
-    "cold/joined": "cce5873ffde7972666065197afb1c59cfccf06e967b1452fafa8dfd84fe461a9",
+    "cold/disconnect": "6f4967ab21ef9e079d3cd4f7c55ba15d65de0af814667294875c539e6848c9f3",
+    "cold/joined": "91332ad1e26ba69e1fc38ca8dd0214637dfedd4de4be4516b222857f99088e9b",
     "cold/loading": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
-    "cold/maps": "6240418c618e6d4098813e1fa2b2833b47f65062c44112545df0797d698bd520",
-    "cold/menu": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
-    "cold/move": "e0d20e9a89de267a7da92b9beff994d300b2968e114015c4f4da7f4611a559e3",
-    "cold/returned": "5f8931f44c546e6f22aa1bfcef4ac426795ef360f5a561e55a123b4be37a91d4",
-    "cold/selected": "b117cf7ce20a6e6f7a8a43bc9946b44b7d18fc2b4f60090e392ebf578ccb4075",
+    "cold/maps": "2a69de1d3f17611fef992e6df77ffe25bb8bf1d4679c3b48bc634da0b8ec0049",
+    "cold/menu": "379e1c0e90ded72444b7f7c36594aa2d3e9793fcef9f35a2830a2ce3d1f27a3c",
+    "cold/move": "1a5f1f16c37505ebef764388ea2cc1f5083f31144196f7e2f2e0b82b020e250d",
+    "cold/returned": "388342ac71ba2d8f0a69f8b4eb83f031c4b4ead428f0fe6b4a5355552df4d4ee",
+    "cold/selected": "49ad0a254019ec8fc77a1f5c6b7044a2fd4f36fba67259411830328ece8832d5",
     "cold/selection": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
-    "cold/spawn": "64d36bc925c68169fc103715844f89d64b92901e7d41fa4c9f122292ced438ba",
-    "cold/turn": "3658e4c58aee87f6394075df0565dd023e79e31d0b0c21f8c94675de164eb8b2",
-    "warm/disconnect": "b18543834fec052e75c874e8888695245c101428c8641a9a9341e1aca13b46a1",
-    "warm/joined": "900391c923039913a630256c090ce866aab70ddc17d665ed21eec11776a4076f",
+    "cold/spawn": "6e0f10d227c616c69e1c5bf82bd06f9676412a7fb591720f0b9be81a61101542",
+    "cold/turn": "24c4e7c0ab1a59c7203efdfcce038ab42158bd6f9d0685d81c3447d8cc4757f6",
+    "warm/disconnect": "6f4967ab21ef9e079d3cd4f7c55ba15d65de0af814667294875c539e6848c9f3",
+    "warm/joined": "b4fa4e26f2d9e9b5d58bac15b0e3a67434133b53d18564e0efeb4b971f1396ae",
     "warm/loading": "240adbaaac1147ccb4130c1a46a58c8359ac8569e6526c726fcbff8f623e6bec",
-    "warm/maps": "63dc4f8baa6b801ccd2ec887ef2b08b877b98cad31e267b25f0fbf8c32592d24",
+    "warm/maps": "6240418c618e6d4098813e1fa2b2833b47f65062c44112545df0797d698bd520",
     "warm/menu": "d439173717ae4f3ebd412e79b4a9d37412ad57631f9dceb5f601bf6382ea5964",
-    "warm/move": "ac444534ef256c877f47052f3338f12601135ab03e96c03cd8dca1241d14614a",
-    "warm/returned": "388342ac71ba2d8f0a69f8b4eb83f031c4b4ead428f0fe6b4a5355552df4d4ee",
-    "warm/selected": "087724c313593b788be642953c33c967a348ffb3c578f08d93720572c5604f62",
+    "warm/move": "b6df9ea55b7b8b3a286a38c515fdd96df086d97fac1888339136e8e8a6103518",
+    "warm/returned": "5f8931f44c546e6f22aa1bfcef4ac426795ef360f5a561e55a123b4be37a91d4",
+    "warm/selected": "e0de74a627bf9404da934e350da69f1b8992e8947fe6f831a164510fe3c83036",
     "warm/selection": "1189e032d0e4655ae6d3fee5619990e8b3313df975aa1eef4fca19ae449a8cb2",
-    "warm/spawn": "faa527164c6f4e3c248f5d6234576cf04d4b6bc0600e7a388e33faab056ee043",
-    "warm/turn": "ae6c08b9077c1ed12307f77947523e14cda8c7ea352d8837be1f0ae004298b37"
+    "warm/spawn": "66f576b3cdad95f324fe968ecf7ef107559d5b046219ded9e984c23ae566bbac",
+    "warm/turn": "e670c770ffbc9e67fa309a2bfab2edb28d8a6459128f4c6b811ecdc38f3abb69"
   },
   "routeChecks": {
     "cold": {
       "audioErrors": 0,
       "draws": {
-        "move": 56299,
-        "selected": 22058,
-        "spawn": 42471,
-        "turn": 47313
-      },
-      "frames": {
-        "move": 825,
-        "spawn": 735,
-        "turn": 765
-      },
-      "modules": [
-        "attach",
-        "detach"
-      ],
-      "nonzero": 959997,
-      "plays": 114,
-      "signalBuffers": 3306,
-      "walk": [
-        765,
-        795
-      ]
-    },
-    "warm": {
-      "audioErrors": 0,
-      "draws": {
-        "move": 61455,
-        "selected": 25268,
-        "spawn": 46117,
-        "turn": 51289
+        "move": 73259,
+        "selected": 28478,
+        "spawn": 52609,
+        "turn": 59667
       },
       "frames": {
         "move": 840,
@@ -941,11 +916,36 @@
         "detach"
       ],
       "nonzero": 959998,
-      "plays": 93,
-      "signalBuffers": 3262,
+      "plays": 107,
+      "signalBuffers": 2960,
       "walk": [
         780,
         810
+      ]
+    },
+    "warm": {
+      "audioErrors": 0,
+      "draws": {
+        "move": 61704,
+        "selected": 25267,
+        "spawn": 46392,
+        "turn": 51570
+      },
+      "frames": {
+        "move": 825,
+        "spawn": 735,
+        "turn": 765
+      },
+      "modules": [
+        "attach",
+        "detach"
+      ],
+      "nonzero": 959998,
+      "plays": 87,
+      "signalBuffers": 2954,
+      "walk": [
+        765,
+        795
       ]
     }
   },
@@ -1011,7 +1011,7 @@
       "BF2VoipServer.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": {
         "fast": 0,
         "pops": {
-          "0": 1394
+          "0": 1188
         },
         "redirected": 0,
         "resumed": {}
@@ -1161,7 +1161,7 @@
         "resumed": {}
       },
       "IDirect3DCubeTexture9!AddRef": {
-        "fast": 810,
+        "fast": 854,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -1192,7 +1192,7 @@
         "resumed": {}
       },
       "IDirect3DCubeTexture9!Release": {
-        "fast": 1026,
+        "fast": 1070,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -1217,7 +1217,7 @@
       "IDirect3DDevice9!BeginScene": {
         "fast": 0,
         "pops": {
-          "4": 1007
+          "4": 1022
         },
         "redirected": 0,
         "resumed": {}
@@ -1233,7 +1233,7 @@
       "IDirect3DDevice9!Clear": {
         "fast": 0,
         "pops": {
-          "28": 1813
+          "28": 1872
         },
         "redirected": 0,
         "resumed": {}
@@ -1305,7 +1305,7 @@
       "IDirect3DDevice9!CreateVertexDeclaration": {
         "fast": 0,
         "pops": {
-          "12": 1265
+          "12": 1264
         },
         "redirected": 0,
         "resumed": {}
@@ -1319,14 +1319,14 @@
         "resumed": {}
       },
       "IDirect3DDevice9!DrawIndexedPrimitive": {
-        "fast": 70847,
+        "fast": 94768,
         "kind": 47,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!DrawPrimitive": {
-        "fast": 39879,
+        "fast": 45310,
         "kind": 44,
         "pops": {},
         "redirected": 0,
@@ -1335,7 +1335,7 @@
       "IDirect3DDevice9!DrawPrimitiveUP": {
         "fast": 0,
         "pops": {
-          "20": 10144
+          "20": 9928
         },
         "redirected": 0,
         "resumed": {}
@@ -1343,7 +1343,7 @@
       "IDirect3DDevice9!EndScene": {
         "fast": 0,
         "pops": {
-          "4": 1007
+          "4": 1022
         },
         "redirected": 0,
         "resumed": {}
@@ -1431,7 +1431,7 @@
       "IDirect3DDevice9!GetViewport": {
         "fast": 0,
         "pops": {
-          "8": 609
+          "8": 602
         },
         "redirected": 0,
         "resumed": {}
@@ -1461,28 +1461,28 @@
         "resumed": {}
       },
       "IDirect3DDevice9!SetIndices": {
-        "fast": 33335,
+        "fast": 43611,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetPixelShader": {
-        "fast": 38619,
+        "fast": 38482,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetPixelShaderConstantF": {
-        "fast": 40152,
+        "fast": 60525,
         "kind": 44,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetRenderState": {
-        "fast": 44001,
+        "fast": 43806,
         "kind": 43,
         "pops": {},
         "redirected": 0,
@@ -1491,55 +1491,55 @@
       "IDirect3DDevice9!SetRenderTarget": {
         "fast": 0,
         "pops": {
-          "12": 808
+          "12": 852
         },
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetSamplerState": {
-        "fast": 84410,
+        "fast": 86562,
         "kind": 44,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetStreamSource": {
-        "fast": 94295,
+        "fast": 121554,
         "kind": 45,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetTexture": {
-        "fast": 75022,
+        "fast": 88376,
         "kind": 43,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetTextureStageState": {
-        "fast": 12014,
+        "fast": 11406,
         "kind": 44,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetVertexDeclaration": {
-        "fast": 28283,
+        "fast": 28188,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetVertexShader": {
-        "fast": 38965,
+        "fast": 38828,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetVertexShaderConstantF": {
-        "fast": 157677,
+        "fast": 225042,
         "kind": 44,
         "pops": {},
         "redirected": 0,
@@ -1548,7 +1548,7 @@
       "IDirect3DDevice9!SetViewport": {
         "fast": 0,
         "pops": {
-          "8": 1208
+          "8": 1194
         },
         "redirected": 0,
         "resumed": {}
@@ -1572,7 +1572,7 @@
       "IDirect3DDevice9!UpdateSurface": {
         "fast": 0,
         "pops": {
-          "20": 307
+          "20": 562
         },
         "redirected": 0,
         "resumed": {}
@@ -1604,7 +1604,7 @@
       "IDirect3DIndexBuffer9!Lock": {
         "fast": 0,
         "pops": {
-          "20": 2748
+          "20": 2750
         },
         "redirected": 0,
         "resumed": {}
@@ -1612,7 +1612,7 @@
       "IDirect3DIndexBuffer9!PreLoad": {
         "fast": 0,
         "pops": {
-          "4": 878
+          "4": 1516
         },
         "redirected": 0,
         "resumed": {}
@@ -1628,7 +1628,7 @@
       "IDirect3DIndexBuffer9!Unlock": {
         "fast": 0,
         "pops": {
-          "4": 2328
+          "4": 2330
         },
         "redirected": 0,
         "resumed": {}
@@ -1660,7 +1660,7 @@
       "IDirect3DQuery9!GetData": {
         "fast": 0,
         "pops": {
-          "16": 1201
+          "16": 1267
         },
         "redirected": 0,
         "resumed": {}
@@ -1668,7 +1668,7 @@
       "IDirect3DQuery9!Issue": {
         "fast": 0,
         "pops": {
-          "8": 1203
+          "8": 1269
         },
         "redirected": 0,
         "resumed": {}
@@ -1708,7 +1708,7 @@
       "IDirect3DSurface9!AddRef": {
         "fast": 0,
         "pops": {
-          "4": 2311
+          "4": 2399
         },
         "redirected": 0,
         "resumed": {}
@@ -1740,7 +1740,7 @@
       "IDirect3DSurface9!Release": {
         "fast": 0,
         "pops": {
-          "4": 4762
+          "4": 5076
         },
         "redirected": 0,
         "resumed": {}
@@ -1756,13 +1756,13 @@
       "IDirect3DSwapChain9!Present": {
         "fast": 0,
         "pops": {
-          "24": 1005
+          "24": 1020
         },
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DTexture9!AddRef": {
-        "fast": 194003,
+        "fast": 235241,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -1787,7 +1787,7 @@
       "IDirect3DTexture9!GetSurfaceLevel": {
         "fast": 0,
         "pops": {
-          "12": 2419
+          "12": 2645
         },
         "redirected": 0,
         "resumed": {}
@@ -1795,7 +1795,7 @@
       "IDirect3DTexture9!GetType": {
         "fast": 0,
         "pops": {
-          "4": 2793
+          "4": 2981
         },
         "redirected": 0,
         "resumed": {}
@@ -1811,7 +1811,7 @@
       "IDirect3DTexture9!PreLoad": {
         "fast": 0,
         "pops": {
-          "4": 2798
+          "4": 5070
         },
         "redirected": 0,
         "resumed": {}
@@ -1819,13 +1819,13 @@
       "IDirect3DTexture9!QueryInterface": {
         "fast": 0,
         "pops": {
-          "12": 6381
+          "12": 6513
         },
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DTexture9!Release": {
-        "fast": 200378,
+        "fast": 241781,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -1866,7 +1866,7 @@
       "IDirect3DVertexBuffer9!Lock": {
         "fast": 0,
         "pops": {
-          "20": 30318
+          "20": 31153
         },
         "redirected": 0,
         "resumed": {}
@@ -1874,7 +1874,7 @@
       "IDirect3DVertexBuffer9!PreLoad": {
         "fast": 0,
         "pops": {
-          "4": 3765
+          "4": 6317
         },
         "redirected": 0,
         "resumed": {}
@@ -1890,7 +1890,7 @@
       "IDirect3DVertexBuffer9!Unlock": {
         "fast": 0,
         "pops": {
-          "4": 30318
+          "4": 31153
         },
         "redirected": 0,
         "resumed": {}
@@ -1978,7 +1978,7 @@
       "IDirectInputDevice8A!GetDeviceData": {
         "fast": 0,
         "pops": {
-          "20": 958
+          "20": 1002
         },
         "redirected": 0,
         "resumed": {}
@@ -2143,7 +2143,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!EnterCriticalSection": {
-        "fast": 23813050,
+        "fast": 23812678,
         "kind": 13,
         "pops": {},
         "redirected": 0,
@@ -2232,7 +2232,7 @@
       "KERNEL32.dll!GetCurrentProcessId": {
         "fast": 0,
         "pops": {
-          "0": 115
+          "0": 103
         },
         "redirected": 0,
         "resumed": {}
@@ -2246,7 +2246,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!GetCurrentThreadId": {
-        "fast": 6249047,
+        "fast": 6245984,
         "kind": 12,
         "pops": {},
         "redirected": 0,
@@ -2255,7 +2255,7 @@
       "KERNEL32.dll!GetExitCodeThread": {
         "fast": 0,
         "pops": {
-          "8": 361228
+          "8": 1084683
         },
         "redirected": 0,
         "resumed": {}
@@ -2287,7 +2287,7 @@
       "KERNEL32.dll!GetModuleHandleA": {
         "fast": 0,
         "pops": {
-          "4": 35106
+          "4": 35094
         },
         "redirected": 0,
         "resumed": {}
@@ -2295,7 +2295,7 @@
       "KERNEL32.dll!GetProcAddress": {
         "fast": 0,
         "pops": {
-          "8": 18236
+          "8": 18224
         },
         "redirected": 0,
         "resumed": {}
@@ -2343,7 +2343,7 @@
       "KERNEL32.dll!GetTickCount": {
         "fast": 0,
         "pops": {
-          "0": 731
+          "0": 716
         },
         "redirected": 0,
         "resumed": {}
@@ -2412,7 +2412,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!LeaveCriticalSection": {
-        "fast": 23813050,
+        "fast": 23812678,
         "kind": 14,
         "pops": {},
         "redirected": 0,
@@ -2445,7 +2445,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!QueryPerformanceCounter": {
-        "fast": 10598730,
+        "fast": 9944055,
         "kind": 15,
         "pops": {},
         "redirected": 0,
@@ -2509,7 +2509,7 @@
       "KERNEL32.dll!Sleep": {
         "fast": 0,
         "pops": {
-          "4": 10117
+          "4": 8953
         },
         "redirected": 0,
         "resumed": {}
@@ -2563,21 +2563,21 @@
         "resumed": {}
       },
       "MSVCR71.dll!??3@YAXPAX@Z": {
-        "fast": 7827694,
+        "fast": 7835433,
         "kind": 18,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!_CIacos": {
-        "fast": 119477,
+        "fast": 149636,
         "kind": 34,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!_CIasin": {
-        "fast": 6956,
+        "fast": 7309,
         "kind": 35,
         "pops": {},
         "redirected": 0,
@@ -2586,13 +2586,13 @@
       "MSVCR71.dll!_CIfmod": {
         "fast": 0,
         "pops": {
-          "0": 14223
+          "0": 15174
         },
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!_CIpow": {
-        "fast": 34959,
+        "fast": 35838,
         "kind": 36,
         "pops": {},
         "redirected": 0,
@@ -2640,7 +2640,7 @@
       "MSVCR71.dll!__dllonexit": {
         "fast": 0,
         "pops": {
-          "0": 1129
+          "0": 1130
         },
         "redirected": 0,
         "resumed": {}
@@ -2709,7 +2709,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!_errno": {
-        "fast": 849165,
+        "fast": 849082,
         "kind": 28,
         "pops": {},
         "redirected": 0,
@@ -2724,7 +2724,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!_finite": {
-        "fast": 26368,
+        "fast": 24316,
         "kind": 31,
         "pops": {},
         "redirected": 0,
@@ -2741,7 +2741,7 @@
       "MSVCR71.dll!_gcvt": {
         "fast": 0,
         "pops": {
-          "0": 6741
+          "0": 6610
         },
         "redirected": 0,
         "resumed": {}
@@ -2799,7 +2799,7 @@
       "MSVCR71.dll!_onexit": {
         "fast": 0,
         "pops": {
-          "0": 3170
+          "0": 3169
         },
         "redirected": 0,
         "resumed": {}
@@ -2807,7 +2807,7 @@
       "MSVCR71.dll!_snprintf": {
         "fast": 0,
         "pops": {
-          "0": 974
+          "0": 926
         },
         "redirected": 0,
         "resumed": {}
@@ -2836,7 +2836,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!_stricmp": {
-        "fast": 16721777,
+        "fast": 16716333,
         "kind": 8,
         "pops": {},
         "redirected": 0,
@@ -2868,7 +2868,7 @@
       "MSVCR71.dll!_vsnprintf": {
         "fast": 0,
         "pops": {
-          "0": 20047
+          "0": 19269
         },
         "redirected": 0,
         "resumed": {}
@@ -2876,7 +2876,7 @@
       "MSVCR71.dll!_vsnwprintf": {
         "fast": 0,
         "pops": {
-          "0": 652
+          "0": 557
         },
         "redirected": 0,
         "resumed": {}
@@ -2916,7 +2916,7 @@
       "MSVCR71.dll!atoi": {
         "fast": 0,
         "pops": {
-          "0": 2912
+          "0": 2882
         },
         "redirected": 0,
         "resumed": {}
@@ -2932,13 +2932,13 @@
       "MSVCR71.dll!calloc": {
         "fast": 0,
         "pops": {
-          "0": 46126
+          "0": 45994
         },
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!ceil": {
-        "fast": 373192,
+        "fast": 375126,
         "kind": 30,
         "pops": {},
         "redirected": 0,
@@ -2971,7 +2971,7 @@
       "MSVCR71.dll!fabs": {
         "fast": 0,
         "pops": {
-          "0": 95
+          "0": 81
         },
         "redirected": 0,
         "resumed": {}
@@ -2993,7 +2993,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!floor": {
-        "fast": 8836338,
+        "fast": 8827506,
         "kind": 3,
         "pops": {},
         "redirected": 0,
@@ -3023,7 +3023,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!free": {
-        "fast": 694680,
+        "fast": 695031,
         "kind": 18,
         "pops": {},
         "redirected": 0,
@@ -3084,14 +3084,14 @@
         "resumed": {}
       },
       "MSVCR71.dll!isalpha": {
-        "fast": 57527,
+        "fast": 56637,
         "kind": 21,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!isdigit": {
-        "fast": 27294,
+        "fast": 26592,
         "kind": 26,
         "pops": {},
         "redirected": 0,
@@ -3112,7 +3112,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!isupper": {
-        "fast": 1758,
+        "fast": 1778,
         "kind": 23,
         "pops": {},
         "redirected": 0,
@@ -3128,7 +3128,7 @@
       "MSVCR71.dll!ldexp": {
         "fast": 0,
         "pops": {
-          "0": 168
+          "0": 142
         },
         "redirected": 0,
         "resumed": {}
@@ -3142,7 +3142,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!malloc": {
-        "fast": 8671183,
+        "fast": 8679010,
         "kind": 17,
         "pops": {},
         "redirected": 0,
@@ -3151,41 +3151,41 @@
       "MSVCR71.dll!mbstowcs": {
         "fast": 0,
         "pops": {
-          "0": 10306
+          "0": 10346
         },
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memchr": {
-        "fast": 1966982,
+        "fast": 1967721,
         "kind": 20,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memcmp": {
-        "fast": 8059316,
+        "fast": 8301823,
         "kind": 6,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memcpy": {
-        "fast": 13934874,
+        "fast": 13980784,
         "kind": 5,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memmove": {
-        "fast": 1196748,
+        "fast": 1195234,
         "kind": 5,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memset": {
-        "fast": 18429858,
+        "fast": 18429787,
         "kind": 4,
         "pops": {},
         "redirected": 0,
@@ -3194,7 +3194,7 @@
       "MSVCR71.dll!modf": {
         "fast": 0,
         "pops": {
-          "0": 5494
+          "0": 7138
         },
         "redirected": 0,
         "resumed": {}
@@ -3204,15 +3204,15 @@
         "pops": {
           "0": 257
         },
-        "redirected": 1614,
+        "redirected": 1567,
         "resumed": {
-          "0": 1614
+          "0": 1567
         }
       },
       "MSVCR71.dll!rand": {
         "fast": 0,
         "pops": {
-          "0": 55185
+          "0": 54558
         },
         "redirected": 0,
         "resumed": {}
@@ -3220,7 +3220,7 @@
       "MSVCR71.dll!realloc": {
         "fast": 0,
         "pops": {
-          "0": 15330
+          "0": 15326
         },
         "redirected": 0,
         "resumed": {}
@@ -3252,7 +3252,7 @@
       "MSVCR71.dll!sqrt": {
         "fast": 0,
         "pops": {
-          "0": 20
+          "0": 16
         },
         "redirected": 0,
         "resumed": {}
@@ -3290,7 +3290,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!strcmp": {
-        "fast": 52972,
+        "fast": 52816,
         "kind": 7,
         "pops": {},
         "redirected": 0,
@@ -3305,7 +3305,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!strlen": {
-        "fast": 2729329,
+        "fast": 2774807,
         "kind": 11,
         "pops": {},
         "redirected": 0,
@@ -3377,20 +3377,20 @@
       "MSVCR71.dll!time": {
         "fast": 0,
         "pops": {
-          "0": 352
+          "0": 315
         },
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!tolower": {
-        "fast": 18012283,
+        "fast": 17910138,
         "kind": 1,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!toupper": {
-        "fast": 764712,
+        "fast": 762745,
         "kind": 2,
         "pops": {},
         "redirected": 0,
@@ -3415,7 +3415,7 @@
       "MSVCR71.dll!wcscmp": {
         "fast": 0,
         "pops": {
-          "0": 1387
+          "0": 1242
         },
         "redirected": 0,
         "resumed": {}
@@ -3423,7 +3423,7 @@
       "MSVCR71.dll!wcslen": {
         "fast": 0,
         "pops": {
-          "0": 79298
+          "0": 79383
         },
         "redirected": 0,
         "resumed": {}
@@ -3439,7 +3439,7 @@
       "NovintHFX.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z": {
         "fast": 0,
         "pops": {
-          "12": 174
+          "12": 131
         },
         "redirected": 0,
         "resumed": {}
@@ -3479,7 +3479,7 @@
       "PSAPI.DLL!EnumProcesses": {
         "fast": 0,
         "pops": {
-          "12": 103
+          "12": 91
         },
         "redirected": 0,
         "resumed": {}
@@ -3527,7 +3527,7 @@
       "USER32.dll!GetAsyncKeyState": {
         "fast": 0,
         "pops": {
-          "4": 96
+          "4": 98
         },
         "redirected": 0,
         "resumed": {}
@@ -3631,7 +3631,7 @@
       "USER32.dll!PeekMessageA": {
         "fast": 0,
         "pops": {
-          "20": 1112
+          "20": 1127
         },
         "redirected": 0,
         "resumed": {}
@@ -3647,7 +3647,7 @@
       "USER32.dll!SetCursor": {
         "fast": 0,
         "pops": {
-          "4": 627
+          "4": 620
         },
         "redirected": 0,
         "resumed": {}
@@ -3727,7 +3727,7 @@
       "WS2_32.dll!WSAGetLastError": {
         "fast": 0,
         "pops": {
-          "0": 340
+          "0": 299
         },
         "redirected": 0,
         "resumed": {}
@@ -3735,7 +3735,7 @@
       "WS2_32.dll!WSASetLastError": {
         "fast": 0,
         "pops": {
-          "4": 340
+          "4": 299
         },
         "redirected": 0,
         "resumed": {}
@@ -3831,7 +3831,7 @@
       "WS2_32.dll!recvfrom": {
         "fast": 0,
         "pops": {
-          "24": 340
+          "24": 299
         },
         "redirected": 0,
         "resumed": {}
@@ -3839,7 +3839,7 @@
       "WS2_32.dll!select": {
         "fast": 0,
         "pops": {
-          "20": 340
+          "20": 299
         },
         "redirected": 0,
         "resumed": {}
@@ -3847,7 +3847,7 @@
       "WS2_32.dll!sendto": {
         "fast": 0,
         "pops": {
-          "24": 3
+          "24": 2
         },
         "redirected": 0,
         "resumed": {}
@@ -3871,7 +3871,7 @@
       "bf2openal.dll!alBufferData": {
         "fast": 0,
         "pops": {
-          "0": 3306
+          "0": 2960
         },
         "redirected": 0,
         "resumed": {}
@@ -3911,7 +3911,7 @@
       "bf2openal.dll!alGenBuffers": {
         "fast": 0,
         "pops": {
-          "0": 914
+          "0": 910
         },
         "redirected": 0,
         "resumed": {}
@@ -3919,7 +3919,7 @@
       "bf2openal.dll!alGenSources": {
         "fast": 0,
         "pops": {
-          "0": 162
+          "0": 159
         },
         "redirected": 0,
         "resumed": {}
@@ -3927,7 +3927,7 @@
       "bf2openal.dll!alGetError": {
         "fast": 0,
         "pops": {
-          "0": 12451
+          "0": 10991
         },
         "redirected": 0,
         "resumed": {}
@@ -3935,7 +3935,7 @@
       "bf2openal.dll!alGetSourcei": {
         "fast": 0,
         "pops": {
-          "0": 61641
+          "0": 54717
         },
         "redirected": 0,
         "resumed": {}
@@ -3951,7 +3951,7 @@
       "bf2openal.dll!alListener3f": {
         "fast": 0,
         "pops": {
-          "0": 448
+          "0": 410
         },
         "redirected": 0,
         "resumed": {}
@@ -3967,7 +3967,7 @@
       "bf2openal.dll!alSourcePlay": {
         "fast": 0,
         "pops": {
-          "0": 114
+          "0": 107
         },
         "redirected": 0,
         "resumed": {}
@@ -3975,7 +3975,7 @@
       "bf2openal.dll!alSourceQueueBuffers": {
         "fast": 0,
         "pops": {
-          "0": 2509
+          "0": 2161
         },
         "redirected": 0,
         "resumed": {}
@@ -3983,7 +3983,7 @@
       "bf2openal.dll!alSourceRewind": {
         "fast": 0,
         "pops": {
-          "0": 101
+          "0": 98
         },
         "redirected": 0,
         "resumed": {}
@@ -3991,7 +3991,7 @@
       "bf2openal.dll!alSourceStop": {
         "fast": 0,
         "pops": {
-          "0": 136
+          "0": 126
         },
         "redirected": 0,
         "resumed": {}
@@ -3999,7 +3999,7 @@
       "bf2openal.dll!alSourceUnqueueBuffers": {
         "fast": 0,
         "pops": {
-          "0": 2497
+          "0": 2149
         },
         "redirected": 0,
         "resumed": {}
@@ -4007,7 +4007,7 @@
       "bf2openal.dll!alSourcef": {
         "fast": 0,
         "pops": {
-          "0": 19102
+          "0": 17132
         },
         "redirected": 0,
         "resumed": {}
@@ -4015,7 +4015,7 @@
       "bf2openal.dll!alSourcefv": {
         "fast": 0,
         "pops": {
-          "0": 8883
+          "0": 8206
         },
         "redirected": 0,
         "resumed": {}
@@ -4023,7 +4023,7 @@
       "bf2openal.dll!alSourcei": {
         "fast": 0,
         "pops": {
-          "0": 264
+          "0": 259
         },
         "redirected": 0,
         "resumed": {}
@@ -4421,7 +4421,7 @@
       "BF2VoipServer.dll!?Update@CBF2VoipServer@BF2VoipServer@@QAE?AW4VRESULT@VOIP@@XZ": {
         "fast": 0,
         "pops": {
-          "0": 1243
+          "0": 1189
         },
         "redirected": 0,
         "resumed": {}
@@ -4571,7 +4571,7 @@
         "resumed": {}
       },
       "IDirect3DCubeTexture9!AddRef": {
-        "fast": 847,
+        "fast": 857,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -4602,7 +4602,7 @@
         "resumed": {}
       },
       "IDirect3DCubeTexture9!Release": {
-        "fast": 1062,
+        "fast": 1072,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -4627,7 +4627,7 @@
       "IDirect3DDevice9!BeginScene": {
         "fast": 0,
         "pops": {
-          "4": 1037
+          "4": 1022
         },
         "redirected": 0,
         "resumed": {}
@@ -4643,7 +4643,7 @@
       "IDirect3DDevice9!Clear": {
         "fast": 0,
         "pops": {
-          "28": 1879
+          "28": 1874
         },
         "redirected": 0,
         "resumed": {}
@@ -4729,14 +4729,14 @@
         "resumed": {}
       },
       "IDirect3DDevice9!DrawIndexedPrimitive": {
-        "fast": 79376,
+        "fast": 80400,
         "kind": 47,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!DrawPrimitive": {
-        "fast": 40980,
+        "fast": 40101,
         "kind": 44,
         "pops": {},
         "redirected": 0,
@@ -4745,7 +4745,7 @@
       "IDirect3DDevice9!DrawPrimitiveUP": {
         "fast": 0,
         "pops": {
-          "20": 10334
+          "20": 9898
         },
         "redirected": 0,
         "resumed": {}
@@ -4753,7 +4753,7 @@
       "IDirect3DDevice9!EndScene": {
         "fast": 0,
         "pops": {
-          "4": 1037
+          "4": 1022
         },
         "redirected": 0,
         "resumed": {}
@@ -4841,7 +4841,7 @@
       "IDirect3DDevice9!GetViewport": {
         "fast": 0,
         "pops": {
-          "8": 621
+          "8": 601
         },
         "redirected": 0,
         "resumed": {}
@@ -4871,28 +4871,28 @@
         "resumed": {}
       },
       "IDirect3DDevice9!SetIndices": {
-        "fast": 33948,
+        "fast": 34155,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetPixelShader": {
-        "fast": 40295,
+        "fast": 39463,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetPixelShaderConstantF": {
-        "fast": 44158,
+        "fast": 44794,
         "kind": 44,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetRenderState": {
-        "fast": 44634,
+        "fast": 45261,
         "kind": 43,
         "pops": {},
         "redirected": 0,
@@ -4901,55 +4901,55 @@
       "IDirect3DDevice9!SetRenderTarget": {
         "fast": 0,
         "pops": {
-          "12": 844
+          "12": 854
         },
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetSamplerState": {
-        "fast": 92054,
+        "fast": 91802,
         "kind": 44,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetStreamSource": {
-        "fast": 95698,
+        "fast": 94949,
         "kind": 45,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetTexture": {
-        "fast": 78781,
+        "fast": 78438,
         "kind": 43,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetTextureStageState": {
-        "fast": 12386,
+        "fast": 11974,
         "kind": 44,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetVertexDeclaration": {
-        "fast": 29420,
+        "fast": 28778,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetVertexShader": {
-        "fast": 40641,
+        "fast": 39809,
         "kind": 42,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DDevice9!SetVertexShaderConstantF": {
-        "fast": 170846,
+        "fast": 172218,
         "kind": 44,
         "pops": {},
         "redirected": 0,
@@ -4958,7 +4958,7 @@
       "IDirect3DDevice9!SetViewport": {
         "fast": 0,
         "pops": {
-          "8": 1232
+          "8": 1192
         },
         "redirected": 0,
         "resumed": {}
@@ -4982,7 +4982,7 @@
       "IDirect3DDevice9!UpdateSurface": {
         "fast": 0,
         "pops": {
-          "20": 187
+          "20": 221
         },
         "redirected": 0,
         "resumed": {}
@@ -5022,7 +5022,7 @@
       "IDirect3DIndexBuffer9!PreLoad": {
         "fast": 0,
         "pops": {
-          "4": 767
+          "4": 778
         },
         "redirected": 0,
         "resumed": {}
@@ -5070,7 +5070,7 @@
       "IDirect3DQuery9!GetData": {
         "fast": 0,
         "pops": {
-          "16": 1255
+          "16": 1270
         },
         "redirected": 0,
         "resumed": {}
@@ -5078,7 +5078,7 @@
       "IDirect3DQuery9!Issue": {
         "fast": 0,
         "pops": {
-          "8": 1257
+          "8": 1272
         },
         "redirected": 0,
         "resumed": {}
@@ -5118,7 +5118,7 @@
       "IDirect3DSurface9!AddRef": {
         "fast": 0,
         "pops": {
-          "4": 2383
+          "4": 2403
         },
         "redirected": 0,
         "resumed": {}
@@ -5150,7 +5150,7 @@
       "IDirect3DSurface9!Release": {
         "fast": 0,
         "pops": {
-          "4": 4851
+          "4": 4905
         },
         "redirected": 0,
         "resumed": {}
@@ -5166,13 +5166,13 @@
       "IDirect3DSwapChain9!Present": {
         "fast": 0,
         "pops": {
-          "24": 1035
+          "24": 1020
         },
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DTexture9!AddRef": {
-        "fast": 202582,
+        "fast": 202070,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -5197,7 +5197,7 @@
       "IDirect3DTexture9!GetSurfaceLevel": {
         "fast": 0,
         "pops": {
-          "12": 2436
+          "12": 2470
         },
         "redirected": 0,
         "resumed": {}
@@ -5205,7 +5205,7 @@
       "IDirect3DTexture9!GetType": {
         "fast": 0,
         "pops": {
-          "4": 2931
+          "4": 2953
         },
         "redirected": 0,
         "resumed": {}
@@ -5221,7 +5221,7 @@
       "IDirect3DTexture9!PreLoad": {
         "fast": 0,
         "pops": {
-          "4": 2701
+          "4": 2748
         },
         "redirected": 0,
         "resumed": {}
@@ -5229,13 +5229,13 @@
       "IDirect3DTexture9!QueryInterface": {
         "fast": 0,
         "pops": {
-          "12": 6329
+          "12": 6352
         },
         "redirected": 0,
         "resumed": {}
       },
       "IDirect3DTexture9!Release": {
-        "fast": 208935,
+        "fast": 208446,
         "kind": 41,
         "pops": {},
         "redirected": 0,
@@ -5276,7 +5276,7 @@
       "IDirect3DVertexBuffer9!Lock": {
         "fast": 0,
         "pops": {
-          "20": 31259
+          "20": 30619
         },
         "redirected": 0,
         "resumed": {}
@@ -5284,7 +5284,7 @@
       "IDirect3DVertexBuffer9!PreLoad": {
         "fast": 0,
         "pops": {
-          "4": 3251
+          "4": 3300
         },
         "redirected": 0,
         "resumed": {}
@@ -5300,7 +5300,7 @@
       "IDirect3DVertexBuffer9!Unlock": {
         "fast": 0,
         "pops": {
-          "4": 31259
+          "4": 30619
         },
         "redirected": 0,
         "resumed": {}
@@ -5388,7 +5388,7 @@
       "IDirectInputDevice8A!GetDeviceData": {
         "fast": 0,
         "pops": {
-          "20": 997
+          "20": 1005
         },
         "redirected": 0,
         "resumed": {}
@@ -5553,7 +5553,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!EnterCriticalSection": {
-        "fast": 23845415,
+        "fast": 23845259,
         "kind": 13,
         "pops": {},
         "redirected": 0,
@@ -5642,7 +5642,7 @@
       "KERNEL32.dll!GetCurrentProcessId": {
         "fast": 0,
         "pops": {
-          "0": 118
+          "0": 102
         },
         "redirected": 0,
         "resumed": {}
@@ -5656,7 +5656,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!GetCurrentThreadId": {
-        "fast": 6210973,
+        "fast": 6231383,
         "kind": 12,
         "pops": {},
         "redirected": 0,
@@ -5665,7 +5665,7 @@
       "KERNEL32.dll!GetExitCodeThread": {
         "fast": 0,
         "pops": {
-          "8": 1761995
+          "8": 1661993
         },
         "redirected": 0,
         "resumed": {}
@@ -5697,7 +5697,7 @@
       "KERNEL32.dll!GetModuleHandleA": {
         "fast": 0,
         "pops": {
-          "4": 35109
+          "4": 35093
         },
         "redirected": 0,
         "resumed": {}
@@ -5705,7 +5705,7 @@
       "KERNEL32.dll!GetProcAddress": {
         "fast": 0,
         "pops": {
-          "8": 18239
+          "8": 18223
         },
         "redirected": 0,
         "resumed": {}
@@ -5753,7 +5753,7 @@
       "KERNEL32.dll!GetTickCount": {
         "fast": 0,
         "pops": {
-          "0": 715
+          "0": 710
         },
         "redirected": 0,
         "resumed": {}
@@ -5800,7 +5800,7 @@
       "KERNEL32.dll!InterlockedExchange": {
         "fast": 0,
         "pops": {
-          "8": 1019
+          "8": 1017
         },
         "redirected": 0,
         "resumed": {}
@@ -5822,7 +5822,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!LeaveCriticalSection": {
-        "fast": 23845415,
+        "fast": 23845259,
         "kind": 14,
         "pops": {},
         "redirected": 0,
@@ -5855,7 +5855,7 @@
         "resumed": {}
       },
       "KERNEL32.dll!QueryPerformanceCounter": {
-        "fast": 10177402,
+        "fast": 12048805,
         "kind": 15,
         "pops": {},
         "redirected": 0,
@@ -5919,7 +5919,7 @@
       "KERNEL32.dll!Sleep": {
         "fast": 0,
         "pops": {
-          "4": 10193
+          "4": 8921
         },
         "redirected": 0,
         "resumed": {}
@@ -5973,21 +5973,21 @@
         "resumed": {}
       },
       "MSVCR71.dll!??3@YAXPAX@Z": {
-        "fast": 7839438,
+        "fast": 7839923,
         "kind": 18,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!_CIacos": {
-        "fast": 85895,
+        "fast": 90770,
         "kind": 34,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!_CIasin": {
-        "fast": 7210,
+        "fast": 7711,
         "kind": 35,
         "pops": {},
         "redirected": 0,
@@ -5996,13 +5996,13 @@
       "MSVCR71.dll!_CIfmod": {
         "fast": 0,
         "pops": {
-          "0": 14677
+          "0": 14685
         },
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!_CIpow": {
-        "fast": 36645,
+        "fast": 37233,
         "kind": 36,
         "pops": {},
         "redirected": 0,
@@ -6119,7 +6119,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!_errno": {
-        "fast": 850081,
+        "fast": 850105,
         "kind": 28,
         "pops": {},
         "redirected": 0,
@@ -6134,7 +6134,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!_finite": {
-        "fast": 22807,
+        "fast": 21383,
         "kind": 31,
         "pops": {},
         "redirected": 0,
@@ -6151,7 +6151,7 @@
       "MSVCR71.dll!_gcvt": {
         "fast": 0,
         "pops": {
-          "0": 6776
+          "0": 6632
         },
         "redirected": 0,
         "resumed": {}
@@ -6246,7 +6246,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!_stricmp": {
-        "fast": 16741878,
+        "fast": 16734386,
         "kind": 8,
         "pops": {},
         "redirected": 0,
@@ -6278,7 +6278,7 @@
       "MSVCR71.dll!_vsnprintf": {
         "fast": 0,
         "pops": {
-          "0": 19396
+          "0": 19114
         },
         "redirected": 0,
         "resumed": {}
@@ -6286,7 +6286,7 @@
       "MSVCR71.dll!_vsnwprintf": {
         "fast": 0,
         "pops": {
-          "0": 563
+          "0": 548
         },
         "redirected": 0,
         "resumed": {}
@@ -6326,7 +6326,7 @@
       "MSVCR71.dll!atoi": {
         "fast": 0,
         "pops": {
-          "0": 2927
+          "0": 2906
         },
         "redirected": 0,
         "resumed": {}
@@ -6348,7 +6348,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!ceil": {
-        "fast": 374985,
+        "fast": 375645,
         "kind": 30,
         "pops": {},
         "redirected": 0,
@@ -6381,7 +6381,7 @@
       "MSVCR71.dll!fabs": {
         "fast": 0,
         "pops": {
-          "0": 70
+          "0": 83
         },
         "redirected": 0,
         "resumed": {}
@@ -6403,7 +6403,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!floor": {
-        "fast": 8848652,
+        "fast": 8857028,
         "kind": 3,
         "pops": {},
         "redirected": 0,
@@ -6433,7 +6433,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!free": {
-        "fast": 694644,
+        "fast": 693981,
         "kind": 18,
         "pops": {},
         "redirected": 0,
@@ -6494,14 +6494,14 @@
         "resumed": {}
       },
       "MSVCR71.dll!isalpha": {
-        "fast": 56363,
+        "fast": 57297,
         "kind": 21,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!isdigit": {
-        "fast": 26394,
+        "fast": 27132,
         "kind": 26,
         "pops": {},
         "redirected": 0,
@@ -6522,7 +6522,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!isupper": {
-        "fast": 1719,
+        "fast": 1718,
         "kind": 23,
         "pops": {},
         "redirected": 0,
@@ -6552,7 +6552,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!malloc": {
-        "fast": 8682611,
+        "fast": 8682434,
         "kind": 17,
         "pops": {},
         "redirected": 0,
@@ -6561,41 +6561,41 @@
       "MSVCR71.dll!mbstowcs": {
         "fast": 0,
         "pops": {
-          "0": 10342
+          "0": 10349
         },
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memchr": {
-        "fast": 1969192,
+        "fast": 1969259,
         "kind": 20,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memcmp": {
-        "fast": 8106763,
+        "fast": 8115219,
         "kind": 6,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memcpy": {
-        "fast": 13954432,
+        "fast": 13954187,
         "kind": 5,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memmove": {
-        "fast": 1188703,
+        "fast": 1195147,
         "kind": 5,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!memset": {
-        "fast": 18463034,
+        "fast": 18463232,
         "kind": 4,
         "pops": {},
         "redirected": 0,
@@ -6604,7 +6604,7 @@
       "MSVCR71.dll!modf": {
         "fast": 0,
         "pops": {
-          "0": 4898
+          "0": 5238
         },
         "redirected": 0,
         "resumed": {}
@@ -6614,15 +6614,15 @@
         "pops": {
           "0": 257
         },
-        "redirected": 1577,
+        "redirected": 1567,
         "resumed": {
-          "0": 1577
+          "0": 1567
         }
       },
       "MSVCR71.dll!rand": {
         "fast": 0,
         "pops": {
-          "0": 54607
+          "0": 54557
         },
         "redirected": 0,
         "resumed": {}
@@ -6662,7 +6662,7 @@
       "MSVCR71.dll!sqrt": {
         "fast": 0,
         "pops": {
-          "0": 12
+          "0": 16
         },
         "redirected": 0,
         "resumed": {}
@@ -6700,7 +6700,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!strcmp": {
-        "fast": 52780,
+        "fast": 52944,
         "kind": 7,
         "pops": {},
         "redirected": 0,
@@ -6715,7 +6715,7 @@
         "resumed": {}
       },
       "MSVCR71.dll!strlen": {
-        "fast": 2735671,
+        "fast": 2738069,
         "kind": 11,
         "pops": {},
         "redirected": 0,
@@ -6787,20 +6787,20 @@
       "MSVCR71.dll!time": {
         "fast": 0,
         "pops": {
-          "0": 318
+          "0": 308
         },
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!tolower": {
-        "fast": 18039892,
+        "fast": 17894316,
         "kind": 1,
         "pops": {},
         "redirected": 0,
         "resumed": {}
       },
       "MSVCR71.dll!toupper": {
-        "fast": 762978,
+        "fast": 762796,
         "kind": 2,
         "pops": {},
         "redirected": 0,
@@ -6825,7 +6825,7 @@
       "MSVCR71.dll!wcscmp": {
         "fast": 0,
         "pops": {
-          "0": 1258
+          "0": 1240
         },
         "redirected": 0,
         "resumed": {}
@@ -6833,7 +6833,7 @@
       "MSVCR71.dll!wcslen": {
         "fast": 0,
         "pops": {
-          "0": 79366
+          "0": 79329
         },
         "redirected": 0,
         "resumed": {}
@@ -6849,7 +6849,7 @@
       "NovintHFX.dll!??0Vect3@NovintHFX@@QAE@ABN00@Z": {
         "fast": 0,
         "pops": {
-          "12": 137
+          "12": 134
         },
         "redirected": 0,
         "resumed": {}
@@ -6889,7 +6889,7 @@
       "PSAPI.DLL!EnumProcesses": {
         "fast": 0,
         "pops": {
-          "12": 106
+          "12": 90
         },
         "redirected": 0,
         "resumed": {}
@@ -6937,7 +6937,7 @@
       "USER32.dll!GetAsyncKeyState": {
         "fast": 0,
         "pops": {
-          "4": 100
+          "4": 95
         },
         "redirected": 0,
         "resumed": {}
@@ -7041,7 +7041,7 @@
       "USER32.dll!PeekMessageA": {
         "fast": 0,
         "pops": {
-          "20": 1142
+          "20": 1127
         },
         "redirected": 0,
         "resumed": {}
@@ -7057,7 +7057,7 @@
       "USER32.dll!SetCursor": {
         "fast": 0,
         "pops": {
-          "4": 639
+          "4": 619
         },
         "redirected": 0,
         "resumed": {}
@@ -7137,7 +7137,7 @@
       "WS2_32.dll!WSAGetLastError": {
         "fast": 0,
         "pops": {
-          "0": 307
+          "0": 292
         },
         "redirected": 0,
         "resumed": {}
@@ -7145,7 +7145,7 @@
       "WS2_32.dll!WSASetLastError": {
         "fast": 0,
         "pops": {
-          "4": 307
+          "4": 292
         },
         "redirected": 0,
         "resumed": {}
@@ -7241,7 +7241,7 @@
       "WS2_32.dll!recvfrom": {
         "fast": 0,
         "pops": {
-          "24": 307
+          "24": 292
         },
         "redirected": 0,
         "resumed": {}
@@ -7249,7 +7249,7 @@
       "WS2_32.dll!select": {
         "fast": 0,
         "pops": {
-          "20": 307
+          "20": 292
         },
         "redirected": 0,
         "resumed": {}
@@ -7281,7 +7281,7 @@
       "bf2openal.dll!alBufferData": {
         "fast": 0,
         "pops": {
-          "0": 3262
+          "0": 2954
         },
         "redirected": 0,
         "resumed": {}
@@ -7329,7 +7329,7 @@
       "bf2openal.dll!alGenSources": {
         "fast": 0,
         "pops": {
-          "0": 160
+          "0": 158
         },
         "redirected": 0,
         "resumed": {}
@@ -7337,7 +7337,7 @@
       "bf2openal.dll!alGetError": {
         "fast": 0,
         "pops": {
-          "0": 10456
+          "0": 9923
         },
         "redirected": 0,
         "resumed": {}
@@ -7345,7 +7345,7 @@
       "bf2openal.dll!alGetSourcei": {
         "fast": 0,
         "pops": {
-          "0": 61032
+          "0": 53440
         },
         "redirected": 0,
         "resumed": {}
@@ -7361,7 +7361,7 @@
       "bf2openal.dll!alListener3f": {
         "fast": 0,
         "pops": {
-          "0": 413
+          "0": 404
         },
         "redirected": 0,
         "resumed": {}
@@ -7377,7 +7377,7 @@
       "bf2openal.dll!alSourcePlay": {
         "fast": 0,
         "pops": {
-          "0": 93
+          "0": 87
         },
         "redirected": 0,
         "resumed": {}
@@ -7385,7 +7385,7 @@
       "bf2openal.dll!alSourceQueueBuffers": {
         "fast": 0,
         "pops": {
-          "0": 2447
+          "0": 2134
         },
         "redirected": 0,
         "resumed": {}
@@ -7393,7 +7393,7 @@
       "bf2openal.dll!alSourceRewind": {
         "fast": 0,
         "pops": {
-          "0": 86
+          "0": 81
         },
         "redirected": 0,
         "resumed": {}
@@ -7401,7 +7401,7 @@
       "bf2openal.dll!alSourceStop": {
         "fast": 0,
         "pops": {
-          "0": 111
+          "0": 107
         },
         "redirected": 0,
         "resumed": {}
@@ -7409,7 +7409,7 @@
       "bf2openal.dll!alSourceUnqueueBuffers": {
         "fast": 0,
         "pops": {
-          "0": 2435
+          "0": 2122
         },
         "redirected": 0,
         "resumed": {}
@@ -7417,7 +7417,7 @@
       "bf2openal.dll!alSourcef": {
         "fast": 0,
         "pops": {
-          "0": 17685
+          "0": 15968
         },
         "redirected": 0,
         "resumed": {}
@@ -7425,7 +7425,7 @@
       "bf2openal.dll!alSourcefv": {
         "fast": 0,
         "pops": {
-          "0": 7674
+          "0": 7187
         },
         "redirected": 0,
         "resumed": {}
@@ -7433,7 +7433,7 @@
       "bf2openal.dll!alSourcei": {
         "fast": 0,
         "pops": {
-          "0": 229
+          "0": 218
         },
         "redirected": 0,
         "resumed": {}

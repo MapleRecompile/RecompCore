@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {coreCom} from '../web/com.mjs'
 import {coreAvi} from '../web/avi.mjs'
 
 // A two-frame volume exercises the same boundary as the guest overlay
@@ -7,17 +8,14 @@ for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
     const guest=new Uint8Array(new Memory(1056),16,1024)
     const view=new DataView(guest.buffer,guest.byteOffset,guest.length)
     const get=p=>view.getUint32(p,true),put=(p,x)=>view.setUint32(p,x,true)
-    const objects=new Map(),file={f:{data:new Uint8Array(),size:0}}
+    const {objects,register,retain,drop}=coreCom({guest,put,span:(p,n)=>p>0&&p+n<=guest.length}),file={f:{data:new Uint8Array(),size:0}}
     let serial=500,closed=0,fail=false
-    const video={objects,object(type,names,widths,run){
+    const video={objects,retain,drop,object(type,names,widths,run){
         assert.equal(names.length,widths.length)
         const id=serial+=4
-        objects.set(id,{type,run,refs:1,names,widths})
+        register(id,type,run)
+        Object.assign(objects.get(id),{names,widths})
         return id
-    },drop(id){
-        const obj=objects.get(id)
-        if(!--obj.refs){objects.delete(id);obj.dispose()}
-        return obj.refs
     }}
     const released=[]
     const avi=coreAvi({guest,view,get,put,video,release:p=>released.push(p),limit:288,str:()=>'x.avi',open:()=>file,

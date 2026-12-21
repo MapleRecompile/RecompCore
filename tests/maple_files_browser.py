@@ -37,8 +37,9 @@ def verify(guest):
         records.append((api,thread,pop,result,error,size,digest))
         counts[api]+=1
     expected={name:int(n) for line in guest['counts'] if line.startswith('S8_API ')
-              for _,name,n in [line.split()] if name in counts}
-    required={'RegCreateKeyExA','RegCloseKey','RegSetValueExA','RegQueryValueExA','GetLocalTime',
+              for _,name,n in [line.split()] if name in counts or
+              name.partition('!')[0].lower() in ('user32.dll','ws2_32.dll')}
+    required={'DialogBoxParamA','WSAStartup','socket','PeekMessageA','RegCreateKeyExA','RegCloseKey','RegSetValueExA','RegQueryValueExA','GetLocalTime',
               'WideCharToMultiByte','MultiByteToWideChar','GetModuleFileNameA','GetModuleFileNameW',
               'SystemTimeToFileTime','GetSystemTimeAsFileTime','timeGetTime','QueryPerformanceCounter',
               'QueryPerformanceFrequency','memcpy','memset','FindFirstFileA','FindNextFileA'}

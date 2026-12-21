@@ -202,6 +202,8 @@ def attach_file_replay(rows,report):
                         'GetFileType GetLocalTime GetSystemDirectoryA GetTempPathA GetWindowsDirectoryA '
                         'MultiByteToWideChar SystemTimeToFileTime WideCharToMultiByte')}
     expected={(dll,api) for dll,names in required.items() for api in names.split()}
+    expected.update((r['dll'],r['api']) for r in rows if r['project']=='ReMaple'
+                    and r['dll'] in ('user32.dll','ws2_32.dll') and r['calls'].get('chrome-offline'))
     counts={key(name):n for name,n in report['calls'].items()}
     if (len(counts)!=len(report['calls']) or not expected<=counts.keys()
             or any(type(n) is not int or n<=0 for n in counts.values())):
@@ -217,6 +219,6 @@ def attach_file_replay(rows,report):
         n=counts.pop(ident)
         if row['calls'].get('chrome-offline')!=n:
             raise ValueError(('different offline import count',ident,n))
-        row['scope']=(row.get('scope','')+f' Paired offline file/registry replay: {n} returns with replayed clocks and stat metadata.').strip()
+        row['scope']=(row.get('scope','')+f' Paired offline replay with file/registry switches: {n} returns with replayed clocks and stat metadata.').strip()
     if counts:
         raise ValueError(('unknown file replay slots',sorted(counts)))

@@ -57,8 +57,16 @@ if (api=="RegCreateKeyExA") {
     if (result && a(3)) mix(a(1),rd32(a(3)));
 } else if (api=="SetFilePointer") {
     mix(a(2),4);
+} else if (api=="WSAStartup" || api=="ord115") {
+    if (!result) mix(a(1),400);
+} else if (api=="PeekMessageA") {
+    if (result) mix(a(0),28);
+} else if (api=="wsprintfA") {
+    if (result<1024) mix(a(0),result+1);
 } else if (api!="timeGetTime" && api!="GetFileType" && api!="RegCloseKey" && api!="DeleteFileA") {
-    return;
+    const auto &desc=tramps()[idx].desc;
+    if (desc.find("user32.dll!")!=0 && desc.find("USER32.dll!")!=0 &&
+        desc.find("ws2_32.dll!")!=0 && desc.find("WS2_32.dll!")!=0) return;
 }
 std::fprintf(stderr,"S11_STACK IO %s %u %u %u %u %u %u %llu %llu\n",
              tramps()[idx].desc.c_str(), thread, pop, result, get_last_error(),

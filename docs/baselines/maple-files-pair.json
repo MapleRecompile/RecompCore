@@ -1,5 +1,5 @@
 {
-  "bytes": 22610,
+  "bytes": 23451,
   "calls": {
     "KERNEL32.dll!GetModuleFileNameW": 3,
     "KERNEL32.dll!GetSystemTimeAsFileTime": 3,
@@ -7,6 +7,8 @@
     "KERNEL32.dll!QueryPerformanceFrequency": 1,
     "MSVCRT.dll!memcpy": 1,
     "MSVCRT.dll!memset": 2,
+    "USER32.dll!UnregisterClassA": 1,
+    "WS2_32.dll!ord115": 1,
     "advapi32.dll!RegCloseKey": 1,
     "advapi32.dll!RegCreateKeyExA": 1,
     "advapi32.dll!RegQueryValueExA": 17,
@@ -24,14 +26,38 @@
     "kernel32.dll!MultiByteToWideChar": 652,
     "kernel32.dll!SystemTimeToFileTime": 1,
     "kernel32.dll!WideCharToMultiByte": 24,
-    "winmm.dll!timeGetTime": 30
+    "user32.dll!CreateWindowExA": 1,
+    "user32.dll!DefWindowProcA": 3,
+    "user32.dll!DestroyWindow": 1,
+    "user32.dll!DialogBoxParamA": 1,
+    "user32.dll!EndDialog": 1,
+    "user32.dll!FindWindowA": 1,
+    "user32.dll!InSendMessage": 4,
+    "user32.dll!LoadIconA": 1,
+    "user32.dll!PeekMessageA": 2,
+    "user32.dll!PostQuitMessage": 1,
+    "user32.dll!RegisterClassExA": 1,
+    "user32.dll!ShowWindow": 1,
+    "user32.dll!wsprintfA": 1,
+    "winmm.dll!timeGetTime": 30,
+    "ws2_32.dll!WSAAsyncSelect": 3,
+    "ws2_32.dll!WSACleanup": 1,
+    "ws2_32.dll!WSAGetLastError": 3,
+    "ws2_32.dll!WSAStartup": 1,
+    "ws2_32.dll!closesocket": 3,
+    "ws2_32.dll!connect": 3,
+    "ws2_32.dll!inet_addr": 3,
+    "ws2_32.dll!ntohl": 10,
+    "ws2_32.dll!ntohs": 10,
+    "ws2_32.dll!shutdown": 3,
+    "ws2_32.dll!socket": 3
   },
-  "reference": "7188590949bb7c504b16ce503a86bf39b9140473a8fd16398d3a0b67960ccd13",
+  "reference": "3306d91f06e60c90db6f0626212da551e7a9845f34d2d8b710db8c791198e7db",
   "stat_inputs": {
     "stat_atime": 17,
     "stat_ctime": 17,
     "stat_mtime": 17
   },
-  "trace": "ed77b68f3a69e9cee536e2530e9ca0e81d57747a80df3d8736b9df1651389ed5",
-  "wasm": "247de3a35052adc260e52fb67b1cc2a3151be1bf0bc8cfcba04ec69ddc1dddf1"
+  "trace": "278fea0fd9bd0f86529a9e5b76ee3b1193c5986bc6e1f38b92334e8168411f87",
+  "wasm": "ee6d9fd60a936c3effcd253f6e273a22661b78dbf80813af3122fd66fb59f8db"
 }

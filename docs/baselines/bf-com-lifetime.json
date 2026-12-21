@@ -1,0 +1,12 @@
+{
+  "calls": 16,
+  "fixture": "25589fd98d53fd3b6e65fa9d6937b991fcd2678164b17a3492fce39cf49d052c",
+  "new": "ac867aec8fbdc7784cb53f2db2e55ea547252af50fbe2416dcf7b09904d5a0ae",
+  "old": "9b7a11925d72e9b606bd92981f757a113720c3c4a4426496dcd56eef417f908b",
+  "reference": "27f19855636dac9671bcfa4416fdb51ba29ae0d8",
+  "texture_calls": 14,
+  "texture_fixture": "4d7fc398aabbe2dfda08a9fdf909ccb0b04d33be456b832df57ff3a270754384",
+  "texture_trace": "505087ef4b1686c9d48eb49cb03cb9f1b1cd39f81d363acb39a01c685ee7786b",
+  "trace": "18f0548d17354e606febe267b9074558ce03b4ad6291820c01c522a1683a4f06",
+  "wasm": "c178df38c9c62fa36b29d74f5361fad02e6d3ef02957d96f3c5a276042f391d2"
+}

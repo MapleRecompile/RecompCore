@@ -2526,5 +2526,8 @@ if __name__=='__main__':
     from tools.call_differences import differences
     deltas=StringIO()
     print('changed import counts',differences(rows,oman_returns,returns,deltas))
-    for name,data in [('call-differences',deltas),('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns),('bf-return-checks',oman_returns)]:
+    from tools.paired_coverage import paired
+    pairs=StringIO()
+    paired(ledger.getvalue(),baseline,pairs)
+    for name,data in [('paired-coverage',pairs),('call-differences',deltas),('api-ledger',ledger),('api-coverage',summary),('maple-return-checks',returns),('bf-return-checks',oman_returns)]:
         (ROOT/'docs/plan'/f'{name}.csv').write_text(data.getvalue())

@@ -21,10 +21,12 @@ class FileReplay(unittest.TestCase):
         self.assertEqual(sum('scope' in row for row in self.rows),len(self.data['calls']))
 
     def test_partial_or_duplicate(self):
-        for mutation in ('missing','duplicate','stat','count','same'):
+        for mutation in ('missing','window','socket','duplicate','stat','count','same'):
             data=deepcopy(self.data)
             k='advapi32.dll!RegCloseKey'
             if mutation=='missing':del data['calls'][k]
+            if mutation=='window':del data['calls']['user32.dll!DialogBoxParamA']
+            if mutation=='socket':del data['calls']['WS2_32.dll!ord115']
             if mutation=='duplicate':data['calls']['ADVAPI32.dll!RegCloseKey']=data['calls'][k]
             if mutation=='stat':data['stat_inputs']['stat_ctime']+=1
             if mutation=='count':data['calls'][k]+=1
