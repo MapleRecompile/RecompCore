@@ -59,8 +59,10 @@ def run(project,*,mixer=False):
     reference,report=(MIXER_REFERENCE,MIXER_REPORT) if mixer else (REFERENCE,REFERENCE_REPORT)
     project=project.resolve()
     assets=project/'build/web'
-    wasm=json.loads((BASE/'bf-import-parity.json').read_text())['wasm']
+    baseline=json.loads((BASE/'bf-import-parity.json').read_text())
+    wasm=baseline['wasm']
     tests=['tests/'+s+'_dispatch.mjs' for s in (*SUITES,'guest')]
+    if mixer:tests.append('tests/import_parity.mjs')
     archive=subprocess.check_output(['git','archive',reference,'web',*tests],cwd=project)
     with tempfile.TemporaryDirectory(prefix='core-dispatch-') as tmp:
         root=Path(tmp)
@@ -71,6 +73,10 @@ def run(project,*,mixer=False):
         fixture=sources(root/'tests')
         vectors=(BASE.parents[1]/'tests/mapping_cases.json').read_bytes()
         def capture():
+            if mixer:
+                linked=json.loads(subprocess.check_output(['node','tests/import_parity.mjs'],cwd=root))
+                if linked!={k:baseline[k] for k in ('wasm','counts','trace')}:
+                    raise ValueError('different JS and Wasm import parity')
             results={}
             for suite in SUITES:
                 command=['node','tests/'+suite+'_dispatch.mjs']
@@ -88,8 +94,11 @@ def run(project,*,mixer=False):
         right=capture()
         if fixture!=sources(root/'tests') or new!=sources(project/'web'):
             raise ValueError('dispatch inputs changed')
-        return dict(reference=reference,wasm=wasm,tests=fixture,old=old,new=new,
+        result=dict(reference=reference,wasm=wasm,tests=fixture,old=old,new=new,
                     mapping_vectors=digest(vectors),report=report,suites=compare(left,right,wasm))
+        if mixer:
+            result['linked']={k:baseline[k] for k in ('wasm','counts','trace')}
+        return result
 
 
 if __name__=='__main__':

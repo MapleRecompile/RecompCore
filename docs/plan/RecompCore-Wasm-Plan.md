@@ -192,7 +192,7 @@ S10.1–4 按隔离环境的非性能范围验收。帧时间和内存性能复�
 - [x] **S11.3（4–7 人日）统一基础状态。** 迁移 Kernel32 句柄表、引用计数、堆与虚拟内存、TLS、线程局部 LastError、事件、互斥量和信号量。覆盖重复关闭、无效句柄、超时、递归持锁、唤醒顺序和线程退出。双项目检查用 `python3 -B tools/check_kernel.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile`，范围及限制见[回归记录](S10-S12-browser.md)。
 - [x] **S11.4（4–7 人日）统一文件、时间、注册表和 CRT。** 覆盖路径、偏移、短读、EOF、字符集、时间转换、计时器、Advapi32 注册表、字符串和内存函数。比较返回值、输出缓冲区、错误码及 Wasm/JS 调用次数。见[双项目回归](S10-S12-browser.md)、[逐调用对照](../baselines/maple-files-pair.json)和[场景计数差异](call-differences.csv)。
 - [x] **S11.5（5–10 人日）统一复杂兼容行为。** 验证 COM 引用计数、BSTR/VARIANT、MSVC 异常展开、回调重入、线程切换及阻塞恢复。按矩阵补齐 User32、GDI32、Winsock2 和 WinMM 的项目所需部分。浏览器异步操作不得阻塞主线程。项目所需行为以[双项目复验](S10-S12-browser.md)及[接口账本](api-ledger.csv)列出的范围为准。
-- [ ] **S11.6（3–5 人日）双项目回归。** 逐组比较新旧实现的返回值、栈指针、寄存器、客户内存和线程状态。复跑 S10 场景，提交可追溯的 API 覆盖矩阵与差异报告。未通过的模块保留原路径，并列出阻塞原因。见[分组对照索引](paired-coverage.csv)及[场景差异](call-differences.csv)。
+- [x] **S11.6（3–5 人日）双项目回归。** 逐组比较新旧实现的返回值、栈指针、寄存器、客户内存和线程状态。复跑 S10 场景，提交可追溯的 API 覆盖矩阵与差异报告。未通过的模块保留原路径，并列出阻塞原因。见[分组对照索引](paired-coverage.csv)、[场景差异](call-differences.csv)和[双版本字段差异](media-differences.csv)。[双项目回归记录](S10-S12-browser.md)列明不一致项及回退路径。
 
 ## v1.0 发布验收
 

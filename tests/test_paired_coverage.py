@@ -20,9 +20,15 @@ class PairedCoverage(unittest.TestCase):
         self.assertEqual(row['other_apis'],'Other')
 
     def test_project_and_case_boundaries(self):
-        row,=self.sample('ReMaple,kernel32.dll,GetModuleFileNameW,scene=1\nReMaple,kernel32.dll,getmodulefilenamew,scene=1\nReMaple,kernel32.dll,LoadLibraryA,scene=1\n')
-        self.assertEqual(row['paired_samples'],'GetModuleFileNameW[files=3]')
+        row,=self.sample('ReMaple,kernel32.dll,GetModuleFileNameW,scene=1\nReMaple,kernel32.dll,getmodulefilenamew,scene=1\nReMaple,kernel32.dll,MissingFixture,scene=1\n')
+        self.assertIn('GetModuleFileNameW[files=3',row['paired_samples'])
         self.assertEqual(row['other_evidence_only'],'2')
+
+    def test_graphics_routes(self):
+        row,=self.sample('ReBF2,idirect3ddevice9,SetTexture,scene=1\n')
+        self.assertEqual(row['paired'],'1')
+        for route in ('d3d9-host=','d3d9-queued='):
+            self.assertIn(route,row['paired_samples'])
 
     def test_duplicate_observed(self):
         with self.assertRaisesRegex(ValueError,'duplicate'):

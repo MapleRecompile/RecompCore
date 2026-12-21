@@ -7,7 +7,7 @@ import json
 from tools.maple_stacks import key as normalize
 
 
-def paired(ledger,base,out):
+def paired(ledger,base,out,media_out=None):
     def read(name):
         return json.loads((base/(name+'.json')).read_text())
     evidence=defaultdict(list)
@@ -36,10 +36,35 @@ def paired(ledger,base,out):
                 or data['wasm']!=imports['wasm'] or summary['trace']!=data['trace']):
             raise ValueError('stale dispatch pair '+suite)
         attach('ReBF2',suite,data['counts'])
+    if pair['linked']!={k:imports[k] for k in ('wasm','counts','trace')}:
+        raise ValueError('stale JS and Wasm parity')
+    attach('ReBF2','linked',pair['linked']['counts'])
+    from tools.compare_graphics import SUITES as graphics_suites, REFERENCE
+    graphics=read('bf-graphics-pair')
+    com=read('bf-com-lifetime')
+    if (graphics['wasm']!=imports['wasm'] or graphics['reference']!=REFERENCE
+            or graphics['new']!=pair['new'] or graphics['old']!=com['old']
+            or set(graphics['suites'])!=set(graphics_suites)):
+        raise ValueError('stale graphics comparison')
+    for suite,report in graphics['suites'].items():
+        if not report['host'] or len(bytes.fromhex(report['trace']))!=32:
+            raise ValueError('empty graphics pair '+suite)
+        for route in ('host','queued'):
+            attach('ReBF2',suite+'-'+route,report[route])
     files=read('maple-files-pair')
     if files['reference']==files['wasm'] or not files['calls']:
         raise ValueError('missing file route control')
     attach('ReMaple','files',files['calls'])
+    from tools.maple_media_pair import summarize_pairs
+    inventory=None
+    if media_out is not None:
+        inventory=defaultdict(set)
+        for row in csv.DictReader(StringIO(ledger)):
+            if row['project']=='ReMaple':
+                for scene in row['calls'].split('|'):
+                    inventory[scene.partition('=')[0]].add((row['dll'],row['api']))
+    matched=summarize_pairs(read('maple-media-pair'),media_out if media_out is not None else StringIO(),inventory)
+    attach('ReMaple','world',matched)
     writer=csv.writer(out,lineterminator='\n')
     writer.writerow(['project','dll','observed','paired','other_evidence_only','paired_samples','other_apis'])
     groups=defaultdict(dict)

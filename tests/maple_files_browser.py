@@ -60,7 +60,7 @@ def filesystem_clock(glue,script,trace):
 original_clock=maple_browser.clock_probe
 
 
-def run(project,build):
+def compile_pair(project,build,probe):
     runtime=project/'tools/vendor/recomp-kit/runtime'
     env=dict(os.environ,TMPDIR=str(build),EMCC_CORES='1',BINARYEN_CORES='1',RECOMP_CORE_ROOT=str(root),
              RECOMP_KIT_ROOT=str(runtime.parent),PYTHONDONTWRITEBYTECODE='1')
@@ -87,11 +87,16 @@ def run(project,build):
                 original=Path(entry['file'])
                 code=instrument((runtime/'imports.cpp').read_text(),original.read_text())
                 private=folder/original.name
-                point='        ++slot.returned;'
-                private.write_text(once(code,point,point+'\n'+Path(__file__).with_suffix('.inc').read_text()))
+                private.write_text(probe(code))
                 args[args.index(str(original))]=str(private)
                 args[1:1]=['-iquote',str(runtime),'-iquote',str(original.parent)]
             subprocess.run(args,cwd=entry['directory'],check=True,env=env)
+    return objects
+
+
+def run(project,build):
+    point='        ++slot.returned;'
+    objects=compile_pair(project,build,lambda code:once(code,point,point+'\n'+Path(__file__).with_suffix('.inc').read_text()))
     launch=maple_browser.launch
     traces=[]
     parts=[]

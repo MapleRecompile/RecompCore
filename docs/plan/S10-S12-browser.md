@@ -2141,3 +2141,33 @@ ReBF2 be1ad99 的普通分派、Wasm 队列、AVI 和 VARIANT 使用相同的 CO
 - `python3 -B tests/maple_files_browser.py ../MapleStory_v083_Recompile` 对照禁用文件及注册表开关的版本、当前版和对照版自回放。三轮均到达预期离线连接错误，fallback 为零，139 个调用键次数与 570 条动态查找一致。[逐调用记录](../baselines/maple-files-pair.json)由 24 项扩至 50 项，新增离线 User32 和 Winsock 全部 26 项。875 次返回的顺序、线程、栈变化、结果、错误码和选定缓冲区摘要相同，非易失寄存器检查通过，累计检查 23,451 字节。这里比较文件和注册表切换对窗口及网络的影响。未切换网络后端或重新运行在线游戏。
 - `python3 -B tools/api_ledger.py ../Battlefield2_Recompile ../MapleStory_v083_Recompile` 同步生成[分组索引](paired-coverage.csv)、[接口账本](api-ledger.csv)及[场景次数变化](call-differences.csv)。索引只纳入上述 BF2 启动、八组分派和 Maple 文件回放中可按接口精确匹配的正计数。BF2 为 268/434，Maple 为 50/342。每组列出样本来源及次数，另列不在这三份报告内的接口。独立 COM、线程、其他历史对照及单侧栈检查不重复计入。该索引不衡量 L2 完成度。
 - S11.6 仍需补充分组对照，尤其是 Maple 在线的绘图和音频，以及 BF2 进入游戏后的图形调用。当前场景栈记录无法逐项还原客户内存和寄存器。保留原设置路径及现有回退开关。未运行性能任务。
+
+### S11.6 图形、输入和链接分派（2026-12-21）
+
+ReBF2 be1ad99 使用同一份已链接 Wasm。Oman 冷暖启动的场景检查点与返回表见上节。以下补充隔离对照，避免把游戏中的调用次数当成逐调用一致的证据。
+
+- `python3 -B tools/compare_graphics.py ../Battlefield2_Recompile` 在临时目录解出 27f1985 的 D3D9、设备重置、托管资源及 DirectInput 四套用例，依次载入该版和当前版网页代码。测试使用真实 hostSlow、Wasm 寄存器及调用栈，资源和输入对象使用夹具的有界内存，以保留缓冲区越界检查。每次核对入参、返回值、ESP、非易失寄存器、线程 ID、LastError、CPU 和栈摘要、资源内存摘要和对象引用。2,436、25、76、60 次正常返回一致。另有 10 次直接队列调用对照适配器结果、资源内存和引用状态，未执行队列外层 Wasm 调度。异常断言单独运行，不计入返回。见[四组摘要及接口计数](../baselines/bf-graphics-pair.json)。
+- `python3 -B tools/compare_dispatch.py ../Battlefield2_Recompile --mixer` 在 f5bae95 与当前版分别重放 8 组 3,281 次调用及 55 个入口的 340 次 JS 与 Wasm 双路径比较。链接路径同时校验命中计数、CPU、客户缓冲区、文件位置、堆、线程及错误码。[分派报告](../baselines/bf-dispatch-mixer.json)的 linked 键和[启动证据](../baselines/bf-import-parity.json)必须相符。
+- [分组索引](paired-coverage.csv)现在覆盖 ReBF2 434/434 个实调接口。四套图形与输入夹具补入 117 项，链接对照补入其余 49 项。不同输入、不同分支和不同调用点仍以各自报告为限。若出现回归，可退回 27f1985 的网页实现。未改变消费者默认开关。
+
+### S11.6 ReMaple 音频及四转双版本回放（2026-12-21）
+
+ReMaple 本地 68929bd 与远端 da79199 的树相同。使用现有构建对象，在独立目录编译两组运行时并重链。对照组关闭 V083_CORE_FILES 和 V083_CORE_REGISTRY，当前组使用默认配置。两个开关一起改变，不能把观察到的每处差异都归因于其中一个开关。两版离线启动和旧版自回放均到达预期连接错误，139 个调用键次数和 570 次查找一致，fallback 为零。
+
+在 RecompCore 运行 `python3 -B tests/maple_media.py ../MapleStory_v083_Recompile <空目录>`，再执行 `python3 -B tools/maple_media_pair.py <同一目录> --write`。本机隔离世界依次重放两版的音频和四转，分别完成冷暖启动、登入、背包开关、双向传送、移动和技能 1121000。两版实际 Wasm 哈希、探针摘要、每轮原始记录摘要及场景帧比较见[对照报告](../baselines/maple-media-pair.json)。逐场景数组依次为旧版和新版的调用次数、正常返回次数、样本数及差异字段计数，每一对都按旧版在前排列。
+
+| 场景 | 共同样本数 | 样本一致接口 | 样本有差异 | 无正常返回 | 调用次数不同 |
+|---|---:|---:|---:|---:|---:|
+| 音频冷启动 | 1017 | 325 | 11 | 4 | 79 |
+| 音频热启动 | 1017 | 323 | 13 | 4 | 87 |
+| 四转冷启动 | 1020 | 325 | 11 | 4 | 94 |
+| 四转热启动 | 1020 | 328 | 8 | 4 | 91 |
+
+每轮两版各 340 个接口。所有正常返回均检查 ESP、返回地址、EBX、EBP、ESI、EDI 及线程保持。每个跳板最多取前四次正常返回，按入口和次序比较线程、栈变化、EAX、LastError 和指定缓冲区摘要。样本不保证输入相同。四轮各 54 个 GDI、DirectSound 及 WinMM 接口中 50 个样本一致。22 对帧哈希只匹配 1 对，场景断言通过，未证实逐像素等价。
+
+[逐项差异](media-differences.csv)列出调用数变化、字段变化和无正常返回的接口。空字段表示只有次数变化。重新生成账本会复核输入摘要、场景清单、计数、异常退出和样本范围。
+
+- 四轮首次 RegCloseKey 的返回均由 0 变为 6，其余三次为 0。reg_close_checked 在句柄既非根键也不在表中时返回 6，重复关闭已有隔离断言。探针未保存实参，无法判定是哪一类无效句柄。保留 `-DV083_CORE_REGISTRY=OFF` 及 `-DV083_CORE_FILES=OFF` 回退方式，不据此更改消费者默认配置。
+- GetObjectA、CreateDIBSection 和 GetCurrentPosition 的输出摘要有变化，分别涉及可能包含指针的结构、位图地址和播放游标。timeGetTime、GetTickCount、EncodePointer 和 lstrcpyA 的返回也有变化。未固定在线时钟、地址及播放位置，不能据此判定输出等价。原图形、音频、计时和 CRT 处理路径保留。
+- WaitForSingleObject、MsgWaitForMultipleObjects、Sleep、GetKeyState、ImmNotifyIME、WSAGetLastError 和 recv 存在线程、返回、错误码或样本数变化。异步消息与网络到达次序未锁定，保留原等待、窗口和网络实现。ExitThread、ExitProcess、__CxxFrameHandler3 和 __recomp_crt_thread 没有正常返回，按既有退出与展开检查处理，不计作返回一致。
+- [分组索引](paired-coverage.csv)中 world 只纳入各有记录的场景都取得一致样本的接口。另有文件离线对照，因而 RegCloseKey、timeGetTime 和 WSAGetLastError 仍有 files 证据。ReMaple 326/342 个实调接口有至少一组一致样本，其余 12 个有差异、4 个无正常返回。差异仍完整保留。双项目回归与差异报告已完成，未据此认定所有接口全面兼容。未跑性能测试。两项目的临时世界、浏览器、构建和样本目录均已清理。
