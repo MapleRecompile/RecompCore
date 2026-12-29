@@ -1053,6 +1053,11 @@ const coreSingleBytePages={
     1252:"€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ\u00a0¡¢£¤¥¦§¨©ª«¬\u00ad®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ",
     437:"ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0",
 }
+// Return the high half used by coreCrtLocale and coreConvertText. Strings
+// are immutable, callers cannot alter the process's byte mapping.
+export function coreSingleBytePage(page){
+    return coreSingleBytePages[page]??null
+}
 export function coreConvertText(view,toBytes,page,flags,src,count,out,capacity,fallback,used,error){
     const fail=code=>{error(code);return 0}
     const unit=toBytes?2:1,utf8=page===65001
@@ -1062,7 +1067,10 @@ export function coreConvertText(view,toBytes,page,flags,src,count,out,capacity,f
     const table=coreSingleBytePages[page]
     if(!utf8 && !table)return fail(87)
     if(utf8 && (fallback||used))return fail(87)
-    const allowed=utf8?(toBytes?0x80:8):(toBytes?0x400:9)
+    const composite=toBytes&&!utf8&&(flags&0x200)
+    // WC_COMPOSITECHECK, with either implicit or explicit WC_SEPCHARS.
+    // Reject the other fallback modes until they are implemented.
+    const allowed=utf8?(toBytes?0x80:8):(toBytes?(composite?0x620:0x400):9)
     if(flags&~allowed)return fail(1004)
     count|=0
     if(!src||!count||count< -1||(capacity|0)<0||src===out||(!out&&capacity))return fail(87)
@@ -1092,13 +1100,25 @@ export function coreConvertText(view,toBytes,page,flags,src,count,out,capacity,f
         }else{
             result=new Uint8Array(count)
             const replacement=fallback?view.getUint8(fallback):63
+            let written=0
             for(let i=0;i<count;i++){
                 const cp=view.getUint16(src+2*i,true)
-                if(cp<128){result[i]=cp;continue}
+                // Only consume the mark if a composed byte exists in this
+                // page. Otherwise convert each unit with the normal fallback.
+                if(composite&&i+1<count){
+                    const next=view.getUint16(src+2*i+2,true)
+                    if(next>=0x300&&next<=0x36f){
+                        const pair=String.fromCharCode(cp,next).normalize('NFC')
+                        const index=pair.length===1?table.indexOf(pair):-1
+                        if(index>=0){result[written++]=128+index;i++;continue}
+                    }
+                }
+                if(cp<128){result[written++]=cp;continue}
                 const index=table.indexOf(String.fromCharCode(cp))
-                if(index<0){substituted=true;result[i]=replacement}
-                else result[i]=128+index
+                if(index<0){substituted=true;result[written++]=replacement}
+                else result[written++]=128+index
             }
+            if(written<count)result=result.subarray(0,written)
         }
     }else if(utf8){
         // Copy shared Wasm bytes before passing them to TextDecoder.

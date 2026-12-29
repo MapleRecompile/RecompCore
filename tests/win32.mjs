@@ -561,7 +561,7 @@ for(const BufferType of [ArrayBuffer,SharedArrayBuffer]){
 }
 
 // Exercise non-zero view offsets and the shared backing used by Wasm workers.
-import {coreConvertText} from '../web/win32.mjs'
+import {coreConvertText,coreSingleBytePage} from '../web/win32.mjs'
 for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
     const view=new DataView(new Memory(2048),13,2000)
     const bytes=new Uint8Array(view.buffer,view.byteOffset,view.byteLength)
@@ -583,6 +583,25 @@ for(const Memory of [ArrayBuffer,SharedArrayBuffer]){
         assert.deepEqual(bytes.slice(850,1106),bytes.slice(1,257))
         assert.equal(bytes[1106],0xcc)
     }
+    assert.equal(coreSingleBytePage(1252)[0],"€")
+    assert.equal(coreSingleBytePage(65001),null)
+    for(const [cp,encoded] of [[1252,233],[437,130],[850,130]]){
+        const units=[101,0x301,66,0x301,0]
+        units.forEach((c,i)=>view.setUint16(300+2*i,c,true))
+        bytes.fill(0xcc,99,106)
+        bytes[93]=33
+        assert.deepEqual(convert(true,cp,0x220,300,-1,0,0,93,1200),[4,0])
+        assert.equal(view.getUint32(1200,true),1)
+        assert.deepEqual(convert(true,cp,0x200,300,-1,100,3,93,1200),[0,122])
+        assert(bytes.slice(99,106).every(v=>v===0xcc))
+        assert.deepEqual(convert(true,cp,0x620,300,-1,100,4,93,1200),[4,0])
+        assert.deepEqual([...bytes.slice(99,105)],[204,encoded,66,33,0,204])
+        assert.deepEqual(convert(true,cp,0x220,300,2,100,1,0,1200),[1,0])
+        assert.equal(view.getUint32(1200,true),0)
+        assert.deepEqual(convert(true,cp,0x20,300,2,100,1),[0,1004])
+    }
+    assert.deepEqual(convert(true,65001,0x220,300,1,100,1),[0,1004])
+    assert.deepEqual(convert(false,1252,0x220,1,1,300,1),[0,1004])
     bytes.set([0xef,0xbb,0xbf,65,0,66],1)
     assert.deepEqual(convert(false,65001,0,1,-1,0,0),[3,0])
     assert.deepEqual(convert(false,65001,0,1,6,300,4),[4,0])
