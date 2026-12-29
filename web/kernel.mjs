@@ -1,6 +1,7 @@
 // One handle namespace per guest process. The checkpoint retains the Map
 // contents and next ID separately, including aliases to a shared object.
-// The scheduler swaps TEB bytes at this address when changing guest threads.
+// A scheduler may swap TEB bytes at one address, or switch to another
+// resident TEB. Handles and the allocation sequence belong to the process.
 export function coreKernelState(view,teb){
     const handles=new Map()
     let serial=0x200
@@ -9,6 +10,13 @@ export function coreKernelState(view,teb){
         next:()=>serial++,
         get serial(){return serial},
         set serial(value){serial=value},
+        switchTeb(address){
+            if(!Number.isInteger(address)||address<0||address>view.byteLength-56)
+                throw RangeError('invalid thread environment block')
+            const previous=teb
+            teb=address
+            return previous
+        },
         getLastError:()=>view.getUint32(teb+52,true),
         setLastError:code=>view.setUint32(teb+52,code,true)
     }

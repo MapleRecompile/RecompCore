@@ -65,3 +65,28 @@ const p=heap.alloc(16)
 heap.release(p)
 heap.reindex()
 assert.equal(heap.alloc(16),p)
+
+// Cached error callbacks must follow a switch between resident TEBs.
+threads.id=1
+error(0xf0000002)
+const child=memory.length-56
+assert.equal(state.switchTeb(child),teb)
+threads.id=3
+assert.equal(last(),0)
+assert.equal(tls.get(slot),0)
+assert.equal(tls.set(slot,30),1)
+assert.equal(kernel.sync('CreateSemaphoreA',null,2,1),0)
+assert.equal(last(),87)
+for(const invalid of [-1,1.25,NaN,child+1,0x100000000]){
+    assert.throws(()=>state.switchTeb(invalid),RangeError)
+    assert.equal(last(),87)
+}
+assert.equal(state.switchTeb(teb),child)
+threads.id=1
+assert.equal(last(),0xf0000002)
+assert.equal(tls.get(slot),10)
+assert.equal(view.getUint32(child+52,true),87)
+assert.equal(state.switchTeb(child),teb)
+threads.id=3
+assert.equal(tls.get(slot),30)
+assert.equal(last(),0)
