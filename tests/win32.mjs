@@ -1420,3 +1420,33 @@ import {coreOpenStream} from '../web/crt.mjs'
         }
     }
 }
+
+import {coreMessageQueue} from '../web/win32.mjs'
+{
+    const bytes=new Uint8Array(40).fill(0xcc), guest=bytes.subarray(5,36), errors=[]
+    const q=coreMessageQueue({getGuest:()=>guest,windowExists:h=>h===9,error:e=>errors.push(e),limit:3})
+    const read=()=>Array.from({length:7},(_,i)=>new DataView(bytes.buffer).getUint32(8+4*i,true))
+    assert.equal(q.peek(3,0,0,0,0),0)
+    assert.equal(q.take(3,0,0,0),null)
+    assert.equal(q.post(4,1),0)
+    assert.equal(q.post(9,0,42,-1,13,-4,6),1)
+    assert.equal(q.post(0,81,8,4,14,5,6),1)
+    assert.equal(q.post(0,0x12,5,0,15,0,0),1)
+    assert.equal(q.post(9,1),0)
+    assert.equal(q.take(4,0,0,0),-1)
+    assert.equal(q.take(3,44,0,0),-1)
+    assert.equal(q.peek(3,0,0,0,4),0)
+    assert.deepEqual(errors,[1400,1816,998,1400,87])
+    assert.ok(bytes.every(n=>n===0xcc))
+    assert.equal(q.peek(3,0xffffffff,80,81,2),1)
+    assert.deepEqual(read(),[0,81,8,4,14,5,6])
+    assert.equal(q.size,3)
+    assert.equal(q.peek(3,9,0,0,1),1)
+    assert.deepEqual(read(),[9,0,42,0xffffffff,13,0xfffffffc,6])
+    assert.equal(q.take(3,9,1,3),0)
+    assert.deepEqual(read(),[0,0x12,5,0,15,0,0])
+    assert.equal(q.take(3,0,0,0),1)
+    assert.equal(q.size,0)
+    assert.equal(bytes[7],0xcc)
+    assert.equal(bytes[36],0xcc)
+}

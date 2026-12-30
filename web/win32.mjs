@@ -811,6 +811,41 @@ export function coreGuestRange(guest,p,size){
     return Number.isInteger(p)&&p>0&&Number.isInteger(size)&&size>=0&&p<=guest.byteLength-size
 }
 
+// Posted messages for one cooperative 32-bit USER thread. The host owns
+// routing, input translation and blocking. A null take means "still pending",
+// which must never be returned to the guest as GetMessage's WM_QUIT result.
+export function coreMessageQueue({getGuest,windowExists,error,limit=10000}){
+    const pending=[]
+    function post(hwnd,message,wp,lp,time,x,y){
+        if(hwnd&&!windowExists(hwnd)){error(1400);return 0}
+        if(pending.length>=limit){error(1816);return 0}
+        pending.push([hwnd>>>0,message>>>0,wp>>>0,lp>>>0,time>>>0,x|0,y|0])
+        return 1
+    }
+    function receive(out,hwnd,low,high,flags,take){
+        const failed=take?-1:0
+        if(hwnd&&hwnd!==0xffffffff&&!windowExists(hwnd)){error(1400);return failed}
+        if(flags&~3){error(87);return failed}
+        const guest=getGuest()
+        if(!coreGuestRange(guest,out,28)){error(998);return failed}
+        const wanted=hwnd===0xffffffff?0:hwnd
+        for(let i=0;i<pending.length;i++){
+            const row=pending[i],msg=row[1]
+            if(msg!==0x12&&((hwnd&&row[0]!==wanted)||((low||high)&&(msg<low||msg>high))))continue
+            const view=new DataView(guest.buffer,guest.byteOffset+out,28)
+            for(let j=0;j<7;j++)view.setUint32(4*j,row[j],true)
+            if(flags&1)pending.splice(i,1)
+            return take&&msg===0x12?0:1
+        }
+        return take?null:0
+    }
+    return {post,
+        peek:(out,hwnd,low,high,flags)=>receive(out,hwnd,low,high,flags,false),
+        take:(out,hwnd,low,high)=>receive(out,hwnd,low,high,1,true),
+        get size(){return pending.length}
+    }
+}
+
 // USER32 RECT values contain signed LONGs, often unaligned in packed game
 // objects. Read both sources before writing an aliased destination.
 export function coreRects(getGuest){
