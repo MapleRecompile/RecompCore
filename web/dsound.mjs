@@ -140,6 +140,24 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         }
         return control(self,'frequency',v,100,100000)
     }
+    function GetBufferCaps(self,out){
+        const b=com.objects.get(self)
+        if(!b?.samples||!span(out,20)||get(out)!==20)return invalid
+        put(out+4,b.flags|8) // DSBCAPS_LOCSOFTWARE
+        put(out+8,b.size)
+        put(out+12,0)
+        put(out+16,0)
+        return 0
+    }
+    function GetCurrentPosition(self,play,write){
+        const b=com.objects.get(self)
+        if(!b?.samples||(!play&&!write)||(play&&!span(play,4))||(write&&!span(write,4)))return invalid
+        // The synchronous mixer owns no queued hardware frames. Both
+        // cursors advance only as render consumes source samples.
+        if(play)put(play,b.position)
+        if(write)put(write,b.position)
+        return 0
+    }
     function SetCurrentPosition(self,pos){
         const b=com.objects.get(self)
         if(!b?.samples||pos<0||pos>=b.size||pos%b.format.align)return invalid
@@ -319,6 +337,6 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         return unsupported
     }
     return {DirectSoundCreate,SetCooperativeLevel,GetCaps,CreateSoundBuffer,SetFormat,
-            SetVolume,SetPan,SetFrequency,Lock,Unlock,SetCurrentPosition,Play,Stop,GetStatus,render,
+            SetVolume,SetPan,SetFrequency,Lock,Unlock,GetBufferCaps,GetCurrentPosition,SetCurrentPosition,Play,Stop,GetStatus,render,
             objects:com.objects,QueryInterface,QuerySupport,AddRef:com.retain,Release:com.drop}
 }
