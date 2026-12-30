@@ -1,5 +1,5 @@
-// 32-bit DirectSound device, primary PCM negotiation and optional legacy
-// 3D buffer capability queries. No playback or mixer clock is started here.
+// 32-bit DirectSound PCM buffers and optional legacy 3D capability queries.
+// Sample storage is in guest memory. No playback clock is started here.
 import {coreCom} from './com.mjs'
 
 const invalid=0x80070057,nomem=0x8007000e,unsupported=0x80004001,aggregation=0x80040110
@@ -86,6 +86,78 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         put(out,p)
         return 0
     }
+    // Legacy secondary PCM buffer with volume, pan and frequency controls.
+    // The decoder writes directly into guest storage, including wrapped locks.
+    function secondary(self,desc,out){
+        const size=get(desc+8),ptr=get(desc+16)
+        if(get(desc)!==20||get(desc+12)||!span(ptr,18)||size<4||size>0xfffffff)return invalid
+        const format=pcm(ptr)
+        if(!format)return badFormat
+        if(size%format.align)return invalid
+        const p=create('IDirectSoundBuffer',21)
+        if(!p)return nomem
+        const samples=alloc(size)
+        if(!samples){
+            com.drop(p)
+            return nomem
+        }
+        if(!span(samples,size))throw Error('invalid DirectSound sample allocation')
+        guest.fill(format.bits===8?128:0,samples,samples+size)
+        com.retain(self)
+        const b=com.objects.get(p)
+        Object.assign(b,{owner:self,flags:0xe0,size,format,samples,volume:0,pan:0,frequency:format.rate,lock:null})
+        b.dispose=()=>{
+            release(samples)
+            release(p)
+            com.drop(self)
+        }
+        put(out,p)
+        return 0
+    }
+    function control(self,key,value,low,high){
+        const b=com.objects.get(self)
+        if(!b?.samples||value<low||value>high)return invalid
+        b[key]=value
+        return 0
+    }
+    const SetVolume=(self,v)=>control(self,'volume',v|0,-10000,0)
+    const SetPan=(self,v)=>control(self,'pan',v|0,-10000,10000)
+    function SetFrequency(self,v){
+        const b=com.objects.get(self)
+        if(!b?.samples)return invalid
+        if(!v){
+            b.frequency=b.format.rate
+            return 0
+        }
+        return control(self,'frequency',v,100,100000)
+    }
+    function Lock(self,offset,count,ptr1,len1,ptr2,len2,flags){
+        const b=com.objects.get(self)
+        if(!b?.samples||b.lock||!span(ptr1,4)||!span(len1,4)||
+           (ptr2||len2)&&(!span(ptr2,4)||!span(len2,4)))return invalid
+        if(flags===2){
+            offset=0
+            count=b.size
+        }else if(flags)return unsupported // No write cursor until playback is implemented.
+        if(offset<0||offset>=b.size||count<=0||count>b.size)return invalid
+        const first=Math.min(count,b.size-offset),second=count-first
+        if(second&&!ptr2)return invalid
+        const region={ptr1:b.samples+offset,len1:first,ptr2:second?b.samples:0,len2:second}
+        put(ptr1,region.ptr1)
+        put(len1,first)
+        if(ptr2){
+            put(ptr2,region.ptr2)
+            put(len2,second)
+        }
+        b.lock=region
+        return 0
+    }
+    function Unlock(self,ptr1,len1,ptr2,len2){
+        const b=com.objects.get(self),r=b?.lock
+        if(!r||r.ptr1!==ptr1||r.ptr2!==ptr2||len1<0||len1>r.len1||len2<0||len2>r.len2)return invalid
+        b.lock=null
+        return 0
+    }
     function CreateSoundBuffer(self,desc,out,outer){
         const d=device(self)
         if(!d||!span(out,4))return invalid
@@ -93,6 +165,7 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         if(outer)return aggregation
         if(!span(desc,20)||![20,36].includes(get(desc))||!span(desc,get(desc)))return invalid
         const flags=get(desc+4)
+        if(flags===0xe0)return secondary(self,desc,out)
         if(flags===0x12&&exposePropertySet)return static3D(self,desc,out)
         if(flags!==1&&flags!==0x11)return unsupported
         if(get(desc+8)||get(desc+12)||get(desc+16))return invalid
@@ -158,5 +231,6 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         return unsupported
     }
     return {DirectSoundCreate,SetCooperativeLevel,GetCaps,CreateSoundBuffer,SetFormat,
+            SetVolume,SetPan,SetFrequency,Lock,Unlock,
             objects:com.objects,QueryInterface,QuerySupport,AddRef:com.retain,Release:com.drop}
 }

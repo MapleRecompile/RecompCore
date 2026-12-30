@@ -158,3 +158,70 @@ function probe(enabled){
 }
 probe(false)
 probe(true)
+
+// Secondary PCM storage belongs to the buffer, not the stack descriptor.
+{
+    const freed=[]
+    let fail=true
+    const api=coreDirectSound({guest,span,alloc(n){
+        if(fail&&n===32)return 0
+        const p=next
+        next+=n
+        return p
+    },release:p=>freed.push(p),method:()=>0,windowExists:()=>true})
+    assert.equal(api.DirectSoundCreate(0,8,0),0)
+    const dev=get(8)
+    put(desc,20)
+    put(desc+4,0xe0)
+    put(desc+8,31)
+    put(desc+12,0)
+    put(desc+16,format)
+    put(format,0x10001)
+    put(format+4,22050)
+    put(format+8,44100)
+    put(format+12,0x100002)
+    put(format+16,0)
+    assert.equal(api.CreateSoundBuffer(dev,desc,12,0),0x80070057)
+    put(desc+8,32)
+    put(format+8,22050)
+    assert.equal(api.CreateSoundBuffer(dev,desc,12,0),0x88780064)
+    put(format+8,44100)
+    assert.equal(api.CreateSoundBuffer(dev,desc,12,0),0x8007000e)
+    assert.equal(get(12),0)
+    assert.equal(api.objects.size,1)
+    assert.equal(api.objects.get(dev).refs,1)
+    assert.equal(freed.length,1)
+    fail=false
+    assert.equal(api.CreateSoundBuffer(dev,desc,12,0),0)
+    const ptr=get(12),b=api.objects.get(ptr)
+    put(format+4,12345)
+    assert.equal(api.Release(dev),1)
+    assert.equal(api.SetVolume(ptr,(-600)>>>0),0)
+    assert.equal(api.SetVolume(ptr,1),0x80070057)
+    assert.equal(api.SetPan(ptr,10000),0)
+    assert.equal(api.SetPan(ptr,-10001),0x80070057)
+    assert.equal(api.SetFrequency(ptr,22000),0)
+    assert.equal(api.SetFrequency(ptr,99),0x80070057)
+    assert.deepEqual([b.volume,b.pan,b.frequency],[-600,10000,22000])
+    assert.equal(api.SetFrequency(ptr,0),0)
+    assert.equal(b.frequency,22050)
+    const lock=(offset,count,flags=0)=>api.Lock(ptr,offset,count,240,244,248,252,flags)
+    assert.equal(api.Lock(ptr,28,12,240,244,248,4094,0),0x80070057)
+    assert.equal(lock(32,1),0x80070057)
+    assert.equal(lock(0,33),0x80070057)
+    assert.equal(lock(28,12),0)
+    assert.deepEqual([240,244,248,252].map(get),[b.samples+28,4,b.samples,8])
+    assert.equal(lock(0,8),0x80070057)
+    guest.fill(7,get(240),get(240)+4)
+    guest.fill(9,get(248),get(248)+8)
+    assert.equal(api.Unlock(ptr,get(240),5,get(248),8),0x80070057)
+    assert.equal(api.Unlock(ptr,get(240),4,get(248),8),0)
+    assert.equal(lock(0,0,2),0)
+    assert.deepEqual([240,244,248,252].map(get),[b.samples,32,0,0])
+    assert.deepEqual([...guest.slice(b.samples,b.samples+32)],Array.from({length:32},(_,i)=>i<8?9:i<28?0:7))
+    assert.equal(api.Unlock(ptr,b.samples,32,0,0),0)
+    assert.equal(api.Unlock(ptr,b.samples,32,0,0),0x80070057)
+    assert.equal(api.Release(ptr),0)
+    assert.deepEqual(freed.slice(1),[b.samples,ptr,dev])
+    assert.equal(api.objects.size,0)
+}
