@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import {coreDirectSound} from '../web/dsound.mjs'
+
+const guest=new Uint8Array(4096),view=new DataView(guest.buffer)
+const put=(p,n)=>view.setUint32(p,n,true),get=p=>view.getUint32(p,true)
+const span=(p,n)=>Number.isInteger(p)&&p>=4&&n<=guest.length-p
+let next=512
+const free=[]
+const s=coreDirectSound({guest,span,alloc:n=>{const p=next;next+=n;return p},
+    release:p=>free.push(p),method:(type,i)=>(type==='IDirectSound'?1000:2000)+i,windowExists:h=>h===123})
+assert.equal(s.DirectSoundCreate(0,4093,0),0x80070057)
+assert.equal(s.DirectSoundCreate(0,8,1),0x80040110)
+assert.equal(s.DirectSoundCreate(0,8,0),0)
+const device=get(8),d=s.objects.get(device)
+assert.equal(get(get(device)+24),1006)
+assert.equal(s.SetCooperativeLevel(device,5,2),0x80070057)
+assert.equal(d.level,0)
+guest.fill(0xab,20,120)
+put(20,95)
+assert.equal(s.GetCaps(device,20),0x80070057)
+assert.equal(get(24),0xabababab)
+put(20,96)
+assert.equal(s.GetCaps(device,20),0)
+assert.deepEqual([get(24),get(36),get(112),get(116)],[15,1,0,0xabababab])
+const desc=128
+put(desc,20)
+put(desc+4,17)
+put(desc+8,4)
+assert.equal(s.CreateSoundBuffer(device,desc,12,0),0x80070057)
+assert.equal(get(12),0)
+put(desc+8,0)
+assert.equal(s.CreateSoundBuffer(device,desc,12,0),0)
+const primary=get(12)
+assert.equal(get(get(primary)+56),2014)
+assert.equal(s.CreateSoundBuffer(device,desc,12,0),0)
+assert.equal(primary,get(12))
+assert.equal(s.Release(primary),1)
+const format=169
+put(format,0x20001)
+put(format+4,22050)
+put(format+8,88200)
+put(format+12,0x100004)
+assert.equal(s.SetFormat(primary,format),0x88780046)
+assert.equal(s.SetCooperativeLevel(device,123,2),0)
+assert.equal(s.SetFormat(device,format),0x80070057)
+assert.equal(s.SetFormat(primary,format),0)
+const saved=s.objects.get(primary).format
+put(format+8,44100)
+assert.equal(s.SetFormat(primary,format),0x88780064)
+assert.equal(saved,s.objects.get(primary).format)
+assert.deepEqual(saved,{channels:2,rate:22050,bytesPerSecond:88200,align:4,bits:16})
+assert.equal(s.Release(device),1)
+assert.equal(s.Release(primary),0)
+assert.deepEqual(free,[primary,device])
+assert.equal(s.objects.size,0)
+assert.equal(s.GetCaps(device,20),0x80070057)
