@@ -1,5 +1,23 @@
 import assert from 'node:assert/strict'
-import {coreCom} from '../web/com.mjs'
+import {coreCom,coreSta} from '../web/com.mjs'
+
+let tid=1
+const sta=coreSta(()=>tid)
+assert.equal(sta.CoInitialize(1),0x80070057)
+assert.throws(sta.CoUninitialize,/unbalanced/)
+assert.equal(sta.CoInitialize(0),0)
+assert.equal(sta.CoInitialize(0),1)
+sta.CoUninitialize()
+tid=2
+assert.equal(sta.CoInitialize(0),0)
+sta.CoUninitialize()
+assert.throws(sta.CoUninitialize,/unbalanced/)
+tid=1
+assert.equal(sta.CoInitialize(0),1)
+sta.CoUninitialize()
+sta.CoUninitialize()
+assert.equal(sta.CoInitialize(0),0)
+sta.CoUninitialize()
 
 const guest=new Uint8Array(65536),view=new DataView(guest.buffer)
 const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v,true)

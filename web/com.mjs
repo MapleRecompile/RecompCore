@@ -1,3 +1,23 @@
+// One instance per virtual process. The scheduler supplies the current
+// guest thread ID on every call, including switches on a shared JS worker.
+// Only the classic single-threaded apartment API is exposed here.
+export function coreSta(currentThread) {
+    const counts=new Map()
+    function CoInitialize(reserved) {
+        if(reserved!==0)return 0x80070057
+        const id=currentThread(), depth=counts.get(id)??0
+        counts.set(id,depth+1)
+        return depth?1:0
+    }
+    function CoUninitialize() {
+        const id=currentThread(), depth=counts.get(id)
+        if(!depth)throw Error('unbalanced guest CoUninitialize')
+        if(depth===1)counts.delete(id)
+        else counts.set(id,depth-1)
+    }
+    return {CoInitialize,CoUninitialize}
+}
+
 // One identity per guest pointer. Allocation and vtables belong to the adapter.
 export function coreCom({guest,span,put,interfaces}){
     const objects=new Map()
