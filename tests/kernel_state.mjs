@@ -66,6 +66,25 @@ heap.release(p)
 heap.reindex()
 assert.equal(heap.alloc(16),p)
 
+for(const save of [true,false]){
+    const layout={base:0x1000,gap:0x1100,resume:0x2000}
+    const split=guestHeap(0x2200,save,layout)
+    assert.equal(split.alloc(0xef),0x1000)
+    assert.throws(()=>split.alloc(0x201),/heap exhausted/)
+    assert.equal(split.top,0x10f0)
+    assert.equal(split.alloc(1),0x10f0)
+    assert.equal(split.alloc(0x200),0x2000)
+    assert.equal(split.used(),0x300)
+    split.release(0x1000)
+    split.release(0x10f0)
+    split.release(0x2000)
+    assert.throws(()=>split.alloc(0x210),/heap exhausted/)
+    assert.equal(split.alloc(0x200),0x2000)
+    assert.equal(split.alloc(0x100),0x1000)
+    for(const bad of [{gap:0xff0},{resume:0x10f0},{base:1},{gap:Infinity}])
+        assert.throws(()=>guestHeap(0x2200,save,{...layout,...bad}),RangeError)
+}
+
 // Cached error callbacks must follow a switch between resident TEBs.
 threads.id=1
 error(0xf0000002)

@@ -59,7 +59,11 @@ export function allocationSizes(){
 }
 // Keep the checkpoint Map authoritative. The small bins are references
 // to its arrays and must be rebuilt after restoring a checkpoint.
-export function guestHeap(capacity,save=false){
+export function guestHeap(capacity,save=false,{base=0x9000000,gap=0xe000000,resume=0x10000000}={}){
+    // A fixed low layout can reserve the stacks and shims below a larger
+    // guest arena. Do not place even part of a block in that interval.
+    if(![base,gap,resume].every(n=>n>0&&n===(n>>>0)&&!(n&15))||base>gap||gap>resume)
+        throw RangeError('invalid guest heap layout')
     const live=save?new Map():allocationSizes(),bins=new Map()
     // Keep normal allocation order stable across DLL startup. Superseded
     // callback arrays are free, available to the heap's fallback allocator.
@@ -71,7 +75,7 @@ export function guestHeap(capacity,save=false){
         retired.set(a,size)
     }
     const small=new Array(256)
-    let heap=0x9000000
+    let heap=base
     function reindex(){
         small.fill(undefined)
         for(const [n,list] of bins)if(n<=4080)small[n>>>4]=list
@@ -125,7 +129,7 @@ export function guestHeap(capacity,save=false){
     }
     // Commit the arena transition only when the allocation succeeds.
     function allocationBase(n){
-        return heap<0x10000000&&n>0xe000000-heap?0x10000000:heap
+        return heap<resume&&n>gap-heap?resume:heap
     }
     function alloc(n){
         // Bound the integer fast path before rounding, including calloc
@@ -158,5 +162,5 @@ export function guestHeap(capacity,save=false){
         return a
     }
     return {live,bins,release,alloc,reindex,retired,retire,get top(){return heap},set top(value){heap=value},
-        used:()=>heap-0x9000000-(heap>=0x10000000?0x2000000:0)}
+        used:()=>heap-base-(heap>=resume?resume-gap:0)}
 }
