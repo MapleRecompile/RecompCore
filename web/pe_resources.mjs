@@ -1,3 +1,5 @@
+import {coreConvertText,coreGuestRange,coreSingleBytePage} from './win32.mjs'
+
 // PE32 resource offsets are relative to the resource root, except for the
 // leaf payload RVA. Keep both HRSRC and HGLOBAL in guest address space.
 export function corePeResources(view,images,ansi,error){
@@ -84,4 +86,36 @@ export function corePeResources(view,images,ansi,error){
         return find?found.entry:api==='SizeofResource'?found.length:found.data
     }
     return lookup
+}
+
+// RT_STRING contains sixteen length-prefixed UTF-16 strings per block.
+// Accept a guest resolver so the caller controls the module namespace.
+// Single-byte pages only. Never enter the LoadStringW pointer-return mode.
+export function coreLoadStringA(view,lookup,error,page=1252){
+    if(!coreSingleBytePage(page))throw Error('expected a single-byte resource code page')
+    const fail=code=>{error(code);return 0}
+    return function LoadStringA(instance,id,out,capacity){
+        if((capacity|0)<=0||!Number.isInteger(id)||id<0||id>0xffff)return fail(87)
+        const block=lookup('FindResourceW',instance,1+(id>>>4),6)
+        if(!block)return 0
+        const start=lookup('LoadResource',instance,block)
+        const bytes=lookup('SizeofResource',instance,block)
+        if(!start||!bytes||!coreGuestRange(view,start,bytes))return fail(1812)
+        const end=start+bytes
+        let p=start
+        for(let slot=0;slot<=(id&15);slot++){
+            if(p+2>end)return fail(1812)
+            const units=view.getUint16(p,true)
+            p+=2
+            if(p+2*units>end)return fail(1812)
+            if(slot===(id&15)){
+                const n=Math.min(units,capacity-1)
+                if(!coreGuestRange(view,out,n+1))return fail(998)
+                if(n&&coreConvertText(view,true,page,0,p,n,out,n,0,0,error)!==n)return 0
+                view.setUint8(out+n,0)
+                return n
+            }
+            p+=2*units
+        }
+    }
 }

@@ -4,6 +4,12 @@ from tools.api_matrix import inventory
 
 
 class RegistryTests(unittest.TestCase):
+    def test_ansi_string_resource(self):
+        from recompcore.registry import startup_contracts
+        entry=startup_contracts().resolve('USER32.dll','LoadStringA')
+        self.assertEqual((entry.words,entry.returns),(4,'int'))
+        entry.check(40,60)
+
     def test_session_blob_contracts(self):
         import json
         from pathlib import Path

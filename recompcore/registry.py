@@ -409,6 +409,7 @@ def startup_contracts():
     group('shell32.dll','HRESULT','FAILED(hr)','SHGetFolderPathW:5 SHGetFolderPathA:5',browser='filesystem')
     group('gdi32.dll','HBRUSH','NULL','CreateSolidBrush:1')
     group('user32.dll','int','none','GetSystemMetrics:1')
+    group('user32.dll','int','0','LoadStringA:4')
     group('user32.dll','LRESULT','message-specific','DispatchMessageA:1 DefWindowProcA:4',browser='window',blocking=None)
     group('user32.dll','BOOL','no message','PeekMessageA:5',browser='window',blocking=None)
     group('user32.dll','BOOL','not translated','TranslateMessage:1',browser='window')
