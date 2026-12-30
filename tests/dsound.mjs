@@ -284,3 +284,26 @@ probe(true)
     assert.deepEqual(freed.slice(1),[b.samples,ptr,dev])
     assert.equal(api.objects.size,0)
 }
+
+// CTRLVOLUME | GETCURRENTPOSITION2, without pan or frequency control.
+{
+    ;[20,0x10080,32,0,format].forEach((v,i)=>put(desc+4*i,v))
+    ;[0x10001,22050,44100,0x100002,0].forEach((v,i)=>put(format+4*i,v))
+    assert.equal(s.DirectSoundCreate(0,8,0),0)
+    const dev=get(8)
+    assert.equal(s.CreateSoundBuffer(dev,desc,12,0),0)
+    const ptr=get(12)
+    put(272,20)
+    assert.equal(s.GetBufferCaps(ptr,272),0)
+    assert.equal(get(276),0x10088)
+    assert.equal(s.SetPan(ptr,0),0x8878001e)
+    assert.equal(s.SetFrequency(ptr,0),0x8878001e)
+    assert.equal(s.SetVolume(ptr,-600),0)
+    assert.equal(s.SetCurrentPosition(ptr,30),0)
+    assert.equal(s.Play(ptr,0,0,1),0)
+    s.render(new Float32Array(2),new Float32Array(2),22050)
+    assert.equal(s.GetCurrentPosition(ptr,292,296),0)
+    assert.deepEqual([get(292),get(296)],[2,2])
+    assert.equal(s.Release(ptr),0)
+    assert.equal(s.Release(dev),0)
+}

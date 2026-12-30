@@ -3,6 +3,7 @@
 import {coreCom} from './com.mjs'
 
 const invalid=0x80070057,nomem=0x8007000e,unsupported=0x80004001,aggregation=0x80040110
+const controlUnavailable=0x8878001e
 const badFormat=0x88780064,priorityNeeded=0x88780046
 const propertyIID=[0x30,0xac,0xef,0x31,0x5c,0x51,0xd0,0x11,0xa9,0xaa,0,0xaa,0,0x61,0xbe,0x93]
 const interfaces={
@@ -87,9 +88,9 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         put(out,p)
         return 0
     }
-    // Legacy secondary PCM buffer with volume, pan and frequency controls.
+    // Secondary PCM buffers expose only the requested controls.
     // The decoder writes directly into guest storage, including wrapped locks.
-    function secondary(self,desc,out){
+    function secondary(self,desc,out,flags){
         const size=get(desc+8),ptr=get(desc+16)
         if(get(desc)!==20||get(desc+12)||!span(ptr,18)||size<4||size>0xfffffff)return invalid
         const format=pcm(ptr)
@@ -106,7 +107,7 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         guest.fill(format.bits===8?128:0,samples,samples+size)
         com.retain(self)
         const b=com.objects.get(p)
-        Object.assign(b,{owner:self,flags:0xe0,size,format,samples,volume:0,pan:0,frequency:format.rate,lock:null,
+        Object.assign(b,{owner:self,flags,size,format,samples,volume:0,pan:0,frequency:format.rate,lock:null,
                          position:0,phase:0,outputRate:0,loop:false,left:1,right:1})
         b.dispose=()=>{
             voices.delete(b)
@@ -130,10 +131,15 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         return 0
     }
     const SetVolume=(self,v)=>control(self,'volume',v|0,-10000,0)
-    const SetPan=(self,v)=>control(self,'pan',v|0,-10000,10000)
+    function SetPan(self,v){
+        const b=com.objects.get(self)
+        if(b?.samples&&!(b.flags&0x40))return controlUnavailable
+        return control(self,'pan',v|0,-10000,10000)
+    }
     function SetFrequency(self,v){
         const b=com.objects.get(self)
         if(!b?.samples)return invalid
+        if(!(b.flags&0x20))return controlUnavailable
         if(!v){
             b.frequency=b.format.rate
             return 0
@@ -271,7 +277,8 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         if(outer)return aggregation
         if(!span(desc,20)||![20,36].includes(get(desc))||!span(desc,get(desc)))return invalid
         const flags=get(desc+4)
-        if(flags===0xe0)return secondary(self,desc,out)
+        // GETCURRENTPOSITION2 uses the same consumed-frame cursor in this synchronous mixer.
+        if(flags===0xe0||flags===0x10080)return secondary(self,desc,out,flags)
         if(flags===0x12&&exposePropertySet)return static3D(self,desc,out)
         if(flags!==1&&flags!==0x11)return unsupported
         if(get(desc+8)||get(desc+12)||get(desc+16))return invalid
