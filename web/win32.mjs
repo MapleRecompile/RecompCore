@@ -887,6 +887,10 @@ export function coreRects(getGuest){
     return {
         SetRect:(p,l,t,r,b)=>valid(p)?write(p,l,t,r,b):0,
         SetRectEmpty:p=>valid(p)?write(p,0,0,0,0):0,
+        CopyRect(out,src){
+            if(!valid(out)||!valid(src))return 0
+            return write(out,read(src),read(src+4),read(src+8),read(src+12))
+        },
         IsRectEmpty:p=>+(!valid(p)||empty(read(p),read(p+4),read(p+8),read(p+12))),
         PtInRect(p,x,y){
             x|=0
