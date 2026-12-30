@@ -42,7 +42,9 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists}){
     function SetCooperativeLevel(self,hwnd,level){
         const d=device(self)
         if(!d||!windowExists(hwnd)||level<1||level>4)return invalid
-        if(level>2)return unsupported
+        // EXCLUSIVE also allows SetFormat. The virtual device is scoped to
+        // this process. WRITEPRIMARY requires direct output buffer access.
+        if(level===4)return unsupported
         d.hwnd=hwnd
         d.level=level
         return 0
@@ -88,7 +90,7 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists}){
     function SetFormat(self,ptr){
         const b=com.objects.get(self),d=device(b?.owner)
         if(!d||d.primary!==self||!span(ptr,18))return invalid
-        if(d.level!==2)return priorityNeeded
+        if(d.level!==2&&d.level!==3)return priorityNeeded
         const word=i=>view.getUint16(ptr+i,true)
         const channels=word(2),rate=get(ptr+4),bytesPerSecond=get(ptr+8),align=word(12),bits=word(14)
         if(word(0)!==1||word(16)||![1,2].includes(channels)||![8,16].includes(bits)||
