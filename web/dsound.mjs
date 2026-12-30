@@ -130,6 +130,13 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         }
         return 0
     }
+    function GetVolume(self,out){
+        const b=com.objects.get(self)
+        if(!b?.samples||!out||!span(out,4))return invalid
+        if(!(b.flags&0x80))return controlUnavailable
+        put(out,b.volume)
+        return 0
+    }
     const SetVolume=(self,v)=>control(self,'volume',v|0,-10000,0)
     function SetPan(self,v){
         const b=com.objects.get(self)
@@ -347,6 +354,6 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         return unsupported
     }
     return {DirectSoundCreate,SetCooperativeLevel,GetCaps,CreateSoundBuffer,SetFormat,
-            SetVolume,SetPan,SetFrequency,Lock,Unlock,GetBufferCaps,GetCurrentPosition,SetCurrentPosition,Play,Stop,GetStatus,render,
+            GetVolume,SetVolume,SetPan,SetFrequency,Lock,Unlock,GetBufferCaps,GetCurrentPosition,SetCurrentPosition,Play,Stop,GetStatus,render,
             objects:com.objects,QueryInterface,QuerySupport,AddRef:com.retain,Release:com.drop}
 }
