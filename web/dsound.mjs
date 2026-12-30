@@ -250,7 +250,10 @@ export function coreDirectSound({guest,span,alloc,release,method,windowExists,ex
         if(flags===2){
             offset=0
             count=b.size
-        }else if(flags)return unsupported // A write-ahead cursor requires a sink latency model.
+        }else if(flags===1){
+            // DSBLOCK_FROMWRITECURSOR ignores offset. Match GetCurrentPosition.
+            offset=b.position
+        }else if(flags)return unsupported
         if(offset<0||offset>=b.size||count<=0||count>b.size)return invalid
         const first=Math.min(count,b.size-offset),second=count-first
         if(second&&!ptr2)return invalid
