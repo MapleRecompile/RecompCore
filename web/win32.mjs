@@ -811,6 +811,62 @@ export function coreGuestRange(guest,p,size){
     return Number.isInteger(p)&&p>0&&Number.isInteger(size)&&size>=0&&p<=guest.byteLength-size
 }
 
+// USER32 RECT values contain signed LONGs, often unaligned in packed game
+// objects. Read both sources before writing an aliased destination.
+export function coreRects(getGuest){
+    let guest,view
+    function valid(ptr){
+        const bytes=getGuest()
+        if(bytes!==guest){
+            guest=bytes
+            view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+        }
+        return coreGuestRange(guest,ptr,16)
+    }
+    const read=p=>view.getInt32(p,true)
+    function write(p,l,t,r,b){
+        view.setInt32(p,l,true)
+        view.setInt32(p+4,t,true)
+        view.setInt32(p+8,r,true)
+        view.setInt32(p+12,b,true)
+        return 1
+    }
+    const empty=(l,t,r,b)=>l>=r||t>=b
+    function combine(out,a,b,union){
+        if(!valid(out)||!valid(a)||!valid(b))return 0
+        const l=read(a),t=read(a+4),r=read(a+8),bottom=read(a+12)
+        const x=read(b),y=read(b+4),u=read(b+8),v=read(b+12)
+        if(union){
+            if(!empty(l,t,r,bottom)){
+                if(empty(x,y,u,v))return write(out,l,t,r,bottom)
+                return write(out,Math.min(l,x),Math.min(t,y),Math.max(r,u),Math.max(bottom,v))
+            }
+            if(!empty(x,y,u,v))return write(out,x,y,u,v)
+        }else{
+            const left=Math.max(l,x),top=Math.max(t,y),right=Math.min(r,u),end=Math.min(bottom,v)
+            if(!empty(left,top,right,end))return write(out,left,top,right,end)
+        }
+        write(out,0,0,0,0)
+        return 0
+    }
+    return {
+        SetRect:(p,l,t,r,b)=>valid(p)?write(p,l,t,r,b):0,
+        SetRectEmpty:p=>valid(p)?write(p,0,0,0,0):0,
+        IsRectEmpty:p=>+(!valid(p)||empty(read(p),read(p+4),read(p+8),read(p+12))),
+        PtInRect(p,x,y){
+            x|=0
+            y|=0
+            return +(valid(p)&&x>=read(p)&&y>=read(p+4)&&x<read(p+8)&&y<read(p+12))
+        },
+        OffsetRect(p,x,y){
+            if(!valid(p))return 0
+            return write(p,read(p)+x,read(p+4)+y,read(p+8)+x,read(p+12)+y)
+        },
+        IntersectRect:(out,a,b)=>combine(out,a,b,false),
+        UnionRect:(out,a,b)=>combine(out,a,b,true)
+    }
+}
+
 // StringFromGUID2 counts UTF-16 units including the terminator.
 export function coreGuidString(guest,src,out,capacity){
     if((capacity|0)<39||!coreGuestRange(guest,src,16)||!coreGuestRange(guest,out,78))return 0
