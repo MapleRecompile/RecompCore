@@ -75,3 +75,86 @@ assert.equal(s.Release(primary),0)
 assert.deepEqual(free,[other,second,primary,device])
 assert.equal(s.objects.size,0)
 assert.equal(s.GetCaps(device,20),0x80070057)
+
+// Static 3D probe on an adapter with a distinct property-set vtable.
+function probe(enabled){
+    let fail=false
+    const disposed=[]
+    const api=coreDirectSound({guest,span,alloc(n){
+        if(fail)return 0
+        const ptr=next
+        next+=n
+        return ptr
+    },release:p=>disposed.push(p),method:(type,i)=>type==='IKsPropertySet'?3000+i:4000+i,
+    windowExists:()=>true,exposePropertySet:enabled})
+    assert.equal(api.DirectSoundCreate(0,8,0),0)
+    const d=get(8)
+    const desc=40,format=71,out=12,iid=100,unknown=120,flags=140
+    const property=Buffer.from('30acef315c51d011a9aa00aa0061be93','hex')
+    guest.set(property,iid)
+    guest.set(Buffer.from('0000000000000000c000000000000046','hex'),unknown)
+    for(const [i,n] of [20,0x12,32,0,format].entries())put(desc+4*i,n)
+    for(const [i,n] of [0x10001,22050,44100,0x100002,0].entries())put(format+4*i,n)
+    const create=()=>api.CreateSoundBuffer(d,desc,out,0)
+    if(!enabled){
+        assert.equal(create(),0x80004001)
+        assert.equal(get(out),0)
+        assert.equal(api.Release(d),0)
+        return
+    }
+    const invalid=0x80070057,badFormat=0x88780064,oom=0x8007000e
+    for(const [addr,n,err] of [[desc+8,3,invalid],[desc+8,5,invalid],[desc+8,0xffffffff,invalid],
+          [desc+12,1,invalid],[desc+16,4090,invalid],[format+4,0,badFormat],[format+8,44101,badFormat]]){
+        const saved=get(addr)
+        put(addr,n)
+        assert.equal(create(),err)
+        assert.equal(get(out),0)
+        put(addr,saved)
+    }
+    fail=true
+    assert.equal(create(),oom)
+    fail=false
+    assert.equal(api.objects.get(d).refs,1)
+    assert.equal(create(),0)
+    const b=get(out)
+    const buf=api.objects.get(b)
+    put(format+4,0)
+    assert.equal(buf.size,32)
+    assert.equal(buf.format.rate,22050)
+    assert.equal(api.objects.get(d).primary,0)
+    assert.equal(api.SetFormat(b,format),invalid)
+    assert.equal(api.QueryInterface(d,iid,out),0x80004002)
+    assert.equal(api.QueryInterface(b,4090,out),0x80004003)
+    assert.equal(api.QueryInterface(b,iid,4095),0x80004003)
+    fail=true
+    assert.equal(api.QueryInterface(b,iid,out),oom)
+    assert.equal(get(out),0)
+    assert.equal(buf.refs,1)
+    fail=false
+    assert.equal(api.QueryInterface(b,iid,out),0)
+    const p=get(out)
+    assert.equal(get(get(p)+20),3005)
+    assert.equal(api.QueryInterface(p,unknown,out),0)
+    assert.equal(get(out),b)
+    assert.equal(api.Release(b),2)
+    assert.equal(api.QueryInterface(b,iid,iid),0)
+    assert.equal(get(iid),p)
+    guest.set(property,iid)
+    assert.equal(api.Release(p),1)
+    assert.equal(api.QueryInterface(p,iid,out),0)
+    assert.equal(get(out),p)
+    assert.equal(api.Release(p),1)
+    assert.equal(api.Release(d),1)
+    assert.equal(api.Release(b),1)
+    put(flags,0x12345678)
+    assert.equal(api.QuerySupport(b,iid,0,flags),invalid)
+    assert.equal(api.QuerySupport(p,4090,0,flags),0x80004003)
+    assert.equal(api.QuerySupport(p,iid,0,4094),0x80004003)
+    assert.equal(api.QuerySupport(p,iid,0,flags),0x80004001)
+    assert.equal(get(flags),0x12345678)
+    assert.equal(api.Release(p),0)
+    assert.deepEqual(disposed,[p,b,d])
+    assert.equal(api.objects.size,0)
+}
+probe(false)
+probe(true)
